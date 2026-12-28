@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import '../../browser/media/review.css';
 
 suite('Comment Glyph Styles', () => {

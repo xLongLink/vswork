@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBufferReadableStream, streamToBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { assertType, hasKey } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IWriteFileOptions, IFileStatWithMetadata, FileOperationError, FileOperationResult } from '../../../../platform/files/common/files.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { VSBufferReadableStream, streamToBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { assertType, hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IWriteFileOptions, IFileStatWithMetadata, FileOperationError, FileOperationResult } from '@vswork/platform/files/common/files.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IRevertOptions, ISaveOptions, IUntypedEditorInput } from '../../../common/editor.js';
 import { EditorModel } from '../../../common/editor/editorModel.js';
 import { NotebookTextModel } from './model/notebookTextModel.js';

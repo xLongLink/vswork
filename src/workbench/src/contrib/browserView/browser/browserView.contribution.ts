@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
+import { registerSingleton, InstantiationType } from '@vswork/platform/instantiation/common/extensions.js';
 import {
 	IBrowserViewWorkbenchService,
 	IBrowserViewCDPService,
@@ -16,11 +16,11 @@ import {
 	IBrowserViewNetworkStatus
 } from '../common/browserView.js';
 import type { PreferredGroup } from '../../../services/editor/common/editorService.js';
-import { Event } from '../../../../base/common/event.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { Disposable, IDisposable, IReference } from '../../../../base/common/lifecycle.js';
-import { IBrowserViewEditorOpenOptions, IBrowserViewNetwork, IBrowserViewNetworkFileSystem } from '../../../../platform/browserView/common/browserView.js';
-import { CDPEvent, CDPRequest, CDPResponse } from '../../../../platform/browserView/common/cdp/types.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { Disposable, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { IBrowserViewEditorOpenOptions, IBrowserViewNetwork, IBrowserViewNetworkFileSystem } from '@vswork/platform/browserView/common/browserView.js';
+import { CDPEvent, CDPRequest, CDPResponse } from '@vswork/platform/browserView/common/cdp/types.js';
 import { BrowserEditorInput, IBrowserEditorInputData } from '../common/browserEditorInput.js';
 
 class WebBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {

@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/dictationSession.css';
-import { getActiveElement } from '../../../../../base/browser/dom.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../../editor/common/config/editorOptions.js';
-import { IEditorDecorationsCollection } from '../../../../../editor/common/editorCommon.js';
-import { TrackedRangeStickiness } from '../../../../../editor/common/model.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
-import { localize } from '../../../../../nls.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { getActiveElement } from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
+import { TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ChatDictationSurface, ChatSpeechToTextState, IChatSpeechToTextService } from './chatSpeechToTextService.js';
 
 /**

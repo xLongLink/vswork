@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatModeInstructions, IVariableReference } from '../../chatModes.js';
 import { ChatModeKind } from '../../constants.js';
 import { PromptFileSource, PromptsType, Target } from '../promptTypes.js';
 import { IHandOff, ParsedPromptFile } from '../promptFileParser.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
 import { IResolvedPromptSourceFolder } from '../config/promptFileLocations.js';
 import { ChatRequestHooks } from '../hookSchema.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 
 /**
  * A single structured debug detail entry from the instructions context computer.

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
+import { Event } from '@vswork/core/common/event.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	ISharedWebContentExtractorService,
 	NullSharedWebContentExtractorService
-} from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
+} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { ChatArtifactsWidget } from '../../../../contrib/chat/browser/widget/chatArtifactsWidget.js';
 import { IChatImageCarouselService } from '../../../../contrib/chat/browser/chatImageCarouselService.js';
 import { IChatArtifact, IChatArtifacts, IChatArtifactsService, IArtifactSourceGroup } from '../../../../contrib/chat/common/tools/chatArtifactsService.js';

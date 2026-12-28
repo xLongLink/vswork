@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../../base/browser/keyboardEvent.js';
-import { triggerConfettiAnimation } from '../../../../../../base/browser/ui/animations/animations.js';
-import { Button } from '../../../../../../base/browser/ui/button/button.js';
-import { renderIcon } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Action } from '../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../../../../base/common/errorMessage.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { Disposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { WorkbenchToolBar } from '../../../../../../platform/actions/browser/toolbar.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { triggerConfettiAnimation } from '@vswork/core/browser/ui/animations/animations.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
 import {
 	ChatSessionArchiveActionWording,
 	ChatSessionArchiveActionWordingSettingId,
@@ -26,16 +26,16 @@ import {
 	getChatSessionArchiveActionWording,
 	getChatSessionArchivedSectionLabel,
 	SESSIONS_MARK_AS_DONE_CONFETTI_SETTING
-} from '../../../../../../platform/chat/common/sessionArchiveActions.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { defaultButtonStyles } from '../../../../../../platform/theme/browser/defaultStyles.js';
-import { getIconRegistry } from '../../../../../../platform/theme/common/iconRegistry.js';
-import { logExperimentTrigger, logSettingExperimentTrigger } from '../../../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { getIconRegistry } from '@vswork/platform/theme/common/iconRegistry.js';
+import { logExperimentTrigger, logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IWorkbenchAssignmentService } from '../../../../../services/assignment/common/assignmentService.js';
 import './media/chatSessionArchiveNudge.css';
 

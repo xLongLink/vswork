@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { basename } from '../../../base/common/resources.js';
-import Severity from '../../../base/common/severity.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { basename } from '@vswork/core/common/resources.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ITelemetryData } from '../../telemetry/common/telemetry.js';
 

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { createCommandUri } from '../../../../base/common/htmlContent.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { matchesScheme, Schemas } from '../../../../base/common/network.js';
-import { equalsIgnoreCase } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IOnboardingTryoutRunOptions } from '../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { createCommandUri } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { matchesScheme, Schemas } from '@vswork/core/common/network.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOnboardingTryoutRunOptions } from '@vswork/platform/onboarding/common/onboardingTryoutHandoff.js';
 import { onboardingScenarioRegistry } from './onboardingRegistry.js';
 import { IOnboardingPresentationRef, IOnboardingRunResult, IOnboardingScenario } from './onboardingScenario.js';
 

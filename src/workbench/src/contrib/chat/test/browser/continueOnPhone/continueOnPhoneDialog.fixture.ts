@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ILayoutService } from '../../../../../../platform/layout/browser/layoutService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { IHostService } from '../../../../../services/host/browser/host.js';
 import {
 	ComponentFixtureContext,

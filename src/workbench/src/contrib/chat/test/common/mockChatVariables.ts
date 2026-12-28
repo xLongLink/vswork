@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChatVariablesService, IDynamicVariable } from '../../common/attachments/chatVariables.js';
 import { ToolAndToolSetEnablementMap } from '../../common/tools/languageModelToolsService.js';
 

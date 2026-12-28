@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IAgentSessionsService } from '../agentSessions/agentSessionsService.js';
 import { AgentSessionStatus, getAgentChangesSummary } from '../agentSessions/agentSessionsModel.js';
 import {
@@ -37,16 +37,16 @@ import {
 	peekPendingId
 } from '../../common/voiceClient/voiceClientService.js';
 import { getVoiceConfirmationType } from '../../common/voiceClient/voiceConfirmation.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { isExplicitFileOrImageVariableEntry } from '../../common/attachments/chatVariableEntries.js';
-import { raceCancellationError } from '../../../../../base/common/async.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { IAgentHostEnablementService } from '../../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IManagedSettingsService, requiresCopilotAgentHost } from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IAgentHostEnablementService } from '@vswork/agents/common/agentHostEnablementService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IManagedSettingsService, requiresCopilotAgentHost } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IAccountPolicyGateService, whenAccountPolicySettled } from '../../../../services/policies/common/accountPolicyService.js';
 import { IChatSessionsService, localChatSessionType } from '../../common/chatSessionsService.js';
 import { getNewChatSessionResource } from '../../common/model/chatUri.js';

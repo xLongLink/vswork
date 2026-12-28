@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
-import * as types from '../../../../../../base/common/types.js';
-import { EventType as TouchEventType } from '../../../../../../base/browser/touch.js';
-import { IActionViewItemProvider } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IActionProvider } from '../../../../../../base/browser/ui/dropdown/dropdown.js';
-import { getDefaultHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { renderLabelWithIcons } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import * as types from '@vswork/core/common/types.js';
+import { EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { IActionViewItemProvider } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IActionProvider } from '@vswork/core/browser/ui/dropdown/dropdown.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	IMenuEntryActionViewItemOptions,
 	MenuEntryActionViewItem,
 	SubmenuEntryActionViewItem
-} from '../../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { MenuItemAction, SubmenuItemAction } from '../../../../../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import type { IManagedHover } from '../../../../../../base/browser/ui/hover/hover.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
+} from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import type { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 
 export class CodiconActionViewItem extends MenuEntryActionViewItem {
 	protected override updateLabel(): void {

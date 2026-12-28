@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IBrowserViewWorkbenchService } from '../../../../workbench/contrib/browserView/common/browserView.js';
-import { BrowserEditorInput } from '../../../../workbench/contrib/browserView/common/browserEditorInput.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { GroupIdentifier } from '../../../../workbench/common/editor.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IBrowserViewWorkbenchService } from '@vswork/workbench/contrib/browserView/common/browserView.js';
+import { BrowserEditorInput } from '@vswork/workbench/contrib/browserView/common/browserEditorInput.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { GroupIdentifier } from '@vswork/workbench/common/editor.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	getFocusedSessionChatSource,
 	getMainWindowHost,
 	IFocusedSessionHostService,
 	ISessionHostService
-} from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { IObservable, runOnChange } from '../../../../base/common/observable.js';
+} from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { IObservable, runOnChange } from '@vswork/core/common/observable.js';
 
 export class SessionBrowserViewController extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.sessionBrowserViewController';

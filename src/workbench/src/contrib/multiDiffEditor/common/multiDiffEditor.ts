@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { compareFileNames, comparePaths } from '../../../../base/common/comparers.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableFromEvent } from '../../../../base/common/observable.js';
-import { IResourceNode, ResourceTree } from '../../../../base/common/resourceTree.js';
-import { URI } from '../../../../base/common/uri.js';
-import type { MultiDiffEditorVariant } from '../../../../editor/common/multiDiffEditor.js';
-import { localize } from '../../../../nls.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { compareFileNames, comparePaths } from '@vswork/core/common/comparers.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { IResourceNode, ResourceTree } from '@vswork/core/common/resourceTree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { MultiDiffEditorVariant } from '@vswork/editor/common/multiDiffEditor.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationScope, Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ActiveEditorContext } from '../../../common/contextkeys.js';
 
 /** The editor pane identifier of the multi diff editor. */

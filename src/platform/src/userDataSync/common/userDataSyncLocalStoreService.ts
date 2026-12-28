@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Promises } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { toLocalISOString } from '../../../base/common/date.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { joinPath } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { Promises } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { toLocalISOString } from '@vswork/core/common/date.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { FileOperationResult, IFileService, IFileStat, toFileOperationResult } from '../../files/common/files.js';

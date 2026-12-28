@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../../nls.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { INotebookLoggingService } from '../../common/notebookLoggingService.js';
-import { ILogger, ILoggerService } from '../../../../../platform/log/common/log.js';
+import { ILogger, ILoggerService } from '@vswork/platform/log/common/log.js';
 import { windowLogGroup } from '../../../../services/log/common/logConstants.js';
 
 const logChannelId = 'notebook.rendering';

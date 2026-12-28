@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { basename, dirname } from '../../../../../../base/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename, dirname } from '@vswork/core/common/resources.js';
 import { PromptFileSource, PromptsType } from '../promptTypes.js';
 import { PromptsStorage } from '../service/promptsService.js';
-import { compareIgnoreCase } from '../../../../../../base/common/strings.js';
+import { compareIgnoreCase } from '@vswork/core/common/strings.js';
 
 /**
  * File extension for the reusable prompt files.

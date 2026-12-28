@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import { IWorkingCopy } from '../../common/workingCopy.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { TestWorkingCopy } from '../../../../test/common/workbenchTestServices.js';
 import { IWorkingCopySaveEvent, WorkingCopyService } from '../../common/workingCopyService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('WorkingCopyService', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

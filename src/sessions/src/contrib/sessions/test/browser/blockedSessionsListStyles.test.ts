@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../../../workbench/browser/media/style.css';
-import '../../../../../workbench/contrib/sessions/browser/media/sessionsList.css';
+import '@vswork/workbench/browser/media/style.css';
+import '@vswork/workbench/contrib/sessions/browser/media/sessionsList.css';
 import '../../browser/media/blockedSessionsList.css';
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { unthemedListStyles } from '../../../../../base/browser/ui/list/listWidget.js';
-import { ObjectTree } from '../../../../../base/browser/ui/tree/objectTree.js';
-import { ITreeRenderer } from '../../../../../base/browser/ui/tree/tree.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { unthemedListStyles } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ObjectTree } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Command Center Sessions List Styles', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

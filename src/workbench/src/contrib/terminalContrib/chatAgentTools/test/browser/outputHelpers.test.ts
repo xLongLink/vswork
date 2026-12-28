@@ -7,7 +7,7 @@ import { ok, strictEqual } from 'assert';
 import type { IMarker as IXtermMarker } from '@xterm/xterm';
 import type { ITerminalInstance } from '../../../../terminal/browser/terminal.js';
 import { getOutput, MAX_OUTPUT_LENGTH, truncateLargeOutput } from '../../browser/outputHelpers.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('outputHelpers', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

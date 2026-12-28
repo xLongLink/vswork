@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable } from '../../../../../base/common/observable.js';
-import { CodeEditorWidget } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { ScrollType } from '../../../../../editor/common/editorCommon.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable } from '@vswork/core/common/observable.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { ScrollType } from '@vswork/editor/common/editorCommon.js';
 import { DocumentLineRangeMap } from '../model/mapping.js';
-import { ReentrancyBarrier } from '../../../../../base/common/controlFlow.js';
+import { ReentrancyBarrier } from '@vswork/core/common/controlFlow.js';
 import { BaseCodeEditorView } from './editors/baseCodeEditorView.js';
 import { IMergeEditorLayout } from './mergeEditor.js';
 import { MergeEditorViewModel } from './viewModel.js';
 import { InputCodeEditorView } from './editors/inputCodeEditorView.js';
 import { ResultCodeEditorView } from './editors/resultCodeEditorView.js';
 import { CodeEditorView } from './editors/codeEditorView.js';
-import { BugIndicatingError } from '../../../../../base/common/errors.js';
-import { isDefined } from '../../../../../base/common/types.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { isDefined } from '@vswork/core/common/types.js';
 
 export class ScrollSynchronizer extends Disposable {
 	private get model() {

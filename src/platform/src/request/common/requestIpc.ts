@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { bufferToStream, streamToBuffer, VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { IChannel, IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
-import { IHeaders, IRequestContext, IRequestOptions } from '../../../base/parts/request/common/request.js';
+import { bufferToStream, streamToBuffer, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IHeaders, IRequestContext, IRequestOptions } from '@vswork/core/parts/request/common/request.js';
 import { AuthInfo, Credentials, IRequestCompleteEvent, IRequestService } from './request.js';
 
 type RequestResponse = [

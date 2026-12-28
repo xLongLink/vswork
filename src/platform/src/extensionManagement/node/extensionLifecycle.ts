@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ChildProcess, fork } from 'child_process';
-import { Limiter } from '../../../base/common/async.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { Event } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { join } from '../../../base/common/path.js';
-import { Promises } from '../../../base/node/pfs.js';
+import { Limiter } from '@vswork/core/common/async.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import { Promises } from '@vswork/core/node/pfs.js';
 import { ILocalExtension } from '../common/extensionManagement.js';
 import { ILogService } from '../../log/common/log.js';
 import { IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';

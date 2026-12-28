@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../nls.js';
-import { INativeHostService } from '../../../platform/native/common/native.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
-import { Action2, MenuId } from '../../../platform/actions/common/actions.js';
-import { Categories } from '../../../platform/action/common/actionCommonCategories.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
+import { Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
-import { KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IsDevelopmentContext } from '../../../platform/contextkey/common/contextkeys.js';
-import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IsDevelopmentContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { INativeWorkbenchEnvironmentService } from '../../services/environment/electron-browser/environmentService.js';
-import { URI } from '../../../base/common/uri.js';
-import { getActiveWindow } from '../../../base/browser/dom.js';
-import { IProgressService, ProgressLocation } from '../../../platform/progress/common/progress.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../services/statusbar/browser/statusbar.js';
 
 export class ToggleDevToolsAction extends Action2 {

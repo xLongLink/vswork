@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { Menu } from '../../../../../base/browser/ui/menu/menu.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { Color, RGBA } from '../../../../../base/common/color.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { defaultMenuStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { ACTION_WIDGET_ANIMATED_CLASS } from '../../../../../platform/actionWidget/browser/actionWidgetMotion.js';
-import '../../../../../base/browser/ui/contextview/contextview.css';
-import '../../../../../base/browser/ui/dialog/dialog.css';
-import '../../../../../base/browser/ui/hover/hoverWidget.css';
-import '../../../../../editor/contrib/hover/browser/hover.css';
-import '../../../../../platform/actionWidget/browser/actionWidget.css';
-import '../../../../../platform/hover/browser/hover.css';
-import '../../../../../platform/quickinput/browser/media/quickInput.css';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { Menu } from '@vswork/core/browser/ui/menu/menu.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { defaultMenuStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { ACTION_WIDGET_ANIMATED_CLASS } from '@vswork/platform/actionWidget/browser/actionWidgetMotion.js';
+import '@vswork/core/browser/ui/contextview/contextview.css';
+import '@vswork/core/browser/ui/dialog/dialog.css';
+import '@vswork/core/browser/ui/hover/hoverWidget.css';
+import '@vswork/editor/contrib/hover/browser/hover.css';
+import '@vswork/platform/actionWidget/browser/actionWidget.css';
+import '@vswork/platform/hover/browser/hover.css';
+import '@vswork/platform/quickinput/browser/media/quickInput.css';
 import '../../../../browser/parts/notifications/media/notificationsCenter.css';
 import '../../../../browser/parts/notifications/media/notificationsToasts.css';
 import '../../../../browser/parts/notifications/media/notificationsList.css';

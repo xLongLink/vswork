@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Button, IButtonStyles } from '../../../../../../base/browser/ui/button/button.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../../nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button, IButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatAgentService } from '../../../common/participants/chatAgents.js';
 import { formatChatQuestion } from '../../../common/requestParser/chatParserTypes.js';
 import { IChatFollowup } from '../../../common/chatService/chatService.js';

@@ -5,26 +5,26 @@
 
 import assert from 'assert';
 import { spy } from 'sinon';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { constObservable, derived, IObservable, ISettableObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { GroupModelChangeKind } from '../../../../../workbench/common/editor.js';
-import { WebviewInput } from '../../../../../workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { ISessionFileChange, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { CanvasInput } from '../../../../../workbench/contrib/canvases/common/canvas.js';
-import { WindowCanvasInput, IWindowCanvas } from '../../../../../workbench/contrib/sessions/browser/windowCanvas.js';
-import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { SESSIONS_FILES_CONTAINER_ID } from '../../../../../workbench/contrib/files/common/files.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { constObservable, derived, IObservable, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { GroupModelChangeKind } from '@vswork/workbench/common/editor.js';
+import { WebviewInput } from '@vswork/workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { ISessionFileChange, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { CanvasInput } from '@vswork/workbench/contrib/canvases/common/canvas.js';
+import { WindowCanvasInput, IWindowCanvas } from '@vswork/workbench/contrib/sessions/browser/windowCanvas.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { SESSIONS_FILES_CONTAINER_ID } from '@vswork/workbench/contrib/files/common/files.js';
 import { DesktopDetailPanelCoordinator } from '../../browser/desktop/desktopDetailPanelCoordinator.js';
 import { DesktopDockedTabsCoordinator } from '../../browser/desktop/desktopDockedTabsCoordinator.js';
 import { DesktopDraftSessionStrategy } from '../../browser/desktop/desktopDraftSessionStrategy.js';
@@ -43,7 +43,7 @@ import {
 	setActiveChat,
 	TestStubEditorInput
 } from './layoutControllerTestUtils.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 interface ITestContextState {
 	isRestoringSessionLayout: boolean;

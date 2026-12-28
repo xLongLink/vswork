@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { InitializeParams, InitializeResult, ReconnectParams } from '../../state/protocol/common/commands.js';
-import { isObject } from '../../../../../base/common/types.js';
-import { ROOT_STATE_URI, type RootState } from '../../state/sessionState.js';
+import type { InitializeParams, InitializeResult, ReconnectParams } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { ROOT_STATE_URI, type RootState } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const AgentHostSessionUrisCapabilityMetaKey = 'vscode.ahpSessionUris';
 /** Declares support for opaque chat resources whose owning session is not encoded in the URI. */

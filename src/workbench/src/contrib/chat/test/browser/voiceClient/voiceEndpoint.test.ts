@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import product from '../../../../../../platform/product/common/product.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import product from '@vswork/platform/product/common/product.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { addWebSocketAuthToken, getTranscriptionWebSocketUrl, getVoiceWebSocketUrl } from '../../../browser/voiceClient/voiceEndpoint.js';
 
 suite('Voice endpoint', () => {

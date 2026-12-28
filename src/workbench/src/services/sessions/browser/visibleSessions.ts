@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import {
 	IObservable,
 	IReader,
@@ -16,12 +16,12 @@ import {
 	observableValue,
 	subtransaction,
 	transaction
-} from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+} from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ChatInteractivity, ChatOriginKind, IChat, ISession } from '../common/session.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { Direction } from '../../../../base/browser/ui/grid/grid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
 import { ISessionGridSlot } from './sessionsPartService.js';
 import { ISessionGridPane, SessionGridPaneKind } from './sessionGridPane.js';
 import { ISessionPaneTabs } from '../common/sessionPane.js';

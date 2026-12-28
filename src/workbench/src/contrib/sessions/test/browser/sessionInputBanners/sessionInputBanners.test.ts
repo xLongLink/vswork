@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SyncDescriptor } from '../../../../../../platform/instantiation/common/descriptors.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import assert from 'assert';
-import { IManagedHover } from '../../../../../../base/browser/ui/hover/hover.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Event, Emitter } from '../../../../../../base/common/event.js';
-import { Disposable, ImmortalReference, IDisposable, IReference } from '../../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { AgentMergeSessionState } from '../../../../../../platform/agentHost/common/agentMerge.js';
-import { ArtifactIntegrationsSettingId } from '../../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { ServiceCollection } from '../../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IStorageService, StorageScope } from '../../../../../../platform/storage/common/storage.js';
+import { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Disposable, ImmortalReference, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { AgentMergeSessionState } from '@vswork/agents/common/agentMerge.js';
+import { ArtifactIntegrationsSettingId } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { IChatWidget, IChatWidgetService } from '../../../../chat/browser/chat.js';
 import type { IChatResponseModel } from '../../../../chat/common/model/chatModel.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
@@ -44,10 +44,10 @@ import { IGitHubService } from '../../../browser/github/githubService.js';
 import { GitHubPullRequestCIModel } from '../../../browser/github/models/githubPullRequestCIModel.js';
 import { GitHubPullRequestModel } from '../../../browser/github/models/githubPullRequestModel.js';
 import { GitHubPullRequestState, IGitHubPullRequest, OPEN_PULL_REQUEST_ACTION_ID } from '../../../common/github/types.js';
-import { PullRequestCheck } from '../../../../../../platform/github/common/githubPullRequestService.js';
-import { classifyRequiredPullRequestChecks } from '../../../../../../platform/github/common/pullRequestRequiredChecks.js';
+import { PullRequestCheck } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { classifyRequiredPullRequestChecks } from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
 import { SessionInputBanners } from '../../../browser/sessionInputBanners/sessionInputBanners.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 
 suite('SessionInputBanners', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

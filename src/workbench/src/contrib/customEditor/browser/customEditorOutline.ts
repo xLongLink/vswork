@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../base/browser/dom.js';
-import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { createMatches } from '../../../../base/common/filters.js';
-import { escapeIcons } from '../../../../base/common/iconLabels.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { SymbolKinds } from '../../../../editor/common/languages.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { createMatches } from '@vswork/core/common/filters.js';
+import { escapeIcons } from '@vswork/core/common/iconLabels.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { SymbolKinds } from '@vswork/editor/common/languages.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IEditorPane } from '../../../common/editor.js';
 import {

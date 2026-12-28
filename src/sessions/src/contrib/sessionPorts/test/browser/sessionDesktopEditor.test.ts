@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Dimension } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IAccessibleViewService } from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { Action2 } from '../../../../../platform/actions/common/actions.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { Menus, SessionActivityBarGroup } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import {
 	ISessionPortItem,
 	ISessionPorts,
@@ -28,17 +28,17 @@ import {
 	SessionDesktopSupport,
 	SessionPortOperationResult,
 	SessionPortsState
-} from '../../../../../workbench/services/sessions/common/sessionPorts.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+} from '@vswork/workbench/services/sessions/common/sessionPorts.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { OpenSessionDesktopAction, ViewSessionDesktopAction } from '../../browser/sessionDesktop.contribution.js';
 import {
 	SessionDesktopEditor,
 	SessionDesktopEditorInput,
 	SessionDesktopEditorSerializer
-} from '../../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktopEditor.js';
-import { SessionDesktopViewer, SessionDesktopViewerState } from '../../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktopViewer.js';
+} from '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionDesktopEditor.js';
+import { SessionDesktopViewer, SessionDesktopViewerState } from '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionDesktopViewer.js';
 
 class TestRfb extends EventTarget {
 	viewOnly = false;

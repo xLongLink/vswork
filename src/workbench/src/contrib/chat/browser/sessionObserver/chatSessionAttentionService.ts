@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, DisposableMap, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { ChatConfiguration, ChatNotificationMode } from '../../common/constants.js';

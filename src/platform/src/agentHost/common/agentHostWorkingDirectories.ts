@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StringSHA1 } from '../../../base/common/hash.js';
-import { Schemas } from '../../../base/common/network.js';
-import { extUriBiasedIgnorePathCase, IExtUri } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { extUriBiasedIgnorePathCase, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 /** Whether `folder` names a local folder by its path alone: an absolute `file` URI without a query or fragment. */
 export function isLocalFolderUri(folder: URI): boolean {

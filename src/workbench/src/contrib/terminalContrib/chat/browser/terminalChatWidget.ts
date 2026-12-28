@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
-import { Dimension, getActiveWindow, IFocusTracker, trackFocus } from '../../../../../base/browser/dom.js';
-import { CancelablePromise, createCancelablePromise, DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, observableValue, type IObservable } from '../../../../../base/common/observable.js';
-import { MicrotaskDelay } from '../../../../../base/common/symbols.js';
-import { localize } from '../../../../../nls.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { Dimension, getActiveWindow, IFocusTracker, trackFocus } from '@vswork/core/browser/dom.js';
+import { CancelablePromise, createCancelablePromise, DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableValue, type IObservable } from '@vswork/core/common/observable.js';
+import { MicrotaskDelay } from '@vswork/core/common/symbols.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IChatAcceptInputOptions, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { IChatAgentService } from '../../../chat/common/participants/chatAgents.js';
 import { IChatModel, IChatResponseModel, isCellTextEditOperationArray } from '../../../chat/common/model/chatModel.js';
@@ -36,19 +36,19 @@ import {
 	TerminalChatCommandId,
 	TerminalChatContextKeys
 } from './terminalChat.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { isResponseVM } from '../../../chat/common/model/chatViewModel.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IAccessibleViewService } from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IChatWidgetLocationOptions } from '../../../chat/browser/widget/chatWidget.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
 import { getTerminalChatSessionMeta, ITerminalChatSessionResolver } from './terminalChatSessionResolver.js';
 
 const enum Constants {

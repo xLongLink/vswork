@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { getDefaultHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { Checkbox } from '../../../../../../../base/browser/ui/toggle/toggle.js';
-import { Action } from '../../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { Emitter } from '../../../../../../../base/common/event.js';
-import { DisposableMap, DisposableStore, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { basename } from '../../../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../../nls.js';
-import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { FileKind } from '../../../../../../../platform/files/common/files.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../../../platform/keybinding/common/keybinding.js';
-import { ILogService } from '../../../../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../../../../platform/notification/common/notification.js';
-import { defaultCheckboxStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { defaultCheckboxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../../../browser/labels.js';
 import {
 	AgentFeedbackReviewCommandId,

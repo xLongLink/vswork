@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { FileAccess } from '../../../../../base/common/network.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { LanguageService } from '../../../../../editor/common/services/languageService.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { LanguageService } from '@vswork/editor/common/services/languageService.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { GettingStartedDetailsRenderer } from '../../browser/gettingStartedDetailsRenderer.js';
 import { convertInternalMediaPathToFileURI } from '../../browser/gettingStartedService.js';
 import { TestExtensionService, TestFileService } from '../../../../test/common/workbenchTestServices.js';

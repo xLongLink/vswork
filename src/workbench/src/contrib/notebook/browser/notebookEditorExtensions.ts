@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BrandedService } from '../../../../platform/instantiation/common/instantiation.js';
+import { BrandedService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { INotebookEditor, INotebookEditorContribution, INotebookEditorContributionCtor, INotebookEditorContributionDescription } from './notebookBrowser.js';
 
 class EditorContributionRegistry {

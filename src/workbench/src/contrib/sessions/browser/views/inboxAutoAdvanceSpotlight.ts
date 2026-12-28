@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
 import { IPreferencesService } from '../../../../services/preferences/common/preferences.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { ISpotlightPayload, SPOTLIGHT_PRESENTATION_KIND } from '../../../onboarding/browser/spotlight/spotlightTypes.js';

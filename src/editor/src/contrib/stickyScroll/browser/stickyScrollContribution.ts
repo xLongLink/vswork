@@ -13,7 +13,7 @@ import {
 	GoToStickyScrollLine
 } from './stickyScrollActions.js';
 import { StickyScrollController } from './stickyScrollController.js';
-import { registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
 
 registerEditorContribution(StickyScrollController.ID, StickyScrollController, EditorContributionInstantiation.AfterFirstRender);
 registerAction2(ToggleStickyScroll);

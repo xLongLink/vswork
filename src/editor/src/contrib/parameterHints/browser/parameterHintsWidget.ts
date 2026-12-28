@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import * as aria from '../../../../base/browser/ui/aria/aria.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Event } from '../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { escapeRegExpCharacters } from '../../../../base/common/strings.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import './parameterHints.css';
 import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition } from '../../../browser/editorBrowser.js';
 import { getEditorMarkdownSanitizerConfig } from '../../../browser/editorMarkdownSanitizer.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { EDITOR_FONT_DEFAULTS } from '../../../common/config/fontInfo.js';
 import * as languages from '../../../common/languages.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
-import { IRenderedMarkdown } from '../../../../base/browser/markdownRenderer.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IRenderedMarkdown } from '@vswork/core/browser/markdownRenderer.js';
 import { ParameterHintsModel } from './parameterHintsModel.js';
 import { Context } from './provideSignatureHelp.js';
-import * as nls from '../../../../nls.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { listHighlightForeground, registerColor } from '../../../../platform/theme/common/colorRegistry.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import * as nls from '@vswork/core/nls.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { listHighlightForeground, registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 const $ = dom.$;
 

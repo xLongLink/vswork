@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Color } from '../../../../base/common/color.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { LanguageId, MetadataConsts } from '../../../common/encodedTokenAttributes.js';
 import { IState, Token } from '../../../common/languages.js';
 import { TokenTheme } from '../../../common/languages/supports/tokenization.js';
 import { LanguageService } from '../../../common/services/languageService.js';
 import { ILineTokens, IToken, score, TokenizationSupportAdapter, TokensProvider } from '../../browser/standaloneLanguages.js';
 import { IStandaloneTheme, IStandaloneThemeData, IStandaloneThemeService } from '../../common/standaloneTheme.js';
-import { UnthemedProductIconTheme } from '../../../../platform/theme/browser/iconsStyleSheet.js';
-import { ColorIdentifier } from '../../../../platform/theme/common/colorRegistry.js';
-import { ColorScheme } from '../../../../platform/theme/common/theme.js';
-import { IColorTheme, IFileIconTheme, IProductIconTheme, ITokenStyle } from '../../../../platform/theme/common/themeService.js';
+import { UnthemedProductIconTheme } from '@vswork/platform/theme/browser/iconsStyleSheet.js';
+import { ColorIdentifier } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IColorTheme, IFileIconTheme, IProductIconTheme, ITokenStyle } from '@vswork/platform/theme/common/themeService.js';
 
 suite('LanguageSelector', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

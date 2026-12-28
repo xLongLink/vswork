@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/worktreeSuggestion.css';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
 	derived,
 	IObservable,
@@ -16,22 +16,22 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { getIconClasses } from '../../../../../editor/common/services/getIconClasses.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { localize } from '../../../../../nls.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { FileKind } from '../../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/core/common/observable.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { AgentsWindowUsage } from '../../../chat/common/agentsWindowUsage.js';
 import { onboardingScenarioRegistry } from '../../../onboarding/common/onboardingRegistry.js';
 import { OnboardingOutcome } from '../../../onboarding/common/onboardingScenario.js';

@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createHash } from 'crypto';
-import { isEqual } from '../../../base/common/extpath.js';
-import { Schemas } from '../../../base/common/network.js';
-import { join } from '../../../base/common/path.js';
-import { isLinux } from '../../../base/common/platform.js';
-import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
-import { Promises, RimRafMode } from '../../../base/node/pfs.js';
+import { isEqual } from '@vswork/core/common/extpath.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { Promises, RimRafMode } from '@vswork/core/node/pfs.js';
 import { IBackupMainService } from './backup.js';
 import {
 	ISerializedBackupWorkspaces,

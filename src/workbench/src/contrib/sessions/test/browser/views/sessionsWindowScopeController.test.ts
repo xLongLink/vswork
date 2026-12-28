@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { autorun, observableValue } from '../../../../../../base/common/observable.js';
-import { extUriIgnorePathCase } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ConfigurationTarget } from '../../../../../../platform/configuration/common/configuration.js';
-import { MockContextKeyService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { toWorkspaceFolder, WorkbenchMode, WorkbenchState } from '../../../../../../platform/workspace/common/workspace.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
+import { extUriIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { toWorkspaceFolder, WorkbenchMode, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { IAgentsModeService, IAgentsModeWillChangeEvent } from '../../../../../services/agentsMode/common/agentsMode.js';
 import { IChatEntitlementService, IChatSentiment } from '../../../../../services/chat/common/chatEntitlementService.js';
 import { IWorkbenchWorkspaceContextService } from '../../../../../services/workspaces/common/workbenchWorkspaceContextService.js';

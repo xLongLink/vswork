@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Delayer } from '../../../../../../base/common/async.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { IRange, Range } from '../../../../../../editor/common/core/range.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { debugIconBreakpointForeground } from '../../../../debug/browser/breakpointEditorContribution.js';
 import { focusedStackFrameColor, topStackFrameColor } from '../../../../debug/browser/callStackEditorContribution.js';
 import { IDebugService, IStackFrame } from '../../../../debug/common/debug.js';

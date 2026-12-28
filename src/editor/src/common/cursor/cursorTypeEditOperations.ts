@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CharCode } from '../../../base/common/charCode.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import * as strings from '../../../base/common/strings.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import * as strings from '@vswork/core/common/strings.js';
 import {
 	ReplaceCommand,
 	ReplaceCommandWithOffsetCursorState,

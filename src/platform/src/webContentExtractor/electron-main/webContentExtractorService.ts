@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { BrowserWindow } from 'electron';
-import { Limiter } from '../../../base/common/async.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { URI } from '../../../base/common/uri.js';
+import { Limiter } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ILogService } from '../../log/common/log.js';
 import { IAgentNetworkFilterService } from '../../networkFilter/common/networkFilterService.js';
 import { isURLDomainTrusted } from '../../url/common/trustedDomains.js';

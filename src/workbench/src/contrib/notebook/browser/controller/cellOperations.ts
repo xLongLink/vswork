@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IBulkEditService, ResourceEdit, ResourceTextEdit } from '../../../../../editor/browser/services/bulkEditService.js';
-import { IPosition, Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { EndOfLinePreference, IReadonlyTextBuffer } from '../../../../../editor/common/model.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../editor/common/languages/modesRegistry.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
+import { IBulkEditService, ResourceEdit, ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { EndOfLinePreference, IReadonlyTextBuffer } from '@vswork/editor/common/model.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { ResourceNotebookCellEdit } from '../../../bulkEdit/browser/bulkCellEdits.js';
 import { INotebookActionContext, INotebookCellActionContext } from './coreActions.js';
 import { CellEditState, CellFocusMode, expandCellRangesWithHiddenCells, IActiveNotebookEditor, ICellViewModel } from '../notebookBrowser.js';
@@ -25,8 +25,8 @@ import {
 	SelectionStateType
 } from '../../common/notebookCommon.js';
 import { cellRangeContains, cellRangesToIndexes, ICellRange } from '../../common/notebookRange.js';
-import { localize } from '../../../../../nls.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { localize } from '@vswork/core/nls.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { INotebookKernelHistoryService } from '../../common/notebookKernelService.js';
 
 export async function changeCellToKind(kind: CellKind, context: INotebookActionContext, language?: string, mime?: string): Promise<void> {

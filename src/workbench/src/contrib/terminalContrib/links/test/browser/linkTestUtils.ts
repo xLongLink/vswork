@@ -5,11 +5,11 @@
 
 import { deepStrictEqual } from 'assert';
 import { ITerminalLinkDetector, TerminalLinkType } from '../../browser/links.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { IFileStatWithPartialMetadata } from '../../../../../../platform/files/common/files.js';
-import { FileService } from '../../../../../../platform/files/common/fileService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IFileStatWithPartialMetadata } from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
 
 export async function assertLinkHelper(
 	text: string,

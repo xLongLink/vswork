@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import {
 	EXTENSION_INSTALL_SKIP_PUBLISHER_TRUST_CONTEXT,
 	IExtensionGalleryService,
 	IExtensionManagementService,
 	InstallExtensionInfo
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { REMOTE_DEFAULT_IF_LOCAL_EXTENSIONS } from '../../../../platform/remote/common/remote.js';
-import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IRemoteExtensionsScannerService } from '../../../../platform/remote/common/remoteExtensionsScanner.js';
-import { IStorageService, IS_NEW_KEY, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { AbstractExtensionsInitializer } from '../../../../platform/userDataSync/common/extensionsSync.js';
-import { IIgnoredExtensionsManagementService } from '../../../../platform/userDataSync/common/ignoredExtensions.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { REMOTE_DEFAULT_IF_LOCAL_EXTENSIONS } from '@vswork/platform/remote/common/remote.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IRemoteExtensionsScannerService } from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
+import { IStorageService, IS_NEW_KEY, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { AbstractExtensionsInitializer } from '@vswork/platform/userDataSync/common/extensionsSync.js';
+import { IIgnoredExtensionsManagementService } from '@vswork/platform/userDataSync/common/ignoredExtensions.js';
 import {
 	IRemoteUserData,
 	IUserDataSyncEnablementService,
 	IUserDataSyncStoreManagementService,
 	SyncResource
-} from '../../../../platform/userDataSync/common/userDataSync.js';
-import { UserDataSyncStoreClient } from '../../../../platform/userDataSync/common/userDataSyncStoreService.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { UserDataSyncStoreClient } from '@vswork/platform/userDataSync/common/userDataSyncStoreService.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IAuthenticationService } from '../../../services/authentication/common/authentication.js';
 import { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';

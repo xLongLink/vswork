@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellationError, Sequencer, SequencerByKey } from '../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { structuralEquals } from '../../../base/common/equals.js';
-import { Disposable, DisposableMap, DisposableStore, IReference, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import { raceCancellationError, Sequencer, SequencerByKey } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Disposable, DisposableMap, DisposableStore, IReference, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -17,10 +17,10 @@ import {
 	observableValue,
 	observableValueOpts,
 	waitForState
-} from '../../../base/common/observable.js';
-import { CancellationError, isCancellationError } from '../../../base/common/errors.js';
-import { escapeMarkdownSyntaxTokens } from '../../../base/common/htmlContent.js';
-import { localize } from '../../../nls.js';
+} from '@vswork/core/common/observable.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILogService } from '../../log/common/log.js';
 import {
 	ArtifactActor,

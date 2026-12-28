@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { EditSources } from '../../../../../editor/common/textModelEditSource.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { ICommandEvent, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { createPullRequestChatMeta, createPullRequestOperationMeta } from '../../../../../platform/agentHost/common/meta/agentPullRequestOperationMeta.js';
-import { TestConfigurationService, TestExperimentConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IFileQuery, ISearchComplete, ISearchService } from '../../../../../workbench/services/search/common/search.js';
-import { IAgentFeedbackService } from '../../../../../workbench/contrib/sessions/browser/agentFeedback.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { EditSources } from '@vswork/editor/common/textModelEditSource.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { ICommandEvent, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { createPullRequestChatMeta, createPullRequestOperationMeta } from '@vswork/agents/common/meta/agentPullRequestOperationMeta.js';
+import { TestConfigurationService, TestExperimentConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IFileQuery, ISearchComplete, ISearchService } from '@vswork/workbench/services/search/common/search.js';
+import { IAgentFeedbackService } from '@vswork/workbench/contrib/sessions/browser/agentFeedback.js';
 import { ISessionsTasksService } from '../../../chat/browser/sessionsTasksService.js';
 import {
 	ChatInteractivity,
@@ -37,33 +37,33 @@ import {
 	ISessionWorkspace,
 	SessionRepositoryKind,
 	SessionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	ISendRequestSentEvent,
 	ISessionsChangeEvent,
 	ISessionsManagementService
-} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	ISessionChangeEvent,
 	ISessionChangesetOperationInvokedEvent,
 	ISessionsProvider
-} from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsProvidersService, SessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsProvidersService, SessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { ISessionsWindowUsageService } from '../../../../services/sessions/browser/sessionsWindowUsageService.js';
 import { SessionsTelemetryContribution, SessionWorkspacesExperimentTriggerContribution } from '../../browser/sessionsTelemetry.contribution.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { SESSIONS_WORKSPACES_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { IWorkbenchAssignmentService } from '../../../../../workbench/services/assignment/common/assignmentService.js';
-import { EditorChatUsage } from '../../../../../workbench/contrib/chat/common/editorChatUsage.js';
-import { ChatEntitlement, IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { TestChatEntitlementService, TestLifecycleService } from '../../../../../workbench/test/common/workbenchTestServices.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { SESSIONS_WORKSPACES_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
+import { EditorChatUsage } from '@vswork/workbench/contrib/chat/common/editorChatUsage.js';
+import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { TestChatEntitlementService, TestLifecycleService } from '@vswork/workbench/test/common/workbenchTestServices.js';
 import {
 	focusedSessionHostServiceOf,
 	ITestSessionWithChat,
 	testGridPanes
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 interface IRequestSentTelemetry {
 	readonly isNewSession: boolean;

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { localize } from '../../../../../nls.js';
-import * as nls from '../../../../../nls.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { localize } from '@vswork/core/nls.js';
+import * as nls from '@vswork/core/nls.js';
 
 export abstract class InlineCompletionContextKeys {
 	public static readonly inlineSuggestionVisible = new RawContextKey<boolean>(

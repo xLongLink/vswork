@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 import { IUntypedEditorInput, EditorInputCapabilities, GroupIdentifier, ISaveOptions, SaveReason } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { IModalEditorOptions, IModalEditorOptionsProvider } from '../../../../../platform/editor/common/editor.js';
+import { IModalEditorOptions, IModalEditorOptionsProvider } from '@vswork/platform/editor/common/editor.js';
 import { AI_CUSTOMIZATION_MANAGEMENT_EDITOR_INPUT_ID } from './aiCustomizationManagement.js';
-import { MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { transaction } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICustomizationHarnessService } from '../../common/customizationHarnessService.js';
 import { IAICustomizationWorkspaceService } from '../../common/aiCustomizationWorkspaceService.js';
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IChannel, ProxyChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { IChannel, ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { SyncDescriptor } from '../../instantiation/common/descriptors.js';
 import { registerSingleton } from '../../instantiation/common/extensions.js';
 import { createDecorator, IInstantiationService, ServiceIdentifier } from '../../instantiation/common/instantiation.js';

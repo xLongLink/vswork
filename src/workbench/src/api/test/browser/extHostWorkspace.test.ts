@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { basename } from '../../../../base/common/path.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { basename } from '@vswork/core/common/path.js';
 import type * as vscode from 'vscode';
-import { timeout } from '../../../../base/common/async.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { ILogService, NullLogService } from '../../../../platform/log/common/log.js';
-import { IWorkspaceFolderData, WorkbenchMode } from '../../../../platform/workspace/common/workspace.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceFolderData, WorkbenchMode } from '@vswork/platform/workspace/common/workspace.js';
 import { MainThreadWorkspace } from '../../browser/mainThreadWorkspace.js';
 import {
 	IMainContext,
@@ -23,18 +23,18 @@ import {
 } from '../../common/extHost.protocol.js';
 import { RelativePattern } from '../../common/extHostTypes.js';
 import { ExtHostWorkspace } from '../../common/extHostWorkspace.js';
-import { mock } from '../../../../base/test/common/mock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
 import { ExtHostRpcService } from '../../common/extHostRpcService.js';
 import { IExtHostInitDataService } from '../../common/extHostInitDataService.js';
 import { IFileQueryBuilderOptions, ITextQueryBuilderOptions } from '../../../services/search/common/queryBuilder.js';
 import { IPatternInfo } from '../../../services/search/common/search.js';
-import { isLinux, isWindows } from '../../../../base/common/platform.js';
+import { isLinux, isWindows } from '@vswork/core/common/platform.js';
 import { IExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';
-import { FileSystemProviderCapabilities } from '../../../../platform/files/common/files.js';
+import { FileSystemProviderCapabilities } from '@vswork/platform/files/common/files.js';
 import { nullExtensionDescription as extensionDescriptor } from '../../../services/extensions/common/extensions.js';
 import { IURITransformerService } from '../../common/extHostUriTransformerService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ExcludeSettingOptions } from '../../../services/search/common/searchExtTypes.js';
 
 function createExtHostWorkspace(mainContext: IMainContext, data: IWorkspaceData, logService: ILogService, mode = WorkbenchMode.Editor): ExtHostWorkspace {

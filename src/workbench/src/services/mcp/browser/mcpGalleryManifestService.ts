@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IMcpGalleryManifest, IMcpGalleryManifestService, McpGalleryManifestStatus } from '../../../../platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryManifestService } from '../../../../platform/mcp/common/mcpGalleryManifestService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IMcpGalleryManifest, IMcpGalleryManifestService, McpGalleryManifestStatus } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { McpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifestService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { IRequestService } from '../../../../platform/request/common/request.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	getConfiguredCustomMcpGalleryUrl,
 	isProductMcpGalleryEnabled,
 	mcpGalleryServiceEnablementConfig,
 	mcpGalleryServiceUrlConfig
-} from '../../../../platform/mcp/common/mcpManagement.js';
+} from '@vswork/platform/mcp/common/mcpManagement.js';
 
 export class WorkbenchMcpGalleryManifestService extends McpGalleryManifestService implements IMcpGalleryManifestService {
 	private mcpGalleryManifest: IMcpGalleryManifest | null = null;

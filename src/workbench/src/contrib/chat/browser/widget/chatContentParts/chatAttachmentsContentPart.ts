@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { IHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { basename } from '../../../../../../base/common/path.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { basename } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ResourceLabels } from '../../../../../browser/labels.js';
 import {
 	getImageAttachmentLimit,

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { triggerDownload } from '../../base/browser/dom.js';
-import { VSBuffer } from '../../base/common/buffer.js';
-import { CancellationToken } from '../../base/common/cancellation.js';
-import { matchesSomeScheme, Schemas } from '../../base/common/network.js';
-import { basename } from '../../base/common/path.js';
-import { isWeb } from '../../base/common/platform.js';
-import { joinPath } from '../../base/common/resources.js';
-import { URI } from '../../base/common/uri.js';
-import { localize } from '../../nls.js';
-import { IFileDialogService } from '../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { ISharedWebContentExtractorService } from '../../platform/webContentExtractor/common/webContentExtractor.js';
+import { triggerDownload } from '@vswork/core/browser/dom.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
+import { basename } from '@vswork/core/common/path.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ISharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 
 /** Downloads a resource or in-memory file to the user's local file system. */
 export async function downloadFile(

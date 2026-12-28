@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IMessagePassingProtocol } from '../../../../../base/parts/ipc/common/ipc.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMessagePassingProtocol } from '@vswork/core/parts/ipc/common/ipc.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ProxyIdentifier, SerializableObjectWithBuffers } from '../../common/proxyIdentifier.js';
 import { RPCProtocol } from '../../common/rpcProtocol.js';
 

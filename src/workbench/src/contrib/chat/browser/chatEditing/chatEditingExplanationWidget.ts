@@ -5,29 +5,29 @@
 
 import './media/chatEditingExplanationWidget.css';
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../../editor/common/config/editorOptions.js';
-import { DetailedLineRangeMapping, LineRangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { $, addDisposableListener, clearNode, getTotalWidth } from '../../../../../base/browser/dom.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { overviewRulerRangeHighlight } from '../../../../../editor/common/core/editorColorRegistry.js';
-import { IEditorDecorationsCollection } from '../../../../../editor/common/editorCommon.js';
-import { OverviewRulerLane } from '../../../../../editor/common/model.js';
-import { themeColorFromId } from '../../../../../platform/theme/common/themeService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { DetailedLineRangeMapping, LineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { $, addDisposableListener, clearNode, getTotalWidth } from '@vswork/core/browser/dom.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { overviewRulerRangeHighlight } from '@vswork/editor/common/core/editorColorRegistry.js';
+import { IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
+import { OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
 import { IChatWidget, IChatWidgetService } from '../chat.js';
-import * as nls from '../../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import {
 	IExplanationDiffInfo,
 	IChangeExplanation as IChangeExplanationModel,
 	IChatEditingExplanationModelManager
 } from './chatEditingExplanationModelManager.js';
-import { autorun } from '../../../../../base/common/observable.js';
+import { autorun } from '@vswork/core/common/observable.js';
 
 /**
  * Explanation data for a single change hunk

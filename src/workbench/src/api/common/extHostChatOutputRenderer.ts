@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { CancellationToken } from '../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import {
 	ExtHostChatOutputRendererShape,
 	type IChatOutputRenderContextDto,
@@ -14,8 +14,8 @@ import {
 } from './extHost.protocol.js';
 import { Disposable } from './extHostTypes.js';
 import { ExtHostWebviews } from './extHostWebview.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 
 export class ExtHostChatOutputRenderer implements ExtHostChatOutputRendererShape {
 	private readonly _proxy: MainThreadChatOutputRendererShape;

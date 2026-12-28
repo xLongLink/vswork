@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { IPCServer, IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { IPCServer, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { IMainProcessService } from '../../ipc/common/mainProcessService.js';
 import { ILogService } from '../../log/common/log.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';

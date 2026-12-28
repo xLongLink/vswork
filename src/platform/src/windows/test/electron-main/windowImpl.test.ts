@@ -6,9 +6,9 @@
 import assert from 'assert';
 import type { BrowserWindow, BrowserWindowConstructorOptions, WebContents } from 'electron';
 import sinon from 'sinon';
-import { isMacintosh, isWindows } from '../../../../base/common/platform.js';
-import { upcastPartial } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IConfigurationService } from '../../../configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../configuration/test/common/testConfigurationService.js';
 import { IEnvironmentMainService } from '../../../environment/electron-main/environmentMainService.js';
@@ -19,7 +19,7 @@ import { InMemoryTestStateMainService } from '../../../test/electron-main/workbe
 import { IThemeMainService } from '../../../theme/electron-main/themeMainService.js';
 import { DEFAULT_CUSTOM_TITLEBAR_HEIGHT, getMacOSWindowControlsPosition } from '../../../window/common/window.js';
 import { IWindowState, WindowMode } from '../../../window/electron-main/window.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { NativeParsedArgs } from '../../../environment/common/argv.js';
 import { FocusMode } from '../../../native/common/native.js';
 import { release } from 'os';

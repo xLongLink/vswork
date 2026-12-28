@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { Categories } from '../../../../../platform/action/common/actionCommonCategories.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService, IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ActiveEditorContext } from '../../../../common/contextkeys.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { isChatViewTitleActionContext } from '../../common/actions/chatActions.js';
@@ -24,7 +24,7 @@ import { CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST, CHAT_DEBUG_HAS_ACTIVE_SESSION,
 import { ChatViewId, IChatWidgetService } from '../chat.js';
 import { CHAT_CATEGORY } from './chatActions.js';
 import { ChatDebugEditorInput } from '../chatDebug/chatDebugEditorInput.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { IChatDebugEditorOptions } from '../chatDebug/chatDebugTypes.js';
 import { LocalChatSessionUri } from '../../common/model/chatUri.js';
 

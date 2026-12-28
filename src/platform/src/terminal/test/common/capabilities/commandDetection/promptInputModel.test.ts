@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal } from '@xterm/headless';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../../../log/common/log.js';
 import { PromptInputModel, type IPromptInputModelState } from '../../../../common/capabilities/commandDetection/promptInputModel.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
 import type { ITerminalCommand } from '../../../../common/capabilities/capabilities.js';
 import { ok, notDeepStrictEqual, strictEqual } from 'assert';
 import { useFakeTimers } from 'sinon';
-import { timeout } from '../../../../../../base/common/async.js';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
 import { GeneralShellType, PosixShellType } from '../../../../common/terminal.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { TestXtermLogger } from '../../terminalTestHelpers.js';
 
 suite('PromptInputModel', () => {

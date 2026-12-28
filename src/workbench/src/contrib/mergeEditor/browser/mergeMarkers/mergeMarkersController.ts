@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { h } from '../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../../../base/common/observable.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
+import { h } from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { MergeEditorLineRange } from '../model/lineRange.js';
 import { MergeEditorViewModel } from '../view/viewModel.js';
-import * as nls from '../../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
 export const conflictMarkers = {
 	start: '<<<<<<<',

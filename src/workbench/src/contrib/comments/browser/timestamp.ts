@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import type { IManagedHover } from '../../../../base/browser/ui/hover/hover.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { fromNow } from '../../../../base/common/date.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { language } from '../../../../base/common/platform.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import type { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import type { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { language } from '@vswork/core/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import type { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { COMMENTS_SECTION, ICommentsConfiguration } from '../common/commentsConfiguration.js';
 
 export class TimestampWidget extends Disposable {

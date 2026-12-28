@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../../base/browser/dom.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
 import { CheckboxChip, ICheckboxChipState } from '../../../browser/chat/checkboxChip.js';
 
 suite('CheckboxChip', () => {

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { ExtensionInstallLocation, IExtensionManagementServer, IExtensionManagementServerService } from './extensionManagement.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { WebExtensionManagementService } from './webExtensionManagementService.js';
-import { IExtension } from '../../../../platform/extensions/common/extensions.js';
+import { IExtension } from '@vswork/platform/extensions/common/extensions.js';
 import { RemoteExtensionManagementService } from './remoteExtensionManagementService.js';
 
 export class ExtensionManagementServerService implements IExtensionManagementServerService {

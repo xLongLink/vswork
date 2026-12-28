@@ -4,38 +4,38 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/mcpServerEditor.css';
-import { $, Dimension, append, clearNode, setParentFlowTo } from '../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Action, IAction } from '../../../../base/common/actions.js';
-import * as arrays from '../../../../base/common/arrays.js';
-import { Cache, CacheResult } from '../../../../base/common/cache.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable, dispose, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas, matchesScheme } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { TokenizationRegistry } from '../../../../editor/common/languages.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { generateTokensCSSForColorMap } from '../../../../editor/common/languages/supports/tokenization.js';
-import { localize } from '../../../../nls.js';
-import { IContextKeyService, IScopedContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { $, Dimension, append, clearNode, setParentFlowTo } from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { Cache, CacheResult } from '@vswork/core/common/cache.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas, matchesScheme } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { generateTokensCSSForColorMap } from '@vswork/editor/common/languages/supports/tokenization.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService, IScopedContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { EditorPane } from '../../../browser/parts/editor/editorPane.js';
 import { IEditorOpenContext } from '../../../common/editor.js';
 import { DEFAULT_MARKDOWN_STYLES, renderMarkdownDocument } from '../../markdown/browser/markdownDocumentRenderer.js';
 import { IWebview, IWebviewService } from '../../webview/browser/webview.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import {
 	IMcpServerContainer,
 	IMcpServerEditorOptions,
@@ -75,14 +75,14 @@ import {
 	IMcpServerPackage,
 	IMcpServerKeyValueInput,
 	RegistryType
-} from '../../../../platform/mcp/common/mcpManagement.js';
-import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { McpServerType } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { getMcpGalleryManifestResourceUri, IMcpGalleryManifestService, McpGalleryResourceType } from '../../../../platform/mcp/common/mcpGalleryManifest.js';
-import { fromNow } from '../../../../base/common/date.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
+} from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getMcpGalleryManifestResourceUri, IMcpGalleryManifestService, McpGalleryResourceType } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 
 const enum McpServerEditorTab {
 	Readme = 'readme',

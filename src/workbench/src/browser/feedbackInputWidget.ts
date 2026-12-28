@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/feedbackInputWidget.css';
-import { IContextMenuProvider } from '../../base/browser/contextmenu.js';
-import { addStandardDisposableListener, ModifierKeyEmitter } from '../../base/browser/dom.js';
-import { status as announceStatus } from '../../base/browser/ui/aria/aria.js';
-import { ActionBar } from '../../base/browser/ui/actionbar/actionbar.js';
-import { ActionWithDropdownActionViewItem } from '../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { Action } from '../../base/common/actions.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { ResolvedKeybinding } from '../../base/common/keybindings.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { Emitter, Event } from '../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../base/common/lifecycle.js';
+import { IContextMenuProvider } from '@vswork/core/browser/contextmenu.js';
+import { addStandardDisposableListener, ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
+import { status as announceStatus } from '@vswork/core/browser/ui/aria/aria.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { ActionWithDropdownActionViewItem } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 export interface IFeedbackInputWidgetAction {
 	readonly label: string;

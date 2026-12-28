@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { BaseConfigurationResolverService } from './baseConfigurationResolverService.js';
 import { IConfigurationResolverService } from '../common/configurationResolver.js';
 import { IEditorService } from '../../editor/common/editorService.js';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IAccessibilityService, AccessibilitySupport } from '../../common/accessibility.js';
 
 export class TestAccessibilityService implements IAccessibilityService {

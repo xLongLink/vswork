@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { matchesFuzzy2 } from '../../../base/common/filters.js';
-import { localize } from '../../../nls.js';
+import { matchesFuzzy2 } from '@vswork/core/common/filters.js';
+import { localize } from '@vswork/core/nls.js';
 import { SessionConfigKey } from './sessionConfigKeys.js';
 
 /**

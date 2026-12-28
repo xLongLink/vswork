@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { Event } from '../../../../../base/common/event.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { parseWorkPresentation, toWorkPresentationDecisionsMessage } from '../../../../../platform/agentHost/common/workPresentation.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { parseWorkPresentation, toWorkPresentationDecisionsMessage } from '@vswork/agents/common/workPresentation.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { IChatWidgetService } from '../../../../contrib/chat/browser/chat.js';
 import { EditorPool } from '../../../../contrib/chat/browser/widget/chatContentParts/chatContentCodePools.js';
 import { IChatContentPartRenderContext, InlineTextModelCollection } from '../../../../contrib/chat/browser/widget/chatContentParts/chatContentParts.js';

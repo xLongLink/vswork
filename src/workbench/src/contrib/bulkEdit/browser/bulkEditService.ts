@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { LinkedList } from '../../../../base/common/linkedList.js';
-import { ResourceMap, ResourceSet } from '../../../../base/common/map.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ICodeEditor, isCodeEditor, isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor, isCodeEditor, isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
 import {
 	IBulkEditOptions,
 	IBulkEditPreviewHandler,
@@ -18,19 +18,19 @@ import {
 	ResourceEdit,
 	ResourceFileEdit,
 	ResourceTextEdit
-} from '../../../../editor/browser/services/bulkEditService.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { WorkspaceEdit } from '../../../../editor/common/languages.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { canLog, ILogService, LogLevel } from '../../../../platform/log/common/log.js';
-import { IProgress, IProgressStep, Progress } from '../../../../platform/progress/common/progress.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { UndoRedoGroup, UndoRedoSource } from '../../../../platform/undoRedo/common/undoRedo.js';
+} from '@vswork/editor/browser/services/bulkEditService.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { WorkspaceEdit } from '@vswork/editor/common/languages.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { canLog, ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
+import { IProgress, IProgressStep, Progress } from '@vswork/platform/progress/common/progress.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { UndoRedoGroup, UndoRedoSource } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { BulkCellEdits, ResourceNotebookCellEdit } from './bulkCellEdits.js';
 import { BulkFileEdits } from './bulkFileEdits.js';
 import { BulkTextEdits, BulkTextEditSequence, IBulkTextEditStep } from './bulkTextEdits.js';
@@ -39,8 +39,8 @@ import { ILifecycleService, ShutdownReason } from '../../../services/lifecycle/c
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
 import { OpaqueEdits, ResourceAttachmentEdit } from './opaqueEdits.js';
-import { TextModelEditSource } from '../../../../editor/common/textModelEditSource.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
+import { TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
 
 function liftEdits(edits: ResourceEdit[]): ResourceEdit[] {
 	return edits.map(edit => {

@@ -10,7 +10,7 @@ import {
 	IExtensionIdentifier,
 	IExtensionManifest,
 	TargetPlatform
-} from '../../../../platform/extensions/common/extensions.js';
+} from '@vswork/platform/extensions/common/extensions.js';
 import {
 	ILocalExtension,
 	IGalleryExtension,
@@ -20,13 +20,13 @@ import {
 	InstallOptions,
 	IProductVersion,
 	IAllowedExtensionsService
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { areSameExtensions, getGalleryExtensionId } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { areSameExtensions, getGalleryExtensionId } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import { IProfileAwareExtensionManagementService, IScannedExtension, IWebExtensionsScannerService } from './extensionManagement.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import {
 	AbstractExtensionManagementService,
 	AbstractExtensionTask,
@@ -35,17 +35,17 @@ import {
 	IUninstallExtensionTask,
 	toExtensionManagementError,
 	UninstallExtensionTaskOptions
-} from '../../../../platform/extensionManagement/common/abstractExtensionManagementService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/extensionManagement/common/abstractExtensionManagementService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IExtensionManifestPropertiesService } from '../../extensions/common/extensionManifestPropertiesService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { isBoolean, isUndefined } from '../../../../base/common/types.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { isBoolean, isUndefined } from '@vswork/core/common/types.js';
 import { DidChangeUserDataProfileEvent, IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { delta } from '../../../../base/common/arrays.js';
-import { compare } from '../../../../base/common/strings.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { delta } from '@vswork/core/common/arrays.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 export class WebExtensionManagementService extends AbstractExtensionManagementService implements IProfileAwareExtensionManagementService {
 	declare readonly _serviceBrand: undefined;

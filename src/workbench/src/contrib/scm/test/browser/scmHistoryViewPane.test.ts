@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../base/browser/dom.js';
-import { AsyncDataTree } from '../../../../../base/browser/ui/tree/asyncDataTree.js';
-import { ITreeNode } from '../../../../../base/browser/ui/tree/tree.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { basename } from '../../../../../base/common/path.js';
-import { IResourceNode, ResourceTree } from '../../../../../base/common/resourceTree.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { SymbolKind } from '../../../../../editor/common/languages.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { AsyncDataTree } from '@vswork/core/browser/ui/tree/asyncDataTree.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/path.js';
+import { IResourceNode, ResourceTree } from '@vswork/core/common/resourceTree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { SymbolKind } from '@vswork/editor/common/languages.js';
 import { SCMHistoryTreeDataSource, SCMHistoryTreeIdentityProvider, SCMHistoryTreeSorter } from '../../browser/scmHistoryViewPane.js';
 import { isSCMHistoryItemChangeViewModelTreeElement } from '../../browser/util.js';
 import {

@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../../browser/media/style.css';
-import * as DOM from '../../../base/browser/dom.js';
-import { Menu } from '../../../base/browser/ui/menu/menu.js';
-import { Action } from '../../../base/common/actions.js';
-import { isHighContrast } from '../../../platform/theme/common/theme.js';
-import { defaultMenuStyles } from '../../../platform/theme/browser/defaultStyles.js';
-import { ActionListItemKind, ActionListWidget, IActionListItem } from '../../../platform/actionWidget/browser/actionList.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Menu } from '@vswork/core/browser/ui/menu/menu.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { defaultMenuStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { ActionListItemKind, ActionListWidget, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 
 function renderPopupHover(context: ComponentFixtureContext): void {
 	const { container, disposableStore, theme } = context;

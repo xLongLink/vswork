@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { WebviewThemeDataProvider } from './themeing.js';
 import { IOverlayWebview, IWebview, IWebviewElement, IWebviewService, WebviewInitInfo } from './webview.js';
 import { WebviewElement } from './webviewElement.js';

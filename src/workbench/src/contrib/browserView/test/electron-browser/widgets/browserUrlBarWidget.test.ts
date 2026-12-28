@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import {
 	IQuickInput,
 	IQuickInputButton,
@@ -22,7 +22,7 @@ import {
 	IQuickPickSeparator,
 	IQuickPickSeparatorButtonEvent,
 	QuickInputHideReason
-} from '../../../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
 import { BrowserEditorContribution, IBrowserUrlPickerActionProvider, IBrowserUrlSuggestionProvider } from '../../../electron-browser/browserEditor.js';
 import { BrowserEditorInput } from '../../../common/browserEditorInput.js';
 import { BrowserUrlBarWidget, IBrowserUrlBarHost } from '../../../electron-browser/widgets/browserUrlBarWidget.js';

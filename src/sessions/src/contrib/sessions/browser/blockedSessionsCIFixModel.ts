@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { derived, IObservable, IReader, ISettableObservable, observableValue } from '../../../../base/common/observable.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ChatSendResult, IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { ChatAgentLocation } from '../../../../workbench/contrib/chat/common/constants.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { buildFixCIPrompt, countRequiredChecks } from '../../../../workbench/contrib/sessions/browser/fixCIChecks.js';
-import { IGitHubService } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPullRequestCIModel } from '../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { ISessionAgentMergeService, isPullRequestCIFixedByAgentMerge } from '../../../../workbench/contrib/sessions/browser/sessionAgentMerge.js';
-import { GitHubPullRequestState } from '../../../../workbench/contrib/sessions/common/github/types.js';
-import { getSessionPullRequests } from '../../../../workbench/contrib/sessions/common/github/sessionGitHubReferences.js';
-import { ISessionCIFixModel, ISessionCIFixState } from '../../../../workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, IReader, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ChatSendResult, IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { ChatAgentLocation } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { buildFixCIPrompt, countRequiredChecks } from '@vswork/workbench/contrib/sessions/browser/fixCIChecks.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { ISessionAgentMergeService, isPullRequestCIFixedByAgentMerge } from '@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js';
+import { GitHubPullRequestState } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { getSessionPullRequests } from '@vswork/workbench/contrib/sessions/common/github/sessionGitHubReferences.js';
+import { ISessionCIFixModel, ISessionCIFixState } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
 
 /**
  * Backs the per-session "Fix CI" row shown in the blocked-sessions dropdown for

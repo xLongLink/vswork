@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import electron from 'electron';
-import { Event } from '../../../base/common/event.js';
-import { IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { PowerSaveBlockerType } from '../common/native.js';
 
 const { powerMonitor, powerSaveBlocker } = electron;

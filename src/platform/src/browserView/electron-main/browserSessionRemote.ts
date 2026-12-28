@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Iterable } from '../../../base/common/iterator.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
 import { ITunnelProxyInfo } from '../../tunnel/common/tunnelProxy.js';
 import type { BrowserSession } from './browserSession.js';
 

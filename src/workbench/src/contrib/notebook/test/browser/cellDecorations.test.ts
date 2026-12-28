@@ -6,8 +6,8 @@
 import assert from 'assert';
 import { CellKind } from '../../common/notebookCommon.js';
 import { withTestNotebook } from './testNotebookEditor.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Event } from '../../../../../base/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Event } from '@vswork/core/common/event.js';
 
 suite('CellDecorations', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

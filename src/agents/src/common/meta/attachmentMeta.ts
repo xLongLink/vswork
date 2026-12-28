@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { MessageAttachment } from '../state/protocol/state.js';
-import { readCopilotAttachmentDetail, withCopilotAttachmentDetail } from './copilotd/copilotdMetadataReader.js';
+import type { MessageAttachment } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { readCopilotAttachmentDetail, withCopilotAttachmentDetail } from '@vswork/platform/agentHost/common/meta/copilotd/copilotdMetadataReader.js';
 
 export interface IAttachmentDetail {
 	readonly type: string;

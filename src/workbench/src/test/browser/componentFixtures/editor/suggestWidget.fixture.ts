@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ComponentFixtureContext, createEditorServices, createTextModel, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
-import { EditorExtensionsRegistry } from '../../../../../editor/browser/editorExtensions.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { EditorOption, IEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { CompletionItemKind, CompletionList } from '../../../../../editor/common/languages.js';
-import { SuggestController } from '../../../../../editor/contrib/suggest/browser/suggestController.js';
-import { ISuggestMemoryService } from '../../../../../editor/contrib/suggest/browser/suggestMemory.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IMenuChangeEvent, IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { CompletionModel, LineContext } from '../../../../../editor/contrib/suggest/browser/completionModel.js';
-import { CompletionItem } from '../../../../../editor/contrib/suggest/browser/suggest.js';
-import { WordDistance } from '../../../../../editor/contrib/suggest/browser/wordDistance.js';
-import { FuzzyScoreOptions } from '../../../../../base/common/filters.js';
-import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { EditorOption, IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { CompletionItemKind, CompletionList } from '@vswork/editor/common/languages.js';
+import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
+import { ISuggestMemoryService } from '@vswork/editor/contrib/suggest/browser/suggestMemory.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IMenuChangeEvent, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { CompletionModel, LineContext } from '@vswork/editor/contrib/suggest/browser/completionModel.js';
+import { CompletionItem } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { WordDistance } from '@vswork/editor/contrib/suggest/browser/wordDistance.js';
+import { FuzzyScoreOptions } from '@vswork/core/common/filters.js';
+import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 // CSS imports for the suggest widget
-import '../../../../../editor/contrib/suggest/browser/media/suggest.css';
-import '../../../../../editor/contrib/symbolIcons/browser/symbolIcons.js';
-import '../../../../../base/browser/ui/codicons/codiconStyles.js';
+import '@vswork/editor/contrib/suggest/browser/media/suggest.css';
+import '@vswork/editor/contrib/symbolIcons/browser/symbolIcons.js';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
 
 interface SuggestFixtureOptions extends ComponentFixtureContext {
 	code: string;

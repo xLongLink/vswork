@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import type { IManagedHover } from '../../../../base/browser/ui/hover/hover.js';
-import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import { Checkbox } from '../../../../base/browser/ui/toggle/toggle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import type { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { defaultCheckboxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import type { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import type { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { defaultCheckboxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { ITreeItem, ITreeItemCheckboxState } from '../../../common/views.js';
 
 export class CheckboxStateHandler extends Disposable {

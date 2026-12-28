@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ISpotlightPayload,
 	ISpotlightStep,
 	SPOTLIGHT_PRESENTATION_KIND
-} from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { onboardingScenarioRegistry } from '../../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { IOnboardingScenario } from '../../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { SessionHarnessPickerVisibleContext, SessionWorkspacePickerVisibleContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { IOnboardingScenario } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
+import { SessionHarnessPickerVisibleContext, SessionWorkspacePickerVisibleContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { NEW_SESSION_ONBOARDING_SEEN_KEY } from './newSessionTour.js';
 import {
 	createNewSessionViewRecentTourWhen,

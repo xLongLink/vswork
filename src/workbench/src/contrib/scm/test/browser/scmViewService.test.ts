@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { isEqualOrParent } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { StorageScope, StorageTarget, WillSaveStateReason } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { isEqualOrParent } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { StorageScope, StorageTarget, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { TestFileEditorInput, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

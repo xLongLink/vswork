@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import type { IStringDictionary } from '../../../../base/common/collections.js';
-import { IJSONSchemaSnippet } from '../../../../base/common/jsonSchema.js';
-import { isMacintosh, isWindows } from '../../../../base/common/platform.js';
-import { isString } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import type { IStringDictionary } from '@vswork/core/common/collections.js';
+import { IJSONSchemaSnippet } from '@vswork/core/common/jsonSchema.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { isString } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ConfigurationScope,
 	Extensions,
 	IConfigurationRegistry,
 	type IConfigurationPropertySchema
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import product from '../../../../platform/product/common/product.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { TerminalLocationConfigValue, TerminalSettingId } from '../../../../platform/terminal/common/terminal.js';
-import { terminalColorSchema, terminalIconSchema } from '../../../../platform/terminal/common/terminalPlatformConfiguration.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import product from '@vswork/platform/product/common/product.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { TerminalLocationConfigValue, TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
+import { terminalColorSchema, terminalIconSchema } from '@vswork/platform/terminal/common/terminalPlatformConfiguration.js';
 import { ConfigurationKeyValuePairs, IConfigurationMigrationRegistry, Extensions as WorkbenchExtensions } from '../../../common/configuration.js';
 import { terminalContribConfiguration, TerminalContribSettingId } from '../terminalContribExports.js';
 import {

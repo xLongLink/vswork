@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import * as aria from '../../../../base/browser/ui/aria/aria.js';
-import { getBaseLayerHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { IListRenderer, IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
-import { List } from '../../../../base/browser/ui/list/listWidget.js';
-import * as arrays from '../../../../base/common/arrays.js';
-import { DeferredPromise, raceCancellation } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { assertType, isDefined } from '../../../../base/common/types.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
+import { getBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { List } from '@vswork/core/browser/ui/list/listWidget.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { DeferredPromise, raceCancellation } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { assertType, isDefined } from '@vswork/core/common/types.js';
 import './renameWidget.css';
 import * as domFontInfo from '../../../browser/config/domFontInfo.js';
 import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition } from '../../../browser/editorBrowser.js';
@@ -29,11 +29,11 @@ import { Position } from '../../../common/core/position.js';
 import { IRange, Range } from '../../../common/core/range.js';
 import { ScrollType } from '../../../common/editorCommon.js';
 import { NewSymbolName, NewSymbolNameTag, NewSymbolNameTriggerKind, ProviderResult } from '../../../common/languages.js';
-import * as nls from '../../../../nls.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { getListStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import * as nls from '@vswork/core/nls.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { getListStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import {
 	editorWidgetBackground,
 	inputBackground,
@@ -43,9 +43,9 @@ import {
 	quickInputListFocusForeground,
 	widgetBorder,
 	widgetShadow
-} from '../../../../platform/theme/common/colorRegistry.js';
-import { IColorTheme, IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
 
 /** for debugging */
 const _sticky = false;

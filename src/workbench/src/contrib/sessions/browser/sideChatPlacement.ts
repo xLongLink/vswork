@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { derived, IObservable } from '../../../../base/common/observable.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
+import { derived, IObservable } from '@vswork/core/common/observable.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
 import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../services/sessions/browser/sessionsHostLayoutService.js';
 import { ChatOriginKind, IChat } from '../../../services/sessions/common/session.js';

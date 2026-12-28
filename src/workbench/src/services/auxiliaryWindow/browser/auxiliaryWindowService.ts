@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getZoomLevel } from '../../../../base/browser/browser.js';
+import { getZoomLevel } from '@vswork/core/browser/browser.js';
 import {
 	$,
 	Dimension,
@@ -22,26 +22,26 @@ import {
 	registerWindow,
 	sharedMutationObserver,
 	trackAttributes
-} from '../../../../base/browser/dom.js';
-import { cloneGlobalStylesheets, isGlobalStylesheet } from '../../../../base/browser/domStylesheets.js';
-import { CodeWindow, ensureCodeWindow, mainWindow } from '../../../../base/browser/window.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { Barrier } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { mark } from '../../../../base/common/performance.js';
-import { isFirefox, isWeb } from '../../../../base/common/platform.js';
-import Severity from '../../../../base/common/severity.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { DEFAULT_AUX_WINDOW_SIZE, IRectangle, WindowMinimumSize } from '../../../../platform/window/common/window.js';
+} from '@vswork/core/browser/dom.js';
+import { cloneGlobalStylesheets, isGlobalStylesheet } from '@vswork/core/browser/domStylesheets.js';
+import { CodeWindow, ensureCodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { isFirefox, isWeb } from '@vswork/core/common/platform.js';
+import Severity from '@vswork/core/common/severity.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { DEFAULT_AUX_WINDOW_SIZE, IRectangle, WindowMinimumSize } from '@vswork/platform/window/common/window.js';
 import { BaseWindow } from '../../../browser/window.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IHostService } from '../../host/browser/host.js';

@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedObservableWithCache, ObservablePromise, ValueWithChangeEventFromObservable } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { createEditorOpenError, IResourceMultiDiffEditorInput, isEditorOpenError } from '../../../../workbench/common/editor.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, derivedObservableWithCache, ObservablePromise, ValueWithChangeEventFromObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { createEditorOpenError, IResourceMultiDiffEditorInput, isEditorOpenError } from '@vswork/workbench/common/editor.js';
 import {
 	IMultiDiffSourceResolver,
 	IMultiDiffSourceResolverService,
 	IResolvedMultiDiffSource,
 	MultiDiffEditorItem
-} from '../../../../workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
-import { IGitHubPullRequestRef } from '../../../../workbench/services/sessions/common/session.js';
-import { GitHubPullRequestState, IGitHubPullRequestChanges } from '../../../../workbench/contrib/sessions/common/github/types.js';
-import { toPRContentUri } from '../../../../workbench/contrib/sessions/common/github/utils.js';
-import { IGitHubService } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
+} from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
+import { IGitHubPullRequestRef } from '@vswork/workbench/services/sessions/common/session.js';
+import { GitHubPullRequestState, IGitHubPullRequestChanges } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { toPRContentUri } from '@vswork/workbench/contrib/sessions/common/github/utils.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
 
 type PullRequestIdentity = Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>;
 

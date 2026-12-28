@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { createPixelSpinner } from '../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { createPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
 import { ChatWorkingLogo } from '../../../../contrib/chat/browser/widget/chatWorkingLogo.js';
 import { ChatProgressAnimation } from '../../../../contrib/chat/common/constants.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';

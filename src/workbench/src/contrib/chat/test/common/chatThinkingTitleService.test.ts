@@ -5,15 +5,15 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ChatThinkingTitleService, IChatThinkingTitleRequest } from '../../common/chatThinkingTitleService.js';
 import { IChatUtilityModelRequest, IChatUtilityModelService } from '../../common/chatUtilityModelService.js';
 import { ChatConfiguration } from '../../common/constants.js';

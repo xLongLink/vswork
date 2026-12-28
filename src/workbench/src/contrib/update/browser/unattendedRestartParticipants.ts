@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindows } from '../../../../base/browser/dom.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { isTemporaryWorkspace, IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { getWindows } from '@vswork/core/browser/dom.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { isTemporaryWorkspace, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchContribution, IWorkbenchContributionsRegistry, Extensions as WorkbenchExtensions } from '../../../common/contributions.js';
 import { EditorExtensions, IEditorFactoryRegistry, IEditorSerializer } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';

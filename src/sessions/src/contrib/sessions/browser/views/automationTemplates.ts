@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { IReader } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import type { IAutomationDescriptor, IAutomationSchedule } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
-import { isContributionEnabled } from '../../../../../workbench/contrib/chat/common/enablement.js';
-import { IAgentPlugin } from '../../../../../workbench/contrib/chat/common/plugins/agentPluginService.js';
+import { localize } from '@vswork/core/nls.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { IAutomationDescriptor, IAutomationSchedule } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { isContributionEnabled } from '@vswork/workbench/contrib/chat/common/enablement.js';
+import { IAgentPlugin } from '@vswork/workbench/contrib/chat/common/plugins/agentPluginService.js';
 
 export interface IAutomationTemplateSource {
 	readonly label: string;

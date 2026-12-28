@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, isAncestorOfActiveElement, size } from '../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { autorun, constObservable, derived, IObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { $, isAncestorOfActiveElement, size } from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { autorun, constObservable, derived, IObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	createSessionHostServices,
 	ISessionHost,

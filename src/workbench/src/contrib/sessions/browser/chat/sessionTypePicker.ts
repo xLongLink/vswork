@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { Gesture, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { IAction } from '../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { localize } from '../../../../../nls.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpression } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ActionListItemKind, IActionListDelegate, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { localize } from '@vswork/core/nls.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ActionListItemKind, IActionListDelegate, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
 import { IProviderSessionType, ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
-import { autorun, IObservable, observableValue } from '../../../../../base/common/observable.js';
+import { autorun, IObservable, observableValue } from '@vswork/core/common/observable.js';
 import { getChatHarness, GITHUB_REMOTE_FILE_SCHEME, IChat, ISession, ISessionType, SessionStatus } from '../../../../services/sessions/common/session.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IChatSessionsService } from '../../../chat/common/chatSessionsService.js';
 import { ILanguageModelsService } from '../../../chat/common/languageModels.js';
 import {
@@ -39,11 +39,11 @@ import {
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { markOnboardingTarget } from '../../../onboarding/browser/spotlight/onboardingTarget.js';
 import { reportNewChatPickerClosed } from '../newChatPickerTelemetry.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { registerPickerKeybindingPresentation } from './newChatPickerKeybinding.js';
 import { createSessionPickerToolbar } from './sessionPickerToolbar.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
 const STORAGE_KEY_LAST_SESSION_TYPE = 'sessions.userSelectedSessionType';
 

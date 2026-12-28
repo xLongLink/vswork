@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../base/common/observable.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogger, LogLevel } from '../../../../platform/log/common/log.js';
-import { McpServerPolicyValues } from '../../../../platform/mcp/common/allowedMcpServers.js';
-import { StorageScope } from '../../../../platform/storage/common/storage.js';
-import { IWorkspaceFolderData } from '../../../../platform/workspace/common/workspace.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogger, LogLevel } from '@vswork/platform/log/common/log.js';
+import { McpServerPolicyValues } from '@vswork/platform/mcp/common/allowedMcpServers.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import { IResolvedValue } from '../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { McpTaskManager } from './mcpTaskManager.js';
 import {

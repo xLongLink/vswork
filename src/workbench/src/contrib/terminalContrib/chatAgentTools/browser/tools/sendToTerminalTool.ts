@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { appendEscapedMarkdownInlineCode, createCommandUri, isMarkdownString, MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../../nls.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { hasKey } from '../../../../../../base/common/types.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { appendEscapedMarkdownInlineCode, createCommandUri, isMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { hasKey } from '@vswork/core/common/types.js';
 import { IChatWidgetService } from '../../../../chat/browser/chat.js';
 import {
 	IChatService,
@@ -31,7 +31,7 @@ import {
 	type IToolResult,
 	type ToolProgress
 } from '../../../../chat/common/tools/languageModelToolsService.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITerminalChatService, ITerminalInstance, ITerminalService } from '../../../../terminal/browser/terminal.js';
 import { getOutput } from '../outputHelpers.js';
 import { buildCommandDisplayText, isMultilineCommand, normalizeCommandForExecution } from '../runInTerminalHelpers.js';

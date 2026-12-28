@@ -4,46 +4,46 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { isIMenuItem, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { Context } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IResourceMultiDiffEditorInput, isResourceMultiDiffEditorInput } from '../../../../../workbench/common/editor.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { Menus, SessionActivityBarGroup } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { isIMenuItem, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { Context } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IResourceMultiDiffEditorInput, isResourceMultiDiffEditorInput } from '@vswork/workbench/common/editor.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { sessionActivityBarChatActionContext, SessionHasPullRequestContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { sessionActivityBarChatActionContext, SessionHasPullRequestContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	IGitHubPullRequestRef,
 	ISession,
 	ISessionArtifact,
 	ISessionWorkspace,
 	SessionArtifactKind
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import '../../browser/pullRequestActions.js';
 import { createPullRequestChangesEditorInput } from '../../browser/pullRequestChangesMultiDiffSourceResolver.js';
-import { SessionPullRequestPresentationModel } from '../../../../../workbench/contrib/sessions/browser/github/pullRequestIconStatus.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
+import { SessionPullRequestPresentationModel } from '@vswork/workbench/contrib/sessions/browser/github/pullRequestIconStatus.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
 import {
 	GitHubCIOverallStatus,
 	GitHubPullRequestState,
 	IGitHubPullRequest,
 	OPEN_PULL_REQUEST_CHANGES_ACTION_ID
-} from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { GitHubPullRequestModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { GitHubPullRequestReviewThreadsModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestReviewThreadsModel.js';
-import { ITestSessionWithChat, stubSessionHostsFromSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { GitHubPullRequestModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { GitHubPullRequestReviewThreadsModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestReviewThreadsModel.js';
+import { ITestSessionWithChat, stubSessionHostsFromSessionsService } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 function createSessionWithPullRequest(pullRequestUri: URI | undefined, pullRequestRefs?: readonly IGitHubPullRequestRef[]): ISession {
 	const workspaceUri = URI.from({ scheme: 'test', path: '/workspace' });

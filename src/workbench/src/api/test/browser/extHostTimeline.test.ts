@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { CommandsConverter, ExtHostCommands, ArgumentProcessor } from '../../common/extHostCommands.js';
 import { MainThreadTimelineShape } from '../../common/extHost.protocol.js';
 import { ExtHostTimeline } from '../../common/extHostTimeline.js';
@@ -24,7 +24,7 @@ import {
 	WorkspaceTimelineProviderDescriptor
 } from '../../../contrib/timeline/common/timeline.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
-import { MarshalledId } from '../../../../base/common/marshallingIds.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
 
 suite('ExtHostTimeline', function () {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

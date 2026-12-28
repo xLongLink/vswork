@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { ISettingOverrideClickEvent, SettingsTreeIndicatorsLabel } from '../../browser/settingsEditorSettingIndicators.js';
 import { SettingsTreeSettingElement } from '../../browser/settingsTreeModels.js';
 

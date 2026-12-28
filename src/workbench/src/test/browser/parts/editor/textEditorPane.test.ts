@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import {
 	workbenchInstantiationService,
@@ -15,7 +15,7 @@ import {
 } from '../../workbenchTestServices.js';
 import { IResolvedTextFileEditorModel } from '../../../../services/textfile/common/textfiles.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { EditorService } from '../../../../services/editor/browser/editorService.js';
 import {
 	EditorPaneSelectionChangeReason,
@@ -23,10 +23,10 @@ import {
 	IEditorPaneSelectionChangeEvent,
 	isEditorPaneWithSelection
 } from '../../../../common/editor.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 import { TextEditorPaneSelection } from '../../../../browser/parts/editor/textEditor.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 
 suite('TextEditorPane', () => {
 	const disposables = new DisposableStore();

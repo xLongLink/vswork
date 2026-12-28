@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
 import { ISessionTaskRunnerRegistry } from './sessionTaskRunner.js';
 import { WorkbenchSessionTaskRunner } from './workbenchSessionTaskRunner.js';
 

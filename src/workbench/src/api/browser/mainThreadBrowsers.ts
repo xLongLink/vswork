@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
 import { BrowserTabDto, ExtHostBrowsersShape, ExtHostContext, MainContext, MainThreadBrowsersShape } from '../common/extHost.protocol.js';
 import { IBrowserViewCDPService, IBrowserViewWorkbenchService } from '../../contrib/browserView/common/browserView.js';
-import { BrowserViewUri } from '../../../platform/browserView/common/browserViewUri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { EditorGroupColumn, columnToEditorGroup } from '../../services/editor/common/editorGroupColumn.js';
 import { IEditorGroupsService } from '../../services/editor/common/editorGroupsService.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { IEditorOptions } from '../../../platform/editor/common/editor.js';
-import { CDPRequest } from '../../../platform/browserView/common/cdp/types.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { CDPRequest } from '@vswork/platform/browserView/common/cdp/types.js';
 import { BrowserEditorInput } from '../../contrib/browserView/common/browserEditorInput.js';
 
 @extHostNamedCustomer(MainContext.MainThreadBrowsers)

@@ -5,12 +5,12 @@
 
 import { session } from 'electron';
 import { createHash } from 'crypto';
-import { normalize } from '../../../base/common/path.js';
-import { isLinux } from '../../../base/common/platform.js';
-import { joinPath } from '../../../base/common/resources.js';
-import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
-import { Promises } from '../../../base/node/pfs.js';
-import { URI } from '../../../base/common/uri.js';
+import { normalize } from '@vswork/core/common/path.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IApplicationStorageMainService } from '../../storage/electron-main/storageMainService.js';
 import { IProtocolMainService } from '../../protocol/electron-main/protocol.js';
 import { IWindowsMainService } from '../../windows/electron-main/windows.js';
@@ -20,9 +20,9 @@ import { BrowserSessionHistory, IBrowserSessionHistory } from './browserSessionH
 import { BrowserSessionPermissions, IBrowserSessionPermissions } from './browserSessionPermissions.js';
 import { BrowserSessionRemote, IBrowserSessionRemote } from './browserSessionRemote.js';
 import { authorizeRemoteFilePath, type IRemoteFileAccess } from './browserSessionFiles.js';
-import { FileAccess, Schemas } from '../../../base/common/network.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
 import { IInstantiationService } from '../../instantiation/common/instantiation.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IAgentNetworkFilterService } from '../../networkFilter/common/networkFilterService.js';
 import { ISandboxNetworkRestrictions } from '../../sandbox/common/sandboxSettingsResolutionHelper.js';
 

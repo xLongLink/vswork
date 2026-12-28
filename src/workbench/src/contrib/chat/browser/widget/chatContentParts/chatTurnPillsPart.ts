@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { $ } from '../../../../../../base/browser/dom.js';
-import { HoverStyle } from '../../../../../../base/browser/ui/hover/hover.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { combinedDisposable, Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, derivedObservableWithCache, IObservable } from '../../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { localize, localize2 } from '../../../../../../nls.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { combinedDisposable, Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, derived, derivedObservableWithCache, IObservable } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { IEditSessionEntryDiff } from '../../../common/editing/chatEditingService.js';
 import { IChatRendererContent, IChatTurnPillsPart } from '../../../common/model/chatViewModel.js';
 import { ChatTreeItem } from '../../chat.js';

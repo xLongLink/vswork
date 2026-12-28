@@ -6,16 +6,16 @@
 import { IExtensionsWorkbenchService } from '../common/extensions.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { MenuRegistry, MenuId } from '../../../../platform/actions/common/actions.js';
-import { localize } from '../../../../nls.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { Action } from '../../../../base/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { MenuRegistry, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { Action } from '@vswork/core/common/actions.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Promises } from '../../../../base/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Promises } from '@vswork/core/common/async.js';
 
 export class ExtensionDependencyChecker extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.extensionDependencyChecker';

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { AgentPluginsBrowseCommand } from '../../browser/agentPluginsView.js';
 import { IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 

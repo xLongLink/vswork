@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import type { IEditorPaneTitleMenu } from './editor.js';
 import type { ViewEditorInput } from './viewEditorInput.js';
 

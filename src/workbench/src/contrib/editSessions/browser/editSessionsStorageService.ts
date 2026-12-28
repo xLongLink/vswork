@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { createSyncHeaders, IAuthenticationProvider, IResourceRefHandle } from '../../../../platform/userDataSync/common/userDataSync.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { createSyncHeaders, IAuthenticationProvider, IResourceRefHandle } from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationService } from '../../../services/authentication/common/authentication.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import {
@@ -25,15 +25,15 @@ import {
 	SyncResource,
 	EDIT_SESSIONS_PENDING_KEY
 } from '../common/editSessions.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { getCurrentAuthenticationSessionInfo } from '../../../services/authentication/browser/authenticationService.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { IUserDataSyncMachinesService, UserDataSyncMachinesService } from '../../../../platform/userDataSync/common/userDataSyncMachines.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { CancellationError } from '../../../../base/common/errors.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { IUserDataSyncMachinesService, UserDataSyncMachinesService } from '@vswork/platform/userDataSync/common/userDataSyncMachines.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
 import { EditSessionsStoreClient } from '../common/editSessionsStorageClient.js';
-import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 
 type ExistingSession = IQuickPickItem & { session: AuthenticationSession & { providerId: string } };
 type AuthenticationProviderOption = IQuickPickItem & { provider: IAuthenticationProvider };

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isEqualOrParent } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { isEqualOrParent } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { isCustomizationEnabled } from './customizationEnablement.js';
-import { CustomizationType, type AgentCustomization, type ClientPluginCustomization, type Customization } from './state/protocol/state.js';
+import { CustomizationType, type AgentCustomization, type ClientPluginCustomization, type Customization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * Computes the effective set of selectable custom agents for a session.
@@ -89,7 +89,7 @@ export function agentHostAgentPickerStorageKey(resourceScheme: string): string {
  *
  * `sessionAgentUri` accepts either a platform {@link URI} instance or a raw
  * URI string. The agent-host protocol
- * {@link import('./state/protocol/state.js').AgentSelection} URI field and the
+ * {@link import('@vswork/platform/agentHost/common/state/protocol/state.js').AgentSelection} URI field and the
  * sessions-layer `ISessionAgentRef` both provide URI strings.
  */
 export function resolveAgentHostAgent(

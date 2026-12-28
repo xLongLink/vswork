@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IToolImpl, IToolResult } from '../../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { SESSIONS_LIST_AGENT_TOOLS_SETTING, SESSIONS_LIST_INBOX_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionGroup, ISessionGroupsService, SessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
-import { ISessionsListModelService, SessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionSectionOrderService, SessionSectionOrderService } from '../../../../../workbench/services/sessions/browser/sessionSectionOrderService.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionComparison, SessionComparisonParticipantRole } from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IToolImpl, IToolResult } from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { SESSIONS_LIST_AGENT_TOOLS_SETTING, SESSIONS_LIST_INBOX_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ISessionGroup, ISessionGroupsService, SessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { ISessionsListModelService, SessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionSectionOrderService, SessionSectionOrderService } from '@vswork/workbench/services/sessions/browser/sessionSectionOrderService.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionComparison, SessionComparisonParticipantRole } from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
 import { OrganizeSessionsListTool, ReadSessionsListTool } from '../../browser/sessionsListTools.js';
-import { SessionsGrouping, SessionsSorting } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { DEFAULT_SESSIONS_GROUPINGS, SessionsView, SessionsViewGroupingState } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import { SessionsGrouping, SessionsSorting } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { DEFAULT_SESSIONS_GROUPINGS, SessionsView, SessionsViewGroupingState } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
 import { createListHarness, createTestSession } from './sessionsListTestUtils.js';
-import { TestSessionsList } from '../../../../../workbench/contrib/sessions/test/browser/views/testSessionsList.js';
-import { IWorkbenchEnvironmentService } from '../../../../../workbench/services/environment/common/environmentService.js';
+import { TestSessionsList } from '@vswork/workbench/contrib/sessions/test/browser/views/testSessionsList.js';
+import { IWorkbenchEnvironmentService } from '@vswork/workbench/services/environment/common/environmentService.js';
 
 /** The environment of the Agents window, which adopts the Sessions list state of older builds. */
 const agentsWindowEnvironment = upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true });

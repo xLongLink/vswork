@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ContextKeyExpression } from '../../../../../platform/contextkey/common/contextkey.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IProgress } from '../../../../../platform/progress/common/progress.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IProgress } from '@vswork/platform/progress/common/progress.js';
 import { IChatMessage } from '../languageModels.js';
 import { IChatFollowup, IChatProgress, IChatSendRequestOptions } from '../chatService/chatService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { ChatAgentLocation, ChatModeKind } from '../constants.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getChatSessionType } from '../model/chatUri.js';
 import { matchesSessionType } from '../promptSyntax/service/promptsService.js';
 

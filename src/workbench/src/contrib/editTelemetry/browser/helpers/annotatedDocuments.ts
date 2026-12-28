@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	mapObservableArrayCached,
@@ -13,10 +13,10 @@ import {
 	observableFromEvent,
 	observableSignalFromEvent,
 	IReader
-} from '../../../../../base/common/observable.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/core/common/observable.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { EditorResourceAccessor } from '../../../../common/editor.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import {

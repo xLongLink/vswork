@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	workbenchInstantiationService,
 	TestServiceAccessor,
@@ -16,17 +16,17 @@ import {
 	registerTestSideBySideEditor,
 	TestEditorInput
 } from '../../workbenchTestServices.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { GroupDirection, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { EditorService } from '../../../../services/editor/browser/editorService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { resolveCommandsContext } from '../../../../browser/parts/editor/editorCommandsContext.js';
 import { IEditorCommandsContext } from '../../../../common/editor.js';
-import { IListService, WorkbenchListWidget } from '../../../../../platform/list/browser/listService.js';
+import { IListService, WorkbenchListWidget } from '@vswork/platform/list/browser/listService.js';
 
 class TestListService implements IListService {
 	declare readonly _serviceBrand: undefined;

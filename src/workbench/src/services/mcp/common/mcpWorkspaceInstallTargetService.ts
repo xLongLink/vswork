@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 
 export type McpWorkspaceInstallTarget = ConfigurationTarget.WORKSPACE | IWorkspaceFolder;
 

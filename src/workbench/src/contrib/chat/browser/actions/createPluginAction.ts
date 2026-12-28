@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { parse as parseJSONC } from '../../../../../base/common/jsonc.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { basename, dirname, joinPath } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { isUriComponents, URI } from '../../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { AGENT_PLUGIN_MCP_SCHEMA, AGENT_PLUGIN_SCHEMA } from '../../../../../platform/agentPlugins/common/agentPluginParser.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IQuickInputButton, IQuickInputService, IQuickPickItem, IQuickTreeItem } from '../../../../../platform/quickinput/common/quickInput.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { parse as parseJSONC } from '@vswork/core/common/jsonc.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { basename, dirname, joinPath } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isUriComponents, URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { AGENT_PLUGIN_MCP_SCHEMA, AGENT_PLUGIN_SCHEMA } from '@vswork/platform/agentPlugins/common/agentPluginParser.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IQuickInputButton, IQuickInputService, IQuickPickItem, IQuickTreeItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import { InstalledAgentPluginsViewId } from '../chat.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';

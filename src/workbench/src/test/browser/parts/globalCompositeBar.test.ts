@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IDefaultAccount } from '../../../../base/common/defaultAccount.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
 import { AccountsActivityActionViewItem, GlobalCompositeBar } from '../../../browser/parts/globalCompositeBar.js';
 import { AuthenticationSession, AuthenticationSessionAccount } from '../../../services/authentication/common/authentication.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { Action, IAction, Separator } from '../../../../base/common/actions.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { ACCOUNTS_ACTIVITY_ID, ACCOUNTS_SHARED_SIGN_IN_GROUP, GLOBAL_ACTIVITY_ID } from '../../../common/activity.js';
 
 interface IGlobalCompositeBarTestHarness {

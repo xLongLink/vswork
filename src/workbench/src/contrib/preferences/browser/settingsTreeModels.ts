@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as arrays from '../../../../base/common/arrays.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { escapeRegExpCharacters, isFalsyOrWhitespace } from '../../../../base/common/strings.js';
-import { isUndefinedOrNull } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { localize } from '../../../../nls.js';
-import { ConfigurationTarget, getLanguageTagSettingPlainKey, IConfigurationValue } from '../../../../platform/configuration/common/configuration.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { escapeRegExpCharacters, isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import { isUndefinedOrNull } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationTarget, getLanguageTagSettingPlainKey, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ConfigurationDefaultValueSource,
 	ConfigurationScope,
 	EditPresentationTypes,
 	Extensions,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IManagedSettingsPresentationService } from '../../../services/configuration/common/managedSettingsPresentation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { USER_LOCAL_AND_REMOTE_SETTINGS } from '../../../../platform/request/common/request.js';
-import { AgentSandboxSettingId } from '../../../../platform/sandbox/common/settings.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { USER_LOCAL_AND_REMOTE_SETTINGS } from '@vswork/platform/request/common/request.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
 import {
 	APPLICATION_SCOPES,
 	FOLDER_SCOPES,

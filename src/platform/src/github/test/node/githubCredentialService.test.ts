@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isCancellationError } from '../../../../base/common/errors.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 import assert from 'assert';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { BackoffPolicy } from '../../common/backoff.js';
 import { GitHubCredentialService } from '../../common/githubCredentialService.js';
 import { GitHubRequestError, GitHubTransport } from '../../common/githubTransport.js';

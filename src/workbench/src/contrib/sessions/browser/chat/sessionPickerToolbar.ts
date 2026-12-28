@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ActionViewItem } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IManagedHoverContent } from '../../../../../base/browser/ui/hover/hover.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { WorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { localize } from '../../../../../nls.js';
+import { ActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IManagedHoverContent } from '@vswork/core/browser/ui/hover/hover.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { localize } from '@vswork/core/nls.js';
 
 class SessionPickerActionViewItem extends ActionViewItem {
 	tooltipProvider: (() => string) | undefined;

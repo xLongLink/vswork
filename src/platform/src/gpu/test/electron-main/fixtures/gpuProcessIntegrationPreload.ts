@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { contextBridge, ipcRenderer } from 'electron';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { IChannel, IPCClient } from '../../../../../base/parts/ipc/common/ipc.js';
-import { Protocol } from '../../../../../base/parts/ipc/common/ipc.electron.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IChannel, IPCClient } from '@vswork/core/parts/ipc/common/ipc.js';
+import { Protocol } from '@vswork/core/parts/ipc/common/ipc.electron.js';
 
 interface IConnection {
 	readonly store: DisposableStore;

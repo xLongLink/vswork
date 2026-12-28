@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import type { AgentProvider } from './agent.js';
-import type { ChatOrigin, Message, Turn } from './state/protocol/channels-chat/state.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { AgentProvider } from '@vswork/platform/agentHost/common/agent.js';
+import type { ChatOrigin, Message, Turn } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
 
 /** Saved workspace intent, including checkouts whose lifetime belongs to the source session. */
 export type AgentHostSavedChatWorkspace =

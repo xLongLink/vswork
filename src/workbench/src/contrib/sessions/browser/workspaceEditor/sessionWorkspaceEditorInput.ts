@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { IExtUri } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
-import { ConfirmResult } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IModalEditorOptions, IModalEditorOptionsProvider } from '../../../../../platform/editor/common/editor.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfirmResult } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IModalEditorOptions, IModalEditorOptionsProvider } from '@vswork/platform/editor/common/editor.js';
 import { EditorInputCapabilities, GroupIdentifier, IRevertOptions, IUntypedEditorInput } from '../../../../common/editor.js';
 import { EditorInput, IEditorCloseHandler } from '../../../../common/editor/editorInput.js';
 import { getSessionWorkspaceUris, IRecentSessionWorkspace, isSessionWorkspaceUri } from '../../../../services/sessions/common/sessionWorkspaces.js';

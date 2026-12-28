@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { FindMatch, IReadonlyTextBuffer } from '../../../../../editor/common/model.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { FindMatch, IReadonlyTextBuffer } from '@vswork/editor/common/model.js';
 import { IFileMatch, ISearchRange, ITextSearchMatch, QueryType } from '../../../../services/search/common/search.js';
 import { ICellViewModel } from '../../../notebook/browser/notebookBrowser.js';
 import { CellKind } from '../../../notebook/common/notebookCommon.js';
 import { contentMatchesToTextSearchMatches, webviewMatchesToTextSearchMatches } from '../../browser/notebookSearch/searchNotebookHelpers.js';
 import { CellFindMatchModel } from '../../../notebook/browser/contrib/find/findModel.js';
 import { SearchModelImpl } from '../../browser/searchTreeModel/searchModel.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { createFileUriFromPathFromRoot, stubModelService, stubNotebookEditorService } from './searchTestCommon.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { INotebookEditorService } from '../../../notebook/browser/services/notebookEditorService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CellMatch, NotebookCompatibleFileMatch, textSearchMatchesToNotebookMatches } from '../../browser/notebookSearch/notebookSearchModel.js';
 import { FolderMatchImpl } from '../../browser/searchTreeModel/folderMatch.js';
 import { INotebookFileInstanceMatch } from '../../browser/notebookSearch/notebookSearchModelBase.js';

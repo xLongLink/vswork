@@ -3,38 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { VSBuffer, encodeBase64 } from '../../../../../base/common/buffer.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { computeLevenshteinDistance } from '../../../../../base/common/diff/diff.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IAction, toAction } from '../../../../../base/common/actions.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { IProgress, IProgressService, IProgressStep, Progress, ProgressLocation } from '../../../../../platform/progress/common/progress.js';
-import { NotificationTelemetryId } from '../../../../../platform/notification/common/notificationTelemetry.js';
-import { DeferredPromise, raceCancellation, raceTimeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { localize } from '../../../../../nls.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { VSBuffer, encodeBase64 } from '@vswork/core/common/buffer.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { computeLevenshteinDistance } from '@vswork/core/common/diff/diff.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IProgress, IProgressService, IProgressStep, Progress, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { DeferredPromise, raceCancellation, raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { localize } from '@vswork/core/nls.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import {
 	DEFAULT_LOCAL_TRANSCRIPTION_MODEL,
 	ILocalTranscriptionModelStatus,
 	ILocalTranscriptionService,
 	LocalTranscriptionModelState
-} from '../../../../../platform/localTranscription/common/localTranscription.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+} from '@vswork/platform/localTranscription/common/localTranscription.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IAuthenticationService } from '../../../../services/authentication/common/authentication.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { AgentsVoiceStorageKeys } from '../../../agentsVoice/common/agentsVoice.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { ChatMessageRole, ILanguageModelsService } from '../../common/languageModels.js';

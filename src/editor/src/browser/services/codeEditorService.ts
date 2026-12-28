@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { ICodeEditor, IDiffEditor } from '../editorBrowser.js';
 import { IDecorationRenderOptions } from '../../common/editorCommon.js';
 import { IModelDecorationOptions, ITextModel } from '../../common/model.js';
-import { ITextResourceEditorInput } from '../../../platform/editor/common/editor.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { URI } from '../../../base/common/uri.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
+import { ITextResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 
 export const ICodeEditorService = createDecorator<ICodeEditorService>('codeEditorService');
 

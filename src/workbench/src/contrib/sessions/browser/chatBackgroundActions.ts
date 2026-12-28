@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { basename, isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationNode,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { CHAT_CATEGORY } from '../../chat/browser/actions/chatActions.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';

@@ -5,12 +5,12 @@
 
 import type { Terminal } from '@xterm/xterm';
 import { deepStrictEqual, ok, strictEqual } from 'assert';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ITerminalCommand } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { CommandDetectionCapability } from '../../../../../../platform/terminal/common/capabilities/commandDetectionCapability.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITerminalCommand } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { CommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/commandDetectionCapability.js';
 import { writeP } from '../../../browser/terminalTestHelpers.js';
-import { TestXtermLogger } from '../../../../../../platform/terminal/test/common/terminalTestHelpers.js';
+import { TestXtermLogger } from '@vswork/platform/terminal/test/common/terminalTestHelpers.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 
 type TestTerminalCommandMatch = Pick<ITerminalCommand, 'command' | 'cwd' | 'exitCode'> & { marker: { line: number } };

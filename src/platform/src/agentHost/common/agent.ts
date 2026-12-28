@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import type { IAgentHostCredentialSource } from './agentHostCredentials.js';
 import type { AuthenticateTarget } from './state/protocol/commands.js';
 import {

@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Event as VSCodeEvent } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../../../base/common/platform.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { INativeHostService } from '../../../../../platform/native/common/native.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Event as VSCodeEvent } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { RecordingState } from '../../browser/recordingService.js';
 import { NativeRecordingService } from '../../electron-browser/nativeRecordingService.js';
 

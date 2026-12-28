@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
-import { addDisposableListener } from '../../../../../base/browser/dom.js';
-import { combinedDisposable, Disposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { listInactiveSelectionBackground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { registerColor, transparent } from '../../../../../platform/theme/common/colorUtils.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { combinedDisposable, Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { listInactiveSelectionBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerColor, transparent } from '@vswork/platform/theme/common/colorUtils.js';
 import { PANEL_BORDER } from '../../../../common/theme.js';
 import { IDetachedTerminalInstance, ITerminalContribution, ITerminalInstance, IXtermTerminal } from '../../../terminal/browser/terminal.js';
 import {
@@ -23,7 +23,7 @@ import {
 	TerminalCommandGuideSettingId,
 	type ITerminalCommandGuideConfiguration
 } from '../common/terminalCommandGuideConfiguration.js';
-import { isFullTerminalCommand } from '../../../../../platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
+import { isFullTerminalCommand } from '@vswork/platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
 
 // #region Terminal Contributions
 

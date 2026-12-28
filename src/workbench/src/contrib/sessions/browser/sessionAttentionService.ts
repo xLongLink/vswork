@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { cancelOnDispose, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { arrayEquals } from '../../../../base/common/equals.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { hash } from '../../../../base/common/hash.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { cancelOnDispose, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { arrayEquals } from '@vswork/core/common/equals.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import {
 	autorun,
 	derived,
@@ -20,14 +20,14 @@ import {
 	observableSignal,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../base/common/observable.js';
-import { getComparisonKey } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { isCopilotReviewAuthor } from '../../../../platform/github/common/pullRequestFeedback.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/core/common/observable.js';
+import { getComparisonKey } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { isCopilotReviewAuthor } from '@vswork/platform/github/common/pullRequestFeedback.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IChatModelReference, IChatService, IChatToolInvocation } from '../../chat/common/chatService/chatService.js';
 import { IChatSessionsService } from '../../chat/common/chatSessionsService.js';
 import { SESSIONS_LIST_INBOX_ENABLED_SETTING } from '../common/sessionConfig.js';

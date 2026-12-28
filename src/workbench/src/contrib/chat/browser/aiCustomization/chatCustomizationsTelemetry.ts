@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IAICustomizationWorkspaceService } from '../../common/aiCustomizationWorkspaceService.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { ChatCustomizationsLocation } from '../../common/customizationsLocation.js';

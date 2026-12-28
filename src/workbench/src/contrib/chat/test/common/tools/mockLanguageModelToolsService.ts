@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, IReader } from '../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { MockContextKeyService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IProgressStep } from '../../../../../../platform/progress/common/progress.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IProgressStep } from '@vswork/platform/progress/common/progress.js';
 import { ChatRequestToolReferenceEntry } from '../../../common/attachments/chatVariableEntries.js';
 import { IVariableReference } from '../../../common/chatModes.js';
 import { IChatToolInvocation } from '../../../common/chatService/chatService.js';

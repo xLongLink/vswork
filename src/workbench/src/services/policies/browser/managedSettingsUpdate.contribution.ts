@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './managedSettingsUpdateService.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { getActiveElement, isHTMLElement } from '../../../../base/browser/dom.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { getActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import { FocusedViewContext, IsSessionsWindowContext } from '../../../common/contextkeys.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IBannerService } from '../../banner/browser/bannerService.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';

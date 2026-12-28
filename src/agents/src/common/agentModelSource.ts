@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IAgentModelInfo } from './agent.js';
-import type { SessionModelInfo } from './state/protocol/state.js';
+import type { IAgentModelInfo } from '@vswork/platform/agentHost/common/agent.js';
+import type { SessionModelInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /** Well-known source id for models provided by a user's ChatGPT subscription. */
 export const CHATGPT_SUBSCRIPTION_MODEL_SOURCE_ID = 'chatgptSubscription';

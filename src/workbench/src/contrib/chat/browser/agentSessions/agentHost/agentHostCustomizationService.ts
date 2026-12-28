@@ -3,48 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { UriTemplate } from '../../../../../../base/common/uriTemplate.js';
-import { autorun } from '../../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { status } from '../../../../../../base/browser/ui/aria/aria.js';
-import { disposableTimeout, raceCancellationError } from '../../../../../../base/common/async.js';
-import { cancelOnDispose, CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { CancellationError, getErrorMessage, isCancellationError } from '../../../../../../base/common/errors.js';
-import { StringSHA1 } from '../../../../../../base/common/hash.js';
-import { Disposable, DisposableResourceMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
-import { AgentHostMcpServers, AgentHostMcpServersConfigKey, IPermissionsValue } from '../../../../../../platform/agentHost/common/agentHostSchema.js';
-import { readMcpServerLogsChannelTemplate } from '../../../../../../platform/agentHost/common/otlp/mcpServerLogsChannel.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { UriTemplate } from '@vswork/core/common/uriTemplate.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { disposableTimeout, raceCancellationError } from '@vswork/core/common/async.js';
+import { cancelOnDispose, CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { CancellationError, getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { Disposable, DisposableResourceMap, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { AgentHostMcpServers, AgentHostMcpServersConfigKey, IPermissionsValue } from '@vswork/agents/common/agentHostSchema.js';
+import { readMcpServerLogsChannelTemplate } from '@vswork/agents/common/otlp/mcpServerLogsChannel.js';
 import {
 	iterateOtlpLogRecords,
 	logLevelToOtlpLevelName,
 	severityNumberToLogLevel,
 	type IOtlpLogRecord
-} from '../../../../../../platform/agentHost/common/otlp/otlpLogEmitter.js';
-import { SessionConfigKey } from '../../../../../../platform/agentHost/common/sessionConfigKeys.js';
-import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
-import { type AgentProvider, type IAgentPluginInstallation } from '../../../../../../platform/agentHost/common/agent.js';
-import { readRuntimePluginEnablement, withRuntimePluginEnablement } from '../../../../../../platform/agentHost/common/meta/pluginEnablementMeta.js';
-import { withCustomizationTeamProvided } from '../../../../../../platform/agentHost/common/meta/customizationTeamMeta.js';
+} from '@vswork/agents/common/otlp/otlpLogEmitter.js';
+import { SessionConfigKey } from '@vswork/agents/common/sessionConfigKeys.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { type AgentProvider, type IAgentPluginInstallation } from '@vswork/platform/agentHost/common/agent.js';
+import { readRuntimePluginEnablement, withRuntimePluginEnablement } from '@vswork/agents/common/meta/pluginEnablementMeta.js';
+import { withCustomizationTeamProvided } from '@vswork/agents/common/meta/customizationTeamMeta.js';
 import { getAgentHostCustomizationUri } from '../../../common/agentHostSessionCustomizations.js';
-import { IAgentHostResourceUriMapper } from '../../../../../../platform/agentHost/common/agentHostUri.js';
-import { hasReadableCustomizationContent } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { getEffectiveAgents } from '../../../../../../platform/agentHost/common/customAgents.js';
+import { IAgentHostResourceUriMapper } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { hasReadableCustomizationContent } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { getEffectiveAgents } from '@vswork/agents/common/customAgents.js';
 import {
 	readMcpServerConnectorName,
 	readMcpServerControllingSetting,
 	readMcpServerDisplayName,
 	readMcpServerSource,
 	readMcpServerSourcePlugin
-} from '../../../../../../platform/agentHost/common/meta/mcpCustomizationMeta.js';
+} from '@vswork/agents/common/meta/mcpCustomizationMeta.js';
 import {
 	getCustomizationDisabledReason,
 	isCustomizationEnabled,
 	withCustomizationEnablement
-} from '../../../../../../platform/agentHost/common/customizationEnablement.js';
-import { AuthenticateTargetKind } from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
+} from '@vswork/agents/common/customizationEnablement.js';
+import { AuthenticateTargetKind } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
 import {
 	CustomizationEnablementKind,
 	CustomizationLoadStatus,
@@ -56,17 +56,17 @@ import {
 	type McpServerState,
 	type PluginCustomization,
 	type RootConfigState
-} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { AgentCustomization, type ISessionFolderPickerDecision } from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
-import { createDecorator, IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IMcpServerConfiguration } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { canLog, ILogger, ILoggerService, ILogService, log, LogLevel } from '../../../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../../../platform/notification/common/notification.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { AgentCustomization, type ISessionFolderPickerDecision } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { canLog, ILogger, ILoggerService, ILogService, log, LogLevel } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { CopilotConnectorsError, ICopilotConnectorsService } from '../../aiCustomization/copilotConnectorsService.js';
 import { getConnectorRowPresentation, isConnectorConnectAction } from '../../aiCustomization/connectorPresentation.js';
 import { AuthenticationSession } from '../../../../../services/authentication/common/authentication.js';
-import { localize } from '../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import type { IAgentFileToolInventoryEntry } from '../../../common/customizationHarnessService.js';
 import { IAgentHostMcpServer, setSessionMcpServerEnabled } from '../../../../sessions/common/agentHostSessionsProvider.js';
 import {

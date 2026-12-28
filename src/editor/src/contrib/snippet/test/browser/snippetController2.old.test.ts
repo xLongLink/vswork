@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { Position } from '../../../../common/core/position.js';
 import { Selection } from '../../../../common/core/selection.js';
@@ -12,11 +12,11 @@ import { LanguageFeaturesService } from '../../../../common/services/languageFea
 import { SnippetController2 } from '../../browser/snippetController2.js';
 import { ITestCodeEditor, withTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
 import { TestLanguageConfigurationService } from '../../../../test/common/modes/testLanguageConfigurationService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 
 class TestSnippetController extends SnippetController2 {
 	private _testLanguageConfigurationService: TestLanguageConfigurationService;

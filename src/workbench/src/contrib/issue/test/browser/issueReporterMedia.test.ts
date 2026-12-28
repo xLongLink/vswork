@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import { restore, spy, stub } from 'sinon';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { decodeBase64 } from '../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';
 import {
 	getIssueReporterScreenshotFile,
 	MAX_ISSUE_FILE_BYTES,

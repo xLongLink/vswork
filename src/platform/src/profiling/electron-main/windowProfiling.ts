@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ProfileResult } from '../../../base/node/profiling.js';
+import { ProfileResult } from '@vswork/core/node/profiling.js';
 import { BrowserWindow } from 'electron';
-import { timeout } from '../../../base/common/async.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { ILogService } from '../../log/common/log.js';
 import { IV8Profile } from '../common/profiling.js';
 

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { localize } from '../../../../nls.js';
-import { isObject } from '../../../../base/common/types.js';
-import { MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { Event } from '@vswork/core/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IViewDescriptorService } from '../../../common/views.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import {

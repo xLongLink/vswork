@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderPermissionPickerList } from '../../../workbench/test/browser/componentFixtures/chat/permissionPickerList.fixture.js';
-import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { renderPermissionPickerList } from '@vswork/workbench/test/browser/componentFixtures/chat/permissionPickerList.fixture.js';
+import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import '../../browser/media/style.css';
 
 function render(context: ComponentFixtureContext, checked: boolean, width = 320): void {

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { MeteredConnectionCommand } from '../common/meteredConnectionIpc.js';
 import { MeteredConnectionMainService } from './meteredConnectionMainService.js';
 

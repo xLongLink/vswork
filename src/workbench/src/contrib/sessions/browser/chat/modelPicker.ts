@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { autorun, derived, IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { localize2 } from '../../../../../nls.js';
-import { BaseActionViewItem } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
-import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { autorun, derived, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { BaseActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { IChatInputPickerOptions } from '../../../chat/browser/widget/input/chatInputPickerActionItem.js';

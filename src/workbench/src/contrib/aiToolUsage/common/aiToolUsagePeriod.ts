@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler, Sequencer } from '../../../../base/common/async.js';
-import { hash } from '../../../../base/common/hash.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { RunOnceScheduler, Sequencer } from '@vswork/core/common/async.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	AiTool,
 	AiToolEvidenceTable,

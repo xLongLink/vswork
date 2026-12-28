@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import { ipcRenderer } from 'electron';
-import { FileAccess, Schemas } from '../../../../base/common/network.js';
-import { join } from '../../../../base/common/path.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { createManagedRemoteResourceRequestHandler } from '../../electron-main/managedRemoteResourceProtocol.js';
 

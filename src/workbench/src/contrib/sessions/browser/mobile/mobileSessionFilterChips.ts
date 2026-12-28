@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/mobileSessionFilterChips.css';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Gesture, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { EventType } from '../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { EventType } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { Menus } from '../menus.js';
 
 const $ = DOM.$;

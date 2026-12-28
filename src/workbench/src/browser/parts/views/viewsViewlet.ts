@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IViewDescriptor, IViewDescriptorService, IAddedViewDescriptorRef, IView } from '../../../common/views.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { ViewPaneContainer } from './viewPaneContainer.js';
 import { ViewPane, IViewPaneOptions } from './viewPane.js';
-import { Event } from '../../../../base/common/event.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export interface IViewletViewOptions extends IViewPaneOptions {
 	readonly fromExtensionId?: ExtensionIdentifier;

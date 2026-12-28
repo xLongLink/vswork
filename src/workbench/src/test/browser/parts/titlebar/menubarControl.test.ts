@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Separator } from '../../../../../base/common/actions.js';
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IMenu, IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IUpdateService, State } from '../../../../../platform/update/common/update.js';
-import { IRecentlyOpened, IWorkspacesService } from '../../../../../platform/workspaces/common/workspaces.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IMenu, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IUpdateService, State } from '@vswork/platform/update/common/update.js';
+import { IRecentlyOpened, IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IOpenRecentAction, MenubarControl } from '../../../../browser/parts/titlebar/menubarControl.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { IHostService } from '../../../../services/host/browser/host.js';

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise, raceTimeout } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableSignal } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { getArtifactThemeIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { DeferredPromise, raceTimeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableSignal } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { getArtifactThemeIcon } from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
 import {
 	ArtifactRun,
 	ArtifactRunState,
@@ -20,7 +20,7 @@ import {
 	getArtifactRunInitiator,
 	IArtifactModel,
 	isArtifactRunSettled
-} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 import { IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { IChatRequestViewModel, IChatResponseViewModel, isRequestVM, isResponseVM } from '../../../chat/common/model/chatViewModel.js';
 import { ISessionsService } from '../sessionsService.js';

@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../../base/browser/dom.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Action, Separator } from '../../../../base/common/actions.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Action, Separator } from '@vswork/core/common/actions.js';
 
 // UI Components
-import { Button, ButtonBar, ButtonWithDescription, unthemedButtonStyles } from '../../../../base/browser/ui/button/button.js';
-import { Toggle, Checkbox, unthemedToggleStyles } from '../../../../base/browser/ui/toggle/toggle.js';
-import { InputBox, MessageType, unthemedInboxStyles } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
-import { HighlightedLabel } from '../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
+import { Button, ButtonBar, ButtonWithDescription, unthemedButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { Toggle, Checkbox, unthemedToggleStyles } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { InputBox, MessageType, unthemedInboxStyles } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { HighlightedLabel } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
 
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from './fixtureUtils.js';
 

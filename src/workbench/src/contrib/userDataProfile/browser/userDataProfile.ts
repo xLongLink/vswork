@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { localize, localize2 } from '../../../../nls.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IUserDataProfile, IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
 import {
@@ -24,27 +24,27 @@ import {
 	PROFILE_EXTENSION,
 	isProfileURL
 } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkspaceTagsService } from '../../tags/common/workspaceTags.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
 import { UserDataProfilesEditor, UserDataProfilesEditorInput, UserDataProfilesEditorInputSerializer } from './userDataProfilesEditor.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IUserDataProfilesEditor } from '../common/userDataProfile.js';
-import { IURLService } from '../../../../platform/url/common/url.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
-import { Extensions as DndExtensions, IDragAndDropContributionRegistry, IResourceDropHandler } from '../../../../platform/dnd/browser/dnd.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { Extensions as DndExtensions, IDragAndDropContributionRegistry, IResourceDropHandler } from '@vswork/platform/dnd/browser/dnd.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ITextEditorService } from '../../../services/textfile/common/textEditorService.js';
 
 export const OpenProfileMenu = new MenuId('OpenProfile');

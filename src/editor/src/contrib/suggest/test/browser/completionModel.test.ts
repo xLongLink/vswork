@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { EditorOptions, InternalSuggestOptions } from '../../../../common/config/editorOptions.js';
 import { IPosition } from '../../../../common/core/position.js';
 import * as languages from '../../../../common/languages.js';

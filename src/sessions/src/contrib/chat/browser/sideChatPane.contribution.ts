@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../base/browser/window.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { isCancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import {
 	autorun,
 	constObservable,
@@ -21,42 +21,42 @@ import {
 	observableValue,
 	runOnChange,
 	waitForState
-} from '../../../../base/common/observable.js';
-import { extUri, isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { EditorActivation } from '../../../../platform/editor/common/editor.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { EditorCloseContext } from '../../../../workbench/common/editor.js';
+} from '@vswork/core/common/observable.js';
+import { extUri, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { EditorActivation } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { EditorCloseContext } from '@vswork/workbench/common/editor.js';
 import {
 	ChatEditorInput,
 	getChatEditorInputDetails,
 	ISessionChatViewHost,
 	registerSessionChatViewEditor,
 	registerSessionChatViewHost
-} from '../../../../workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
-import { ChatEditorContent } from '../../../../workbench/contrib/sessions/browser/chatEditor/chatEditorContent.js';
-import { isChatWindowChatGone } from '../../../../workbench/contrib/sessions/browser/chatEditor/sessionChatOpening.js';
-import { ISessionViewHostOptions } from '../../../../workbench/contrib/sessions/browser/parts/chatView.js';
-import { ISessionAgentMergeService } from '../../../../workbench/contrib/sessions/browser/sessionAgentMerge.js';
-import { ISessionsListModelService } from '../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ShownChatReadMarker } from '../../../../workbench/contrib/sessions/browser/shownChatReadMarker.js';
-import { isSideChat, ISideChatPlacementService } from '../../../../workbench/contrib/sessions/browser/sideChatPlacement.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { IWorkbenchLayoutService, Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { IChatHostOpener, IChatHostOpenerService } from '../../../../workbench/services/sessions/browser/chatHostOpener.js';
-import { SessionGridPaneKind } from '../../../../workbench/services/sessions/browser/sessionGridPane.js';
-import { ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { IChat, ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionPaneContent } from '../../../../workbench/services/sessions/common/sessionPane.js';
+} from '@vswork/workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
+import { ChatEditorContent } from '@vswork/workbench/contrib/sessions/browser/chatEditor/chatEditorContent.js';
+import { isChatWindowChatGone } from '@vswork/workbench/contrib/sessions/browser/chatEditor/sessionChatOpening.js';
+import { ISessionViewHostOptions } from '@vswork/workbench/contrib/sessions/browser/parts/chatView.js';
+import { ISessionAgentMergeService } from '@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js';
+import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ShownChatReadMarker } from '@vswork/workbench/contrib/sessions/browser/shownChatReadMarker.js';
+import { isSideChat, ISideChatPlacementService } from '@vswork/workbench/contrib/sessions/browser/sideChatPlacement.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IChatHostOpener, IChatHostOpenerService } from '@vswork/workbench/services/sessions/browser/chatHostOpener.js';
+import { SessionGridPaneKind } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
+import { ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { IChat, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionPaneContent } from '@vswork/workbench/services/sessions/common/sessionPane.js';
 import { ISessionEditorWorkingSetOwner, ISessionEditorWorkingSetService } from '../../layout/common/sessionEditorWorkingSet.js';
 import { ActiveSideChatTabContext } from '../../../common/agentsWindowContextKeys.js';
 

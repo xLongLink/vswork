@@ -4,46 +4,46 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { AnchorPosition } from '../../../../../base/common/layout.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { runWhenWindowIdle } from '../../../../../base/browser/dom.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { errorHandler } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { extUri, extUriIgnorePathCase, IExtUri } from '../../../../../base/common/resources.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { runWhenWindowIdle } from '@vswork/core/browser/dom.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { errorHandler } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { extUri, extUriIgnorePathCase, IExtUri } from '@vswork/core/common/resources.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IFolderLocation,
 	IResolvedFolderLocation,
 	IWorkspaceFolderLocationProvider,
 	IWorkspaceFolderLocationService
-} from '../../../../../platform/workspace/common/folderLocations.js';
-import { IWorkspaceContextService, Workspace, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/folderLocations.js';
+import { IWorkspaceContextService, Workspace, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { resolveOnboardingTarget } from '../../../onboarding/browser/spotlight/onboardingTarget.js';
 import { ISpotlightPayload } from '../../../onboarding/browser/spotlight/spotlightTypes.js';
 import { onboardingScenarioRegistry } from '../../../onboarding/common/onboardingRegistry.js';
 import { IOnboardingScenarioService } from '../../../onboarding/common/onboardingScenarioService.js';
 import { IWorkbenchLayoutService, Parts } from '../../../../services/layout/browser/layoutService.js';
 import { IStatusbarEntry, IStatusbarService, StatusbarAlignment } from '../../../../services/statusbar/browser/statusbar.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
 import {
 	FolderLocationStatusBarContribution,
 	RETURN_TO_PRIMARY_FOLDER_LOCATION_COMMAND_ID,
 	SWITCH_FOLDER_LOCATION_COMMAND_ID
 } from '../../browser/folderLocationStatusBar.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { TestContextService } from '../../../../test/common/workbenchTestServices.js';
 import { WorkspaceFolderLocationService } from '../../../../services/workspaces/common/workspaceFolderLocationService.js';
 

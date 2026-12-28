@@ -13,7 +13,7 @@ import { Emitter } from '../../../common/event.js';
 import { equals } from '../../../common/arrays.js';
 import { IDisposable, DisposableStore, Disposable, MutableDisposable } from '../../../common/lifecycle.js';
 import { ThemeIcon } from '../../../common/themables.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '../../../nls.js';
 import { ScrollbarVisibility } from '../../../common/scrollable.js';
 import { KeyCode } from '../../../common/keyCodes.js';
 import { HoverStyle, IHoverDelegate2, IHoverLifecycleOptions } from '../hover/hover.js';

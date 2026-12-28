@@ -5,10 +5,10 @@
 
 import * as assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { AbstractTaskService } from '../../browser/abstractTaskService.js';
 import { ProblemMatcherRegistry } from '../../common/problemMatcher.js';
 import { ITaskProvider, IWorkspaceFolderTaskResult } from '../../common/taskService.js';

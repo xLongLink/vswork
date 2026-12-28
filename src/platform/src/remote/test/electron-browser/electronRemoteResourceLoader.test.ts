@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { decodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { FileAccess, Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IServerChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	createFileSystemProviderError,
 	FileOperationError,

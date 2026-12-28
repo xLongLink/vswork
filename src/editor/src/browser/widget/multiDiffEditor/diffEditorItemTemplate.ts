@@ -2,21 +2,21 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { addDisposableListener, EventHelper, EventType, getWindow, h, scheduleAtNextAnimationFrame, trackFocus } from '../../../../base/browser/dom.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { BugIndicatingError } from '../../../../base/common/errors.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, globalTransaction, IObservable, ISettableObservable, observableValue } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { createActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService, type IScopedContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { addDisposableListener, EventHelper, EventType, getWindow, h, scheduleAtNextAnimationFrame, trackFocus } from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, globalTransaction, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { createActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService, type IScopedContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { EditorContextKeys } from '../../../common/editorContextKeys.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { EditorOption, IDiffEditorOptions } from '../../../common/config/editorOptions.js';
 import { IPosition, Position } from '../../../common/core/position.js';
 import { IRange, Range } from '../../../common/core/range.js';

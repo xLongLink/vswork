@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { LinkedList } from '../../../../base/common/linkedList.js';
-import { matchesSomeScheme, Schemas } from '../../../../base/common/network.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as languages from '../../../../editor/common/languages.js';
-import * as nls from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ViewColumn } from '../../../../platform/editor/common/editor.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IExternalOpener, IExternalUriOpenContext, IOpenerService, OpenInternalOptions } from '../../../../platform/opener/common/opener.js';
-import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ViewColumn } from '@vswork/platform/editor/common/editor.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IExternalOpener, IExternalUriOpenContext, IOpenerService, OpenInternalOptions } from '@vswork/platform/opener/common/opener.js';
+import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
 import { defaultExternalUriOpenerId, ExternalUriOpenersConfiguration, externalUriOpenersSettingId } from './configuration.js';
-import { testUrlMatchesGlob } from '../../../../platform/url/common/urlGlob.js';
+import { testUrlMatchesGlob } from '@vswork/platform/url/common/urlGlob.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 
 export const IExternalUriOpenerService = createDecorator<IExternalUriOpenerService>('externalUriOpenerService');

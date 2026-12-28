@@ -3,49 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { Button, unthemedButtonStyles } from '../../../../base/browser/ui/button/button.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { IAutomationDescriptor } from '../../../../workbench/contrib/chat/common/automations/automation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button, unthemedButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, derived, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IAutomationDescriptor } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	AutomationCatalogueState,
 	IAutomationProviderDescriptor,
 	IAutomationService
-} from '../../../../workbench/contrib/chat/common/automations/automationService.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
 import {
 	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
 	ChatAutomationsEnabledContext
-} from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { hasAutomationEventTrigger } from '../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { hasAutomationEventTrigger } from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
 import {
 	getShowDisabledAutomations,
 	observableShowSharedAutomationsByOthers,
 	setShowDisabledAutomations
-} from '../../../../workbench/contrib/chat/common/automations/automationViewState.js';
-import { IAgentPluginService } from '../../../../workbench/contrib/chat/common/plugins/agentPluginService.js';
-import { AUTOMATIONS_CUSTOM_VIEW_ID } from '../../../../workbench/contrib/sessions/browser/automationsConstants.js';
-import { AbstractCustomView, ICustomViewService } from '../../../../workbench/contrib/sessions/browser/customView.js';
-import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationViewState.js';
+import { IAgentPluginService } from '@vswork/workbench/contrib/chat/common/plugins/agentPluginService.js';
+import { AUTOMATIONS_CUSTOM_VIEW_ID } from '@vswork/workbench/contrib/sessions/browser/automationsConstants.js';
+import { AbstractCustomView, ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { AutomationsCustomViewFocusContext } from '../../../common/agentsWindowContextKeys.js';
 import { AutomationCommands, refreshAutomations, registerAutomationCatalogueRefresh } from '../../automations/browser/automationCommands.js';
 import { AutomationHistorySection, resolveAutomationRunSessions } from '../../automations/browser/automationRunHistory.js';

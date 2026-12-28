@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IMarkerData, IMarkerService } from '../../../../../../platform/markers/common/markers.js';
-import { IRange } from '../../../../../../editor/common/core/range.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IMarkerData, IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
 import {
 	ICellExecutionStateChangedEvent,
 	IExecutionStateChangedEvent,
 	INotebookExecutionStateService,
 	NotebookExecutionType
 } from '../../../common/notebookExecutionStateService.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { CellKind, NotebookSetting } from '../../../common/notebookCommon.js';
 import { INotebookEditor, INotebookEditorContribution } from '../../notebookBrowser.js';
 import { registerNotebookContribution } from '../../notebookEditorExtensions.js';
 import { CodeCellViewModel } from '../../viewModel/codeCellViewModel.js';
-import { Event } from '../../../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IChatAgentService } from '../../../../chat/common/participants/chatAgents.js';
 import { ChatAgentLocation } from '../../../../chat/common/constants.js';
-import { autorun } from '../../../../../../base/common/observable.js';
+import { autorun } from '@vswork/core/common/observable.js';
 
 export class CellDiagnostics extends Disposable implements INotebookEditorContribution {
 	static ID: string = 'workbench.notebook.cellDiagnostics';

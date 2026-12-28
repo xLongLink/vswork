@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { IKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { HighlightedLabel, IHighlight } from '../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IInputValidationOptions, InputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { IKeyboardNavigationLabelProvider } from '../../../../base/browser/ui/list/list.js';
-import { IAsyncDataSource, ITreeNode, ITreeRenderer } from '../../../../base/browser/ui/tree/tree.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { FuzzyScore, createMatches } from '../../../../base/common/filters.js';
-import { createSingleCallFunction } from '../../../../base/common/functional.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, IDisposable, dispose, toDisposable } from '../../../../base/common/lifecycle.js';
-import { removeAnsiEscapeCodes } from '../../../../base/common/strings.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { defaultInputBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { HighlightedLabel, IHighlight } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IInputValidationOptions, InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { IKeyboardNavigationLabelProvider } from '@vswork/core/browser/ui/list/list.js';
+import { IAsyncDataSource, ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { FuzzyScore, createMatches } from '@vswork/core/common/filters.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, IDisposable, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { removeAnsiEscapeCodes } from '@vswork/core/common/strings.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IDebugService, IExpression, IScope } from '../common/debug.js';
 import { Variable } from '../common/debugModel.js';
 import { IDebugVisualizerService } from '../common/debugVisualizers.js';

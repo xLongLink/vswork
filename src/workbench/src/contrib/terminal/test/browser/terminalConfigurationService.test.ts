@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { notStrictEqual, ok, strictEqual } from 'assert';
-import { getActiveWindow } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { isLinux } from '../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { EDITOR_FONT_DEFAULTS } from '../../../../../editor/common/config/fontInfo.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { EDITOR_FONT_DEFAULTS } from '@vswork/editor/common/config/fontInfo.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { ITerminalConfigurationService, LinuxDistro } from '../../browser/terminal.js';
 import { DEFAULT_COMMANDS_TO_SKIP_SHELL } from '../../common/terminal.js';
 import { TestTerminalConfigurationService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

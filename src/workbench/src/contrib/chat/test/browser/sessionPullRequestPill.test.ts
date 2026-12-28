@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { toAction } from '../../../../../base/common/actions.js';
-import { autorun, constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { getChatPillEntryToolbarActions } from '../../../../browser/chatPills.js';
 import { createSessionPullRequestPillData, type IChatPullRequestPillSection } from '../../browser/sessionPullRequestPill.js';

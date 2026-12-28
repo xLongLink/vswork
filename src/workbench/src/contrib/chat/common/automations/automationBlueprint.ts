@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parseFrontMatter, YamlMapNode, YamlNode, YamlParseError } from '../../../../../base/common/yaml.js';
-import { isAutomationDisableConditions } from '../../../../../platform/agentHost/common/automationDisableConditions.js';
+import { parseFrontMatter, YamlMapNode, YamlNode, YamlParseError } from '@vswork/core/common/yaml.js';
+import { isAutomationDisableConditions } from '@vswork/agents/common/automationDisableConditions.js';
 import {
 	AutomationDisableConditionKind,
 	type AutomationAfterDateCondition
-} from '../../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
-import { validateAutomationCron } from '../../../../../platform/agentHost/common/automationCron.js';
+} from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { validateAutomationCron } from '@vswork/agents/common/automationCron.js';
 import { IAutomationDescriptor, IAutomationSchedule } from './automation.js';
 
 export const AUTOMATION_BLUEPRINT_FILE_SUFFIX = '.automation.md';

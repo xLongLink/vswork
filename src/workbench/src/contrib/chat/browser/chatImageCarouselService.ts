@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { stripIcons } from '../../../../base/common/iconLabels.js';
-import { getMediaMime } from '../../../../base/common/mime.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { basename } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { localize } from '../../../../nls.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { getMediaMime } from '@vswork/core/common/mime.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { localize } from '@vswork/core/nls.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import type { IImageCarouselMarkUp } from '../../imageCarousel/browser/imageCarouselTypes.js';
 import { OPEN_IMAGE_CAROUSEL_COMMAND_ID } from '../../imageCarousel/browser/imageCarouselCommand.js';
 import type { IChatRequestVariableEntry } from '../common/attachments/chatVariableEntries.js';

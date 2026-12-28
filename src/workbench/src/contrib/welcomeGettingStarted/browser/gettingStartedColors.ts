@@ -11,8 +11,8 @@ import {
 	registerColor,
 	textLinkForeground,
 	contrastBorder
-} from '../../../../platform/theme/common/colorRegistry.js';
-import { localize } from '../../../../nls.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { localize } from '@vswork/core/nls.js';
 
 // Seprate from main module to break dependency cycles between welcomePage and gettingStarted.
 export const welcomePageBackground = registerColor(

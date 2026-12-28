@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { URI } from '../../../base/common/uri.js';
+import type { URI } from '@vswork/core/common/uri.js';
 import {
 	vArray,
 	vBoolean,
@@ -17,7 +17,7 @@ import {
 	vUnion,
 	type IValidator,
 	type ValidatorType
-} from '../../../base/common/validation.js';
+} from '@vswork/core/common/validation.js';
 import type {
 	IAgentCustomizationInstallation,
 	IAgentCustomizationInstallationApplyRequest,
@@ -26,8 +26,8 @@ import type {
 	IAgentCustomizationInstallationRequest,
 	IAgentCustomizationMarketplaceSearchRequest,
 	IAgentCustomizationMarketplaceSearchResult
-} from './agent.js';
-import { McpServerType, type IMcpServerConfiguration } from '../../mcp/common/mcpPlatformTypes.js';
+} from '@vswork/platform/agentHost/common/agent.js';
+import { McpServerType, type IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 
 export interface IAgentHostCatalogManagementService {
 	searchCustomizationMarketplace(

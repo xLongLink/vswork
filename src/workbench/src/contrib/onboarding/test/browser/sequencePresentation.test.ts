@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { TestHostService, TestLayoutService, TestQuickInputService } from '../../../../test/browser/workbenchTestServices.js';
 import { RunOnboardingStepPresentation, RUN_ONBOARDING_STEP_KIND } from '../../browser/sequence/runOnboardingStep.js';
 import { OnboardingSequencePresentation } from '../../browser/sequence/sequencePresentation.js';
@@ -29,8 +29,8 @@ import {
 	ONBOARDING_SEQUENCE_PRESENTATION_KIND,
 	onboardingSequenceStepPresentationRegistry
 } from '../../common/onboardingSequence.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
 
 class TestVisualStepPresentation implements IOnboardingSequenceStepPresentation {
 	readonly countsAsVisualStep = true;

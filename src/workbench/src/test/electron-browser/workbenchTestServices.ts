@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { insert } from '../../../base/common/arrays.js';
-import { VSBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { IModelService } from '../../../editor/common/services/model.js';
-import { ModelService } from '../../../editor/common/services/modelService.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { IFileDialogService, INativeOpenDialogOptions } from '../../../platform/dialogs/common/dialogs.js';
-import { IEnvironmentService, INativeEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { IExtensionManagementService } from '../../../platform/extensionManagement/common/extensionManagement.js';
-import { AbstractNativeExtensionTipsService } from '../../../platform/extensionManagement/common/extensionTipsService.js';
-import { IExtensionRecommendationNotificationService } from '../../../platform/extensionRecommendations/common/extensionRecommendations.js';
+import { insert } from '@vswork/core/common/arrays.js';
+import { VSBuffer, VSBufferReadable, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ModelService } from '@vswork/editor/common/services/modelService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileDialogService, INativeOpenDialogOptions } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IEnvironmentService, INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { AbstractNativeExtensionTipsService } from '@vswork/platform/extensionManagement/common/extensionTipsService.js';
+import { IExtensionRecommendationNotificationService } from '@vswork/platform/extensionRecommendations/common/extensionRecommendations.js';
 import {
 	IFileService,
 	IFileSystemProvider,
@@ -31,12 +31,12 @@ import {
 	IStat,
 	FileType,
 	IWatchOptions
-} from '../../../platform/files/common/files.js';
-import { FileService } from '../../../platform/files/common/fileService.js';
-import { InMemoryFileSystemProvider } from '../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ISharedProcessService } from '../../../platform/ipc/electron-browser/services.js';
-import { NullLogService } from '../../../platform/log/common/log.js';
+} from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	IApplicationBadge,
 	INativeAppWindows,
@@ -53,15 +53,15 @@ import {
 	PowerSaveBlockerType,
 	SystemIdleState,
 	ThermalState
-} from '../../../platform/native/common/native.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { AuthInfo, Credentials } from '../../../platform/request/common/request.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { IPartsSplash } from '../../../platform/theme/common/themeService.js';
-import { UriIdentityService } from '../../../platform/uriIdentity/common/uriIdentityService.js';
-import { FileUserDataProvider } from '../../../platform/userData/common/fileUserDataProvider.js';
-import { UserDataProfilesService } from '../../../platform/userDataProfile/common/userDataProfile.js';
+} from '@vswork/platform/native/common/native.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { AuthInfo, Credentials } from '@vswork/platform/request/common/request.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IPartsSplash } from '@vswork/platform/theme/common/themeService.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { FileUserDataProvider } from '@vswork/platform/userData/common/fileUserDataProvider.js';
+import { UserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import {
 	IColorScheme,
 	IOpenedMainWindow,
@@ -71,8 +71,8 @@ import {
 	IRectangle,
 	IWindowFolderLocation,
 	IWindowOpenable
-} from '../../../platform/window/common/window.js';
-import { IWorkspaceContextService } from '../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/window/common/window.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
 import { IFilesConfigurationService } from '../../services/filesConfiguration/common/filesConfigurationService.js';
 import { ILifecycleService } from '../../services/lifecycle/common/lifecycle.js';
@@ -95,7 +95,7 @@ import {
 	TestTextFileService
 } from '../browser/workbenchTestServices.js';
 import { TestContextService, TestFileService } from '../common/workbenchTestServices.js';
-import { ReadableStreamEvents } from '../../../base/common/stream.js';
+import { ReadableStreamEvents } from '@vswork/core/common/stream.js';
 
 export class TestSharedProcessService implements ISharedProcessService {
 	declare readonly _serviceBrand: undefined;

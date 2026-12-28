@@ -4,39 +4,39 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { CustomizationEnablementKind, McpServerStatus } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { ICustomizationMarketplaceResource } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { IAgentHostCustomizationService } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
-import { AICustomizationManagementEditor } from '../../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.js';
-import { ICopilotConnector, ICopilotConnectorsService } from '../../../../../workbench/contrib/chat/browser/aiCustomization/copilotConnectorsService.js';
-import { ICustomizationHarnessService, IHarnessDescriptor } from '../../../../../workbench/contrib/chat/common/customizationHarnessService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { CustomizationEnablementKind, McpServerStatus } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { ICustomizationMarketplaceResource } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { IAgentHostCustomizationService } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
+import { AICustomizationManagementEditor } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.js';
+import { ICopilotConnector, ICopilotConnectorsService } from '@vswork/workbench/contrib/chat/browser/aiCustomization/copilotConnectorsService.js';
+import { ICustomizationHarnessService, IHarnessDescriptor } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
 import {
 	createCustomizationMarketplaceInstallationSnapshot,
 	ICustomizationMarketplaceInstallService,
 	IRecordedCustomizationMarketplaceResource
-} from '../../../../../workbench/contrib/chat/common/customizationMarketplaceInstallService.js';
+} from '@vswork/workbench/contrib/chat/common/customizationMarketplaceInstallService.js';
 import {
 	AICustomizationManagementSection,
 	IAICustomizationWorkspaceService
-} from '../../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { ContributionEnablementState } from '../../../../../workbench/contrib/chat/common/enablement.js';
-import { IMcpRegistry } from '../../../../../workbench/contrib/mcp/common/mcpRegistryTypes.js';
-import { IMcpServer, IMcpService, IMcpWorkbenchService } from '../../../../../workbench/contrib/mcp/common/mcpTypes.js';
-import { IAgentHostMcpServer } from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
+} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { ContributionEnablementState } from '@vswork/workbench/contrib/chat/common/enablement.js';
+import { IMcpRegistry } from '@vswork/workbench/contrib/mcp/common/mcpRegistryTypes.js';
+import { IMcpServer, IMcpService, IMcpWorkbenchService } from '@vswork/workbench/contrib/mcp/common/mcpTypes.js';
+import { IAgentHostMcpServer } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
 import { CustomizationsPanelDataSource } from '../../browser/customizationsPanelDataSource.js';
 import { getCustomizationsPanelRows } from '../../common/customizationsPanelModel.js';
 

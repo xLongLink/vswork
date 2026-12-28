@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { isCopilotAgentHostProvider, LOCAL_AGENT_HOST_SCHEME_PREFIX } from '../../../../../../platform/agentHost/common/agentHostSessionType.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isCopilotAgentHostProvider, LOCAL_AGENT_HOST_SCHEME_PREFIX } from '@vswork/agents/common/agentHostSessionType.js';
 
 export function getLocalAgentHostSessionProvider(sessionResource: URI): string | undefined {
 	return sessionResource.scheme.startsWith(LOCAL_AGENT_HOST_SCHEME_PREFIX)

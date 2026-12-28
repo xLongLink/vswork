@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { derived, IObservable, observableFromEvent } from '../../../base/common/observable.js';
-import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { ChatAIDisabledSettingId } from '../../chat/common/chatSettings.js';
-import { IContextKeyService } from '../../contextkey/common/contextkey.js';
-import { InstantiationType, registerSingleton } from '../../instantiation/common/extensions.js';
-import { bindContextKey, observableConfigValue } from '../../observable/common/platformObservableUtils.js';
-import { COPILOT_SANDBOX_ALLOW_BYPASS_KEY, COPILOT_SANDBOX_ENABLED_KEY, IManagedSettingsService } from '../../policy/common/copilotManagedSettings.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { bindContextKey, observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { COPILOT_SANDBOX_ALLOW_BYPASS_KEY, COPILOT_SANDBOX_ENABLED_KEY, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { AGENT_HOST_ENABLED_CONTEXT_KEY, IAgentHostEnablementService } from '../common/agentHostEnablementService.js';
 
 export class AgentHostEnablementService extends Disposable implements IAgentHostEnablementService {

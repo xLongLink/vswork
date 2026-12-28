@@ -4,32 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatModelsWidget.css';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
-import { Button, IButtonOptions } from '../../../../../base/browser/ui/button/button.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { Button, IButtonOptions } from '@vswork/core/browser/ui/button/button.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	getModelContextWindowTotal,
 	ILanguageModelsService,
 	ILanguageModelProviderDescriptor,
 	resolveProviderDeprecationLink
-} from '../../../chat/common/languageModels.js';
-import { localize } from '../../../../../nls.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchTable } from '../../../../../platform/list/browser/listService.js';
-import { ITableVirtualDelegate, ITableRenderer } from '../../../../../base/browser/ui/table/table.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { escapeMarkdownLinkText, MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { escapeIcons } from '../../../../../base/common/iconLabels.js';
+} from '../../common/languageModels.js';
+import { localize } from '@vswork/core/nls.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchTable } from '@vswork/platform/list/browser/listService.js';
+import { ITableVirtualDelegate, ITableRenderer } from '@vswork/core/browser/ui/table/table.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { escapeMarkdownLinkText, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { escapeIcons } from '@vswork/core/common/iconLabels.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IAction, toAction, Action, Separator } from '../../../../../base/common/actions.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IAction, toAction, Action, Separator } from '@vswork/core/common/actions.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import {
 	ChatModelsViewModel,
 	getManageModelsProviderLabel,
@@ -44,31 +44,31 @@ import {
 	isStatusEntry,
 	IStatusEntry
 } from './chatModelsViewModel.js';
-import { HighlightedLabel } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
-import { Link } from '../../../../../platform/opener/browser/link.js';
+import { HighlightedLabel } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
 import { SuggestEnabledInput } from '../../../codeEditor/browser/suggestEnabledInput/suggestEnabledInput.js';
-import { Delayer } from '../../../../../base/common/async.js';
+import { Delayer } from '@vswork/core/common/async.js';
 import { settingsTextInputBorder } from '../../../preferences/common/settingsEditorColorRegistry.js';
 import { IChatEntitlementService, ChatEntitlement } from '../../../../services/chat/common/chatEntitlementService.js';
-import { DropdownMenuActionViewItem } from '../../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { IActionViewItemOptions } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { AnchorAlignment } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { ToolBar } from '../../../../../base/browser/ui/toolbar/toolbar.js';
+import { DropdownMenuActionViewItem } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { AnchorAlignment } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
 import { preferencesClearInputIcon } from '../../../preferences/browser/preferencesIcons.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IEditorProgressService } from '../../../../../platform/progress/common/progress.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { CONTEXT_MODELS_SEARCH_FOCUS } from '../../common/constants.js';
 import { IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
-import { LANGUAGE_MODEL_CHAT_PROVIDER_EXTENSION_TAG } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { LANGUAGE_MODEL_CHAT_PROVIDER_EXTENSION_TAG } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import Severity from '../../../../../base/common/severity.js';
-import { IJSONSchema } from '../../../../../base/common/jsonSchema.js';
-import { formatTokenCount } from '../../../../../base/common/numbers.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { formatTokenCount } from '@vswork/core/common/numbers.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import { CHAT_SETUP_ACTION_ID } from '../actions/chatActions.js';
 import { getAddModelsUnavailableReason } from '../../common/chatSessionsService.js';
 import { IAgentHostModelSourceStatusService } from '../agentSessions/agentHost/agentHostModelSourceStatusService.js';

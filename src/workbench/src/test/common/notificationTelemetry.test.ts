@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { toAction } from '../../../base/common/actions.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { INotification, IPromptChoice, IPromptChoiceWithMenu, NotificationPriority, Severity } from '../../../platform/notification/common/notification.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { INotification, IPromptChoice, IPromptChoiceWithMenu, NotificationPriority, Severity } from '@vswork/platform/notification/common/notification.js';
 import {
 	extensionNotificationTelemetry,
 	ExtensionNotificationTelemetryId,
@@ -16,8 +16,8 @@ import {
 	NotificationActionTelemetryId,
 	NotificationTelemetryId,
 	withNotificationActionTelemetry
-} from '../../../platform/notification/common/notificationTelemetry.js';
-import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
+} from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import {
 	logNotificationAction,
 	logNotificationExpansion,

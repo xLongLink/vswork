@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { createTrustedTypesPolicy } from '../../../../../../base/browser/trustedTypes.js';
-import { Color } from '../../../../../../base/common/color.js';
-import * as platform from '../../../../../../base/common/platform.js';
-import { ICodeEditor } from '../../../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../../../editor/common/config/editorOptions.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { ColorId } from '../../../../../../editor/common/encodedTokenAttributes.js';
-import * as languages from '../../../../../../editor/common/languages.js';
-import { tokenizeLineToHTML } from '../../../../../../editor/common/languages/textToHtmlTokenizer.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { createTrustedTypesPolicy } from '@vswork/core/browser/trustedTypes.js';
+import { Color } from '@vswork/core/common/color.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ColorId } from '@vswork/editor/common/encodedTokenAttributes.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { tokenizeLineToHTML } from '@vswork/editor/common/languages/textToHtmlTokenizer.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { BaseCellRenderTemplate } from '../notebookRenderingCommon.js';
 
 class EditorTextRenderer {

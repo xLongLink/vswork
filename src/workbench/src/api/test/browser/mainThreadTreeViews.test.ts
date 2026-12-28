@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import assert from 'assert';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { TestNotificationService } from '../../../../platform/notification/test/common/testNotificationService.js';
-import { INotification, INotificationHandle } from '../../../../platform/notification/common/notification.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { NullTelemetryService } from '../../../../platform/telemetry/common/telemetryUtils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { INotification, INotificationHandle } from '@vswork/platform/notification/common/notification.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { MainThreadTreeViews } from '../../browser/mainThreadTreeViews.js';
 import { DataTransferDTO, ExtHostTreeViewsShape, TreeChildrenGroupDto } from '../../common/extHost.protocol.js';
 import { CustomTreeView, CustomTreeViewDragAndDrop } from '../../../browser/parts/views/treeView.js';
@@ -34,13 +34,13 @@ import { ExtensionHostKind } from '../../../services/extensions/common/extension
 import { ViewDescriptorService } from '../../../services/views/browser/viewDescriptorService.js';
 import { TestViewsService, workbenchInstantiationService } from '../../../test/browser/workbenchTestServices.js';
 import { TestExtensionService } from '../../../test/common/workbenchTestServices.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Mimes } from '../../../../base/common/mime.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ElementsDragAndDropData } from '../../../../base/browser/ui/list/listView.js';
-import { VSDataTransfer } from '../../../../base/common/dataTransfer.js';
-import { TreeViewsDnDService } from '../../../../editor/common/services/treeViewsDnd.js';
-import { ITreeViewsDnDService } from '../../../../editor/common/services/treeViewsDndService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ElementsDragAndDropData } from '@vswork/core/browser/ui/list/listView.js';
+import { VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
+import { TreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDnd.js';
+import { ITreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDndService.js';
 
 suite('MainThreadHostTreeView', function () {
 	const testTreeViewId = 'testTreeView';

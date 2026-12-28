@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { IEnvironmentService } from '../../../environment/common/environment.js';
 import { IFileService } from '../../../files/common/files.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../storage/common/storage.js';
@@ -14,7 +14,7 @@ import { GlobalStateSynchroniser } from '../../common/globalStateSync.js';
 import { IGlobalState, ISyncData, IUserDataSyncStoreService, SyncResource, SyncStatus } from '../../common/userDataSync.js';
 import { IUserDataProfileStorageService } from '../../../userDataProfile/common/userDataProfileStorageService.js';
 import { UserDataSyncClient, UserDataSyncTestServer } from './userDataSyncClient.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('GlobalStateSync', () => {
 	const server = new UserDataSyncTestServer();

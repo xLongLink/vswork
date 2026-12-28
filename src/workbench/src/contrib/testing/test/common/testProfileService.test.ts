@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { TestProfileService } from '../../common/testProfileService.js';
 import { ITestRunProfile, TestRunProfileBitset } from '../../common/testTypes.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { IMainThreadTestController } from '../../common/testService.js';
 
 suite('Workbench - TestProfileService', () => {

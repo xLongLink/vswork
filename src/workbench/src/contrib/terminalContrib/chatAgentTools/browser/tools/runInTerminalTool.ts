@@ -4,34 +4,34 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IMarker as IXtermMarker } from '@xterm/xterm';
-import { DeferredPromise, RunOnceScheduler, timeout, type CancelablePromise } from '../../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { CancellationError } from '../../../../../../base/common/errors.js';
-import { Event } from '../../../../../../base/common/event.js';
+import { DeferredPromise, RunOnceScheduler, timeout, type CancelablePromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
 import {
 	appendEscapedMarkdownInlineCode,
 	escapeMarkdownSyntaxTokens,
 	MarkdownString,
 	type IMarkdownString
-} from '../../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { getMediaMime } from '../../../../../../base/common/mime.js';
-import { basename, posix, win32 } from '../../../../../../base/common/path.js';
-import { OperatingSystem, OS } from '../../../../../../base/common/platform.js';
-import { count } from '../../../../../../base/common/strings.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../nls.js';
-import { ConfirmationOptionKind } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { IInstantiationService, type ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { AgentSandboxSettingId } from '../../../../../../platform/sandbox/common/settings.js';
-import { ICommandDetectionCapability, TerminalCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { ITerminalLogService, ITerminalProfile, TerminalExitReason } from '../../../../../../platform/terminal/common/terminal.js';
+} from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { getMediaMime } from '@vswork/core/common/mime.js';
+import { basename, posix, win32 } from '@vswork/core/common/path.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { count } from '@vswork/core/common/strings.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfirmationOptionKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService, type ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
+import { ICommandDetectionCapability, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalLogService, ITerminalProfile, TerminalExitReason } from '@vswork/platform/terminal/common/terminal.js';
 import { IRemoteAgentService } from '../../../../../services/remote/common/remoteAgentService.js';
 import { TerminalToolConfirmationStorageKeys } from '../../../../chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolConfirmationSubPart.js';
 import {
@@ -42,7 +42,7 @@ import {
 	type IChatSendRequestOptions,
 	type IChatTerminalToolInvocationData
 } from '../../../../chat/common/chatService/chatService.js';
-import { autorun, constObservable } from '../../../../../../base/common/observable.js';
+import { autorun, constObservable } from '@vswork/core/common/observable.js';
 import { ChatModel } from '../../../../chat/common/model/chatModel.js';
 import { ChatConfiguration, ChatModeKind, ChatPermissionLevel, isAutoApproveLevel } from '../../../../chat/common/constants.js';
 import {
@@ -97,21 +97,21 @@ import { IPollingResult, OutputMonitorState } from './monitoring/types.js';
 import { ChatQuestionCarouselData } from '../../../../chat/common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import { chatSessionResourceToId, LocalChatSessionUri } from '../../../../chat/common/model/chatUri.js';
 import { TerminalToolId } from './toolIds.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import type { ICommandLineRewriter } from './commandLineRewriter/commandLineRewriter.js';
 import { CommandLineCdPrefixRewriter } from './commandLineRewriter/commandLineCdPrefixRewriter.js';
 import { CommandLinePreventHistoryRewriter } from './commandLineRewriter/commandLinePreventHistoryRewriter.js';
 import { CommandLinePwshChainOperatorRewriter } from './commandLineRewriter/commandLinePwshChainOperatorRewriter.js';
 import { CommandLineBackgroundDetachRewriter } from './commandLineRewriter/commandLineBackgroundDetachRewriter.js';
 import { CommandLineSandboxRewriter } from './commandLineRewriter/commandLineSandboxRewriter.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IHistoryService } from '../../../../../services/history/common/history.js';
 import { ILifecycleService } from '../../../../../services/lifecycle/common/lifecycle.js';
 import { TerminalCommandArtifactCollector } from './terminalCommandArtifactCollector.js';
-import { isNumber, isString } from '../../../../../../base/common/types.js';
+import { isNumber, isString } from '@vswork/core/common/types.js';
 import { IChatWidgetService } from '../../../../chat/browser/chat.js';
 import { TerminalChatCommandId } from '../../../chat/browser/terminalChat.js';
-import { clamp } from '../../../../../../base/common/numbers.js';
+import { clamp } from '@vswork/core/common/numbers.js';
 import { IOutputAnalyzer } from './outputAnalyzer.js';
 import { SandboxOutputAnalyzer, outputLooksSandboxBlocked, outputLooksSandboxNetworkBlocked } from './sandboxOutputAnalyzer.js';
 import { IAgentSessionsService } from '../../../../chat/browser/agentSessions/agentSessionsService.js';
@@ -124,7 +124,7 @@ import {
 } from '../../common/terminalSandboxService.js';
 import { LanguageModelPartAudience } from '../../../../chat/common/languageModels.js';
 import { isSessionAutoApproveLevel, isTerminalAutoApproveAllowed, isToolEligibleForTerminalAutoApproval } from './terminalToolAutoApprove.js';
-import type { IJSONSchemaMap } from '../../../../../../base/common/jsonSchema.js';
+import type { IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
 import { ChatElicitationRequestPart } from '../../../../chat/common/model/chatProgressTypes/chatElicitationRequestPart.js';
 import { getSandboxPrecheckInputsForToolInvocation } from '../../../../chat/browser/tools/toolHelpers.js';
 import { compact } from './consoleCompactor/consoleCompactor.js';

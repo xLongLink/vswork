@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../base/common/arrays.js';
-import { escapeRegExpCharacters } from '../../../base/common/strings.js';
-import { isObject, isString } from '../../../base/common/types.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
 
 /**
  * A single entry in the `chat.mcp.allowedServers` allowlist. Identifies an MCP server by exactly

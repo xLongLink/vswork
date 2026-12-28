@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { derived, derivedOpts, IObservable, IReaderWithStore, observableFromEvent } from '../../../../base/common/observable.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILogService, LogLevel } from '../../../../platform/log/common/log.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, derivedOpts, IObservable, IReaderWithStore, observableFromEvent } from '@vswork/core/common/observable.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
 import { ISessionAgentMergeService, isPullRequestCIFixedByAgentMerge } from './sessionAgentMerge.js';
 import { ISession, SessionStatus } from '../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../common/sessionsManagement.js';

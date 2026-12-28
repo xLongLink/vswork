@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionChangesEditor.css';
-import { $, append, Dimension } from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { isCancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { $, append, Dimension } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -22,24 +22,24 @@ import {
 	observableSignal,
 	observableValue,
 	transaction
-} from '../../../../base/common/observable.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IDiffEditor } from '../../../../editor/common/editorCommon.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
-import { createActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { bindContextKey, observableContextKey } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/core/common/observable.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IDiffEditor } from '@vswork/editor/common/editorCommon.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { createActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { bindContextKey, observableContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { AbstractEditorWithViewState } from '../../../browser/parts/editor/editorWithViewState.js';
 import { ResourceLabel } from '../../../browser/labels.js';
 import { IEditorCommandsContext, IEditorOpenContext, IEditorPane } from '../../../common/editor.js';
@@ -47,18 +47,18 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
-import { MultiDiffEditorWidget } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
-import { MultiDiffEditorViewModel } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
-import { IMultiDiffEditorLayoutDebugState, IMultiDiffEditorViewState } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidgetImpl.js';
-import { MultiDiffEditorLogger } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorLogging.js';
-import { DiffEditorViewMode, IDiffEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { IMultiDiffEditorOptions } from '../../../../editor/common/multiDiffEditor.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
+import { MultiDiffEditorWidget } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
+import { MultiDiffEditorViewModel } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
+import { IMultiDiffEditorLayoutDebugState, IMultiDiffEditorViewState } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorWidgetImpl.js';
+import { MultiDiffEditorLogger } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorLogging.js';
+import { DiffEditorViewMode, IDiffEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { IMultiDiffEditorOptions } from '@vswork/editor/common/multiDiffEditor.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
 import {
 	IResourceLabel,
 	IWorkbenchUIElementFactory,
 	MultiDiffEditorItemLabelKind
-} from '../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
+} from '@vswork/editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
 import { Menus } from '../../sessions/browser/menus.js';
 import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../services/sessions/browser/sessionsHostLayoutService.js';
 import { ActiveSessionContextKeys, SessionChangesEditorFileListContext } from '../../sessions/common/changes.js';
@@ -71,18 +71,18 @@ import { ChangesActionsBar, createChangesEditorScope } from './changesView.js';
 import { SessionChangesEditorInput } from './sessionChangesEditorInput.js';
 import { ISessionChangesService } from './sessionChangesService.js';
 import { ISessionFileChange, ISession } from '../../../services/sessions/common/session.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IActionViewItem } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { CheckboxActionViewItem } from '../../../../base/browser/ui/toggle/toggle.js';
-import { defaultCheckboxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IEditorProgressService } from '../../../../platform/progress/common/progress.js';
-import { localize } from '../../../../nls.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { CheckboxActionViewItem } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { defaultCheckboxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
+import { localize } from '@vswork/core/nls.js';
 import { getChangesEditorFileStats } from './changesEditorLabels.js';
 import { IDiffEditorOptionsService } from '../../../services/editor/common/diffEditorOptionsService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	bindMultiDiffEditorFileListContextKeys,
 	MultiDiffEditorFileListEnabledContext,
@@ -97,7 +97,7 @@ import {
 import { MultiDiffEditorWithFileListWidget } from '../../multiDiffEditor/browser/multiDiffEditorWithFileListWidget.js';
 import { MultiDiffEditorInput } from '../../multiDiffEditor/browser/multiDiffEditorInput.js';
 import { MultiDiffEditorItem } from '../../multiDiffEditor/browser/multiDiffSourceResolverService.js';
-import { IMultiDiffEditorWidgetOptions } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorOptions.js';
+import { IMultiDiffEditorWidgetOptions } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorOptions.js';
 import { ChangesEmptyState } from './changesEmptyState.js';
 import { IDiffEditorViewModeOwner } from '../../../browser/parts/editor/diffEditorCommandsService.js';
 import { SessionScopeContextKeys } from './sessionActionsHost.js';

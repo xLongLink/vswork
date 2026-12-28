@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../base/browser/dom.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { NullTelemetryServiceShape } from '../../../platform/telemetry/common/telemetryUtils.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { AppearanceCustomizationModel, IAppearanceCustomizationSummary } from '../../browser/appearanceCustomization/appearanceCustomizationModel.js';
 import { logAppearanceCustomizationClosed } from '../../browser/appearanceCustomization/appearanceCustomizationTelemetry.js';
 

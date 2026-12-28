@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { autorun, observableValue } from '../../../../../base/common/observable.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { extUri, extUriIgnorePathCase, IExtUri, joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { StorageValue } from '../../../../../base/parts/storage/common/storage.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/runWithFakedTimers.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { extUri, extUriIgnorePathCase, IExtUri, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { StorageValue } from '@vswork/core/parts/storage/common/storage.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/runWithFakedTimers.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import {
 	FileChangesEvent,
 	FileOperationError,
@@ -28,17 +28,17 @@ import {
 	FileSystemProviderCapabilities,
 	IFileService,
 	IFileSystemWatcher
-} from '../../../../../platform/files/common/files.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IRecentlyOpened, IWorkspacesService } from '../../../../../platform/workspaces/common/workspaces.js';
+} from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IRecentlyOpened, IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { ISessionsRecentWorkspacesService, IVSCodeRecentWorkspaceFile } from '../../browser/sessionsRecentWorkspacesService.js';
 import { SessionWorkspacesContextKeys } from '../../browser/sessionWorkspacesContextKeys.js';

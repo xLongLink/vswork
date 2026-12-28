@@ -5,31 +5,31 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { CompletionItemKind, CompletionTriggerKind } from '../../../../../editor/common/languages.js';
-import { LanguageFeaturesService } from '../../../../../editor/common/services/languageFeaturesService.js';
-import { IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { CompletionItemKind, CompletionTriggerKind } from '@vswork/editor/common/languages.js';
+import { LanguageFeaturesService } from '@vswork/editor/common/services/languageFeaturesService.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	IChatInputCompletionsParams,
 	IChatInputCompletionsResult,
 	IChatSessionsService
-} from '../../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { AutomationInputCompletions } from '../../browser/automationInputCompletions.js';
 
 class TestChatSessionsService extends mock<IChatSessionsService>() {

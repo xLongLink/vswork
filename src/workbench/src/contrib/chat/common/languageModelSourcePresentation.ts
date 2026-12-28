@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { CHATGPT_SUBSCRIPTION_MODEL_SOURCE_ID } from '../../../../platform/agentHost/common/agentModelSource.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { CHATGPT_SUBSCRIPTION_MODEL_SOURCE_ID } from '@vswork/agents/common/agentModelSource.js';
 import { ILanguageModelChatMetadataAndIdentifier } from './languageModels.js';
 
 /** Presentation for a trusted model source owned by one language-model vendor. */

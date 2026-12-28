@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/changesView.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { ActionViewItem, BaseActionViewItem, IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
-import { IObjectTreeElement, ITreeSorter } from '../../../../base/browser/ui/tree/tree.js';
-import { ActionRunner, IAction, Separator, SubmenuAction, toAction } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { stripIcons } from '../../../../base/common/iconLabels.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionViewItem, BaseActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { IObjectTreeElement, ITreeSorter } from '@vswork/core/browser/ui/tree/tree.js';
+import { ActionRunner, IAction, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 import {
 	autorun,
 	constObservable,
@@ -30,37 +30,37 @@ import {
 	observableFromEvent,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../base/common/observable.js';
-import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
-import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
-import { basename, dirname, isEqual, relativePath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { IButtonConfig, MenuWorkbenchButtonBar, WorkbenchButtonBar } from '../../../../platform/actions/browser/buttonbar.js';
-import { getActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { ActionWidgetDropdownActionViewItem } from '../../../../platform/actions/browser/actionWidgetDropdownActionViewItem.js';
-import { MenuId, Action2, MenuItemAction, IMenuService, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IActionWidgetService } from '../../../../platform/actionWidget/browser/actionWidget.js';
-import { IActionWidgetDropdownAction, IActionWidgetDropdownActionProvider } from '../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { WorkbenchCompressibleObjectTree } from '../../../../platform/list/browser/listService.js';
-import type { ICompressedTreeElement } from '../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
-import { ResourceMap, ResourceSet } from '../../../../base/common/map.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { bindContextKey } from '../../../../platform/observable/common/platformObservableUtils.js';
+} from '@vswork/core/common/observable.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { basename, dirname, isEqual, relativePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IButtonConfig, MenuWorkbenchButtonBar, WorkbenchButtonBar } from '@vswork/platform/actions/browser/buttonbar.js';
+import { getActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { ActionWidgetDropdownActionViewItem } from '@vswork/platform/actions/browser/actionWidgetDropdownActionViewItem.js';
+import { MenuId, Action2, MenuItemAction, IMenuService, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IActionWidgetDropdownAction, IActionWidgetDropdownActionProvider } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { WorkbenchCompressibleObjectTree } from '@vswork/platform/list/browser/listService.js';
+import type { ICompressedTreeElement } from '@vswork/core/browser/ui/tree/compressedObjectTreeModel.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { bindContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { ActiveEditorContext } from '../../../common/contextkeys.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
 	SessionAgentMergeEnabledContext,
 	SessionArtifactIntegrationsEnabledContext,
@@ -70,8 +70,8 @@ import {
 	SessionChangesEditorDrawsHeaderContext
 } from '../../sessions/common/contextkeys.js';
 import { SessionChangesEditorInput } from './sessionChangesEditorInput.js';
-import { defaultCountBadgeStyles, defaultProgressBarStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IWorkspaceContextService, IWorkspaceFolder, WorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+import { defaultCountBadgeStyles, defaultProgressBarStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IWorkspaceContextService, IWorkspaceFolder, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { fillEditorsDragData } from '../../../browser/dnd.js';
 import { ResourceLabels } from '../../../browser/labels.js';
 import { ViewPane, IViewPaneOptions, ViewAction } from '../../../browser/parts/views/viewPane.js';
@@ -87,8 +87,8 @@ import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../../services/edit
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
 import { IWorkspaceFolderLabelService } from '../../../services/workspaces/common/workspaceFolderLabelService.js';
-import { IMultiDiffEditorOptions } from '../../../../editor/common/multiDiffEditor.js';
-import { isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
+import { IMultiDiffEditorOptions } from '@vswork/editor/common/multiDiffEditor.js';
+import { isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { getChangesEditorLabels } from './changesEditorLabels.js';
 import { ISessionChangesService } from './sessionChangesService.js';
 import { createSessionActionsInstantiationService } from './sessionActionsHost.js';
@@ -116,9 +116,9 @@ import {
 } from '../../../services/sessions/common/session.js';
 import { isAgentHostProviderId } from '../../sessions/common/agentHostSessionsProvider.js';
 import { ISessionsManagementService } from '../../sessions/common/sessionsManagement.js';
-import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
-import { IView, LayoutPriority, Sizing, SplitView } from '../../../../base/browser/ui/splitview/splitview.js';
-import { Color } from '../../../../base/common/color.js';
+import { Orientation } from '@vswork/core/browser/ui/sash/sash.js';
+import { IView, LayoutPriority, Sizing, SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Color } from '@vswork/core/common/color.js';
 import { PANEL_SECTION_BORDER } from '../../../common/theme.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../common/editor.js';
 import { logChangesViewFileSelect, logChangesViewVersionModeChange, logChangesViewViewModeChange } from '../../sessions/common/sessionsTelemetry.js';
@@ -129,8 +129,8 @@ import {
 	AGENT_HOST_AUTO_MERGE_OPERATION_IDS,
 	AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID,
 	AGENT_HOST_PULL_REQUEST_OPERATION_IDS
-} from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
-import { getBaseBranchLabel } from '../../../../platform/agentHost/common/agentHostGitService.js';
+} from '@vswork/agents/common/agentHostChangesetOperationService.js';
+import { getBaseBranchLabel } from '@vswork/agents/common/agentHostGitService.js';
 import {
 	ActiveSessionContextKeys,
 	CHANGES_VIEW_CONTAINER_ID,
@@ -157,11 +157,11 @@ import {
 	toIChangesFileItem
 } from './changesViewRenderer.js';
 import type { IChangesRepositoryGroup } from '../../sessions/common/changesRepositories.js';
-import { ResourceTree } from '../../../../base/common/resourceTree.js';
-import { compareFileNames, comparePaths } from '../../../../base/common/comparers.js';
+import { ResourceTree } from '@vswork/core/common/resourceTree.js';
+import { compareFileNames, comparePaths } from '@vswork/core/common/comparers.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import {
 	ChangesViewSection,
 	findDefaultChangeset,

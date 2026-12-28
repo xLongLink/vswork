@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { IDefaultAccountService } from '../../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IGitHubAccountClient } from '../../../../../../platform/github/common/account/account.js';
-import { FileContent } from '../../../../../../platform/github/common/content/content.js';
-import { PullRequest, PullRequestSummary } from '../../../../../../platform/github/common/core/pullRequests.js';
-import { Commit } from '../../../../../../platform/github/common/core/repositories.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Event } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { FileContent } from '@vswork/platform/github/common/content/content.js';
+import { PullRequest, PullRequestSummary } from '@vswork/platform/github/common/core/pullRequests.js';
+import { Commit } from '@vswork/platform/github/common/core/repositories.js';
 import { IWorkbenchGitHubService } from '../../../../../services/github/common/githubService.js';
-import { NullLogService, ILogService } from '../../../../../../platform/log/common/log.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { NullLogService, ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { GitHubService } from '../../../browser/github/githubService.js';
 import { IPullRequestIconCache, PullRequestIconCache } from '../../../browser/github/pullRequestIconCache.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { GITHUB_REMOTE_FILE_SCHEME, ISessionGitRepository } from '../../../../../services/sessions/common/session.js';
 import { ISessionsService } from '../../../browser/sessionsService.js';
 import { ISessionHostService } from '../../../../../services/sessions/browser/sessionHost.js';
 import { ITestSessionWithChat, sessionHostServiceOf } from '../sessionHostTestUtils.js';
-import { constObservable, ISettableObservable, observableValue } from '../../../../../../base/common/observable.js';
+import { constObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
 import { IChangesRepository } from '../../../common/changesRepositories.js';
 
 suite('GitHubService', () => {

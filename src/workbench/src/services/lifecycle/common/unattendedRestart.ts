@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceTimeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { describeUnattendedRestartBlockers, IUnattendedRestartReadiness } from '../../../../platform/lifecycle/common/unattendedRestart.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { describeUnattendedRestartBlockers, IUnattendedRestartReadiness } from '@vswork/platform/lifecycle/common/unattendedRestart.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export const IUnattendedRestartService = createDecorator<IUnattendedRestartService>('unattendedRestartService');
 

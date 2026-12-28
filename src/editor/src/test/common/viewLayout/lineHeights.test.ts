@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { CustomLineHeightData, LineHeightsManager } from '../../../common/viewLayout/lineHeights.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Editor ViewLayout - LineHeightsManager', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

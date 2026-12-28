@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './dialog.css';
-import { localize } from '../../../../nls.js';
+import { localize } from '../../../nls.js';
 import {
 	$,
 	addDisposableListener,

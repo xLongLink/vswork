@@ -5,12 +5,12 @@
 
 import * as net from 'net';
 import * as os from 'os';
-import { BROWSER_RESTRICTED_PORTS, findFreePortFaster } from '../../../base/node/ports.js';
-import { NodeSocket } from '../../../base/parts/ipc/node/ipc.net.js';
+import { BROWSER_RESTRICTED_PORTS, findFreePortFaster } from '@vswork/core/node/ports.js';
+import { NodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { OS } from '../../../base/common/platform.js';
-import { ISocket, PersistentProtocol, SocketCloseEventType } from '../../../base/parts/ipc/common/ipc.net.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { ISocket, PersistentProtocol, SocketCloseEventType } from '@vswork/core/parts/ipc/common/ipc.net.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { ILogService } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
@@ -29,7 +29,7 @@ import {
 	isPortPrivileged,
 	isTunnelProvider
 } from '../common/tunnel.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 
 async function createRemoteTunnel(
 	options: IConnectionOptions,

@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { TextEdit, WorkspaceEdit } from '../../../../../editor/common/languages.js';
-import { IBulkEditService, ResourceFileEdit, ResourceTextEdit } from '../../../../../editor/browser/services/bulkEditService.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { rename } from '../../../../../editor/contrib/rename/browser/rename.js';
-import { localize } from '../../../../../nls.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { TextEdit, WorkspaceEdit } from '@vswork/editor/common/languages.js';
+import { IBulkEditService, ResourceFileEdit, ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { rename } from '@vswork/editor/contrib/rename/browser/rename.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { ChatModel } from '../../common/model/chatModel.js';

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Selection } from '../../../../common/core/selection.js';
 import { ICommand } from '../../../../common/editorCommon.js';
 import { ColorId, MetadataConsts } from '../../../../common/encodedTokenAttributes.js';
@@ -17,7 +17,7 @@ import { NullState } from '../../../../common/languages/nullTokenize.js';
 import { ILinePreflightData, IPreflightData, ISimpleModel, LineCommentCommand, Type } from '../../browser/lineCommentCommand.js';
 import { testCommand } from '../../../../test/browser/testCommand.js';
 import { TestLanguageConfigurationService } from '../../../../test/common/modes/testLanguageConfigurationService.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 
 function createTestCommandHelper(
 	commentsConfig: CommentRule,

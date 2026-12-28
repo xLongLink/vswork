@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ActionViewItem, IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
-import { Action, IAction, IActionChangeEvent, Separator } from '../../../../base/common/actions.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { disposeIfDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { Location } from '../../../../editor/common/languages.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { ActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { Action, IAction, IActionChangeEvent, Separator } from '@vswork/core/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { disposeIfDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IAuthenticationService } from '../../../services/authentication/common/authentication.js';
 import { IAccountQuery, IAuthenticationQueryService } from '../../../services/authentication/common/authenticationQuery.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
@@ -36,18 +36,18 @@ import {
 	McpServerInstallState
 } from '../common/mcpTypes.js';
 import { startServerByFilter } from '../common/mcpTypesUtils.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { isWorkspaceFolder, IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { isWorkspaceFolder, IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { IMcpWorkspaceInstallTargetService } from '../../../services/mcp/common/mcpWorkspaceInstallTargetService.js';
-import { IQuickInputService, QuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
+import { IQuickInputService, QuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { LocalMcpServerScope, WorkspaceMcpConfigKind } from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
 import { ExtensionAction } from '../../extensions/browser/extensionsActions.js';
-import { ActionWithDropdownActionViewItem, IActionWithDropdownActionViewItemOptions } from '../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { IContextMenuProvider } from '../../../../base/browser/contextmenu.js';
-import Severity from '../../../../base/common/severity.js';
+import { ActionWithDropdownActionViewItem, IActionWithDropdownActionViewItemOptions } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { IContextMenuProvider } from '@vswork/core/browser/contextmenu.js';
+import Severity from '@vswork/core/common/severity.js';
 import { ContributionEnablementState, isContributionDisabled, isContributionEnabled } from '../../chat/common/enablement.js';
 import { getWorkbenchMenuMotionContextMenuOptions } from '../../../browser/actions/menuMotion.js';
 import { McpConfigurationDestination } from './mcpConfigurationDestination.js';

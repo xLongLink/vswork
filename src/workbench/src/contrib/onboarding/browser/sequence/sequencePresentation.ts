@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IOnboardingPresentation, IOnboardingRunContext } from '../../common/onboardingPresentation.js';
 import { IOnboardingRunResult, IOnboardingScenario, OnboardingDismissReason, OnboardingOutcome } from '../../common/onboardingScenario.js';
 import {

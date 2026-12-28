@@ -4,36 +4,36 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { FocusMode } from '../../../../../platform/native/common/native.js';
-import { ChatConfiguration, ChatNotificationMode } from '../../../../../workbench/contrib/chat/common/constants.js';
-import { IChatModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatWidgetService } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { ChatWindowNotifier } from '../../../../../workbench/contrib/chat/browser/chatWindowNotifier.js';
-import { setChatNotificationResource } from '../../../../../workbench/contrib/chat/common/chatNotification.js';
-import { IHostService, IToastOptions, IToastResult } from '../../../../../workbench/services/host/browser/host.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IChat, ISession, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { FocusMode } from '@vswork/platform/native/common/native.js';
+import { ChatConfiguration, ChatNotificationMode } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { IChatModel } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { ChatWindowNotifier } from '@vswork/workbench/contrib/chat/browser/chatWindowNotifier.js';
+import { setChatNotificationResource } from '@vswork/workbench/contrib/chat/common/chatNotification.js';
+import { IHostService, IToastOptions, IToastResult } from '@vswork/workbench/services/host/browser/host.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IChat, ISession, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	ISessionComparison,
 	ISessionComparisonParticipant,
 	ISessionComparisonService
-} from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { SessionsWindowNotifier } from '../../browser/sessionsWindowNotifier.js';
 import {
 	focusedSessionHostServiceOf,
 	ITestSessionWithChat,
 	testGridPanes
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 class TestSessionsManagementService extends mock<ISessionsManagementService>() {
 	private readonly _onDidChangeSessions = new Emitter<ISessionsChangeEvent>();

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IEditorFactoryRegistry,
 	IFileEditorInput,
@@ -21,20 +21,20 @@ import {
 } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { INewUntitledTextEditorOptions, IUntitledTextEditorService } from '../../untitled/common/untitledTextEditorService.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { DiffEditorInput } from '../../../common/editor/diffEditorInput.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import { TextResourceEditorInput } from '../../../common/editor/textResourceEditorInput.js';
 import { UntitledTextEditorInput } from '../../untitled/common/untitledTextEditorInput.js';
 import { IUntitledTextEditorModel } from '../../untitled/common/untitledTextEditorModel.js';
-import { basename } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IEditorResolverService, RegisteredEditorPriority } from '../../editor/common/editorResolverService.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 
 export const ITextEditorService = createDecorator<ITextEditorService>('textEditorService');
 

@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Event } from '../../../../../base/common/event.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { Platform } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationModel } from '../../../../../platform/configuration/common/configurationModels.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileService, IFileSystemWatcher } from '../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { INativeMcpDiscoveryData } from '../../../../../platform/mcp/common/nativeMcpDiscoveryHelper.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { Platform } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationModel } from '@vswork/platform/configuration/common/configurationModels.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IFileService, IFileSystemWatcher } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { INativeMcpDiscoveryData } from '@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js';
 import { IMcpRegistry } from '../../common/mcpRegistryTypes.js';
 import { NativeFilesystemMcpDiscovery } from '../../common/discovery/nativeMcpDiscoveryAbstract.js';
 import {

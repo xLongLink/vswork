@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import { EventEmitter } from 'events';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IElementData } from '../../common/browserView.js';
 import { CDPEvent, ICDPConnection } from '../../common/cdp/types.js';
 import { BrowserViewFrameInspector, extractNodeData } from '../../electron-main/browserViewFrameInspector.js';

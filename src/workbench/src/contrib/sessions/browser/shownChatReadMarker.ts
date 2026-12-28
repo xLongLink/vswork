@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { IReader } from '../../../../base/common/observable.js';
-import { IExtUri } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChat, ISession } from '../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../common/sessionsManagement.js';
 

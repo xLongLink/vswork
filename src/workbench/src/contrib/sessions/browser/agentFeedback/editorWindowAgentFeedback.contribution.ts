@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorContributionInstantiation, registerEditorContribution } from '../../../../../editor/browser/editorExtensions.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorContributionInstantiation, registerEditorContribution } from '@vswork/editor/browser/editorExtensions.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { EditorWindowAgentFeedbackShownChat } from './editorWindowAgentFeedbackShownChat.js';

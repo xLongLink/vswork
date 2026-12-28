@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/searchEditor.css';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { basename } from '../../../../base/common/path.js';
-import { extname, isEqual, joinPath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { ITextModel, TrackedRangeStickiness } from '../../../../editor/common/model.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { localize } from '../../../../nls.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { basename } from '@vswork/core/common/path.js';
+import { extname, isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ITextModel, TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	GroupIdentifier,
 	IRevertOptions,
@@ -33,16 +33,16 @@ import { IPathService } from '../../../services/path/common/pathService.js';
 import { ITextFileSaveOptions, ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
 import { IWorkingCopy, IWorkingCopyBackup, IWorkingCopySaveEvent, WorkingCopyCapabilities } from '../../../services/workingCopy/common/workingCopy.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ISearchComplete, ISearchConfigurationProperties } from '../../../services/search/common/search.js';
-import { bufferToReadable, VSBuffer } from '../../../../base/common/buffer.js';
+import { bufferToReadable, VSBuffer } from '@vswork/core/common/buffer.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { IResourceEditorInput } from '../../../../platform/editor/common/editor.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 
 export const SEARCH_EDITOR_EXT = '.code-search';
 

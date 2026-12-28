@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Delayer } from '../../../../../base/common/async.js';
-import * as platform from '../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { EditorAction } from '../../../../browser/editorExtensions.js';
 import { EditOperation } from '../../../../common/core/editOperation.js';
@@ -27,13 +27,13 @@ import {
 import { CONTEXT_FIND_INPUT_FOCUSED } from '../../browser/findModel.js';
 import { INewFindReplaceState } from '../../browser/findState.js';
 import { withAsyncTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 class TestFindController extends CommonFindController {
 	public hasFocus: boolean;

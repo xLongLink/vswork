@@ -12,7 +12,7 @@ import { CancellationError } from '../common/errors.js';
 import * as path from '../common/path.js';
 import { assertReturnsDefined } from '../common/types.js';
 import { Promises } from './pfs.js';
-import * as nls from '../../nls.js';
+import * as nls from '../nls.js';
 import type { Entry, ZipFile } from 'yauzl';
 
 export const CorruptZipMessage: string = 'end of central directory record signature not found';

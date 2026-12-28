@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ok, strictEqual } from 'assert';
-import * as marked from '../../../../../../base/common/marked/marked.js';
-import { appendEscapedMarkdownInlineCode } from '../../../../../../base/common/htmlContent.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { appendEscapedMarkdownInlineCode } from '@vswork/core/common/htmlContent.js';
 import {
 	generateAutoApproveActions,
 	TRUNCATION_MESSAGE,
@@ -19,9 +19,9 @@ import {
 	buildCommandDisplayText
 } from '../../browser/runInTerminalHelpers.js';
 import { buildCompletionNotificationCommand } from '../../browser/tools/runInTerminalTool.js';
-import { OperatingSystem } from '../../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ConfigurationTarget } from '../../../../../../platform/configuration/common/configuration.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
 import type { ICommandApprovalResultWithReason } from '../../browser/tools/commandLineAnalyzer/autoApprove/commandLineAutoApprover.js';
 import { isAutoApproveRule, type IAutoApproveRule } from '../../browser/tools/commandLineAnalyzer/commandLineAnalyzer.js';
 

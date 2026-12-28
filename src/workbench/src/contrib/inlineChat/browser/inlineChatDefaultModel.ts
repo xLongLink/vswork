@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ILanguageModelsService } from '../../chat/common/languageModels.js';
 import { InlineChatConfigKeys } from '../common/inlineChat.js';
 import { createDefaultModelArrays, DefaultModelContribution } from '../../chat/browser/defaultModelContribution.js';

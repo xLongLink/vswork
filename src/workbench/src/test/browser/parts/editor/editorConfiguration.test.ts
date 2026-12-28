@@ -5,14 +5,14 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { DynamicEditorConfigurations } from '../../../../browser/parts/editor/editorConfiguration.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../../common/editor.js';
 import {
@@ -23,7 +23,7 @@ import {
 	MarkdownDefaultEditorMode
 } from '../../../../services/editor/common/editorResolverService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { TestExtensionService } from '../../../../test/common/workbenchTestServices.js';
+import { TestExtensionService } from '../../../common/workbenchTestServices.js';
 
 suite('DynamicEditorConfigurations', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

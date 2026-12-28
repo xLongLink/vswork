@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EventType } from '../../../../../base/browser/dom.js';
-import { IMarkdownString, MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { isLinux, isMacintosh, OS } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import * as nls from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ITunnelService } from '../../../../../platform/tunnel/common/tunnel.js';
+import { EventType } from '@vswork/core/browser/dom.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isLinux, isMacintosh, OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITunnelService } from '@vswork/platform/tunnel/common/tunnel.js';
 import {
 	ITerminalLinkDetector,
 	ITerminalLinkOpener,
@@ -38,17 +38,17 @@ import { ITerminalConfigurationService, ITerminalExternalLinkProvider, TerminalL
 import { ILinkHoverTargetOptions, TerminalHover } from '../../../terminal/browser/widgets/terminalHoverWidget.js';
 import { TerminalWidgetManager } from '../../../terminal/browser/widgets/widgetManager.js';
 import { IXtermCore } from '../../../terminal/browser/xterm-private.js';
-import { ITerminalCapabilityStore } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { isTerminalProcessManager, ITerminalConfiguration, ITerminalProcessInfo, TERMINAL_CONFIG_SECTION } from '../../../terminal/common/terminal.js';
 import type { ILink, ILinkProvider, IViewportRange, Terminal } from '@xterm/xterm';
 import { convertBufferRangeToViewport } from './terminalLinkHelpers.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { IShellLaunchConfig, ITerminalLogService } from '../../../../../platform/terminal/common/terminal.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { IShellLaunchConfig, ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
 import { TerminalMultiLineLinkDetector } from './terminalMultiLineLinkDetector.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import type { IHoverAction } from '../../../../../base/browser/ui/hover/hover.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { isString } from '../../../../../base/common/types.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import type { IHoverAction } from '@vswork/core/browser/ui/hover/hover.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { isString } from '@vswork/core/common/types.js';
 
 export type XtermLinkMatcherHandler = (event: MouseEvent | undefined, link: string) => Promise<void>;
 

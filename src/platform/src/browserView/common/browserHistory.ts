@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { StringSHA1 } from '../../../base/common/hash.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 /**
  * On-disk shape of a single history entry.

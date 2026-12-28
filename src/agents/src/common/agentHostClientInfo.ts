@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { Implementation } from './state/protocol/common/commands.js';
+import type { Implementation } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
 
 const EDITOR_WINDOW_CLIENT_NAME = 'vscode-editor-window';
 const AGENTS_WINDOW_CLIENT_NAME = 'vscode-agents-window';

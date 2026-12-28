@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
-import { IProgressRunner, IProgressIndicator, emptyProgressRunner } from '../../../../platform/progress/common/progress.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { IProgressRunner, IProgressIndicator, emptyProgressRunner } from '@vswork/platform/progress/common/progress.js';
 import { IEditorGroupView } from '../../../browser/parts/editor/editor.js';
 import { GroupModelChangeKind } from '../../../common/editor.js';
 

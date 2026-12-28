@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../base/common/observable.js';
-import type { IAgentHostClientCertificatesProvider } from '../../../../platform/agentHost/common/clientCertificatesProtocol.js';
-import type { IAgentHostClientProxyProvider } from '../../../../platform/agentHost/common/clientProxyProtocol.js';
-import type { IAgentHostClientForwardingProvider } from '../../../../platform/agentHost/common/clientForwardingProtocol.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IProtocolTransport } from '../../../../platform/agentHost/common/state/sessionTransport.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { findDevContainerSample, IDevContainerRepository } from '../../../../platform/agentHost/common/devContainerSamples.js';
-import { DevContainerEngine, IDevContainerHostFolderContainer } from '../../../../platform/agentHost/common/devContainerAgentHost.js';
-import { RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import type { IAgentHostClientCertificatesProvider } from '@vswork/agents/common/clientCertificatesProtocol.js';
+import type { IAgentHostClientProxyProvider } from '@vswork/agents/common/clientProxyProtocol.js';
+import type { IAgentHostClientForwardingProvider } from '@vswork/agents/common/clientForwardingProtocol.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IProtocolTransport } from '@vswork/agents/common/state/sessionTransport.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { findDevContainerSample, IDevContainerRepository } from '@vswork/agents/common/devContainerSamples.js';
+import { DevContainerEngine, IDevContainerHostFolderContainer } from '@vswork/agents/common/devContainerAgentHost.js';
+import { RemoteAgentHostsEnabledSettingId } from '@vswork/agents/common/remoteAgentHostService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 
 /** Experimental setting that enables Dev Container Agent Host sessions. */
 export const DevContainerAgentHostEnabledSettingId = 'chat.agentHost.devContainer.enabled';

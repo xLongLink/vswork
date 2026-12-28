@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Mutable } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
-import { getCopilotGlobalMcpConfigurationError } from '../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { getCopilotGlobalMcpConfigurationError } from '@vswork/platform/mcp/common/mcpCopilotGlobalConfiguration.js';
 import {
 	IMcpRemoteServerConfiguration,
 	IMcpServerConfiguration,
 	IMcpStdioServerConfiguration,
 	McpServerType
-} from '../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { getEditedMcpServerConfiguration } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
-import { getWorkspaceRootMcpConfigurationError, McpResourceFormat } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
+} from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { getEditedMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
+import { getWorkspaceRootMcpConfigurationError, McpResourceFormat } from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
 
 /**
  * The server kinds offered by the configuration form. `Http` and `Sse` both

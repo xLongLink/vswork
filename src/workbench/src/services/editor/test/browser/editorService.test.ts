@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { EditorActivation, IResourceEditorInput } from '../../../../../platform/editor/common/editor.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Event } from '../../../../../base/common/event.js';
+import { EditorActivation, IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
 import {
 	DEFAULT_EDITOR_ASSOCIATION,
 	EditorCloseContext,
@@ -40,24 +40,24 @@ import { EditorService } from '../../browser/editorService.js';
 import { IEditorGroup, IEditorGroupsService, GroupDirection, GroupsArrangement } from '../../common/editorGroupsService.js';
 import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
 import { ACTIVE_GROUP, IBaseSaveRevertAllEditorOptions, IEditorService, PreferredGroup, SIDE_GROUP } from '../../common/editorService.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { FileEditorInput } from '../../../../contrib/files/browser/editors/fileEditorInput.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { FileOperationEvent, FileOperation } from '../../../../../platform/files/common/files.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { MockScopableContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { FileOperationEvent, FileOperation } from '@vswork/platform/files/common/files.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { MockScopableContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { RegisteredEditorPriority } from '../../common/editorResolverService.js';
-import { WorkspaceTrustUriResponse } from '../../../../../platform/workspace/common/workspaceTrust.js';
+import { WorkspaceTrustUriResponse } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { ErrorPlaceholderEditor } from '../../../../browser/parts/editor/editorPlaceholder.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../editor/common/languages/modesRegistry.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IEditorPaneService } from '../../common/editorPaneService.js';
 import { createEditorTypeActions, getAvailableEditorTypes } from '../../../../browser/parts/editor/editorTypePicker.js';
-import { NullCommandService } from '../../../../../platform/commands/test/common/nullCommandService.js';
+import { NullCommandService } from '@vswork/platform/commands/test/common/nullCommandService.js';
 
 suite('EditorService', () => {
 	const TEST_EDITOR_ID = 'MyTestEditorForEditorService';

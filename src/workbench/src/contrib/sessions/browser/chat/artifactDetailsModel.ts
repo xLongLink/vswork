@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { structuralEquals } from '../../../../../base/common/equals.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { Disposable, DisposableMap, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, observableSignal, observableValue } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Disposable, DisposableMap, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, IReader, observableSignal, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	getArtifactDetailsDescription,
 	getArtifactDetailsItemLabel,
 	getArtifactThemeIcon
-} from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
+} from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
 import {
 	ArtifactActionView,
 	ArtifactAvailability,
@@ -32,9 +32,9 @@ import {
 	getArtifactMainContribution,
 	IArtifactDetailsModel,
 	isArtifactRunSettled
-} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { ArtifactActivitiesModel, artifactRunStateLabel } from './artifactActivitiesModel.js';
 import { ArtifactAutopilotModel } from './artifactAutopilotModel.js';
 import {

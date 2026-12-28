@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChat, ISession } from '../../../../services/sessions/common/session.js';
 import { SessionHeaderBar } from './sessionHeaderBar.js';
 

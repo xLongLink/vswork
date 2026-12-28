@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDimension } from '../../../../base/browser/dom.js';
-import { Orientation } from '../../../../base/browser/ui/splitview/splitview.js';
-import { Color } from '../../../../base/common/color.js';
-import { Event, IDynamicListEventMultiplexer, type DynamicListEventMultiplexer } from '../../../../base/common/event.js';
-import { DisposableStore, IDisposable, type IReference } from '../../../../base/common/lifecycle.js';
-import { OperatingSystem } from '../../../../base/common/platform.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeyMods } from '../../../../platform/quickinput/common/quickInput.js';
+import { IDimension } from '@vswork/core/browser/dom.js';
+import { Orientation } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Event, IDynamicListEventMultiplexer, type DynamicListEventMultiplexer } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, type IReference } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeyMods } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	IMarkProperties,
 	ITerminalCapabilityImplMap,
 	ITerminalCapabilityStore,
 	ITerminalCommand,
 	TerminalCapability
-} from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { IMergedEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariable.js';
+} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { IMergedEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariable.js';
 import {
 	IExtensionTerminalProfile,
 	IReconnectionProperties,
@@ -39,9 +39,9 @@ import {
 	WaitOnExitValue,
 	type IDecorationAddon,
 	type ShellIntegrationInjectionFailureReason
-} from '../../../../platform/terminal/common/terminal.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
-import { IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditableData } from '../../../common/views.js';
 import { ITerminalStatusList } from './terminalStatusList.js';
@@ -57,18 +57,18 @@ import {
 } from '../common/terminal.js';
 import type { IMarker, ITheme, Terminal as RawXtermTerminal, IBufferRange, IMarker as IXtermMarker } from '@xterm/xterm';
 import { ScrollPosition } from './xterm/markNavigationAddon.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { GroupIdentifier } from '../../../common/editor.js';
 import { ACTIVE_GROUP_TYPE, AUX_WINDOW_GROUP_TYPE, SIDE_GROUP_TYPE } from '../../../services/editor/common/editorService.js';
-import type { ICurrentPartialCommand } from '../../../../platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
+import type { ICurrentPartialCommand } from '@vswork/platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
 import type { IXtermCore, IBufferSet } from './xterm-private.js';
-import type { IMenu } from '../../../../platform/actions/common/actions.js';
+import type { IMenu } from '@vswork/platform/actions/common/actions.js';
 import type { IProgressState } from '@xterm/addon-progress';
-import type { IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import type { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import type { TerminalEditorInput } from './terminalEditorInput.js';
-import type { MaybePromise } from '../../../../base/common/async.js';
-import type { IAction } from '../../../../base/common/actions.js';
-import { isNumber, type SingleOrMany } from '../../../../base/common/types.js';
+import type { MaybePromise } from '@vswork/core/common/async.js';
+import type { IAction } from '@vswork/core/common/actions.js';
+import { isNumber, type SingleOrMany } from '@vswork/core/common/types.js';
 
 export const ITerminalService = createDecorator<ITerminalService>('terminalService');
 export const ITerminalConfigurationService = createDecorator<ITerminalConfigurationService>('terminalConfigurationService');

@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toAction } from '../../../../base/common/actions.js';
-import { getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { NotificationText } from '../../../../platform/notification/common/notificationMessage.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import type { ITextModel } from '../../../../editor/common/model.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { ITextModelContentProvider, ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { MenuId, MenuRegistry, registerAction2, Action2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, ContextKeyTrueExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { QuickPickItem, IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import type { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextModelContentProvider, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { MenuId, MenuRegistry, registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, ContextKeyTrueExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { QuickPickItem, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	IUserDataAutoSyncService,
 	IUserDataSyncService,
@@ -42,19 +42,19 @@ import {
 	IUserDataSyncResource,
 	IUserDataSyncResourceError,
 	USER_DATA_SYNC_LOG_ID
-} from '../../../../platform/userDataSync/common/userDataSync.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../common/editor.js';
 import { IOutputService } from '../../../services/output/common/output.js';
 import { IActivityService, IBadge, NumberBadge, ProgressBadge } from '../../../services/activity/common/activity.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
-import { fromNow } from '../../../../base/common/date.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IAuthenticationService } from '../../../services/authentication/common/authentication.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { ViewContainerLocation, IViewContainersRegistry, Extensions, ViewContainer } from '../../../common/views.js';
 import { UserDataSyncDataViews } from './userDataSyncViews.js';
 import {
@@ -72,16 +72,16 @@ import {
 	CONTEXT_HAS_CONFLICTS,
 	DOWNLOAD_ACTIVITY_ACTION_DESCRIPTOR
 } from '../../../services/userDataSync/common/userDataSync.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ViewPaneContainer } from '../../../browser/parts/views/viewPaneContainer.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { ctxIsMergeResultEditor, ctxMergeBaseUri } from '../../mergeEditor/common/mergeEditor.js';
 import { IWorkbenchIssueService } from '../../issue/common/issue.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
-import { isWeb } from '../../../../base/common/platform.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 
 type ConfigureSyncQuickPickItem = { id: SyncResource; label: string; description?: string };
 

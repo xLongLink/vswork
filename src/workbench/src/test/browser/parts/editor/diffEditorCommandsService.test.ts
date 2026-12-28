@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICodeEditor, IDiffEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorType } from '../../../../../editor/common/editorCommon.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICodeEditor, IDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorType } from '@vswork/editor/common/editorCommon.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { DiffEditorCommandsService, FocusTextDiffEditorMode } from '../../../../browser/parts/editor/diffEditorCommandsService.js';
 import { TextDiffEditor } from '../../../../browser/parts/editor/textDiffEditor.js';
 import { IEditorPane, IVisibleEditorPane } from '../../../../common/editor.js';

@@ -5,34 +5,34 @@
 
 import assert from 'assert';
 import { spy, stub, restore } from 'sinon';
-import * as dom from '../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IActionViewItemService, NullActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
-import { createActionViewItem } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { isIMenuItem, MenuId, MenuItemAction, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IActionViewItemService, NullActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { createActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { isIMenuItem, MenuId, MenuItemAction, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import {
 	AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID,
 	AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID,
 	AGENT_HOST_SYNC_CHANGESET_OPERATION_ID
-} from '../../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ActiveEditorContext, IsAuxiliaryWindowContext } from '../../../../../workbench/common/contextkeys.js';
-import { TestEditorGroupView, workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IVisibleEditorPane } from '../../../../../workbench/common/editor.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/agents/common/agentHostChangesetOperationService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ActiveEditorContext, IsAuxiliaryWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { TestEditorGroupView, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IVisibleEditorPane } from '@vswork/workbench/common/editor.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	IChat,
 	ISessionChangeset,
@@ -44,23 +44,23 @@ import {
 	SessionChangesetOperationStatus,
 	SessionStatus,
 	UNCOMMITTED_CHANGES_CHANGESET_ID
-} from '../../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	bindChangesetOperations,
 	ChangesHeaderChangesetOperationsActionContribution
-} from '../../../../../workbench/contrib/sessionChanges/browser/changesEditorActions.js';
-import { SessionChangesEditor } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
-import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { IChangesSessionObservables, IChangesSessionScope, IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
+} from '@vswork/workbench/contrib/sessionChanges/browser/changesEditorActions.js';
+import { SessionChangesEditor } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { IChangesSessionObservables, IChangesSessionScope, IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import {
 	ITestSessionWithChat,
 	stubSessionHostsFromSessionsService,
 	testGridPanes
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { DesktopLayoutContext, SessionIsCreatedContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { DesktopLayoutContext, SessionIsCreatedContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 
 suite('Changes Actions', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

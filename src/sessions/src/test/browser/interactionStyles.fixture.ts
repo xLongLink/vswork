@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../../browser/media/style.css';
-import '../../../base/browser/ui/button/button.css';
-import * as DOM from '../../../base/browser/dom.js';
-import { Button } from '../../../base/browser/ui/button/button.js';
-import { defaultButtonStyles } from '../../../platform/theme/browser/defaultStyles.js';
-import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import '@vswork/core/browser/ui/button/button.css';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 
 type InteractionState = 'rest' | 'hovered' | 'focus-visible' | 'disabled';
 

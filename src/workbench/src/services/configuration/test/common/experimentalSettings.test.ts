@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ExperimentalSettingsService } from '../../common/experimentalSettings.js';
-import { timeout } from '../../../../../base/common/async.js';
+import { timeout } from '@vswork/core/common/async.js';
 
 suite('ExperimentalSettingsService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

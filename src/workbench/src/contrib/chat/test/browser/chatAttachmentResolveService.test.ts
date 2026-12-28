@@ -4,31 +4,31 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Barrier } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { BrowserViewSharingState, IBrowserViewWorkbenchService, IBrowserViewModel } from '../../../browserView/common/browserView.js';
 import { BrowserEditorInput } from '../../../browserView/common/browserEditorInput.js';
-import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { ISharedWebContentExtractorService } from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { ISharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { ChatAttachmentModel } from '../../browser/attachments/chatAttachmentModel.js';
 import { ChatAttachmentResolveService, IChatAttachmentResolveService } from '../../browser/attachments/chatAttachmentResolveService.js';
 import { createFileStat } from '../../../../test/common/workbenchTestServices.js';
 import { getImageAttachmentLimit, IChatRequestVariableEntry } from '../../common/attachments/chatVariableEntries.js';
-import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
-import { BrowserViewStorageScope } from '../../../../../platform/browserView/common/browserView.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { BrowserViewStorageScope } from '@vswork/platform/browserView/common/browserView.js';
 
 suite('ChatAttachmentResolveService', () => {
 	const testDisposables = ensureNoDisposablesAreLeakedInTestSuite();

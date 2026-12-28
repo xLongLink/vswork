@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { randomPort } from '../../../../base/common/ports.js';
-import * as nls from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IExtensionHostDebugService } from '../../../../platform/debug/common/extensionHostDebug.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { randomPort } from '@vswork/core/common/ports.js';
+import * as nls from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IExtensionHostDebugService } from '@vswork/platform/debug/common/extensionHostDebug.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ActiveEditorContext } from '../../../common/contextkeys.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
@@ -24,7 +24,7 @@ import { IExtensionService, IExtensionInspectInfo } from '../../../services/exte
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IConfig, IDebugService } from '../../debug/common/debug.js';
 import { RuntimeExtensionsEditor } from './runtimeExtensionsEditor.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 
 interface IExtensionHostQuickPickItem extends IQuickPickItem {
 	portInfo: IExtensionInspectInfo;

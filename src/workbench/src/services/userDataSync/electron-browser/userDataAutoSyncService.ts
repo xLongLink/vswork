@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IUserDataAutoSyncService, SyncOptions, UserDataSyncError } from '../../../../platform/userDataSync/common/userDataSync.js';
-import { ISharedProcessService } from '../../../../platform/ipc/electron-browser/services.js';
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { Event } from '../../../../base/common/event.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { IUserDataAutoSyncService, SyncOptions, UserDataSyncError } from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { Event } from '@vswork/core/common/event.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 
 class UserDataAutoSyncService implements IUserDataAutoSyncService {
 	declare readonly _serviceBrand: undefined;

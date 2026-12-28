@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { RepositoryPicker } from '../../chat/browser/agentSessions/repositoryPicker.js';
 import { ISessionRepositoryPicker } from './sessionRepositoryPicker.js';
 

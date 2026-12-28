@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { streamToBuffer, VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { getErrorMessage, isCancellationError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { listenStream } from '../../../base/common/stream.js';
-import { IHeaders, IRequestContext, IRequestOptions } from '../../../base/parts/request/common/request.js';
-import { localize } from '../../../nls.js';
+import { streamToBuffer, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { listenStream } from '@vswork/core/common/stream.js';
+import { IHeaders, IRequestContext, IRequestOptions } from '@vswork/core/parts/request/common/request.js';
+import { localize } from '@vswork/core/nls.js';
 import { ConfigurationScope, Extensions, IConfigurationNode, IConfigurationRegistry } from '../../configuration/common/configurationRegistry.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';

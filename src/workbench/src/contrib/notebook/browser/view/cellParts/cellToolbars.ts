@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { ToolBar } from '../../../../../../base/browser/ui/toolbar/toolbar.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { disposableTimeout } from '../../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { MarshalledId } from '../../../../../../base/common/marshallingIds.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
 import {
 	createActionViewItem,
 	getActionBarActions,
 	MenuEntryActionViewItem,
 	PrimaryAndSecondaryActions
-} from '../../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { INotebookCellActionContext } from '../../controller/coreActions.js';
 import { ICellViewModel, INotebookEditorDelegate } from '../../notebookBrowser.js';
 import { CodiconActionViewItem } from './cellActionView.js';
 import { CellOverlayPart } from '../cellPart.js';
 import { registerCellToolbarStickyScroll } from './cellToolbarStickyScroll.js';
-import { WorkbenchToolBar } from '../../../../../../platform/actions/browser/toolbar.js';
-import { createInstantHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
 
 export class BetweenCellToolbar extends CellOverlayPart {
 	private _betweenCellToolbar: ToolBar | undefined;

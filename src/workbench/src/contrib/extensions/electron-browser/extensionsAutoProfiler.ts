@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { TernarySearchTree } from '../../../../base/common/ternarySearchTree.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier, ExtensionIdentifierSet, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService, NotificationPriority, Severity } from '../../../../platform/notification/common/notification.js';
-import { NotificationTelemetryId } from '../../../../platform/notification/common/notificationTelemetry.js';
-import { IProfileAnalysisWorkerService } from '../../../../platform/profiling/electron-browser/profileAnalysisWorkerService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ExtensionIdentifier, ExtensionIdentifierSet, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, NotificationPriority, Severity } from '@vswork/platform/notification/common/notification.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { IProfileAnalysisWorkerService } from '@vswork/platform/profiling/electron-browser/profileAnalysisWorkerService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { RuntimeExtensionsInput } from '../common/runtimeExtensionsInput.js';
 import { createSlowExtensionAction } from './extensionsSlowActions.js';

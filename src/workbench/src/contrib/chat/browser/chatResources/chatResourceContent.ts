@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { autorun, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IEditorConstructionOptions } from '../../../../../editor/browser/config/editorConfiguration.js';
-import { EditorExtensionsRegistry } from '../../../../../editor/browser/editorExtensions.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { ContextMenuController } from '../../../../../editor/contrib/contextmenu/browser/contextmenu.js';
-import { ContentHoverController } from '../../../../../editor/contrib/hover/browser/contentHoverController.js';
-import { localize } from '../../../../../nls.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { autorun, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IEditorConstructionOptions } from '@vswork/editor/browser/config/editorConfiguration.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
+import { ContentHoverController } from '@vswork/editor/contrib/hover/browser/contentHoverController.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../../common/editor.js';
 import { MenuPreventer } from '../../../codeEditor/browser/menuPreventer.js';
 import { SelectionClipboardContributionID } from '../../../codeEditor/browser/selectionClipboard.js';

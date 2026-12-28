@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
-import { ActionWidgetDropdownActionViewItem } from '../../../../platform/actions/browser/actionWidgetDropdownActionViewItem.js';
-import { Action2, MenuId, MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IActionWidgetService } from '../../../../platform/actionWidget/browser/actionWidget.js';
-import { IActionWidgetDropdownAction, IActionWidgetDropdownActionProvider } from '../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { ActionWidgetDropdownActionViewItem } from '@vswork/platform/actions/browser/actionWidgetDropdownActionViewItem.js';
+import { Action2, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IActionWidgetDropdownAction, IActionWidgetDropdownActionProvider } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { ISessionHost } from '../../../services/sessions/browser/sessionHost.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';

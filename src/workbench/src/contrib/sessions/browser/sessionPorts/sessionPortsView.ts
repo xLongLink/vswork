@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { isActionItem } from '../../../../../base/browser/ui/list/listWidget.js';
-import { ITableColumn, ITableContextMenuEvent, ITableVirtualDelegate } from '../../../../../base/browser/ui/table/table.js';
-import { ActionRunner } from '../../../../../base/common/actions.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { WorkbenchTable } from '../../../../../platform/list/browser/listService.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { isActionItem } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ITableColumn, ITableContextMenuEvent, ITableVirtualDelegate } from '@vswork/core/browser/ui/table/table.js';
+import { ActionRunner } from '@vswork/core/common/actions.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { WorkbenchTable } from '@vswork/platform/list/browser/listService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IViewPaneOptions, ViewPane } from '../../../../browser/parts/views/viewPane.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';

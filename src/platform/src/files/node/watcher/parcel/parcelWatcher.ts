@@ -6,19 +6,19 @@
 import parcelWatcher from '@parcel/watcher';
 import { promises } from 'fs';
 import { tmpdir, homedir } from 'os';
-import { URI } from '../../../../../base/common/uri.js';
-import { DeferredPromise, RunOnceScheduler, RunOnceWorker, ThrottledWorker } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { randomPath, isEqual, isEqualOrParent } from '../../../../../base/common/extpath.js';
-import { GLOBSTAR, ParsedPattern, patternsEquals } from '../../../../../base/common/glob.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DeferredPromise, RunOnceScheduler, RunOnceWorker, ThrottledWorker } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { randomPath, isEqual, isEqualOrParent } from '@vswork/core/common/extpath.js';
+import { GLOBSTAR, ParsedPattern, patternsEquals } from '@vswork/core/common/glob.js';
 import { BaseWatcher } from '../baseWatcher.js';
-import { TernarySearchTree } from '../../../../../base/common/ternarySearchTree.js';
-import { normalizeNFC } from '../../../../../base/common/normalization.js';
-import { normalize, join, resolve } from '../../../../../base/common/path.js';
-import { isLinux, isMacintosh, isWindows } from '../../../../../base/common/platform.js';
-import { Promises, realcase } from '../../../../../base/node/pfs.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { normalizeNFC } from '@vswork/core/common/normalization.js';
+import { normalize, join, resolve } from '@vswork/core/common/path.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { Promises, realcase } from '@vswork/core/node/pfs.js';
 import { FileChangeType, IFileChange } from '../../../common/files.js';
 import {
 	coalesceEvents,
@@ -28,7 +28,7 @@ import {
 	isFiltered,
 	IWatcherErrorEvent
 } from '../../../common/watcher.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 /**
  * On Windows, normalize path-separator backslashes to forward slashes before

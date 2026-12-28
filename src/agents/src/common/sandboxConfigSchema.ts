@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../base/common/objects.js';
-import { localize } from '../../../nls.js';
-import { AgentNetworkDomainSettingId } from '../../networkFilter/common/settings.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { localize } from '@vswork/core/nls.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
 import {
 	AgentSandboxEnabledValue,
 	AgentSandboxSettingId,
 	type IAgentSandboxMaskedCredentials,
 	type IAgentSandboxFileSystemSetting,
 	type IAgentSandboxUserConfiguredPaths
-} from '../../sandbox/common/settings.js';
+} from '@vswork/platform/sandbox/common/settings.js';
 import { createSchema, schemaProperty } from './agentHostSchema.js';
 import { SessionConfigKey } from './sessionConfigKeys.js';
-import type { IRootConfigChangedAction } from './state/sessionActions.js';
-import type { SessionConfigPropertySchema, SessionConfigSchema } from './state/protocol/commands.js';
-import { JsonRpcErrorCodes, ProtocolError } from './state/sessionProtocol.js';
+import type { IRootConfigChangedAction } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import type { SessionConfigPropertySchema, SessionConfigSchema } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { JsonRpcErrorCodes, ProtocolError } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
 
 /**
  * Top-level keys the agent host's root config bag exposes for sandboxing.

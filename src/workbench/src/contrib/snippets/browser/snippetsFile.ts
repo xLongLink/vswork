@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse as jsonParse, getNodeType } from '../../../../base/common/json.js';
-import { localize } from '../../../../nls.js';
-import { extname, basename } from '../../../../base/common/path.js';
-import { SnippetParser, Variable, Placeholder, Text } from '../../../../editor/contrib/snippet/browser/snippetParser.js';
-import { KnownSnippetVariableNames } from '../../../../editor/contrib/snippet/browser/snippetVariables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { IExtensionResourceLoaderService } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { relativePath } from '../../../../base/common/resources.js';
-import { isObject } from '../../../../base/common/types.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { WindowIdleValue, getActiveWindow } from '../../../../base/browser/dom.js';
-import { match as matchGlob } from '../../../../base/common/glob.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { parse as jsonParse, getNodeType } from '@vswork/core/common/json.js';
+import { localize } from '@vswork/core/nls.js';
+import { extname, basename } from '@vswork/core/common/path.js';
+import { SnippetParser, Variable, Placeholder, Text } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
+import { KnownSnippetVariableNames } from '@vswork/editor/contrib/snippet/browser/snippetVariables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { relativePath } from '@vswork/core/common/resources.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { WindowIdleValue, getActiveWindow } from '@vswork/core/browser/dom.js';
+import { match as matchGlob } from '@vswork/core/common/glob.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 class SnippetBodyInsights {
 	readonly codeSnippet: string;

@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../../base/common/errors.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IGitHubAccountClient } from '../../../../../../platform/github/common/account/account.js';
-import { PaginationLimitError } from '../../../../../../platform/github/common/client/pagination.js';
-import { CoreClient } from '../../../../../../platform/github/common/core/coreClient.js';
-import { PullRequestsClient } from '../../../../../../platform/github/common/core/pullRequestsClient.js';
-import { createTestPullRequestResponse, FixtureApiRequestProvider } from '../../../../../../platform/github/test/common/githubClientTestUtils.js';
-import { GitHubRequestError } from '../../../../../../platform/github/common/githubTypes.js';
-import { GitHubCredential } from '../../../../../../platform/github/common/githubCredentialService.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { PaginationLimitError } from '@vswork/platform/github/common/client/pagination.js';
+import { CoreClient } from '@vswork/platform/github/common/core/coreClient.js';
+import { PullRequestsClient } from '@vswork/platform/github/common/core/pullRequestsClient.js';
+import { createTestPullRequestResponse, FixtureApiRequestProvider } from '@vswork/platform/github/test/common/githubClientTestUtils.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { GitHubCredential } from '@vswork/platform/github/common/githubCredentialService.js';
 import {
 	PullRequestCore,
 	PullRequestFragment,
 	PullRequestSnapshot,
 	PullRequestSubscription
-} from '../../../../../../platform/github/common/githubPullRequestService.js';
-import { IGitHubClient } from '../../../../../../platform/github/common/githubService.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
+} from '@vswork/platform/github/common/githubPullRequestService.js';
+import { IGitHubClient } from '@vswork/platform/github/common/githubService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchGitHubService } from '../../../../../services/github/common/githubService.js';
 import { GitHubPRCIFetcher } from '../../../browser/github/fetchers/githubPRCIFetcher.js';
 import { PullRequestChecksSource } from '../../../browser/github/fetchers/githubPRChecksSource.js';

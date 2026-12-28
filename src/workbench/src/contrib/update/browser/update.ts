@@ -3,40 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import severity from '../../../../base/common/severity.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import severity from '@vswork/core/common/severity.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IActivityService, NumberBadge, IBadge, ProgressBadge } from '../../../services/activity/common/activity.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IUpdateService, State as UpdateState, StateType } from '../../../../platform/update/common/update.js';
-import { INotificationService, NotificationPriority, Severity } from '../../../../platform/notification/common/notification.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUpdateService, State as UpdateState, StateType } from '@vswork/platform/update/common/update.js';
+import { INotificationService, NotificationPriority, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 import { ReleaseNotesManager } from './releaseNotesEditor.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { RawContextKey, IContextKey, IContextKeyService, ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { MenuRegistry, MenuId, registerAction2, Action2 } from '../../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { RawContextKey, IContextKey, IContextKeyService, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MenuRegistry, MenuId, registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	IUserDataSyncEnablementService,
 	IUserDataSyncService,
 	IUserDataSyncStoreManagementService,
 	SyncStatus,
 	UserDataSyncStoreType
-} from '../../../../platform/userDataSync/common/userDataSync.js';
-import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
-import { Promises, Throttler } from '../../../../base/common/async.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { Promises, Throttler } from '@vswork/core/common/async.js';
 import { IUserDataSyncWorkbenchService } from '../../../services/userDataSync/common/userDataSync.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { getInternalOrg } from '../../../../platform/assignment/common/assignment.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { getInternalOrg } from '@vswork/platform/assignment/common/assignment.js';
 import { IVersion, tryParseVersion } from '../common/updateUtils.js';
 import { UpdateGlobalActivityBadgeVisibleContext } from '../common/update.js';
 import { ReleaseNotesSource } from './releaseNotesTelemetry.js';

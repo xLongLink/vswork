@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, EventHelper } from '../../../../../../base/browser/dom.js';
-import { Button } from '../../../../../../base/browser/ui/button/button.js';
-import { HoverStyle } from '../../../../../../base/browser/ui/hover/hover.js';
-import { getComparisonKey } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
+import { $, EventHelper } from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { getComparisonKey } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IChatContentPartDiffData, IChatContentPartDiffResource } from './chatContentParts.js';
 import './media/chatEditStatsButton.css';

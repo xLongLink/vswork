@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { ILanguageSelection, ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { ILanguageSelection, ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';

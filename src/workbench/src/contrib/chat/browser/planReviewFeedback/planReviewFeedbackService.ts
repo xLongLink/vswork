@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatPlanApprovalAction } from '../../common/chatService/chatService.js';
 import { ChatPlanReviewFeedback, IChatPlanReviewFeedbackItem } from '../../common/model/chatProgressTypes/chatPlanReviewData.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
 import {
 	IAgentEditorComment,
 	IAgentEditorCommentsBridge,

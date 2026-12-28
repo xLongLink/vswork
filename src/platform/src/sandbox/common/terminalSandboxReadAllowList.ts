@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { OperatingSystem } from '../../../base/common/platform.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 import type { ITerminalSandboxCommand } from './terminalSandboxService.js';
 import { type ITerminalSandboxCommandRule, matchesTerminalSandboxCommandRule } from './terminalSandboxCommandRules.js';
 

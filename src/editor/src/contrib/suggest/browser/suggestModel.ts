@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout, TimeoutTimer } from '../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { FuzzyScoreOptions } from '../../../../base/common/filters.js';
-import { DisposableStore, dispose, IDisposable } from '../../../../base/common/lifecycle.js';
-import { registerAutorunSelfDisposable } from '../../../../base/common/observable.js';
-import { getLeadingWhitespace, isHighSurrogate, isLowSurrogate } from '../../../../base/common/strings.js';
-import { assertType } from '../../../../base/common/types.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { disposableTimeout, TimeoutTimer } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { FuzzyScoreOptions } from '@vswork/core/common/filters.js';
+import { DisposableStore, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { registerAutorunSelfDisposable } from '@vswork/core/common/observable.js';
+import { getLeadingWhitespace, isHighSurrogate, isLowSurrogate } from '@vswork/core/common/strings.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { IPosition, Position } from '../../../common/core/position.js';

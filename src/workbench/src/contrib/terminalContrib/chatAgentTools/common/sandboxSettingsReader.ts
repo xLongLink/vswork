@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { AgentNetworkDomainSettingId } from '../../../../../platform/networkFilter/common/settings.js';
-import { AgentSandboxSettingId, type IAgentSandboxMaskedCredentials } from '../../../../../platform/sandbox/common/settings.js';
-import { AgentHostSandboxKey, sandboxSettingIdToAgentHostKey } from '../../../../../platform/agentHost/common/sandboxConfigSchema.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { AgentSandboxSettingId, type IAgentSandboxMaskedCredentials } from '@vswork/platform/sandbox/common/settings.js';
+import { AgentHostSandboxKey, sandboxSettingIdToAgentHostKey } from '@vswork/agents/common/sandboxConfigSchema.js';
 
 /** Setting IDs that affect the engine's sandbox configuration. */
 export const SANDBOX_SETTING_KEYS: readonly string[] = [

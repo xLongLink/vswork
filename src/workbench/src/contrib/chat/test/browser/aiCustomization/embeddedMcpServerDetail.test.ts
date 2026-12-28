@@ -4,33 +4,33 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, getActiveElement, getWindow } from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
+import { $, getActiveElement, getWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { AccessibilityVerbositySettingId } from '../../../../accessibility/browser/accessibilityConfiguration.js';
 import { McpServerConfigurationFormFocusContext } from '../../../../mcp/browser/mcpServerConfigurationForm.js';
 import { McpServerConfigurationFormAccessibilityHelp } from '../../../../mcp/browser/mcpServerConfigurationFormAccessibility.js';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IResourceEditorInput } from '../../../../../../platform/editor/common/editor.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import { IFileContent, IFileService } from '../../../../../../platform/files/common/files.js';
-import { IMcpServerConfiguration, McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { IMcpServerConfiguration, McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { IEditableMcpServerConfiguration, IMcpWorkbenchService, McpServerInstallState } from '../../../../mcp/common/mcpTypes.js';
-import { McpResourceFormat } from '../../../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
+import { McpResourceFormat } from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
 import { EmbeddedMcpServerDetail, IMcpServerDetailInput } from '../../../browser/aiCustomization/embeddedMcpServerDetail.js';
 import {
 	createVSCodeHarnessDescriptor,
@@ -38,8 +38,8 @@ import {
 	ICustomizationMcpServerCompatibility
 } from '../../../common/customizationHarnessService.js';
 import { ChatConfiguration } from '../../../common/constants.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 
 suite('EmbeddedMcpServerDetail', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

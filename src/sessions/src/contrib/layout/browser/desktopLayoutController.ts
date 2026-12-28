@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { derived, IReader } from '../../../../base/common/observable.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IEditorWorkingSet } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { LifecyclePhase } from '../../../../workbench/services/lifecycle/common/lifecycle.js';
-import { Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { DesktopChangesEditorTransitionContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { derived, IReader } from '@vswork/core/common/observable.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IEditorWorkingSet } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { LifecyclePhase } from '@vswork/workbench/services/lifecycle/common/lifecycle.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { DesktopChangesEditorTransitionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { ISidePaneState } from '../../../browser/workbench.js';
 import { BaseLayoutController } from './baseSessionLayoutController.js';
 import { IDesktopLayoutContext } from './desktop/desktopLayoutStrategy.js';
@@ -20,9 +20,9 @@ import { DesktopDraftSessionStrategy } from './desktop/desktopDraftSessionStrate
 import { DesktopExistingSessionStrategy } from './desktop/desktopExistingSessionStrategy.js';
 import { DesktopOwnerCompositionStore } from './desktop/desktopOwnerCompositionStore.js';
 import { DesktopVisibilityProfileStore } from './desktop/desktopVisibilityProfileStore.js';
-import { IChat, isSessionCreated, ISession, isWorkspacelessQuickChat } from '../../../../workbench/services/sessions/common/session.js';
+import { IChat, isSessionCreated, ISession, isWorkspacelessQuickChat } from '@vswork/workbench/services/sessions/common/session.js';
 import { getLayoutWorkspace, isQuickChatShown } from './desktop/desktopSharedHelpers.js';
-import { IShownChat } from '../../../../workbench/services/sessions/common/sessionPane.js';
+import { IShownChat } from '@vswork/workbench/services/sessions/common/sessionPane.js';
 
 export { TOGGLE_DETAILS_COMMAND_ID } from './desktop/desktopExistingSessionStrategy.js';
 

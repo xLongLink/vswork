@@ -4,35 +4,35 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/callHierarchy.css';
-import * as peekView from '../../../../editor/contrib/peekView/browser/peekView.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import * as peekView from '@vswork/editor/contrib/peekView/browser/peekView.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { CallHierarchyDirection, CallHierarchyModel } from '../common/callHierarchy.js';
-import { WorkbenchAsyncDataTree, IWorkbenchAsyncDataTreeOptions } from '../../../../platform/list/browser/listService.js';
-import { FuzzyScore } from '../../../../base/common/filters.js';
+import { WorkbenchAsyncDataTree, IWorkbenchAsyncDataTreeOptions } from '@vswork/platform/list/browser/listService.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
 import * as callHTree from './callHierarchyTree.js';
-import { IAsyncDataTreeViewState } from '../../../../base/browser/ui/tree/asyncDataTree.js';
-import { localize } from '../../../../nls.js';
-import { ScrollType } from '../../../../editor/common/editorCommon.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { SplitView, Orientation, Sizing } from '../../../../base/browser/ui/splitview/splitview.js';
-import { Dimension, isKeyboardEvent } from '../../../../base/browser/dom.js';
-import { Event } from '../../../../base/common/event.js';
+import { IAsyncDataTreeViewState } from '@vswork/core/browser/ui/tree/asyncDataTree.js';
+import { localize } from '@vswork/core/nls.js';
+import { ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { SplitView, Orientation, Sizing } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Dimension, isKeyboardEvent } from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { EmbeddedCodeEditorWidget } from '../../../../editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js';
-import { IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { toDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { TrackedRangeStickiness, IModelDeltaDecoration, IModelDecorationOptions, OverviewRulerLane } from '../../../../editor/common/model.js';
-import { themeColorFromId, IThemeService, IColorTheme } from '../../../../platform/theme/common/themeService.js';
-import { IPosition } from '../../../../editor/common/core/position.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { Color } from '../../../../base/common/color.js';
-import { TreeMouseEventTarget, ITreeNode } from '../../../../base/browser/ui/tree/tree.js';
-import { URI } from '../../../../base/common/uri.js';
-import { MenuId, IMenuService } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { getFlatActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import { EmbeddedCodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { toDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { TrackedRangeStickiness, IModelDeltaDecoration, IModelDecorationOptions, OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { themeColorFromId, IThemeService, IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { Color } from '@vswork/core/common/color.js';
+import { TreeMouseEventTarget, ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MenuId, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { getFlatActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 
 const enum State {
 	Loading = 'loading',

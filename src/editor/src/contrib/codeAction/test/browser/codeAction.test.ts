@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { HierarchicalKind } from '../../../../../base/common/hierarchicalKind.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Range } from '../../../../common/core/range.js';
 import { LanguageFeatureRegistry } from '../../../../common/languageFeatureRegistry.js';
 import * as languages from '../../../../common/languages.js';
@@ -15,8 +15,8 @@ import { TextModel } from '../../../../common/model/textModel.js';
 import { getCodeActions } from '../../browser/codeAction.js';
 import { CodeActionItem, CodeActionKind, CodeActionTriggerSource } from '../../common/types.js';
 import { createTextModel } from '../../../../test/common/testTextModel.js';
-import { IMarkerData, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
-import { Progress } from '../../../../../platform/progress/common/progress.js';
+import { IMarkerData, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
 
 function staticCodeActionProvider(...actions: languages.CodeAction[]): languages.CodeActionProvider {
 	return new (class implements languages.CodeActionProvider {

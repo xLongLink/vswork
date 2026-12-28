@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { IChat, ISession, ISessionChangeset, ISessionFileChange } from '../../common/session.js';
 import {

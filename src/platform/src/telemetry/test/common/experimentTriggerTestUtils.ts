@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { NullTelemetryServiceShape } from '../../common/telemetryUtils.js';
 
 /** Records the treatments of the `experimentTrigger` events logged through it. */

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, DisposableStore } from '../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../base/common/event.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { BrowserView } from './browserView.js';
 import {
 	ICDPTarget,
@@ -23,7 +23,7 @@ import { BrowserViewStorageScope, getBrowserViewSessionNetwork, IBrowserViewCrea
 import { IBrowserViewMainService } from './browserViewMainService.js';
 import { IProductService } from '../../product/common/productService.js';
 import { BrowserSession } from './browserSession.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { BrowserViewCDPTarget } from './browserViewCDPTarget.js';
 import { IInstantiationService } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';

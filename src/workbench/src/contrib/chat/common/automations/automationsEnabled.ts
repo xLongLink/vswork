@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 
 /**
  * Gates the entire Automations feature: sidebar entry, editor section,

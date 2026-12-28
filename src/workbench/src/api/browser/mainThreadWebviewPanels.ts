@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import Severity from '../../../base/common/severity.js';
-import { localize } from '../../../nls.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { Event } from '../../../base/common/event.js';
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { URI } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import Severity from '@vswork/core/common/severity.js';
+import { localize } from '@vswork/core/nls.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { createEditorOpenError } from '../../common/editor.js';
 import { DiffEditorInput } from '../../common/editor/diffEditorInput.js';
 import { EditorInput } from '../../common/editor/editorInput.js';
@@ -33,7 +33,7 @@ import { IExtensionService } from '../../services/extensions/common/extensions.j
 import { IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import * as extHostProtocol from '../common/extHost.protocol.js';
 import { MainThreadWebviews, reviveWebviewContentOptions, reviveWebviewExtension } from './mainThreadWebviews.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 /**
  * Bi-directional map between webview handles and inputs.

@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/statusbarpart.css';
-import { localize } from '../../../../nls.js';
-import { Disposable, DisposableStore, disposeIfDisposable, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { Disposable, DisposableStore, disposeIfDisposable, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { MultiWindowParts, Part } from '../../part.js';
-import { EventType as TouchEventType, Gesture, GestureEvent } from '../../../../base/browser/touch.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { EventType as TouchEventType, Gesture, GestureEvent } from '@vswork/core/browser/touch.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	StatusbarAlignment,
 	IStatusbarService,
@@ -20,9 +20,9 @@ import {
 	isStatusbarEntryPriority,
 	IStatusbarEntryPriority
 } from '../../../services/statusbar/browser/statusbar.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IAction, Separator, toAction } from '../../../../base/common/actions.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
 	getModernUIShellBackground,
 	STATUS_BAR_BACKGROUND,
@@ -37,31 +37,31 @@ import {
 	STATUS_BAR_ITEM_FOCUS_BORDER,
 	STATUS_BAR_FOCUS_BORDER
 } from '../../../common/theme.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { ColorIdentifier, contrastBorder, activeContrastBorder } from '../../../../platform/theme/common/colorRegistry.js';
-import { EventHelper, addDisposableListener, EventType, clearNode, getWindow, isHTMLElement, $ } from '../../../../base/browser/dom.js';
-import { createStyleSheet } from '../../../../base/browser/domStylesheets.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { ColorIdentifier, contrastBorder, activeContrastBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { EventHelper, addDisposableListener, EventType, clearNode, getWindow, isHTMLElement, $ } from '@vswork/core/browser/dom.js';
+import { createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { ActivityBarPosition, Parts, IWorkbenchLayoutService, LayoutSettings } from '../../../services/layout/browser/layoutService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { ToggleStatusbarVisibilityAction } from '../../actions/layoutActions.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { isHighContrast } from '../../../../platform/theme/common/theme.js';
-import { hash } from '../../../../base/common/hash.js';
-import { WorkbenchHoverDelegate } from '../../../../platform/hover/browser/hover.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { WorkbenchHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
 import { HideStatusbarEntryAction, ManageExtensionAction, ToggleStatusbarEntryVisibilityAction } from './statusbarActions.js';
 import { IStatusbarViewModelEntry, StatusbarViewModel } from './statusbarModel.js';
 import { StatusbarEntryItem } from './statusbarItem.js';
 import { StatusBarFocused } from '../../../common/contextkeys.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IView } from '../../../../base/browser/ui/grid/grid.js';
-import { isManagedHoverTooltipHTMLElement, isManagedHoverTooltipMarkdownString } from '../../../../base/browser/ui/hover/hover.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IView } from '@vswork/core/browser/ui/grid/grid.js';
+import { isManagedHoverTooltipHTMLElement, isManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { CodeWindow, mainWindow } from '../../../../base/browser/window.js';
+import { CodeWindow, mainWindow } from '@vswork/core/browser/window.js';
 
 export interface IStatusbarEntryContainer extends IDisposable {
 	/**

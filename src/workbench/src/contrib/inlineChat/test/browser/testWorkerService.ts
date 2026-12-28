@@ -2,20 +2,20 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { assertType } from '../../../../../base/common/types.js';
-import { DiffAlgorithmName, IEditorWorkerService, ILineChange } from '../../../../../editor/common/services/editorWorker.js';
-import { IDocumentDiff, IDocumentDiffProviderOptions } from '../../../../../editor/common/diff/documentDiffProvider.js';
-import { EditorWorker } from '../../../../../editor/common/services/editorWebWorker.js';
-import { LineRange } from '../../../../../editor/common/core/ranges/lineRange.js';
-import { MovedText } from '../../../../../editor/common/diff/linesDiffComputer.js';
-import { LineRangeMapping, DetailedLineRangeMapping, RangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
-import { TextEdit } from '../../../../../editor/common/languages.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { DiffAlgorithmName, IEditorWorkerService, ILineChange } from '@vswork/editor/common/services/editorWorker.js';
+import { IDocumentDiff, IDocumentDiffProviderOptions } from '@vswork/editor/common/diff/documentDiffProvider.js';
+import { EditorWorker } from '@vswork/editor/common/services/editorWebWorker.js';
+import { LineRange } from '@vswork/editor/common/core/ranges/lineRange.js';
+import { MovedText } from '@vswork/editor/common/diff/linesDiffComputer.js';
+import { LineRangeMapping, DetailedLineRangeMapping, RangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 
 export class TestWorkerService extends mock<IEditorWorkerService>() implements IDisposable {
 	private readonly _store = new DisposableStore();

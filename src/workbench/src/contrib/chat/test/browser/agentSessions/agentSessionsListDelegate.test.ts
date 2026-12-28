@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { AgentSessionSection, IAgentSession, IAgentSessionSection } from '../../../browser/agentSessions/agentSessionsModel.js';
 import { AgentSessionChatRenderer, AgentSessionRenderer, AgentSessionsListDelegate } from '../../../browser/agentSessions/agentSessionsViewer.js';
 import { ChatSessionStatus } from '../../../common/chatSessionsService.js';

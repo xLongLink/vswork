@@ -5,8 +5,8 @@
 
 import * as fs from 'fs';
 import * as cp from 'child_process';
-import { join } from '../../../base/common/path.js';
-import { getWindowsBuildNumberAsync } from '../../../base/node/windowsVersion.js';
+import { join } from '@vswork/core/common/path.js';
+import { getWindowsBuildNumberAsync } from '@vswork/core/node/windowsVersion.js';
 
 let hasWSLFeaturePromise: Promise<boolean> | undefined;
 

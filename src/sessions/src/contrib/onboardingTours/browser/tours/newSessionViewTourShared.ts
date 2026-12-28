@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { ContextKeyExpr, ContextKeyExpression } from '../../../../../platform/contextkey/common/contextkey.js';
-import { EditorPartModalVisibleContext } from '../../../../../workbench/common/contextkeys.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ISpotlightStep } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { ChatEntitlementContextKeys } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextKeyExpr, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { EditorPartModalVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ISpotlightStep } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { ChatEntitlementContextKeys } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 import {
 	IsNewChatSessionContext,
 	SessionHasWorkspaceContext,
 	SessionsWelcomeVisibleContext,
 	SessionWorkspacePickerVisibleContext
-} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { AgentHostSessionTypesAvailableContext, NewSessionOnboardingHandoffContext } from '../../../../common/agentsWindowContextKeys.js';
 
 export function createNewSessionViewRecentTourWhen(): ContextKeyExpression | undefined {

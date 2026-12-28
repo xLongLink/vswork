@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { IChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { SyncDescriptor } from '../../instantiation/common/descriptors.js';
 import { registerSingleton } from '../../instantiation/common/extensions.js';

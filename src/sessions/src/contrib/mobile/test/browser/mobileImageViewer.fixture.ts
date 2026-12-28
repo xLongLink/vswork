@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { decodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { registerMobileSheetNavigation } from '../../../../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
-import { defineComponentFixture, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { registerMobileSheetNavigation } from '@vswork/workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
+import { defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { MobileNavigationStack } from '../../../../browser/mobileNavigationStack.js';
 import { MobileImageViewer } from '../../browser/mobileImageViewer.js';
 

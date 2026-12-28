@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { mark } from '../../../../base/common/performance.js';
-import { isString } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import type { IPtyHostProcessReplayEvent, ISerializedCommandDetectionCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { isString } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { IPtyHostProcessReplayEvent, ISerializedCommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import {
 	ProcessPropertyType,
 	type IProcessDataEvent,
@@ -16,7 +16,7 @@ import {
 	type IProcessPropertyMap,
 	type IProcessReadyEvent,
 	type ITerminalChildProcess
-} from '../../../../platform/terminal/common/terminal.js';
+} from '@vswork/platform/terminal/common/terminal.js';
 
 /**
  * Responsible for establishing and maintaining a connection with an existing terminal process

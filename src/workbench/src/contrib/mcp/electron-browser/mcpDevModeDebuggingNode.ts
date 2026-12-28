@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../../base/common/async.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IDebugService } from '../../debug/common/debug.js';
 import { McpDevModeDebugging } from '../common/mcpDevMode.js';
 

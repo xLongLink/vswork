@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Queue } from '../../../../../base/common/async.js';
-import { removeTrailingPathSeparator } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { removeTrailingPathSeparator } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	Workspace,
 	WorkspaceFolder,
@@ -21,13 +21,13 @@ import {
 	IWorkspaceFolder,
 	WorkbenchState,
 	WorkbenchMode
-} from '../../../../../platform/workspace/common/workspace.js';
-import { IWorkspaceFolderCreationData } from '../../../../../platform/workspaces/common/workspaces.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceFolderCreationData } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IWorkspaceEditingService } from '../../../workspaces/common/workspaceEditing.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkbenchWorkspaceContextService } from '../../../workspaces/common/workbenchWorkspaceContextService.js';
 
 /**

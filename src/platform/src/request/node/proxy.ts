@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { parse as parseUrl, Url } from 'url';
-import { isBoolean } from '../../../base/common/types.js';
+import { isBoolean } from '@vswork/core/common/types.js';
 
 export type Agent = any;
 

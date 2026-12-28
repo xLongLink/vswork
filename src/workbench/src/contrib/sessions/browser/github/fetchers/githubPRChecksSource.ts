@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { derived, IObservable } from '../../../../../../base/common/observable.js';
-import { PullRequestChecks } from '../../../../../../platform/github/common/githubPullRequestService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable } from '@vswork/core/common/observable.js';
+import { PullRequestChecks } from '@vswork/platform/github/common/githubPullRequestService.js';
 import { IWorkbenchGitHubService } from '../../../../../services/github/common/githubService.js';
 
 /** A live subscription to the checks of a pull request. */

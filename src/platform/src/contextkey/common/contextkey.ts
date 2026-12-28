@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CharCode } from '../../../base/common/charCode.js';
-import { Event } from '../../../base/common/event.js';
-import { isChrome, isEdge, isFirefox, isLinux, isMacintosh, isSafari, isWeb, isWindows, isChromeOS } from '../../../base/common/platform.js';
-import { isFalsyOrWhitespace } from '../../../base/common/strings.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isChrome, isEdge, isFirefox, isLinux, isMacintosh, isSafari, isWeb, isWindows, isChromeOS } from '@vswork/core/common/platform.js';
+import { isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
 import { Scanner, LexingError, Token, TokenType } from './scanner.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { localize } from '../../../nls.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { illegalArgument } from '../../../base/common/errors.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { illegalArgument } from '@vswork/core/common/errors.js';
 
 const CONSTANT_VALUES = new Map<string, boolean>();
 CONSTANT_VALUES.set('false', false);

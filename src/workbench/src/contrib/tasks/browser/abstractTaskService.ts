@@ -3,40 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action } from '../../../../base/common/actions.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import * as glob from '../../../../base/common/glob.js';
-import * as json from '../../../../base/common/json.js';
-import { Disposable, dispose, IDisposable, IReference, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { LRUCache, Touch } from '../../../../base/common/map.js';
-import * as Objects from '../../../../base/common/objects.js';
-import { ValidationState, ValidationStatus } from '../../../../base/common/parsers.js';
-import * as Platform from '../../../../base/common/platform.js';
-import { TerminateResponseCode } from '../../../../base/common/processes.js';
-import * as resources from '../../../../base/common/resources.js';
-import Severity from '../../../../base/common/severity.js';
-import * as Types from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as UUID from '../../../../base/common/uuid.js';
-import * as nls from '../../../../nls.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IFileService, IFileStatWithPartialMetadata } from '../../../../platform/files/common/files.js';
-import { IMarkerData, IMarkerService } from '../../../../platform/markers/common/markers.js';
-import { IProgressOptions, IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import * as glob from '@vswork/core/common/glob.js';
+import * as json from '@vswork/core/common/json.js';
+import { Disposable, dispose, IDisposable, IReference, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache, Touch } from '@vswork/core/common/map.js';
+import * as Objects from '@vswork/core/common/objects.js';
+import { ValidationState, ValidationStatus } from '@vswork/core/common/parsers.js';
+import * as Platform from '@vswork/core/common/platform.js';
+import { TerminateResponseCode } from '@vswork/core/common/processes.js';
+import * as resources from '@vswork/core/common/resources.js';
+import Severity from '@vswork/core/common/severity.js';
+import * as Types from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as UUID from '@vswork/core/common/uuid.js';
+import * as nls from '@vswork/core/nls.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService, IFileStatWithPartialMetadata } from '@vswork/platform/files/common/files.js';
+import { IMarkerData, IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { IProgressOptions, IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { INamedProblemMatcher, ProblemMatcherRegistry } from '../common/problemMatcher.js';
 
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder, WorkbenchState, WorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder, WorkbenchState, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { IConfigurationResolverService } from '../../../services/configurationResolver/common/configurationResolver.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { Markers } from '../../markers/common/markers.js';
@@ -113,26 +113,26 @@ import { getTemplates as getTaskTemplates } from '../common/taskTemplates.js';
 import * as TaskConfig from '../common/taskConfiguration.js';
 import { TerminalTaskSystem } from './terminalTaskSystem.js';
 
-import { IQuickInputService, IQuickPickItem, IQuickPickSeparator, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
+import { IQuickInputService, IQuickPickItem, IQuickPickSeparator, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
 
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { TaskDefinitionRegistry } from '../common/taskDefinitionRegistry.js';
 
-import { getActiveElement } from '../../../../base/browser/dom.js';
-import { raceTimeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { toFormattedString } from '../../../../base/common/jsonFormatter.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { TextEditorSelectionRevealType } from '../../../../platform/editor/common/editor.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { getActiveElement } from '@vswork/core/browser/dom.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { toFormattedString } from '@vswork/core/common/jsonFormatter.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { TextEditorSelectionRevealType } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWillRemoveFoldersEvent, IWorkspaceEditingService } from '../../../services/workspaces/common/workspaceEditing.js';
-import { TerminalExitReason } from '../../../../platform/terminal/common/terminal.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { TerminalExitReason } from '@vswork/platform/terminal/common/terminal.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { VirtualWorkspaceContext } from '../../../common/contextkeys.js';
 import { EditorResourceAccessor, SaveReason } from '../../../common/editor.js';
 import { IViewDescriptorService } from '../../../common/views.js';
@@ -148,8 +148,8 @@ import { IChatAgentService } from '../../chat/common/participants/chatAgents.js'
 import { IChatService } from '../../chat/common/chatService/chatService.js';
 import { configureTaskIcon, isWorkspaceFolder, ITaskQuickPickEntry, QUICKOPEN_DETAIL_CONFIG, QUICKOPEN_SKIP_CONFIG, TaskQuickPick } from './taskQuickPick.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { FocusMode } from '../../../../platform/native/common/native.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { FocusMode } from '@vswork/platform/native/common/native.js';
 
 const QUICKOPEN_HISTORY_LIMIT_CONFIG = 'task.quickOpen.history';
 const PROBLEM_MATCHER_NEVER_CONFIG = 'task.problemMatchers.neverPrompt';

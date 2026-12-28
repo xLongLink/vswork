@@ -6,9 +6,9 @@
 import assert from 'assert';
 import { ipcRenderer } from 'electron';
 import type * as http from 'http';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { IRequestOptions } from '../../../../base/parts/request/common/request.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { IRequestOptions } from '@vswork/core/parts/request/common/request.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Request Service - Electron redirects', () => {
 	const headers = { Authorization: 'Bearer token', Cookie: 'session=secret' };

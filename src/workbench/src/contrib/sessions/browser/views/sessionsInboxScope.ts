@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { createInstantHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
-import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { getCompactCodicon } from '../../../../../platform/theme/common/iconRegistry.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { getCompactCodicon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { ISession, ISessionEnvironment } from '../../../../services/sessions/common/session.js';
 import { DEFAULT_SESSION_WORKSPACE_ICON } from '../../../../services/sessions/common/sessionWorkspaceAppearance.js';
 import { getNoWorkspaceChoicePresentation } from '../chat/noWorkspaceChoice.js';
 import { ENVIRONMENT_PICKER_LIST_OPTIONS } from '../chat/sessionEnvironmentPicker.js';
 import { createSessionPickerToolbar } from '../chat/sessionPickerToolbar.js';
 import { WORKSPACE_PICKER_LIST_OPTIONS } from '../chat/sessionWorkspacePicker.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	getInboxWorkspaceOptions,
 	getSessionEnvironments,

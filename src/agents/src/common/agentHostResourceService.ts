@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { IObservable } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	DirectoryEntry,
 	ResourceCopyParams,
@@ -18,7 +18,7 @@ import {
 	ResourceResolveParams,
 	ResourceResolveResult,
 	ResourceWriteParams
-} from './state/protocol/commands.js';
+} from '@vswork/platform/agentHost/common/state/protocol/commands.js';
 
 /** Trusted identity used only by the in-process local agent host. */
 export const LOCAL_AGENT_HOST_RESOURCE_IDENTITY: unique symbol = Symbol('localAgentHostResourceIdentity');

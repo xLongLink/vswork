@@ -4,55 +4,55 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationError, isCancellationError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IConfirmation, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { InMemoryStorageService, IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatSessionItemArchiveState } from '../../../../../workbench/contrib/chat/common/chatSessionsService.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfirmation, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { InMemoryStorageService, IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatSessionItemArchiveState } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
 import {
 	getSessionGroupSectionId,
 	ISessionGroupsService,
 	SessionGroupsService
-} from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
-import { ISessionSectionOrderService, SessionSectionOrderService } from '../../../../../workbench/services/sessions/browser/sessionSectionOrderService.js';
-import { ARCHIVE_SESSION_COMMAND_ID, DELETE_SESSION_GROUP_WITH_UNDO_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { SessionComparisonService } from '../../../../../workbench/contrib/sessions/browser/sessionComparisonService.js';
+} from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { ISessionSectionOrderService, SessionSectionOrderService } from '@vswork/workbench/services/sessions/browser/sessionSectionOrderService.js';
+import { ARCHIVE_SESSION_COMMAND_ID, DELETE_SESSION_GROUP_WITH_UNDO_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { SessionComparisonService } from '@vswork/workbench/contrib/sessions/browser/sessionComparisonService.js';
 import {
 	ISessionComparison,
 	ISessionComparisonService,
 	SessionComparisonParticipantRole
-} from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { ISessionsListModelService, SessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionsNavigationService } from '../../../../../workbench/contrib/sessions/browser/sessionsNavigationService.js';
-import { ISessionAttentionService } from '../../../../../workbench/contrib/sessions/common/sessionAttentionService.js';
-import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { SessionsList } from '../../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { ISessionsListModelService, SessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionsNavigationService } from '@vswork/workbench/contrib/sessions/browser/sessionsNavigationService.js';
+import { ISessionAttentionService } from '@vswork/workbench/contrib/sessions/common/sessionAttentionService.js';
+import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { SessionsList } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
 import {
 	ISessionGroupItem,
 	ISessionSection,
 	SessionsGrouping,
 	SessionsSorting
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { ISessionsListChange, ISessionsListUndoService } from '../../../../../workbench/contrib/sessions/browser/sessionsListUndoService.js';
-import { getSessionsArchiveActionConstructors } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { ISessionsListChange, ISessionsListUndoService } from '@vswork/workbench/contrib/sessions/browser/sessionsListUndoService.js';
+import { getSessionsArchiveActionConstructors } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListActions.js';
 import { createListHarness, createTestSession } from './sessionsListTestUtils.js';
 import '../../browser/views/sessionsViewActions.js';
-import { IWorkbenchEnvironmentService } from '../../../../../workbench/services/environment/common/environmentService.js';
+import { IWorkbenchEnvironmentService } from '@vswork/workbench/services/environment/common/environmentService.js';
 
 /** The environment of the Agents window, which adopts the Sessions list state of older builds. */
 const agentsWindowEnvironment = upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true });

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, toAction } from '../../../../../../../base/common/actions.js';
-import { RunOnceScheduler } from '../../../../../../../base/common/async.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { formatTokenCount } from '../../../../../../../base/common/numbers.js';
-import { autorun, IObservable } from '../../../../../../../base/common/observable.js';
-import { isDefined } from '../../../../../../../base/common/types.js';
-import { localize } from '../../../../../../../nls.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetDropdownAction } from '../../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { IAgentConnection } from '../../../../../../../platform/agentHost/common/agentService.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { formatTokenCount } from '@vswork/core/common/numbers.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetDropdownAction } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
 import {
 	deriveLocalModelReadiness,
 	ILocalModelConsent,
@@ -25,12 +25,12 @@ import {
 	LOCAL_MODEL_SENTINEL_PROVIDER_NAME,
 	LocalModelEnabledSettingId,
 	LocalModelReadiness
-} from '../../../../../../../platform/agentHost/common/localModel.js';
-import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { getLocalModelStopNowId, ILocalModelService } from '../../../../../../services/agentHost/common/localModelService.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
 import { SessionType } from '../../../../common/chatSessionsService.js';

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Event } from '../../../../base/common/event.js';
-import { hash } from '../../../../base/common/hash.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, IReader, observableValue, transaction } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { isCanvasIconDataUri } from '../../../../platform/agentHost/common/meta/agentCanvasIconMeta.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, IReader, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { isCanvasIconDataUri } from '@vswork/agents/common/meta/agentCanvasIconMeta.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { EditorInputCapabilities, GroupIdentifier, IUntypedEditorInput, Verbosity } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';

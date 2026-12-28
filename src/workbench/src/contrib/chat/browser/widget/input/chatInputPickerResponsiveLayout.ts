@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 const WIDTH_TOLERANCE = 1;
 

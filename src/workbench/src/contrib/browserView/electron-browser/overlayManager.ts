@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Event, MicrotaskEmitter } from '../../../../base/common/event.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { getDomNodePagePosition, IDomNodePagePosition } from '../../../../base/browser/dom.js';
-import { CodeWindow } from '../../../../base/browser/window.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Event, MicrotaskEmitter } from '@vswork/core/common/event.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { getDomNodePagePosition, IDomNodePagePosition } from '@vswork/core/browser/dom.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
 
 export enum BrowserOverlayType {
 	Menu = 'menu',

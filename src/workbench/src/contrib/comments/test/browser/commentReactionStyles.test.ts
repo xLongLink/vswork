@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IContextMenuDelegate } from '../../../../../base/browser/contextmenu.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { DropdownMenuActionViewItem } from '../../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { ToolBar } from '../../../../../base/browser/ui/toolbar/toolbar.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { DropdownMenuActionViewItem } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ReactionAction, ReactionActionViewItem, ToggleReactionsAction } from '../../browser/reactionsAction.js';
 import '../../browser/media/review.css';
 

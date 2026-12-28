@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IChatSessionAttentionService } from '../../../../workbench/contrib/chat/common/sessionObserver/chatSessionObserver.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IChatSessionAttentionService } from '@vswork/workbench/contrib/chat/common/sessionObserver/chatSessionObserver.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 
 export class SessionAttentionOpenerContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.sessionAttentionOpener';

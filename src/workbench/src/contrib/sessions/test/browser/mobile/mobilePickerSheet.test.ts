@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	IMobileContentSheetApi,
 	IMobileContentSheetOptions,

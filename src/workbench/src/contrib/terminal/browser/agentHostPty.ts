@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Barrier, DeferredPromise, disposableTimeout, raceCancellation } from '../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { win32 } from '../../../../base/common/path.js';
-import { URI } from '../../../../base/common/uri.js';
+import { Barrier, DeferredPromise, disposableTimeout, raceCancellation } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { win32 } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IProcessPropertyMap,
 	ITerminalChildProcess,
@@ -16,12 +16,12 @@ import {
 	ITerminalLaunchResult,
 	ITerminalLogService,
 	ProcessPropertyType
-} from '../../../../platform/terminal/common/terminal.js';
-import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
-import { ActionType, ActionEnvelope } from '../../../../platform/agentHost/common/state/sessionActions.js';
-import { TerminalClaimKind, type TerminalContentPart, type TerminalState } from '../../../../platform/agentHost/common/state/protocol/state.js';
-import { IAgentSubscription } from '../../../../platform/agentHost/common/state/agentSubscription.js';
-import { StateComponents } from '../../../../platform/agentHost/common/state/sessionState.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { ActionType, ActionEnvelope } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import { TerminalClaimKind, type TerminalContentPart, type TerminalState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { IAgentSubscription } from '@vswork/agents/common/state/agentSubscription.js';
+import { StateComponents } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { BasePty } from '../common/basePty.js';
 
 /**

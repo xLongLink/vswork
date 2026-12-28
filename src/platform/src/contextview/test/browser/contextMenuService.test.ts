@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Action } from '../../../../base/common/actions.js';
-import { mock, upcastPartial } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IMenuService } from '../../../actions/common/actions.js';
 import { MockContextKeyService, MockKeybindingService } from '../../../keybinding/test/common/mockKeybindingService.js';
 import { TestNotificationService } from '../../../notification/test/common/testNotificationService.js';

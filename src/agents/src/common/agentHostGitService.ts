@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { LRUCache } from '../../../base/common/map.js';
-import type { IObservable } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { ISessionFileDiff, ISessionGitState } from './state/sessionState.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import type { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ISessionFileDiff, ISessionGitState } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /**
  * Provider-agnostic session-database metadata key under which agents

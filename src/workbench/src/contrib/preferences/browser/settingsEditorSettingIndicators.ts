@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { HoverStyle, type IHoverOptions } from '../../../../base/browser/ui/hover/hover.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { SimpleIconLabel } from '../../../../base/browser/ui/iconLabel/simpleIconLabel.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { IMarkdownString, MarkdownString, createMarkdownLink } from '../../../../base/common/htmlContent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IUserDataSyncEnablementService } from '../../../../platform/userDataSync/common/userDataSync.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { HoverStyle, type IHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { SimpleIconLabel } from '@vswork/core/browser/ui/iconLabel/simpleIconLabel.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IMarkdownString, MarkdownString, createMarkdownLink } from '@vswork/core/common/htmlContent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataSyncEnablementService } from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { IWorkbenchConfigurationService } from '../../../services/configuration/common/configuration.js';
 import {
 	ADVANCED_INDICATOR_DESCRIPTION,

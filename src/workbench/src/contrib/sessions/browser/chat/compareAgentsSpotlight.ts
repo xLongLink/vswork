@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { getWindow, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { markOnboardingTarget, resolveOnboardingTarget } from '../../../onboarding/browser/spotlight/onboardingTarget.js';
 import { ISpotlightPayload, SPOTLIGHT_PRESENTATION_KIND } from '../../../onboarding/browser/spotlight/spotlightTypes.js';

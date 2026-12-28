@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { createInMemoryFileService } from '../../../../../platform/files/test/common/inMemoryFileService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { IExtensionStorageService, ExtensionStorageService } from '../../../../../platform/extensionManagement/common/extensionStorage.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { TestWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { IExtensionStorageService, ExtensionStorageService } from '@vswork/platform/extensionManagement/common/extensionStorage.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { TestWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { migrateExtensionStorage } from '../../common/extensionStorageMigration.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
-import { IUserDataProfilesService, UserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IUserDataProfilesService, UserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { UserDataProfileService } from '../../../userDataProfile/common/userDataProfileService.js';
 import { IUserDataProfileService } from '../../../userDataProfile/common/userDataProfile.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('ExtensionStorageMigration', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { ISharedWebContentExtractorService } from '../common/webContentExtractor.js';
 
 export class SharedWebContentExtractorService implements ISharedWebContentExtractorService {

@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources,
 	getVisibleCustomizationMarketplaceSources
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 
 suite('AICustomizationWelcomePage', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

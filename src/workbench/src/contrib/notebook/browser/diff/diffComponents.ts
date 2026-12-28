@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	DiffElementCellViewModelBase,
 	getFormattedOutputJSON,
@@ -35,45 +35,45 @@ import {
 	NotebookDocumentDiffElementRenderTemplate,
 	NOTEBOOK_DIFF_METADATA
 } from './notebookDiffEditorBrowser.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { CellEditType, CellUri, NotebookCellMetadata } from '../../common/notebookCommon.js';
-import { ToolBar } from '../../../../../base/browser/ui/toolbar/toolbar.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { getFlatActionBarActions } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { getFlatActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { CodiconActionViewItem } from '../view/cellParts/cellActionView.js';
 import { collapsedIcon, expandedIcon } from '../notebookIcons.js';
 import { OutputContainer } from './diffElementOutputs.js';
-import { EditorExtensionsRegistry } from '../../../../../editor/browser/editorExtensions.js';
-import { ContextMenuController } from '../../../../../editor/contrib/contextmenu/browser/contextmenu.js';
-import { SnippetController2 } from '../../../../../editor/contrib/snippet/browser/snippetController2.js';
-import { SuggestController } from '../../../../../editor/contrib/suggest/browser/suggestController.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
+import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { MenuPreventer } from '../../../codeEditor/browser/menuPreventer.js';
 import { SelectionClipboardContributionID } from '../../../codeEditor/browser/selectionClipboard.js';
 import { TabCompletionController } from '../../../snippets/browser/tabCompletion.js';
-import { renderIcon, renderLabelWithIcons } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import * as editorCommon from '../../../../../editor/common/editorCommon.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { WorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { renderIcon, renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import * as editorCommon from '@vswork/editor/common/editorCommon.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { fixedDiffEditorOptions, fixedEditorOptions, getEditorPadding } from './diffCellEditorOptions.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { DiffEditorWidget } from '../../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { DiffEditorWidget } from '@vswork/editor/browser/widget/diffEditor/diffEditorWidget.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { DiffNestedCellViewModel } from './diffNestedCellViewModel.js';
-import { localize } from '../../../../../nls.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
+import { localize } from '@vswork/core/nls.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
 import { getFormattedMetadataJSON } from '../../common/model/notebookCellTextModel.js';
-import { IDiffEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
+import { IDiffEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 import { getUnchangedRegionSettings } from './unchangedEditorRegions.js';
 
 export function getOptimizedNestedCodeEditorWidgetOptions(): ICodeEditorWidgetOptions {

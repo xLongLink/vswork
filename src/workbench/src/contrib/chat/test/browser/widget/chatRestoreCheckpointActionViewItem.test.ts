@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ModifierKeyEmitter } from '../../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
+import { ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { StartOverActionId } from '../../../browser/chatEditing/chatEditingActions.js';
 import { ChatRestoreCheckpointActionViewItem } from '../../../browser/widget/chatRestoreCheckpointActionViewItem.js';

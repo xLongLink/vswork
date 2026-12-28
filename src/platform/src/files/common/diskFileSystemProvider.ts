@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThrottledDelayer } from '../../../base/common/async.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { removeTrailingPathSeparator } from '../../../base/common/extpath.js';
-import { Disposable, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { normalize } from '../../../base/common/path.js';
-import { URI } from '../../../base/common/uri.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { removeTrailingPathSeparator } from '@vswork/core/common/extpath.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { normalize } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IFileChange, IFileSystemProvider, IWatchOptions } from './files.js';
 import {
 	AbstractNonRecursiveWatcherClient,

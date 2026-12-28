@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { readUInt16LE, streamToBuffer, VSBuffer } from '../../../../base/common/buffer.js';
-import { URI } from '../../../../base/common/uri.js';
-import { FileSystemProviderCapabilities, IFileService } from '../../../../platform/files/common/files.js';
+import { readUInt16LE, streamToBuffer, VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FileSystemProviderCapabilities, IFileService } from '@vswork/platform/files/common/files.js';
 
 /**
  * Container formats whose tracks can be read.

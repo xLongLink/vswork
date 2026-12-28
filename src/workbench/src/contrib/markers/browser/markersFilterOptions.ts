@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IFilter, matchesFuzzy, matchesFuzzy2 } from '../../../../base/common/filters.js';
-import { IExpression, splitGlobAware, getEmptyExpression, ParsedExpression, parseExcludeExpression } from '../../../../base/common/glob.js';
-import * as strings from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
-import { relativePath } from '../../../../base/common/resources.js';
-import { TernarySearchTree } from '../../../../base/common/ternarySearchTree.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IFilter, matchesFuzzy, matchesFuzzy2 } from '@vswork/core/common/filters.js';
+import { IExpression, splitGlobAware, getEmptyExpression, ParsedExpression, parseExcludeExpression } from '@vswork/core/common/glob.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { relativePath } from '@vswork/core/common/resources.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
 const SOURCE_FILTER_REGEX = /(!)?@source:("[^"]*"|[^\s,]+)(\s*)/i;
 

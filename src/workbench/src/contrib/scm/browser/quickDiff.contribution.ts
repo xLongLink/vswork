@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EditorContributionInstantiation, registerEditorContribution } from '../../../../editor/browser/editorExtensions.js';
+import { EditorContributionInstantiation, registerEditorContribution } from '@vswork/editor/browser/editorExtensions.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { localize } from '../../../../nls.js';
-import { MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IQuickDiffService } from '../common/quickDiff.js';
 import { QuickDiffService } from '../common/quickDiffService.js';
 import { QuickDiffWorkbenchController } from './quickDiffDecorator.js';

@@ -4,41 +4,41 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { encodeBase64, VSBuffer } from '../../../../../../base/common/buffer.js';
-import { AuthenticateTargetKind } from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { autorun } from '../../../../../../base/common/observable.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isUUID } from '../../../../../../base/common/uuid.js';
-import { extUri } from '../../../../../../base/common/resources.js';
-import { renderAsPlaintext, renderMarkdown } from '../../../../../../base/browser/markdownRenderer.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { AuthenticateTargetKind } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isUUID } from '@vswork/core/common/uuid.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { renderAsPlaintext, renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
 import { getChatMarkdownRenderOptions } from '../../../browser/widget/chatContentMarkdownRenderer.js';
 import { getToolGroupSummary } from '../../../browser/widget/chatContentParts/chatToolGroupSummary.js';
 import { getToolInvocationIcon } from '../../../browser/widget/chatContentParts/toolInvocationParts/chatToolPartUtilities.js';
 import { getCompactCodicon } from '../../../browser/chatIcons.js';
-import { MarkdownString, type IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { AgentHostAutoReplyAnswer } from '../../../../../../platform/agentHost/common/agentHostSchema.js';
-import type { ChatInputRequestWithPlanReview } from '../../../../../../platform/agentHost/common/agentHostPlanReview.js';
-import { isCopilotHydraFusionModelId } from '../../../../../../platform/agentHost/common/copilotCliConfig.js';
-import { toAgentMessageDelegationMeta } from '../../../../../../platform/agentHost/common/meta/agentMessageDelegationMeta.js';
-import { ChatInputRequestPurpose, withChatInputRequestPurpose } from '../../../../../../platform/agentHost/common/meta/agentChatInputRequestMeta.js';
-import { toToolCallMeta } from '../../../../../../platform/agentHost/common/meta/agentToolCallMeta.js';
-import { compactContextAttribution } from '../../../../../../platform/agentHost/common/meta/agentUsageMeta.js';
+import { MarkdownString, type IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AgentHostAutoReplyAnswer } from '@vswork/agents/common/agentHostSchema.js';
+import type { ChatInputRequestWithPlanReview } from '@vswork/agents/common/agentHostPlanReview.js';
+import { isCopilotHydraFusionModelId } from '@vswork/agents/common/copilotCliConfig.js';
+import { toAgentMessageDelegationMeta } from '@vswork/agents/common/meta/agentMessageDelegationMeta.js';
+import { ChatInputRequestPurpose, withChatInputRequestPurpose } from '@vswork/agents/common/meta/agentChatInputRequestMeta.js';
+import { toToolCallMeta } from '@vswork/platform/agentHost/common/meta/agentToolCallMeta.js';
+import { compactContextAttribution } from '@vswork/platform/agentHost/common/meta/agentUsageMeta.js';
 import {
 	buildOpenSessionLinkUri,
 	parseOpenSessionLinkChatId,
 	parseOpenSessionLinkConnectionAuthority,
 	parseOpenSessionLinkUri
-} from '../../../../../../platform/agentHost/common/openSessionLink.js';
-import { toAgentMergeMessageMeta } from '../../../../../../platform/agentHost/common/meta/agentMergeMessageMeta.js';
+} from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { toAgentMergeMessageMeta } from '@vswork/agents/common/meta/agentMergeMessageMeta.js';
 import {
 	AgentHostArtifactNoticeMetaKey,
 	AgentHostArtifactRequestMetaKey,
 	AgentHostArtifactRunMetaKey
-} from '../../../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
-import { createTestArtifactRequestPresentation } from '../../../../../../platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
+} from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
+import { createTestArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
 import {
 	AgentHookOutcome,
 	AgentSystemNotificationKind,
@@ -47,21 +47,21 @@ import {
 	toAgentSystemNotificationMeta,
 	type IAgentModelRouterDecisionMeta,
 	type ModelRouterDecisionReason
-} from '../../../../../../platform/agentHost/common/meta/agentSystemNotificationMeta.js';
-import { toAgentWorkspaceContinuationMessageMeta } from '../../../../../../platform/agentHost/common/meta/agentWorkspaceContinuationMeta.js';
+} from '@vswork/agents/common/meta/agentSystemNotificationMeta.js';
+import { toAgentWorkspaceContinuationMessageMeta } from '@vswork/platform/agentHost/common/meta/agentWorkspaceContinuationMeta.js';
 import {
 	getComputerUseActivationAnswers,
 	withComputerUseActivationCard,
 	withComputerUseSetupCard
-} from '../../../../../../platform/agentHost/common/meta/computerUse.js';
-import { createShellAuthenticationRequest } from '../../../../../../platform/agentHost/common/meta/agentShellAuthenticationMeta.js';
-import { ConfirmationOptionKind, McpAuthRequiredReason } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+} from '@vswork/agents/common/meta/computerUse.js';
+import { createShellAuthenticationRequest } from '@vswork/agents/common/meta/agentShellAuthenticationMeta.js';
+import { ConfirmationOptionKind, McpAuthRequiredReason } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import {
 	createAgentHostResourceUriMapper,
 	fromAgentHostUri,
 	identityAgentHostResourceUriMapper,
 	toAgentHostContentUri
-} from '../../../../../../platform/agentHost/common/agentHostUri.js';
+} from '@vswork/platform/agentHost/common/agentHostUri.js';
 import {
 	DebugPausedLocationNoteDisplayKind,
 	DebugSessionAttachmentDisplayKind,
@@ -69,14 +69,14 @@ import {
 	DebugVariableAttachmentDisplayKind,
 	toDebugSessionAttachmentMeta,
 	toDebugVariableAttachmentMeta
-} from '../../../../../../platform/agentHost/common/meta/debugAttachments.js';
+} from '@vswork/agents/common/meta/debugAttachments.js';
 import {
 	TestResultAttachmentDisplayKind,
 	TestResultOutputAttachmentDisplayKind,
 	toTestResultAttachmentMeta
-} from '../../../../../../platform/agentHost/common/meta/testingAttachments.js';
-import { agentHostConnectionKinds } from '../../../../../../platform/agentHost/test/common/testAgentHostResourceUriMappers.js';
-import { parseWorkPresentation } from '../../../../../../platform/agentHost/common/workPresentation.js';
+} from '@vswork/agents/common/meta/testingAttachments.js';
+import { agentHostConnectionKinds } from '@vswork/agents/test/common/testAgentHostResourceUriMappers.js';
+import { parseWorkPresentation } from '@vswork/agents/common/workPresentation.js';
 import {
 	buildSubagentChatUri,
 	ChatInputAnswerState,
@@ -108,7 +108,7 @@ import {
 	ToolCallCancellationReason,
 	type Message,
 	type ToolResultContent
-} from '../../../../../../platform/agentHost/common/state/sessionState.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
 import {
 	ChatTranscriptContextAttachmentDisplayKind,
 	IChatRequestTranscriptContextVariableEntry,

@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { autorun, observableValue } from '../../../../../base/common/observable.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IFileContent, IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileContent, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import {
 	ISharedWebContentExtractorService,
 	NullSharedWebContentExtractorService
-} from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
+} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { IChatPillSection } from '../../../../browser/chatPills.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { ChatArtifactPillSource, mergeChatArtifactSections } from '../../browser/chatArtifactPillSource.js';

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CodeEditorWidget } from '../../../../browser/widget/codeEditor/codeEditorWidget.js';
 import { EDITOR_FONT_DEFAULTS } from '../../../../common/config/fontInfo.js';
 import { TextEdit, TextReplacement } from '../../../../common/core/edits/textEdit.js';

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ChatSessionArchiveActionWording } from '../../../../../../platform/chat/common/sessionArchiveActions.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,

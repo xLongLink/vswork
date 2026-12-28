@@ -5,13 +5,13 @@
 
 import type { IMarker, Terminal } from '@xterm/xterm';
 import { strictEqual } from 'assert';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TerminalCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { BufferMarkCapability } from '../../../../../../platform/terminal/common/capabilities/bufferMarkCapability.js';
-import { TerminalCapabilityStore } from '../../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { TestXtermLogger } from '../../../../../../platform/terminal/test/common/terminalTestHelpers.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { BufferMarkCapability } from '@vswork/platform/terminal/common/capabilities/bufferMarkCapability.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { TestXtermLogger } from '@vswork/platform/terminal/test/common/terminalTestHelpers.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { MarkNavigationAddon } from '../../../browser/xterm/markNavigationAddon.js';
 

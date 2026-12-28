@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { deepClone } from '../../../../../base/common/objects.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ChatPetJumpGameModel } from '../../common/chatPetJumpGame.js';
 
 suite('ChatPetJumpGame', () => {

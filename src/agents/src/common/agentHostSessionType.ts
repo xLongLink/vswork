@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { type AgentProvider } from './agent.js';
+import { type AgentProvider } from '@vswork/platform/agentHost/common/agent.js';
 
 const LOCAL_AGENT_HOST_SESSION_TYPE_PREFIX = 'agent-host-';
 export const LOCAL_AGENT_HOST_SCHEME_PREFIX = 'agent-host-';

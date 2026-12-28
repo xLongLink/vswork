@@ -8,7 +8,7 @@ import { IKeyboardEvent } from '../../keyboardEvent.js';
 import { Toggle } from '../toggle/toggle.js';
 import { Codicon } from '../../../common/codicons.js';
 import { KeyCode } from '../../../common/keyCodes.js';
-import * as nls from '../../../../nls.js';
+import * as nls from '../../../nls.js';
 import { type IHoverLifecycleOptions } from '../hover/hover.js';
 
 export interface IFindInputToggleOpts {

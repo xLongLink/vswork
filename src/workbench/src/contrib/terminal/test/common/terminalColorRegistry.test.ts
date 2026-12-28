@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Extensions as ThemeingExtensions, IColorRegistry, ColorIdentifier } from '../../../../../platform/theme/common/colorRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Extensions as ThemeingExtensions, IColorRegistry, ColorIdentifier } from '@vswork/platform/theme/common/colorRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ansiColorIdentifiers, registerColors } from '../../common/terminalColorRegistry.js';
-import { IColorTheme } from '../../../../../platform/theme/common/themeService.js';
-import { Color } from '../../../../../base/common/color.js';
-import { ColorScheme } from '../../../../../platform/theme/common/theme.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 registerColors();
 

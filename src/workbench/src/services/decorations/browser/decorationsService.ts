@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { Emitter, DebounceEmitter, Event } from '../../../../base/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter, DebounceEmitter, Event } from '@vswork/core/common/event.js';
 import { IDecorationsService, IDecoration, IResourceDecorationChangeEvent, IDecorationsProvider, IDecorationData } from '../common/decorations.js';
-import { TernarySearchTree } from '../../../../base/common/ternarySearchTree.js';
-import { IDisposable, toDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { isThenable } from '../../../../base/common/async.js';
-import { LinkedList } from '../../../../base/common/linkedList.js';
-import { createStyleSheet, createCSSRule, removeCSSRulesContainingSelector } from '../../../../base/browser/domStylesheets.js';
-import * as cssValue from '../../../../base/browser/cssValue.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { isFalsyOrWhitespace } from '../../../../base/common/strings.js';
-import { localize } from '../../../../nls.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { hash } from '../../../../base/common/hash.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { asArray, distinct } from '../../../../base/common/arrays.js';
-import { asCssVariable, asCssVariableWithDefault, ColorIdentifier } from '../../../../platform/theme/common/colorRegistry.js';
-import { getIconRegistry } from '../../../../platform/theme/common/iconRegistry.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { IDisposable, toDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isThenable } from '@vswork/core/common/async.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { createStyleSheet, createCSSRule, removeCSSRulesContainingSelector } from '@vswork/core/browser/domStylesheets.js';
+import * as cssValue from '@vswork/core/browser/cssValue.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { asArray, distinct } from '@vswork/core/common/arrays.js';
+import { asCssVariable, asCssVariableWithDefault, ColorIdentifier } from '@vswork/platform/theme/common/colorRegistry.js';
+import { getIconRegistry } from '@vswork/platform/theme/common/iconRegistry.js';
 
 class DecorationRule {
 	static keyOf(data: IDecorationData | IDecorationData[]): string {

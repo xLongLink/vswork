@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asArray } from '../../../../base/common/arrays.js';
-import { mapFindFirst } from '../../../../base/common/arraysFind.js';
-import { Sequencer } from '../../../../base/common/async.js';
-import { decodeBase64 } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isDefined } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, getConfigValueInTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { mapFindFirst } from '@vswork/core/common/arraysFind.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, getConfigValueInTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { ChatConfiguration } from '../../chat/common/constants.js';
 import { ChatImageMimeType, ChatMessageRole, IChatMessage, IChatMessagePart, ILanguageModelsService } from '../../chat/common/languageModels.js';
 import { McpCommandIds } from './mcpCommandIds.js';

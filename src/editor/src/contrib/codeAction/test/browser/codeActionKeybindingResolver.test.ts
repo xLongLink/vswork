@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { KeyCodeChord } from '../../../../../base/common/keybindings.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { KeyCodeChord } from '@vswork/core/common/keybindings.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { organizeImportsCommandId, refactorCommandId } from '../../browser/codeAction.js';
 import { CodeActionKeybindingResolver } from '../../browser/codeActionKeybindingResolver.js';
 import { CodeActionKind } from '../../common/types.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ResolvedKeybindingItem } from '../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { USLayoutResolvedKeybinding } from '../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
 
 suite('CodeActionKeybindingResolver', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { compareBy, concatArrays, equals, numberComparator, tieBreakComparators } from '../../../../../base/common/arrays.js';
-import { BugIndicatingError } from '../../../../../base/common/errors.js';
-import { splitLines } from '../../../../../base/common/strings.js';
-import { Constants } from '../../../../../base/common/uint.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
+import { compareBy, concatArrays, equals, numberComparator, tieBreakComparators } from '@vswork/core/common/arrays.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { splitLines } from '@vswork/core/common/strings.js';
+import { Constants } from '@vswork/core/common/uint.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { LineRangeEdit, RangeEdit } from './editing.js';
 import { MergeEditorLineRange } from './lineRange.js';
 import { DetailedLineRangeMapping, MappingAlignment } from './mapping.js';

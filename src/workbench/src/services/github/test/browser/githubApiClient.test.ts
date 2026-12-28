@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IGitHubAccountClient } from '../../../../../platform/github/common/account/account.js';
-import { GitHubRequestError } from '../../../../../platform/github/common/githubTypes.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
 import { IWorkbenchGitHubService } from '../../common/githubService.js';
 import { GitHubApiClient } from '../../browser/githubApiClient.js';
 

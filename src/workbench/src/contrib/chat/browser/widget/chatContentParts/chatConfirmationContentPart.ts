@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../../nls.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatProgressRenderableResponseContent } from '../../../common/model/chatModel.js';
 import { ChatSendResult, IChatConfirmation, IChatSendRequestOptions, IChatService } from '../../../common/chatService/chatService.js';
 import { isResponseVM } from '../../../common/model/chatViewModel.js';

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../nls.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	AgentInstructionFileType,
 	IExtensionPromptPath,
@@ -14,12 +14,12 @@ import {
 	IPromptsService,
 	PromptsStorage
 } from '../../../common/promptSyntax/service/promptsService.js';
-import { basename, dirname, extUri, joinPath } from '../../../../../../base/common/resources.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
+import { basename, dirname, extUri, joinPath } from '@vswork/core/common/resources.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { getCleanPromptName, getSkillFolderName } from '../../../common/promptSyntax/config/promptFileLocations.js';
 import { getDocumentationUrl, PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { NEW_PROMPT_COMMAND_ID, NEW_INSTRUCTIONS_COMMAND_ID, NEW_AGENT_COMMAND_ID, NEW_SKILL_COMMAND_ID } from '../newPromptFileActions.js';
@@ -38,16 +38,16 @@ import {
 	IQuickPickItem,
 	IQuickPickItemButtonEvent,
 	IQuickPickSeparator
-} from '../../../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
 import { askForPromptFileName } from './askForPromptName.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { askForPromptSourceFolder } from './askForPromptSourceFolder.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { PromptFileRewriter } from '../promptFileRewriter.js';
 import { isOrganizationPromptFile } from '../../../common/promptSyntax/utils/promptsServiceUtils.js';
-import { assertNever } from '../../../../../../base/common/assert.js';
+import { assertNever } from '@vswork/core/common/assert.js';
 
 /**
  * Options for the {@link askToSelectInstructions} function.

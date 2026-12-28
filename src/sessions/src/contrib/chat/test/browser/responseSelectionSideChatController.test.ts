@@ -5,56 +5,56 @@
 
 import assert from 'assert';
 import { spy, stub } from 'sinon';
-import * as dom from '../../../../../base/browser/dom.js';
-import { Emitter, Event as CommonEvent } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, derived, observableValue } from '../../../../../base/common/observable.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ChatHostOpenerService, IChatHostOpenerService } from '../../../../../workbench/services/sessions/browser/chatHostOpener.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { INotificationHandle, INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Emitter, Event as CommonEvent } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ChatHostOpenerService, IChatHostOpenerService } from '@vswork/workbench/services/sessions/browser/chatHostOpener.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { INotificationHandle, INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	IChatWidget,
 	IChatWidgetService,
 	IChatWidgetViewModelChangeEvent,
 	isResponseSelectionSupported
-} from '../../../../../workbench/contrib/chat/browser/chat.js';
+} from '@vswork/workbench/contrib/chat/browser/chat.js';
 import {
 	AskSelectionInSideChatAction,
 	EditorResponseSelectionSideChatContribution,
 	ResponseSelectionSideChatController
-} from '../../../../../workbench/contrib/chat/browser/responseSelectionSideChatController.js';
-import { resolveResponseSelection } from '../../../../../workbench/contrib/chat/browser/responseSelectionResolver.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { ChatSideChatService, IChatSideChatService } from '../../../../../workbench/contrib/chat/common/chatSideChatService.js';
-import { ChatAgentLocation } from '../../../../../workbench/contrib/chat/common/constants.js';
-import { IChatModel, IChatRequestModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { IChatResponseViewModel, IChatViewModel } from '../../../../../workbench/contrib/chat/common/model/chatViewModel.js';
-import { IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { IWorkbenchEnvironmentService } from '../../../../../workbench/services/environment/common/environmentService.js';
-import { logResponseSelectionWidgetAction } from '../../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
-import { AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+} from '@vswork/workbench/contrib/chat/browser/responseSelectionSideChatController.js';
+import { resolveResponseSelection } from '@vswork/workbench/contrib/chat/browser/responseSelectionResolver.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { ChatSideChatService, IChatSideChatService } from '@vswork/workbench/contrib/chat/common/chatSideChatService.js';
+import { ChatAgentLocation } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { IChatModel, IChatRequestModel } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { IChatResponseViewModel, IChatViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IWorkbenchEnvironmentService } from '@vswork/workbench/services/environment/common/environmentService.js';
+import { logResponseSelectionWidgetAction } from '@vswork/workbench/contrib/sessions/common/sessionsTelemetry.js';
+import { AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import { SessionsSideChatProviderContribution } from '../../browser/sideChatProvider.contribution.js';
-import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ChatInteractivity, IChat, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ChatInteractivity, IChat, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	ITestSessionsService,
 	ITestSessionWithChat,
 	stubMissingSessionHostsFromSessionsService
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 class RecordingNotificationService extends TestNotificationService {
 	readonly notifications: { severity: Severity; message: string }[] = [];

@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../../base/common/assert.js';
-import { disposableTimeout, RunOnceScheduler, timeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, ObservablePromise, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { basename } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { getIconClasses } from '../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { localize } from '../../../../nls.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IQuickInputService, IQuickPick, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { ICommandDetectionCapability, TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalLocation } from '../../../../platform/terminal/common/terminal.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { disposableTimeout, RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, ObservablePromise, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IQuickInputService, IQuickPick, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ICommandDetectionCapability, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { QueryBuilder } from '../../../services/search/common/queryBuilder.js';
 import { ISearchService } from '../../../services/search/common/search.js';

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../base/common/network.js';
-import { ExtUri, IExtUri } from '../../../base/common/resources.js';
-import { UriComponents } from '../../../base/common/uri.js';
-import { FileSystemProviderCapabilities } from '../../../platform/files/common/files.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ExtUri, IExtUri } from '@vswork/core/common/resources.js';
+import { UriComponents } from '@vswork/core/common/uri.js';
+import { FileSystemProviderCapabilities } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ExtHostFileSystemInfoShape } from './extHost.protocol.js';
 
 export class ExtHostFileSystemInfo implements ExtHostFileSystemInfoShape {

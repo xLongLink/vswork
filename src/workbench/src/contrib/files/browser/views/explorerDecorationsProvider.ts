@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { Event, Emitter } from '../../../../../base/common/event.js';
-import { localize } from '../../../../../nls.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IDecorationsProvider, IDecorationData } from '../../../../services/decorations/common/decorations.js';
-import { listInvalidItemForeground, listDeemphasizedForeground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { listInvalidItemForeground, listDeemphasizedForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { explorerRootErrorEmitter } from './explorerViewer.js';
 import { ExplorerItem } from '../../common/explorerModel.js';
 import { IExplorerService } from '../files.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
 
 export function provideDecorations(fileStat: ExplorerItem): IDecorationData | undefined {
 	if (fileStat.isRoot && fileStat.error) {

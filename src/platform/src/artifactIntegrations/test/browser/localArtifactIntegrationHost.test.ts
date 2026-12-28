@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import { restore, useFakeTimers } from 'sinon';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { observableValue, waitForState } from '../../../../base/common/observable.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { mock, upcastPartial } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue, waitForState } from '@vswork/core/common/observable.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { LocalArtifactIntegrationHost } from '../../browser/localArtifactIntegrationHost.js';
 import { ArtifactDetails, ArtifactSnapshot, IArtifactModel } from '../../common/artifactIntegration.js';

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, autorun, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { AgentsWindowUsage } from '../../../../workbench/contrib/chat/common/agentsWindowUsage.js';
-import { isOnboardingDeveloperModeEnabled, IOnboardingScenarioService } from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { ChatEntitlement, IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { SessionWorkspacePickerVisibleContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { isSessionCreated, ISession } from '../../../../workbench/services/sessions/common/session.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, autorun, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { AgentsWindowUsage } from '@vswork/workbench/contrib/chat/common/agentsWindowUsage.js';
+import { isOnboardingDeveloperModeEnabled, IOnboardingScenarioService } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { SessionWorkspacePickerVisibleContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { isSessionCreated, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 const MAX_REQUESTS_FOR_TOUR = 1;
 /** Drives a new-session view tour using the V2 eligibility and readiness criteria. */

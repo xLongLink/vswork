@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Delayer, disposableTimeout } from '../../../../base/common/async.js';
-import * as DOM from '../../../../base/browser/dom.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { HistoryInputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { toDisposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { badgeBackground, badgeForeground, contrastBorder, asCssVariable } from '../../../../platform/theme/common/colorRegistry.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ContextScopedHistoryInputBox } from '../../../../platform/history/browser/contextScopedHistoryWidget.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { showHistoryKeybindingHint } from '../../../../platform/history/browser/historyWidgetKeybindingHint.js';
-import { MenuId, MenuRegistry, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { SubmenuEntryActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { Widget } from '../../../../base/browser/ui/widget.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { defaultInputBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { Delayer, disposableTimeout } from '@vswork/core/common/async.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { HistoryInputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { toDisposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { badgeBackground, badgeForeground, contrastBorder, asCssVariable } from '@vswork/platform/theme/common/colorRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ContextScopedHistoryInputBox } from '@vswork/platform/history/browser/contextScopedHistoryWidget.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { showHistoryKeybindingHint } from '@vswork/platform/history/browser/historyWidgetKeybindingHint.js';
+import { MenuId, MenuRegistry, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { SubmenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { Widget } from '@vswork/core/browser/ui/widget.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 const viewFilterMenu = new MenuId('menu.view.filter');
 export const viewFilterSubmenu = new MenuId('submenu.view.filter');

@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mock } from '../../../../../base/test/common/mock.js';
-import { Event } from '../../../../../base/common/event.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { ManagedSettingsFreshnessFailure, ManagedSettingsFreshnessState } from '../../../../../platform/policy/common/managedSettingsFreshness.js';
-import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ManagedSettingsFreshnessFailure, ManagedSettingsFreshnessState } from '@vswork/platform/policy/common/managedSettingsFreshness.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { ISessionsBlockedOverlayOptions, SessionsBlockedReason, SessionsPolicyBlockedOverlay } from '../../browser/sessionsPolicyBlocked.js';
-import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 
 const supportUrl = 'https://example.com/copilot-help';
 

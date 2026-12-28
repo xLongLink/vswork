@@ -13,9 +13,9 @@ import {
 	getWindow,
 	isActiveElement,
 	isHTMLElement
-} from '../../../../base/browser/dom.js';
-import { findOverlayAnchorAt, findOverlayAnchorOf, findOverlayAnchorUnderPointer } from '../../../../base/browser/overlayLayoutElement.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
+} from '@vswork/core/browser/dom.js';
+import { findOverlayAnchorAt, findOverlayAnchorOf, findOverlayAnchorUnderPointer } from '@vswork/core/browser/overlayLayoutElement.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
 import {
 	Direction,
 	Grid,
@@ -31,21 +31,21 @@ import {
 	orthogonal,
 	SerializableGrid,
 	Sizing
-} from '../../../../base/browser/ui/grid/grid.js';
-import { GridLocation, GridView } from '../../../../base/browser/ui/grid/gridview.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
+} from '@vswork/core/browser/ui/grid/grid.js';
+import { GridLocation, GridView } from '@vswork/core/browser/ui/grid/gridview.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import { GroupsOrder, IContentPart, IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorGroupView } from '../editor/editor.js';
 import { PART_GRID_CLASS, PART_GRID_TOP_STRIP_CLASS } from '../editor/partGridClass.js';
 import { EditorPartInPartGridContext } from '../../../common/contextkeys.js';
 import { EditorsOrder, IEditorIdentifier } from '../../../common/editor.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { getPartName } from '../editor/editorPartActions.js';
 import { PartGridCardDrag, PartGridCardDrop } from './partGridCardDrag.js';
 import { getPartTitleDragSource, PART_GRID_NEW_PART_ID, PartGridDropTarget } from './partGridDnd.js';

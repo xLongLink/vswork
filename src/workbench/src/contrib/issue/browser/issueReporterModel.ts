@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener } from '../../../../base/browser/dom.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { isRemoteDiagnosticError, SystemInfo } from '../../../../platform/diagnostics/common/diagnostics.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { isRemoteDiagnosticError, SystemInfo } from '@vswork/platform/diagnostics/common/diagnostics.js';
 import { ISettingSearchResult, IssueReporterExtensionData, IssueSource, IssueType } from '../common/issue.js';
 
 interface VersionInfo {

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { FastDomNode, createFastDomNode } from '../../../../base/browser/fastDomNode.js';
-import { Color } from '../../../../base/common/color.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+import { FastDomNode, createFastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { Color } from '@vswork/core/common/color.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ViewPart } from '../../view/viewPart.js';
 import { Position } from '../../../common/core/position.js';
 import { IEditorConfiguration } from '../../../common/config/editorConfiguration.js';
@@ -23,8 +23,8 @@ import { EditorTheme } from '../../../common/editorTheme.js';
 import * as viewEvents from '../../../common/viewEvents.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { OverviewRulerDecorationsGroup } from '../../../common/viewModel.js';
-import { equals } from '../../../../base/common/arrays.js';
-import type { Event } from '../../../../base/common/event.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import type { Event } from '@vswork/core/common/event.js';
 
 /** One overview ruler frame for an {@link IOverviewRulerPainter}. Lengths are canvas pixels. */
 export interface IOverviewRulerPainterFrame {

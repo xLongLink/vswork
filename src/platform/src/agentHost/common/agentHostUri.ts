@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64, encodeBase64, encodeHex, VSBuffer } from '../../../base/common/buffer.js';
-import { Disposable, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { isEqualAuthority } from '../../../base/common/resources.js';
-import { escapeRegExpCharacters } from '../../../base/common/strings.js';
-import { URI } from '../../../base/common/uri.js';
-import { createURITransformer } from '../../../base/common/uriTransformer.js';
+import { decodeBase64, encodeBase64, encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isEqualAuthority } from '@vswork/core/common/resources.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
 import type { ResourceLabelFormatter } from '../../label/common/label.js';
 import { PathStyle } from './state/protocol/common/commands.js';
 

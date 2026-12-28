@@ -2,10 +2,10 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { $, getWindow, n } from '../../../../../../../base/browser/dom.js';
-import { Color } from '../../../../../../../base/common/color.js';
-import { Emitter } from '../../../../../../../base/common/event.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
+import { $, getWindow, n } from '@vswork/core/browser/dom.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	IReader,
@@ -14,11 +14,11 @@ import {
 	derived,
 	derivedObservableWithCache,
 	observableFromEvent
-} from '../../../../../../../base/common/observable.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { asCssVariable } from '../../../../../../../platform/theme/common/colorUtils.js';
-import { IThemeService } from '../../../../../../../platform/theme/common/themeService.js';
-import { IUserInteractionService } from '../../../../../../../platform/userInteraction/browser/userInteractionService.js';
+} from '@vswork/core/common/observable.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 import { ICodeEditor } from '../../../../../../browser/editorBrowser.js';
 import { observableCodeEditor } from '../../../../../../browser/observableCodeEditor.js';
 import { Rect } from '../../../../../../common/core/2d/rect.js';

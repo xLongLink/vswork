@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { listProcesses } from '../../../base/node/ps.js';
-import { localize } from '../../../nls.js';
+import { listProcesses } from '@vswork/core/node/ps.js';
+import { localize } from '@vswork/core/nls.js';
 import { IDiagnosticsService, IRemoteDiagnosticError, isRemoteDiagnosticError, PerformanceInfo, SystemInfo } from '../../diagnostics/common/diagnostics.js';
 import { IDiagnosticsMainService } from '../../diagnostics/electron-main/diagnosticsMainService.js';
 import { IProcessService, IResolvedProcessInformation } from '../common/process.js';
 import { ILogService } from '../../log/common/log.js';
 import { UtilityProcess } from '../../utilityProcess/electron-main/utilityProcess.js';
-import { ProcessItem } from '../../../base/common/processes.js';
+import { ProcessItem } from '@vswork/core/common/processes.js';
 
 export class ProcessMainService implements IProcessService {
 	declare readonly _serviceBrand: undefined;

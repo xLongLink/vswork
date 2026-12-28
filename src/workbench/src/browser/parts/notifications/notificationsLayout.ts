@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../base/browser/dom.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 export function getNotificationActivityBarColumnWidth(container: HTMLElement): number {
 	return container.classList.contains('agent-sessions-workbench') && container.classList.contains('session-activity-bar-column-visible')

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Dimension } from '../../../../../base/browser/dom.js';
-import { ValueWithChangeEvent } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { ValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
 import {
 	StructuralDiff,
 	StructuralDiffClassification,
@@ -18,10 +18,10 @@ import {
 	StructuralDiffNode,
 	StructuralDiffProvider,
 	SymbolKind
-} from '../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { TestDiffProviderFactoryService } from '../../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
+} from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { TestDiffProviderFactoryService } from '@vswork/editor/test/browser/diff/testDiffProviderFactoryService.js';
 import { MultiDiffEditorWithFileListWidget } from '../../../../contrib/multiDiffEditor/browser/multiDiffEditorWithFileListWidget.js';
 import { MultiDiffEditorFileListPosition, MultiDiffEditorFileListViewMode } from '../../../../contrib/multiDiffEditor/common/multiDiffEditor.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup, waitForFixtureDomCondition } from '../fixtureUtils.js';

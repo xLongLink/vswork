@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { registerWindow } from '../../../../../base/browser/dom.js';
-import { ensureCodeWindow, mainWindow } from '../../../../../base/browser/window.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { Context, ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { MockScopableContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { registerWindow } from '@vswork/core/browser/dom.js';
+import { ensureCodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { Context, ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { MockScopableContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
 import { ContentPart } from '../../../../browser/parts/editor/contentPart.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../../common/editor.js';

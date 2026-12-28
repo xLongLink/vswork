@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CommandsRegistry } from '../../../commands/common/commands.js';
 import { IKeybindingRule, KeybindingsRegistry, KeybindingWeight } from '../../../keybinding/common/keybindingsRegistry.js';
 import { isIMenuItem, MenuId, MenuRegistry } from '../../common/actions.js';

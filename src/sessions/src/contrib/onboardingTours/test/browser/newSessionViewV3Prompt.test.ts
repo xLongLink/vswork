@@ -4,39 +4,39 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { isEqual, joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { FileOperationError, FileOperationResult, IFileContent, IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { FileOperationError, FileOperationResult, IFileContent, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import {
 	ONBOARDING_DEVELOPER_MODE_CONFIG,
 	ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG
-} from '../../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { IWorkbenchAssignmentService } from '../../../../../workbench/services/assignment/common/assignmentService.js';
-import { NullWorkbenchAssignmentService } from '../../../../../workbench/services/assignment/test/common/nullAssignmentService.js';
-import { GITHUB_REMOTE_FILE_SCHEME, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
+import { NullWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/test/common/nullAssignmentService.js';
+import { GITHUB_REMOTE_FILE_SCHEME, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	INewSessionComposerService,
 	INewSessionPromptOptionsController,
 	NewSessionPromptOptionsState
-} from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { GitHubRequestError } from '../../../../../platform/github/common/githubTypes.js';
-import { ApiRequestOptions } from '../../../../../platform/github/common/client/request.js';
-import { IGitHubRecentUserWork } from '../../../../../workbench/contrib/sessions/browser/github/fetchers/githubRecentUserWorkFetcher.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
+} from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { IGitHubRecentUserWork } from '@vswork/workbench/contrib/sessions/browser/github/fetchers/githubRecentUserWorkFetcher.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
 import { INewSessionPromptRunnerOptions, NewSessionViewV3PromptRunner, selectNewSessionViewV3GitHubCandidate } from '../../browser/newSessionViewV3Prompt.js';
 import { NEW_SESSION_VIEW_V3_TOUR_ID } from '../../browser/tours/newSessionViewV3Tour.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 class TestAssignmentService extends NullWorkbenchAssignmentService {
 	constructor(private readonly _treatments: Partial<Record<string, string>>) {

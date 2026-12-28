@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { getMarks } from '../../../../../base/common/performance.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { getMarks } from '@vswork/core/common/performance.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { ChatOpenDiagnosticsService } from '../../common/chatOpenDiagnosticsService.js';
 import { clearChatMarks } from '../../common/chatPerf.js';
 import { LocalChatSessionUri } from '../../common/model/chatUri.js';

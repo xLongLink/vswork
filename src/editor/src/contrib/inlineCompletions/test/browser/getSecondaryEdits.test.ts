@@ -8,8 +8,8 @@ import { getSecondaryEdits } from '../../browser/model/inlineCompletionsModel.js
 import { TextEdit, TextReplacement } from '../../../../common/core/edits/textEdit.js';
 import { createTextModel } from '../../../../test/common/testTextModel.js';
 import { Range } from '../../../../common/core/range.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { isDefined } from '../../../../../base/common/types.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { isDefined } from '@vswork/core/common/types.js';
 
 suite('getSecondaryEdits', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

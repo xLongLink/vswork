@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Event } from '../../../../base/common/event.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 
 export interface IRemoteCodingAgent {

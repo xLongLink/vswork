@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { FileSystemFileSearchProvider } from '../../../../workbench/services/search/common/fileSystemFileSearchProvider.js';
-import { ISearchService, SearchProviderType } from '../../../../workbench/services/search/common/search.js';
-import { GITHUB_REMOTE_FILE_SCHEME } from '../../../../workbench/services/sessions/common/session.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { FileSystemFileSearchProvider } from '@vswork/workbench/services/search/common/fileSystemFileSearchProvider.js';
+import { ISearchService, SearchProviderType } from '@vswork/workbench/services/search/common/search.js';
+import { GITHUB_REMOTE_FILE_SCHEME } from '@vswork/workbench/services/sessions/common/session.js';
 import { GitHubFileSystemProvider } from './githubFileSystemProvider.js';
 
 // --- View registration is currently disabled in favor of the "Add Context" picker.

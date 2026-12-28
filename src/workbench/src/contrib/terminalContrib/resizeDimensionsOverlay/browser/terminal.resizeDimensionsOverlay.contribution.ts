@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
-import { Disposable, MutableDisposable, type IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { Disposable, MutableDisposable, type IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import type { ITerminalContribution, IXtermTerminal } from '../../../terminal/browser/terminal.js';
 import { registerTerminalContribution, type ITerminalContributionContext } from '../../../terminal/browser/terminalExtensions.js';
-import { timeout } from '../../../../../base/common/async.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { TerminalResizeDimensionsOverlay } from './terminalResizeDimensionsOverlay.js';
 import { TerminalResizeDimensionsOverlaySettingId } from '../common/terminalResizeDimensionsOverlayConfiguration.js';
 

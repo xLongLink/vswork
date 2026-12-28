@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { ITextModelService, ITextModelContentProvider } from '../../../../editor/common/services/resolverService.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ITextModel, DefaultEndOfLine, EndOfLinePreference, ITextBufferFactory } from '../../../../editor/common/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextModelService, ITextModelContentProvider } from '@vswork/editor/common/services/resolverService.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModel, DefaultEndOfLine, EndOfLinePreference, ITextBufferFactory } from '@vswork/editor/common/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import * as marked from '../../../../base/common/marked/marked.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { createTextBufferFactory } from '../../../../editor/common/model/textModel.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { createTextBufferFactory } from '@vswork/editor/common/model/textModel.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 
 interface IWalkThroughContentProvider {
 	(accessor: ServicesAccessor): string;

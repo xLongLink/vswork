@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toAction } from '../../../../base/common/actions.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
-import Severity from '../../../../base/common/severity.js';
-import { localize } from '../../../../nls.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import Severity from '@vswork/core/common/severity.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	AgentExtensionConsentOption,
 	type AgentCanvasOpenAnswer,
 	type AgentCanvasOpenFailure,
 	type AgentCanvasOpenResult,
 	type IAgentExtensionConsentRequest
-} from '../../../../platform/agentHost/common/agent.js';
-import { IDialogService, type IPromptButton } from '../../../../platform/dialogs/common/dialogs.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+} from '@vswork/platform/agentHost/common/agent.js';
+import { IDialogService, type IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import type { ICanvasOpenOptions } from '../../../common/canvasReference.js';
 
 /** How long an open the user asked for may take before it shows progress, so that opening a running canvas shows none. */

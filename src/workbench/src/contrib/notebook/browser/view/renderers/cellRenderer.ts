@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { PixelRatio } from '../../../../../../base/browser/pixelRatio.js';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { FastDomNode } from '../../../../../../base/browser/fastDomNode.js';
-import { IListElementRenderDetails, IListRenderer, IListVirtualDelegate } from '../../../../../../base/browser/ui/list/list.js';
-import { Disposable, DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../../../editor/browser/editorBrowser.js';
-import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { IEditorOptions } from '../../../../../../editor/common/config/editorOptions.js';
-import { createBareFontInfoFromRawSettings } from '../../../../../../editor/common/config/fontInfoFromSettings.js';
-import { EditorContextKeys } from '../../../../../../editor/common/editorContextKeys.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../../editor/common/languages/modesRegistry.js';
-import { localize } from '../../../../../../nls.js';
-import { IMenuService } from '../../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService, IScopedContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../../platform/instantiation/common/serviceCollection.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { IListElementRenderDetails, IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { createBareFontInfoFromRawSettings } from '@vswork/editor/common/config/fontInfoFromSettings.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService, IScopedContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { ICellViewModel, INotebookEditorDelegate } from '../../notebookBrowser.js';
 import { CellPartsCollection } from '../cellPart.js';
 import { CellChatPart } from '../cellParts/chat/cellChatPart.js';

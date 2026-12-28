@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	EditorGroupLayout,
 	GroupActivationReason,
@@ -29,29 +29,29 @@ import {
 	IResolvedEditorWorkingSet,
 	getWindowMainPart
 } from '../../../services/editor/common/editorGroupsService.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { EditorCloseContext, EditorsOrder, GroupIdentifier, IEditorPartOptions } from '../../../common/editor.js';
-import { ISerializedNode } from '../../../../base/browser/ui/grid/gridview.js';
+import { ISerializedNode } from '@vswork/core/browser/ui/grid/gridview.js';
 import { EditorGroupModel, isSerializedEditorGroupModel } from '../../../common/editor/editorGroupModel.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { deepClone } from '../../../../base/common/objects.js';
+import { deepClone } from '@vswork/core/common/objects.js';
 import { EditorPart, IEditorPartUIState, MainEditorPart } from './editorPart.js';
 import { IEditorGroupView, IEditorPartsView } from './editor.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { distinct } from '../../../../base/common/arrays.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { distinct } from '@vswork/core/common/arrays.js';
 import { AuxiliaryEditorPart, AuxiliaryEditorPartImpl, IAuxiliaryEditorPartOpenOptions } from './auxiliaryEditorPart.js';
 import { ModalEditorPart } from './modalEditorPart.js';
 import { ContentPart } from './contentPart.js';
 import { PART_GRID_CLASS } from './partGridClass.js';
 import { MultiWindowParts } from '../../part.js';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { IStorageService, IStorageValueChangeEvent, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { IStorageService, IStorageValueChangeEvent, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IAuxiliaryWindowService } from '../../../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { ContextKeyValue, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ContextKeyValue, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	addDisposableListener,
 	EventType,
@@ -62,16 +62,16 @@ import {
 	isAncestor,
 	isAncestorOfActiveElement,
 	isHTMLElement
-} from '../../../../base/browser/dom.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
+} from '@vswork/core/browser/dom.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { DeepPartial } from '../../../../base/common/types.js';
+import { DeepPartial } from '@vswork/core/common/types.js';
 import { IStatusbarService } from '../../../services/statusbar/browser/statusbar.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IModalEditorPartOptions } from '../../../../platform/editor/common/editor.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IModalEditorPartOptions } from '@vswork/platform/editor/common/editor.js';
 import { EditorPartModalVisibleContext } from '../../../common/contextkeys.js';
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IEditorTransferVeto, showEditorTransferVeto } from './editorTransferVeto.js';
 
 function isInPartGrid(element: Element | null): boolean {

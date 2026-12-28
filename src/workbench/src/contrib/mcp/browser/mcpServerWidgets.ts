@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { IManagedHover } from '../../../../base/browser/ui/hover/hover.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { verifiedPublisherIcon } from '../../../services/extensionManagement/common/extensionsIcons.js';
 import { IMcpServerContainer, IWorkbenchMcpServer, McpServerInstallState } from '../common/mcpTypes.js';
-import { IThemeService, registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
-import { isDark } from '../../../../platform/theme/common/theme.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { IThemeService, registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { McpServerStatusAction } from './mcpServerActions.js';
-import { reset } from '../../../../base/browser/dom.js';
+import { reset } from '@vswork/core/browser/dom.js';
 import { mcpLicenseIcon, mcpServerIcon, mcpServerRemoteIcon, mcpServerWorkspaceIcon, mcpStarredIcon } from './mcpServerIcons.js';
-import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../base/common/htmlContent.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { ExtensionHoverOptions, ExtensionIconBadge } from '../../extensions/browser/extensionsWidgets.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { LocalMcpServerScope } from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { registerColor } from '../../../../platform/theme/common/colorUtils.js';
-import { textLinkForeground } from '../../../../platform/theme/common/colorRegistry.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { registerColor } from '@vswork/platform/theme/common/colorUtils.js';
+import { textLinkForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 
 export abstract class McpServerWidget extends Disposable implements IMcpServerContainer {
 	private _mcpServer: IWorkbenchMcpServer | null = null;

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { URI } from '../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { createSchema, schemaProperty } from './agentHostSchema.js';
-import { ChatInteractivity, ChatOriginKind, type ChatOrigin } from './state/protocol/channels-chat/state.js';
+import { ChatInteractivity, ChatOriginKind, type ChatOrigin } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
 
 /** Host root config keys for moving chats between sessions. */
 export const ChatMoveConfigKey = {

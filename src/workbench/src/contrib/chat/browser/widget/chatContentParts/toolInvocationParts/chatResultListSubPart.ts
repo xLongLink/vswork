@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { IMarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { Location } from '../../../../../../../editor/common/languages.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatToolInvocation, IChatToolInvocationSerialized } from '../../../../common/chatService/chatService.js';
 import { IChatCodeBlockInfo } from '../../../chat.js';
 import { IChatContentPartRenderContext } from '../chatContentParts.js';

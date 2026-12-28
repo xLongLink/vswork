@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { OperatingSystem } from '../../../../../../../base/common/platform.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 import { extractCdPrefix } from '../../runInTerminalHelpers.js';
 import type { ICommandLineRewriter, ICommandLineRewriterOptions, ICommandLineRewriterResult } from './commandLineRewriter.js';
 

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { createMatches } from '../../../../../../base/common/filters.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { createMatches } from '@vswork/core/common/filters.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	findSearchWords,
 	getSessionSearchHint,

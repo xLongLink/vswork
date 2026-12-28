@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { SparseMultilineTokens } from '../../../common/tokens/sparseMultilineTokens.js';
 import { MetadataConsts } from '../../../common/encodedTokenAttributes.js';
 import { SemanticTokensProviderStyling, toMultilineTokens2 } from '../../../common/services/semanticTokensProviderStyling.js';
 import { createModelServices } from '../testTextModel.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IColorTheme, IThemeService, ITokenStyle } from '../../../../platform/theme/common/themeService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IColorTheme, IThemeService, ITokenStyle } from '@vswork/platform/theme/common/themeService.js';
 import { ILanguageService } from '../../../common/languages/language.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('ModelService', () => {
 	let disposables: DisposableStore;

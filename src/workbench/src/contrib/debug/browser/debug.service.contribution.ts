@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
+import { registerSingleton, InstantiationType } from '@vswork/platform/instantiation/common/extensions.js';
 import { DebugService } from './debugService.js';
 import { IDebugService } from '../common/debug.js';
 import { IDebugVisualizerService, DebugVisualizerService } from '../common/debugVisualizers.js';

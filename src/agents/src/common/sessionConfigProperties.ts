@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isString } from '../../../base/common/types.js';
+import { isString } from '@vswork/core/common/types.js';
 import { KNOWN_AUTO_APPROVE_VALUES, KNOWN_MODE_VALUES, SessionConfigKey } from './sessionConfigKeys.js';
-import type { SessionConfigPropertySchema, SessionConfigSchema } from './state/protocol/commands.js';
-import { ChatOriginKind, type ChatConfigState, type ChatSummary, type SessionConfigState } from './state/protocol/state.js';
+import type { SessionConfigPropertySchema, SessionConfigSchema } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { ChatOriginKind, type ChatConfigState, type ChatSummary, type SessionConfigState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 export type SessionApprovalLevel = 'default' | 'assisted' | 'autoApprove';
 export type SessionWorkspaceTarget = 'folder' | 'worktree';

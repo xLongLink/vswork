@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { createDebugSessionEntry, createPausedLocationEntry, DebugSessionContextPick } from '../../browser/debugChatIntegration.js';
 import { formatDebugSessionSnapshot } from '../../../chat/common/attachments/chatVariableEntries.js';
 import { IDebugService, State } from '../../common/debug.js';

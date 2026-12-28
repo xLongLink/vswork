@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { vArray, vBoolean, vEnum, vObj, vOptionalProp, vString, type ValidatorType } from '../../../base/common/validation.js';
+import { vArray, vBoolean, vEnum, vObj, vOptionalProp, vString, type ValidatorType } from '@vswork/core/common/validation.js';
 
 export const SessionWorktreeCleanupExtensionMethod = 'vscode/sessionWorktreeCleanup';
 /** Negotiated preparation persists recovery without removal; prepare every shared owner before archiving any of them. */

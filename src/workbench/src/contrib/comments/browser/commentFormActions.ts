@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Button, ButtonWithDropdown, IButton } from '../../../../base/browser/ui/button/button.js';
-import { ActionRunner, IAction } from '../../../../base/common/actions.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { IMenu, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import { Button, ButtonWithDropdown, IButton } from '@vswork/core/browser/ui/button/button.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IMenu, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { CommentCommandId } from '../common/commentCommandIds.js';
 
 export class CommentFormActions implements IDisposable {

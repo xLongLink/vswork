@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { ITreeNode } from '../../../../../base/browser/ui/tree/tree.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { Comment, CommentThread } from '../../../../../editor/common/languages.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { Comment, CommentThread } from '@vswork/editor/common/languages.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { CommentNode } from '../../../../contrib/comments/common/commentModel.js';
 import { COMMENTS_SECTION } from '../../../../contrib/comments/common/commentsConfiguration.js';
 import { CommentNodeRenderer, CommentsMenus } from '../../../../contrib/comments/browser/commentsTreeViewer.js';

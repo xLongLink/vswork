@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, strictEqual } from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import Severity from '../../../../../base/common/severity.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { spinningLoading } from '../../../../../platform/theme/common/iconRegistry.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import Severity from '@vswork/core/common/severity.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { spinningLoading } from '@vswork/platform/theme/common/iconRegistry.js';
 import { TerminalStatusList } from '../../browser/terminalStatusList.js';
 import { ITerminalStatus } from '../../common/terminal.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

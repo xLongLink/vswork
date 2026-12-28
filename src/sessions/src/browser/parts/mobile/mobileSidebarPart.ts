@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AbstractPaneCompositePart } from '../../../../workbench/browser/parts/paneCompositePart.js';
+import { AbstractPaneCompositePart } from '@vswork/workbench/browser/parts/paneCompositePart.js';
 import { SidebarPart } from '../sidebarPart.js';
-import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobileLayout.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
 
 /**
  * Mobile variant of SidebarPart.

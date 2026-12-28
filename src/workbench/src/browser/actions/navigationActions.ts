@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize2 } from '../../../nls.js';
+import { localize2 } from '@vswork/core/nls.js';
 import { IEditorGroupsService, GroupDirection, GroupLocation, IFindGroupScope } from '../../services/editor/common/editorGroupsService.js';
 import { IWorkbenchLayoutService, Parts } from '../../services/layout/browser/layoutService.js';
-import { Action2, IAction2Options, registerAction2 } from '../../../platform/actions/common/actions.js';
-import { Categories } from '../../../platform/action/common/actionCommonCategories.js';
-import { Direction } from '../../../base/browser/ui/grid/grid.js';
-import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
+import { Action2, IAction2Options, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
 import { IPaneComposite } from '../../common/panecomposite.js';
 import { IComposite } from '../../common/composite.js';
 import { IPaneCompositePartService } from '../../services/panecomposite/browser/panecomposite.js';
 import { ViewContainerLocation } from '../../common/views.js';
-import { KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { getActiveWindow } from '../../../base/browser/dom.js';
-import { isAuxiliaryWindow, mainWindow } from '../../../base/browser/window.js';
-import { ContextKeyExpression, IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
+import { isAuxiliaryWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 export const NAVIGATE_VIEW_COMMANDS = {
 	left: 'workbench.action.navigateLeft',

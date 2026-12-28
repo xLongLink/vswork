@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { reset } from '../../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { renderLabelWithIcons } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { CompareResult } from '../../../../../../base/common/arrays.js';
-import { BugIndicatingError } from '../../../../../../base/common/errors.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, autorunWithStore, derived, IObservable } from '../../../../../../base/common/observable.js';
-import { IModelDeltaDecoration, MinimapPosition, OverviewRulerLane } from '../../../../../../editor/common/model.js';
-import { localize } from '../../../../../../nls.js';
-import { MenuId } from '../../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
+import { reset } from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { CompareResult } from '@vswork/core/common/arrays.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, autorunWithStore, derived, IObservable } from '@vswork/core/common/observable.js';
+import { IModelDeltaDecoration, MinimapPosition, OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { MergeEditorLineRange } from '../../model/lineRange.js';
 import { applyObservableDecorations, join } from '../../utils.js';
 import { handledConflictMinimapOverViewRulerColor, unhandledConflictMinimapOverViewRulerColor } from '../colors.js';

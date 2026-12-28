@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Queue } from '../../../../base/common/async.js';
-import { cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, IObservable, IReader, observableFromEvent, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { basename } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceContextService, WorkbenchMode, WorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
-import { IWorkspaceFolderCreationData } from '../../../../platform/workspaces/common/workspaces.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, IReader, observableFromEvent, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceContextService, WorkbenchMode, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { IWorkspaceFolderCreationData } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import {
 	getAgentsModeWindowWorkspaceFile,

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILogService, ILoggerService, LogLevel, LogLevelToString, getLogLevel, parseLogLevel } from '../../../../platform/log/common/log.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../platform/files/common/files.js';
-import { IJSONEditingService } from '../../../services/configuration/common/jsonEditing.js';
-import { isString, isUndefined } from '../../../../base/common/types.js';
-import { EXTENSION_IDENTIFIER_WITH_LOG_REGEX } from '../../../../platform/environment/common/environmentService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { parse } from '../../../../base/common/json.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { equals } from '../../../../base/common/objects.js';
+import { ILogService, ILoggerService, LogLevel, LogLevelToString, getLogLevel, parseLogLevel } from '@vswork/platform/log/common/log.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
+import { FileOperationResult, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
+import { isString, isUndefined } from '@vswork/core/common/types.js';
+import { EXTENSION_IDENTIFIER_WITH_LOG_REGEX } from '@vswork/platform/environment/common/environmentService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { parse } from '@vswork/core/common/json.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { equals } from '@vswork/core/common/objects.js';
 
 interface ParsedArgvLogLevels {
 	default?: LogLevel;

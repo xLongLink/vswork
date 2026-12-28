@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { app, BrowserWindow, Event as IpcEvent } from 'electron';
-import { validatedIpcMain } from '../../../base/parts/ipc/electron-main/ipcMain.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { URI } from '../../../base/common/uri.js';
+import { validatedIpcMain } from '@vswork/core/parts/ipc/electron-main/ipcMain.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IDiagnosticInfo,
 	IDiagnosticInfoOptions,
@@ -22,7 +22,7 @@ import { ICodeWindow } from '../../window/electron-main/window.js';
 import { getAllWindowsExcludingOffscreen, IWindowsMainService } from '../../windows/electron-main/windows.js';
 import { isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 import { IWorkspacesManagementMainService } from '../../workspaces/electron-main/workspacesManagementMainService.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { ILogService } from '../../log/common/log.js';
 import { UtilityProcess } from '../../utilityProcess/electron-main/utilityProcess.js';
 

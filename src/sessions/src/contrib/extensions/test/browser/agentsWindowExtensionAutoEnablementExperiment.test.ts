@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationChangeEvent, IConfigurationOverrides, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ILocalExtension } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationChangeEvent, IConfigurationOverrides, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ILocalExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
 	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
 	IExtensionManifest
-} from '../../../../../platform/extensions/common/extensions.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../../../../workbench/contrib/extensions/common/extensions.js';
-import { ExperimentalSettingsService } from '../../../../../workbench/services/configuration/common/experimentalSettings.js';
-import { IExtensionManifestPropertiesService } from '../../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { ExperimentalSettingsService } from '@vswork/workbench/services/configuration/common/experimentalSettings.js';
+import { IExtensionManifestPropertiesService } from '@vswork/workbench/services/extensions/common/extensionManifestPropertiesService.js';
 import { AgentsWindowExtensionAutoEnablementExperiment } from '../../browser/agentsWindowExtensionAutoEnablementExperiment.js';
 
 /** Assigns experiment values as the default value of the per-extension setting, like the configuration service does. */

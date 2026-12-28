@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { Event } from '../../../../base/common/event.js';
-import { timeout } from '../../../../base/common/async.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { Command } from '../../../../editor/common/languages.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { Event } from '@vswork/core/common/event.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Command } from '@vswork/editor/common/languages.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { ExtHostContext, ExtHostStatusBarShape, ICommandDto, MainThreadCommandsShape, MainThreadStatusBarShape } from '../../common/extHost.protocol.js';
 import { MainThreadStatusBar } from '../../browser/mainThreadStatusBar.js';

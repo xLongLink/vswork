@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ObjectTree } from '../../../../../base/browser/ui/tree/objectTree.js';
-import { ITreeElement } from '../../../../../base/browser/ui/tree/tree.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { StructuralDiffClassification, StructuralDiffNode, SymbolKind } from '../../../../../editor/common/languages.js';
-import { getListStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { ObjectTree } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { ITreeElement } from '@vswork/core/browser/ui/tree/tree.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { StructuralDiffClassification, StructuralDiffNode, SymbolKind } from '@vswork/editor/common/languages.js';
+import { getListStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { SCMStructuralDiffRenderer } from '../../../../contrib/scm/browser/scmStructuralDiffRenderer.js';
 import { ISCMResource } from '../../../../contrib/scm/common/scm.js';
 import {

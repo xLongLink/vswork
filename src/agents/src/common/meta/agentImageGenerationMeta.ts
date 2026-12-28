@@ -10,4 +10,4 @@ export {
 	readImageGenerationToolMetadata,
 	type IImageGenerationToolMetadata,
 	type IImageGenerationToolUsage
-} from './vscode/agentImageGenerationMeta.js';
+} from '@vswork/platform/agentHost/common/meta/vscode/agentImageGenerationMeta.js';

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StringSHA1 } from '../../../base/common/hash.js';
-import { localize } from '../../../nls.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { localize } from '@vswork/core/nls.js';
 
 /**
  * Every reasoning-effort / thinking-level value surfaced by any agent-host

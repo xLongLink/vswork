@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ActionBar, IActionBarOptions } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../base/common/actions.js';
+import { ActionBar, IActionBarOptions } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 
 export interface IWorkbenchActionBarOptions extends IActionBarOptions {

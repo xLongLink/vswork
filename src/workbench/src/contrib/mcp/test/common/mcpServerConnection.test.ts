@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { raceTimeout, timeout } from '../../../../../base/common/async.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, observableValue, waitForState } from '../../../../../base/common/observable.js';
-import { upcast } from '../../../../../base/common/types.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogger, ILoggerService, LogLevel, NullLogger } from '../../../../../platform/log/common/log.js';
-import { McpServerPolicyValues } from '../../../../../platform/mcp/common/allowedMcpServers.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
+import { raceTimeout, timeout } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableValue, waitForState } from '@vswork/core/common/observable.js';
+import { upcast } from '@vswork/core/common/types.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogger, ILoggerService, LogLevel, NullLogger } from '@vswork/platform/log/common/log.js';
+import { McpServerPolicyValues } from '@vswork/platform/mcp/common/allowedMcpServers.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { IOutputService } from '../../../../services/output/common/output.js';
 import { TestLoggerService, TestProductService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { IMcpHostDelegate, IMcpMessageTransport } from '../../common/mcpRegistryTypes.js';
@@ -28,8 +28,8 @@ import {
 	McpServerTrust
 } from '../../common/mcpTypes.js';
 import { TestMcpMessageTransport } from './mcpRegistryTypes.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { Event } from '../../../../../base/common/event.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { Event } from '@vswork/core/common/event.js';
 import { McpTaskManager } from '../../common/mcpTaskManager.js';
 
 class TestMcpHostDelegate extends Disposable implements IMcpHostDelegate {

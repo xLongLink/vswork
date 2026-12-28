@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenu, IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenu, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	IQuickInputHideEvent,
 	IQuickInputService,
@@ -25,7 +25,7 @@ import {
 	IQuickPickItem,
 	QuickInputHideReason,
 	QuickPickInput
-} from '../../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { IExtensionManagementServerService } from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';

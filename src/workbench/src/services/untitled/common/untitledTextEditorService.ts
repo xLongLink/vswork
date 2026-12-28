@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { UntitledTextEditorModel, IUntitledTextEditorModel } from './untitledTextEditorModel.js';
-import { IFilesConfiguration } from '../../../../platform/files/common/files.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { Disposable, DisposableResourceMap, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { IFilesConfiguration } from '@vswork/platform/files/common/files.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { Disposable, DisposableResourceMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { UntitledTextEditorOrigin } from '../../../common/editor.js';
 
 export const IUntitledTextEditorService = createDecorator<IUntitledTextEditorService>('untitledTextEditorService');

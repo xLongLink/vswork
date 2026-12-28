@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
-import { DisablementReason, State, UpdateType } from '../../../../../../platform/update/common/update.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { DisablementReason, State, UpdateType } from '@vswork/platform/update/common/update.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../../common/views.js';
 import {
 	getManagedSettingsUpdateInfo,

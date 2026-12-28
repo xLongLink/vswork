@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { refineServiceDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Event } from '../../../../base/common/event.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
+import { refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { Part } from '../../../browser/part.js';
-import { IDimension } from '../../../../base/browser/dom.js';
-import { Direction, IViewSize } from '../../../../base/browser/ui/grid/grid.js';
-import { isMacintosh, isNative, isWeb } from '../../../../base/common/platform.js';
-import { isAuxiliaryWindow, mainWindow } from '../../../../base/browser/window.js';
+import { IDimension } from '@vswork/core/browser/dom.js';
+import { Direction, IViewSize } from '@vswork/core/browser/ui/grid/grid.js';
+import { isMacintosh, isNative, isWeb } from '@vswork/core/common/platform.js';
+import { isAuxiliaryWindow, mainWindow } from '@vswork/core/browser/window.js';
 import {
 	CustomTitleBarVisibility,
 	TitleBarSetting,
@@ -18,10 +18,10 @@ import {
 	hasCustomTitlebar,
 	hasNativeMenu,
 	hasNativeTitlebar
-} from '../../../../platform/window/common/window.js';
-import { isFullscreen, isWCOEnabled } from '../../../../base/browser/browser.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/window/common/window.js';
+import { isFullscreen, isWCOEnabled } from '@vswork/core/browser/browser.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 
 export const IWorkbenchLayoutService = refineServiceDecorator<ILayoutService, IWorkbenchLayoutService>(ILayoutService);
 

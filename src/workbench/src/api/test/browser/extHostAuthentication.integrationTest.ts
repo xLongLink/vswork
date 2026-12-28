@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { isIMenuItem, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { TestDialogService } from '../../../../platform/dialogs/test/common/testDialogService.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../platform/notification/test/common/testNotificationService.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import {
 	IQuickInputHideEvent,
 	IQuickInputService,
 	IQuickPickDidAcceptEvent,
 	IQuickPickItem,
 	QuickInputHideReason
-} from '../../../../platform/quickinput/common/quickInput.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../platform/telemetry/common/telemetryUtils.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { MainThreadAuthentication } from '../../browser/mainThreadAuthentication.js';
 import { ExtHostContext, MainContext, MainThreadAuthenticationShape } from '../../common/extHost.protocol.js';
 import { DynamicAuthProvider, ExtHostAuthentication } from '../../common/extHostAuthentication.js';
@@ -57,29 +57,29 @@ import type {
 	AuthenticationSession
 } from 'vscode';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { AuthenticationAccessService, IAuthenticationAccessService } from '../../../services/authentication/browser/authenticationAccessService.js';
 import { IAccountUsage, IAuthenticationUsageService } from '../../../services/authentication/browser/authenticationUsageService.js';
 import { AuthenticationExtensionsService } from '../../../services/authentication/browser/authenticationExtensionsService.js';
 import { AuthenticationMcpService } from '../../../services/authentication/browser/authenticationMcpService.js';
 import { IAuthenticationMcpAccessService } from '../../../services/authentication/browser/authenticationMcpAccessService.js';
 import { IAuthenticationMcpUsageService } from '../../../services/authentication/browser/authenticationMcpUsageService.js';
-import { ILogger, ILoggerService, ILogService, NullLogger, NullLogService } from '../../../../platform/log/common/log.js';
+import { ILogger, ILoggerService, ILogService, NullLogger, NullLogService } from '@vswork/platform/log/common/log.js';
 import { IExtHostInitDataService } from '../../common/extHostInitDataService.js';
 import { ExtHostWindow, IExtHostWindow } from '../../common/extHostWindow.js';
 import { MainThreadWindow } from '../../browser/mainThreadWindow.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IUserActivityService, UserActivityService } from '../../../services/userActivity/common/userActivityService.js';
 import { ExtHostUrls, IExtHostUrlsService } from '../../common/extHostUrls.js';
-import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
-import { TestSecretStorageService } from '../../../../platform/secrets/test/common/testSecretStorageService.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { TestSecretStorageService } from '@vswork/platform/secrets/test/common/testSecretStorageService.js';
 import { IDynamicAuthenticationProviderStorageService } from '../../../services/authentication/common/dynamicAuthenticationProviderStorage.js';
 import { DynamicAuthenticationProviderStorageService } from '../../../services/authentication/browser/dynamicAuthenticationProviderStorageService.js';
 import { ExtHostProgress, IExtHostProgress } from '../../common/extHostProgress.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { Proxied } from '../../../services/extensions/common/proxyIdentifier.js';
 
 class AuthQuickPick {

@@ -5,8 +5,8 @@
 
 import assert from 'assert';
 import { connect } from 'net';
-import { ISocket } from '../../../../base/parts/ipc/common/ipc.net.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ISocket } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { createRendererDebugBridge, hasRequestOrigin, isAllowedRendererDebugHost, rendererDebugSocketPathMatches } from '../../node/rendererDebugBridge.js';
 
 suite('RendererDebugBridge', () => {

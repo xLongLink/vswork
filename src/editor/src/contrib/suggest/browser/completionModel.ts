@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { quickSelect } from '../../../../base/common/arrays.js';
-import { CharCode } from '../../../../base/common/charCode.js';
-import { anyScore, fuzzyScore, FuzzyScore, fuzzyScoreGracefulAggressive, FuzzyScoreOptions, FuzzyScorer } from '../../../../base/common/filters.js';
-import { compareIgnoreCase } from '../../../../base/common/strings.js';
+import { quickSelect } from '@vswork/core/common/arrays.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { anyScore, fuzzyScore, FuzzyScore, fuzzyScoreGracefulAggressive, FuzzyScoreOptions, FuzzyScorer } from '@vswork/core/common/filters.js';
+import { compareIgnoreCase } from '@vswork/core/common/strings.js';
 import { InternalSuggestOptions } from '../../../common/config/editorOptions.js';
 import { CompletionItemKind, CompletionItemProvider } from '../../../common/languages.js';
 import { WordDistance } from './wordDistance.js';

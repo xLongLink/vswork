@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { isMacintosh } from '../../../../../base/common/platform.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { _util } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { INativeHostService } from '../../../../../platform/native/common/native.js';
-import { INotificationService, IPromptChoice, NoOpNotification } from '../../../../../platform/notification/common/notification.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { _util } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { INotificationService, IPromptChoice, NoOpNotification } from '@vswork/platform/notification/common/notification.js';
 import { IssueReporterOverlay } from '../../browser/issueReporterOverlay.js';
 import { IRecordingData, IRecordingService, RecordingState } from '../../browser/recordingService.js';
 import { IssueReporterController } from '../../electron-browser/issueReporterController.js';

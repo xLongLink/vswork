@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { UriComponents } from '../../../../../base/common/uri.js';
-import { IShellLaunchConfigDto, ITerminalProcessOptions } from '../../../../../platform/terminal/common/terminal.js';
+import { UriComponents } from '@vswork/core/common/uri.js';
+import { IShellLaunchConfigDto, ITerminalProcessOptions } from '@vswork/platform/terminal/common/terminal.js';
 import { ICompleteTerminalConfiguration } from '../terminal.js';
 import {
 	ISerializableEnvironmentDescriptionMap,
 	ISerializableEnvironmentVariableCollection
-} from '../../../../../platform/terminal/common/environmentVariable.js';
+} from '@vswork/platform/terminal/common/environmentVariable.js';
 
 export const REMOTE_TERMINAL_CHANNEL_NAME = 'remoteterminal';
 

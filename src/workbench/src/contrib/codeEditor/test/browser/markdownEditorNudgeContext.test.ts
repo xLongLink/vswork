@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../../common/editor.js';
 import { EditorMatches, EditorMatchRuleSource, RegisteredEditorPriority } from '../../../../services/editor/common/editorResolverService.js';
 import { countOtherMarkdownEditors, countPreviewExtensions, defaultMarkdownEditorKind } from '../../browser/markdownEditorNudgeContext.js';

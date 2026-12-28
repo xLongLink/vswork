@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow, runWhenWindowIdle } from '../../../../base/browser/dom.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { getWindow, runWhenWindowIdle } from '@vswork/core/browser/dom.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import type { XtermTerminal } from './xterm/xtermTerminal.js';
 
 const enum Constants {

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHTMLElement } from '../../../../../base/browser/dom.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { isHTMLElement } from '@vswork/core/browser/dom.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { SessionsChatBackgroundReplica } from '../chatBackgroundRenderer.js';
 import { ISessionsChatBackgroundService } from '../chatBackgroundService.js';
 import { INewSessionViewOptions } from '../parts/chatView.js';

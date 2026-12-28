@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { assertType } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITextModelService } from '../../../common/services/resolverService.js';
 import { IOutlineModelService } from './outlineModel.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 
 CommandsRegistry.registerCommand('_executeDocumentSymbolProvider', async function (accessor, ...args) {
 	const [resource] = args;

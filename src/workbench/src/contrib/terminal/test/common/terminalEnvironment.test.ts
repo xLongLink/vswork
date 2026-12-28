@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, strictEqual } from 'assert';
-import { IStringDictionary } from '../../../../../base/common/collections.js';
-import { isWindows, OperatingSystem } from '../../../../../base/common/platform.js';
-import { URI as Uri } from '../../../../../base/common/uri.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { isWindows, OperatingSystem } from '@vswork/core/common/platform.js';
+import { URI as Uri } from '@vswork/core/common/uri.js';
 import {
 	addTerminalEnvironmentKeys,
 	createTerminalEnvironment,
@@ -18,10 +18,10 @@ import {
 	preparePathForShell,
 	shouldSetLangEnvVariable
 } from '../../common/terminalEnvironment.js';
-import { GeneralShellType, PosixShellType, WindowsShellType } from '../../../../../platform/terminal/common/terminal.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { GeneralShellType, PosixShellType, WindowsShellType } from '@vswork/platform/terminal/common/terminal.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestContextService, TestHistoryService } from '../../../../test/common/workbenchTestServices.js';
-import { testWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 const wslPathBackend = {
 	remoteAuthority: undefined,

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IBrowserViewWorkbenchService } from '../../contrib/browserView/common/browserView.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtensionHostKind } from '../../services/extensions/common/extensionHostKind.js';

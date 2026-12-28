@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IExtensionTipsService, IExecutableBasedExtensionTip } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionTipsService, IExecutableBasedExtensionTip } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { ExtensionRecommendations, ExtensionRecommendation } from './extensionRecommendations.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { ExtensionRecommendationReason } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
 
 export class ExeBasedRecommendations extends ExtensionRecommendations {

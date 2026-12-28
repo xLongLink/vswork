@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ManagedSettingValue } from '../../../../../base/common/policy.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Extensions, IConfigurationPropertySchema, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { IManagedSettingsService } from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ManagedSettingValue } from '@vswork/core/common/policy.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Extensions, IConfigurationPropertySchema, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ManagedSettingsPresentationService } from '../../common/managedSettingsPresentation.js';
 
 suite('ManagedSettingsPresentationService', () => {

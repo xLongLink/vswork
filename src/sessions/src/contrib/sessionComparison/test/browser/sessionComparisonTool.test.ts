@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import {
 	ILanguageModelToolsService,
 	IToolData,
 	IToolResult,
 	ToolProgress,
 	ToolSet
-} from '../../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { IChat, ISession, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { IChat, ISession, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	COMPARE_AGENTS_ENABLED_SETTING,
 	ISessionComparison,
@@ -29,9 +29,9 @@ import {
 	SessionComparisonParticipantRole,
 	SessionComparisonValidationSource,
 	SessionComparisonValidationState
-} from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { hashSessionIdForTelemetry } from '../../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { hashSessionIdForTelemetry } from '@vswork/workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { CompleteSessionComparisonTool, ReadSessionComparisonTool, SessionComparisonToolContribution } from '../../browser/sessionComparisonTool.js';
 
 const progress: ToolProgress = { report: () => {} };

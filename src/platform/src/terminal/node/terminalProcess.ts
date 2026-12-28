@@ -5,15 +5,15 @@
 
 import * as fs from 'fs';
 import { exec } from 'child_process';
-import { timeout } from '../../../base/common/async.js';
-import { encodeHex, VSBuffer } from '../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import * as path from '../../../base/common/path.js';
-import { IProcessEnvironment, isLinux, isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { findExecutable } from '../../../base/node/processes.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import * as path from '@vswork/core/common/path.js';
+import { IProcessEnvironment, isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { findExecutable } from '@vswork/core/node/processes.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 import {
@@ -36,8 +36,8 @@ import { ChildProcessMonitor } from './childProcessMonitor.js';
 import { getShellIntegrationInjection, IShellIntegrationConfigInjection, sanitizeEnvForLogging } from './terminalEnvironment.js';
 import { WindowsShellHelper } from './windowsShellHelper.js';
 import { IPty, IPtyForkOptions, IWindowsPtyForkOptions, spawn } from 'node-pty';
-import { isNumber } from '../../../base/common/types.js';
-import { getWindowsBuildNumberSync } from '../../../base/node/windowsVersion.js';
+import { isNumber } from '@vswork/core/common/types.js';
+import { getWindowsBuildNumberSync } from '@vswork/core/node/windowsVersion.js';
 
 const enum ShutdownConstants {
 	/**

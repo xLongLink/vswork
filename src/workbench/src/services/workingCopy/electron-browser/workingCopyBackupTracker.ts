@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkingCopyBackupService } from '../common/workingCopyBackup.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IFilesConfigurationService, AutoSaveMode } from '../../filesConfiguration/common/filesConfigurationService.js';
@@ -11,19 +11,19 @@ import { IWorkingCopyService } from '../common/workingCopyService.js';
 import { IWorkingCopy, IWorkingCopyIdentifier, WorkingCopyCapabilities } from '../common/workingCopy.js';
 import { ILifecycleService, ShutdownReason } from '../../lifecycle/common/lifecycle.js';
 import { IUnattendedRestartService } from '../../lifecycle/common/unattendedRestart.js';
-import { ConfirmResult, IFileDialogService, IDialogService, getFileNamesMessage } from '../../../../platform/dialogs/common/dialogs.js';
-import { WorkbenchState, IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { HotExitConfiguration } from '../../../../platform/files/common/files.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { ConfirmResult, IFileDialogService, IDialogService, getFileNamesMessage } from '@vswork/platform/dialogs/common/dialogs.js';
+import { WorkbenchState, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { HotExitConfiguration } from '@vswork/platform/files/common/files.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { WorkingCopyBackupTracker } from '../common/workingCopyBackupTracker.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { SaveReason } from '../../../common/editor.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { Promises, raceCancellation } from '../../../../base/common/async.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { Promises, raceCancellation } from '@vswork/core/common/async.js';
 import { IWorkingCopyEditorService } from '../common/workingCopyEditorService.js';
 
 export class NativeWorkingCopyBackupTracker extends WorkingCopyBackupTracker implements IWorkbenchContribution {

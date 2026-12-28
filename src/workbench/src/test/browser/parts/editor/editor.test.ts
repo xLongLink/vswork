@@ -28,8 +28,8 @@ import {
 	IEditorPane
 } from '../../../../common/editor.js';
 import { DiffEditorInput } from '../../../../common/editor/diffEditorInput.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	workbenchInstantiationService,
 	TestServiceAccessor,
@@ -42,29 +42,29 @@ import {
 	createEditorParts,
 	registerTestSideBySideEditor
 } from '../../workbenchTestServices.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { UntitledTextEditorInput } from '../../../../services/untitled/common/untitledTextEditorInput.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 import { ActiveEditorContext } from '../../../../common/contextkeys.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { whenEditorClosed } from '../../../../browser/editor.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { EditorService } from '../../../../services/editor/browser/editorService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
-import { EditorResolution, IResourceEditorInput, ITextEditorOptions, TextEditorSelectionRevealType } from '../../../../../platform/editor/common/editor.js';
-import { ICodeEditorViewState, IDiffEditorViewState } from '../../../../../editor/common/editorCommon.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { EditorResolution, IResourceEditorInput, ITextEditorOptions, TextEditorSelectionRevealType } from '@vswork/platform/editor/common/editor.js';
+import { ICodeEditorViewState, IDiffEditorViewState } from '@vswork/editor/common/editorCommon.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { DEFAULT_EDITOR_PART_OPTIONS, fillActiveEditorSelection, IEditorGroupViewOptions } from '../../../../browser/parts/editor/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
 import { TextEditorPaneSelection } from '../../../../browser/parts/editor/textEditor.js';
 import { EditorGroupView } from '../../../../browser/parts/editor/editorGroupView.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 suite('Workbench editor utils', () => {
 	class TestEditorInputWithPreferredResource extends TestEditorInput implements EditorInputWithPreferredResource {

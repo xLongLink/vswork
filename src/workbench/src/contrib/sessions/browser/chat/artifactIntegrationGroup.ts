@@ -15,33 +15,33 @@ import {
 	isAncestorOfActiveElement,
 	isHTMLElement,
 	reset
-} from '../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { IActionViewItemOptions } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { AnchorAlignment } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { HoverStyle, IHoverLifecycleOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { AnchorPosition } from '../../../../../base/common/layout.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
+} from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { AnchorAlignment } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { HoverStyle, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactGroupPresentation,
 	ArtifactIcon,
 	ArtifactSnapshot,
 	getArtifactMainContribution
-} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { getArtifactThemeIcon, renderArtifactIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
-import { IContextViewService, IOpenContextView } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { getArtifactThemeIcon, renderArtifactIcon } from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { IContextViewService, IOpenContextView } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { ChatPillActionViewItem, getChatPillEntryToolbarActions, IChatPill, IChatPillAction, IChatPillEntry } from '../../../../browser/chatPills.js';
 import { ArtifactButtons, IArtifactButton } from './artifactButtons.js';
 import { ArtifactDetailsSelection } from './artifactDetailsView.js';

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/window.css';
-import { localize } from '../../nls.js';
-import { URI } from '../../base/common/uri.js';
-import { equals } from '../../base/common/objects.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { equals } from '@vswork/core/common/objects.js';
 import {
 	EventType,
 	EventHelper,
@@ -17,9 +17,9 @@ import {
 	getWindowById,
 	getWindows,
 	$
-} from '../../base/browser/dom.js';
-import { Action, Separator, WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../base/common/actions.js';
-import { IFileService } from '../../platform/files/common/files.js';
+} from '@vswork/core/browser/dom.js';
+import { Action, Separator, WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import {
 	EditorResourceAccessor,
 	IUntitledTextResourceEditorInput,
@@ -32,7 +32,7 @@ import {
 	IResourceMergeEditorInput
 } from '../common/editor.js';
 import { IEditorService } from '../services/editor/common/editorService.js';
-import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	WindowMinimumSize,
 	IOpenFileRequest,
@@ -41,20 +41,20 @@ import {
 	INativeRunKeybindingInWindowRequest,
 	INativeOpenFileRequest,
 	hasNativeTitlebar
-} from '../../platform/window/common/window.js';
+} from '@vswork/platform/window/common/window.js';
 import { ITitleService } from '../services/title/browser/titleService.js';
 import { IWorkbenchThemeService } from '../services/themes/common/workbenchThemeService.js';
-import { ApplyZoomTarget, applyZoom } from '../../platform/window/electron-browser/window.js';
-import { setFullscreen, getZoomLevel, onDidChangeZoomLevel, getZoomFactor } from '../../base/browser/browser.js';
-import { ICommandService, CommandsRegistry } from '../../platform/commands/common/commands.js';
-import { IResourceEditorInput } from '../../platform/editor/common/editor.js';
-import { ipcRenderer, process } from '../../base/parts/sandbox/electron-browser/globals.js';
+import { ApplyZoomTarget, applyZoom } from '@vswork/platform/window/electron-browser/window.js';
+import { setFullscreen, getZoomLevel, onDidChangeZoomLevel, getZoomFactor } from '@vswork/core/browser/browser.js';
+import { ICommandService, CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { ipcRenderer, process } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
 import { IWorkspaceEditingService } from '../services/workspaces/common/workspaceEditing.js';
-import { IMenuService, MenuId, IMenu, MenuItemAction, MenuRegistry } from '../../platform/actions/common/actions.js';
-import { ICommandAction } from '../../platform/action/common/action.js';
-import { getFlatActionBarActions } from '../../platform/actions/browser/menuEntryActionViewItem.js';
-import { RunOnceScheduler } from '../../base/common/async.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
+import { IMenuService, MenuId, IMenu, MenuItemAction, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ICommandAction } from '@vswork/platform/action/common/action.js';
+import { getFlatActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	LifecyclePhase,
 	ILifecycleService,
@@ -64,67 +64,67 @@ import {
 	BeforeShutdownEvent
 } from '../services/lifecycle/common/lifecycle.js';
 import { IUnattendedRestartService } from '../services/lifecycle/common/unattendedRestart.js';
-import { IUnattendedRestartReadinessProvider, UnattendedRestartChannelName } from '../../platform/lifecycle/common/unattendedRestart.js';
-import { RESTART_WHEN_IDLE_SETTING } from '../../platform/update/common/update.js';
-import { IMainProcessService } from '../../platform/ipc/common/mainProcessService.js';
-import { ProxyChannel } from '../../base/parts/ipc/common/ipc.js';
-import { IWorkspaceFolderCreationData } from '../../platform/workspaces/common/workspaces.js';
+import { IUnattendedRestartReadinessProvider, UnattendedRestartChannelName } from '@vswork/platform/lifecycle/common/unattendedRestart.js';
+import { RESTART_WHEN_IDLE_SETTING } from '@vswork/platform/update/common/update.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IWorkspaceFolderCreationData } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IIntegrityService } from '../services/integrity/common/integrity.js';
-import { isWindows, isMacintosh } from '../../base/common/platform.js';
-import { IProductService } from '../../platform/product/common/productService.js';
-import { INotificationService, NeverShowAgainScope, NotificationPriority, Severity } from '../../platform/notification/common/notification.js';
-import { IKeybindingService } from '../../platform/keybinding/common/keybinding.js';
+import { isWindows, isMacintosh } from '@vswork/core/common/platform.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { INotificationService, NeverShowAgainScope, NotificationPriority, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { INativeWorkbenchEnvironmentService } from '../services/environment/electron-browser/environmentService.js';
-import { IAccessibilityService, AccessibilitySupport } from '../../platform/accessibility/common/accessibility.js';
-import { WorkbenchState, IWorkspaceContextService } from '../../platform/workspace/common/workspace.js';
-import { coalesce } from '../../base/common/arrays.js';
-import { ConfigurationTarget, IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
-import { IOpenerService, IResolvedExternalUri, OpenOptions } from '../../platform/opener/common/opener.js';
-import { Schemas } from '../../base/common/network.js';
-import { INativeHostService } from '../../platform/native/common/native.js';
-import { posix } from '../../base/common/path.js';
+import { IAccessibilityService, AccessibilitySupport } from '@vswork/platform/accessibility/common/accessibility.js';
+import { WorkbenchState, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IOpenerService, IResolvedExternalUri, OpenOptions } from '@vswork/platform/opener/common/opener.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { posix } from '@vswork/core/common/path.js';
 import {
 	ITunnelService,
 	RemoteTunnel,
 	extractLocalHostUriMetaDataForPortMapping,
 	extractQueryLocalHostUriMetaDataForPortMapping
-} from '../../platform/tunnel/common/tunnel.js';
+} from '@vswork/platform/tunnel/common/tunnel.js';
 import { IWorkbenchLayoutService, positionFromString, Position } from '../services/layout/browser/layoutService.js';
 import { IWorkingCopyService } from '../services/workingCopy/common/workingCopyService.js';
 import { WorkingCopyCapabilities } from '../services/workingCopy/common/workingCopy.js';
 import { IFilesConfigurationService } from '../services/filesConfiguration/common/filesConfigurationService.js';
-import { Event } from '../../base/common/event.js';
-import { IRemoteAuthorityResolverService } from '../../platform/remote/common/remoteAuthorityResolver.js';
-import { IAddressProvider, IAddress } from '../../platform/remote/common/remoteAgentConnection.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IAddressProvider, IAddress } from '@vswork/platform/remote/common/remoteAgentConnection.js';
 import { IEditorGroupsService, IEditorPart } from '../services/editor/common/editorGroupsService.js';
-import { IDialogService } from '../../platform/dialogs/common/dialogs.js';
-import { AuthInfo } from '../../base/parts/sandbox/electron-browser/electronTypes.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { AuthInfo } from '@vswork/core/parts/sandbox/electron-browser/electronTypes.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { whenEditorClosed } from '../browser/editor.js';
-import { ISharedProcessService } from '../../platform/ipc/electron-browser/services.js';
-import { IProgressService, ProgressLocation } from '../../platform/progress/common/progress.js';
-import { toErrorMessage } from '../../base/common/errorMessage.js';
-import { ILabelService } from '../../platform/label/common/label.js';
-import { dirname } from '../../base/common/resources.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { dirname } from '@vswork/core/common/resources.js';
 import { IBannerService } from '../services/banner/browser/bannerService.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { IUriIdentityService } from '../../platform/uriIdentity/common/uriIdentity.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IPreferencesService } from '../services/preferences/common/preferences.js';
 import { IUtilityProcessWorkerWorkbenchService } from '../services/utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
 import { registerWindowDriver } from '../services/driver/browser/driver.js';
-import { mainWindow } from '../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { BaseWindow } from '../browser/window.js';
 import { IHostService } from '../services/host/browser/host.js';
 import { IStatusbarService, ShowTooltipCommand, StatusbarAlignment } from '../services/statusbar/browser/statusbar.js';
-import { ActionBar } from '../../base/browser/ui/actionbar/actionbar.js';
-import { ThemeIcon } from '../../base/common/themables.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { getWorkbenchContribution } from '../common/contributions.js';
 import { DynamicWorkbenchSecurityConfiguration } from '../common/configuration.js';
-import { nativeHoverDelegate } from '../../platform/hover/browser/hover.js';
+import { nativeHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
 import { WINDOW_ACTIVE_BORDER, WINDOW_INACTIVE_BORDER } from '../common/theme.js';
-import { IContextMenuService } from '../../platform/contextview/browser/contextView.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 
 export class NativeWindow extends BaseWindow {
 	private readonly customTitleContextMenuDisposable = this._register(new DisposableStore());

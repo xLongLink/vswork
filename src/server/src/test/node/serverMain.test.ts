@@ -6,10 +6,10 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import * as os from 'os';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { join } from '../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { getRandomTestPath } from '../../../base/test/node/testUtils.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
 
 suite('server.main directory creation', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

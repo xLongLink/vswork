@@ -7,17 +7,17 @@
 // `copilot-developer-cli`), which run the Copilot agent runtime (`copilotd`) inside a Mission
 // Control managed sandbox and speak the Agent Host Protocol over an Azure Web PubSub relay.
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { URI } from '../../../base/common/uri.js';
-import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { AgentSession, type AuthenticateParams } from './agent.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { AgentSession, type AuthenticateParams } from '@vswork/platform/agentHost/common/agent.js';
 import { RemoteAgentHostsEnabledSettingId } from './remoteAgentHostService.js';
 import { IReplayedTaskHistory } from './taskEventReplay.js';
-import { SessionStatus } from './state/sessionState.js';
-import { SessionModelInfo } from './state/protocol/state.js';
-import { isRetryableMissionControlError, MissionControlErrorMetadata } from '../../github/common/missionControl/missionControlError.js';
+import { SessionStatus } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { SessionModelInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { isRetryableMissionControlError, MissionControlErrorMetadata } from '@vswork/platform/github/common/missionControl/missionControlError.js';
 import { CLOUD_SANDBOX_TASK_SCHEME } from './agentHostSessionType.js';
 export { CLOUD_SANDBOX_TASK_SCHEME } from './agentHostSessionType.js';
 

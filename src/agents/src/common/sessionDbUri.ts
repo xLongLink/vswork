@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeHex } from '../../../base/common/buffer.js';
-import { URI } from '../../../base/common/uri.js';
+import { decodeHex } from '@vswork/core/common/buffer.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export const SESSION_DB_SCHEME = 'session-db';
 

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import { IOnboardingScenario, OnboardingOutcome } from '../common/onboardingScenario.js';
 import { ONBOARDING_SEQUENCE_PRESENTATION_KIND, onboardingSequenceStepPresentationRegistry } from '../common/onboardingSequence.js';
 import {

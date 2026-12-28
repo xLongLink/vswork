@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition, OverlayWidgetPositionPreference } from '../../../../../editor/browser/editorBrowser.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition, OverlayWidgetPositionPreference } from '@vswork/editor/browser/editorBrowser.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { IRemoteCodingAgentsService } from '../../../remoteCodingAgents/common/remoteCodingAgentsService.js';
-import { localize } from '../../../../../nls.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
+import { localize } from '@vswork/core/nls.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
 import { PROMPT_LANGUAGE_ID } from '../../common/promptSyntax/promptTypes.js';
-import { $ } from '../../../../../base/browser/dom.js';
+import { $ } from '@vswork/core/browser/dom.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 
 export class PromptCodingAgentActionOverlayWidget extends Disposable implements IOverlayWidget {
 	private static readonly ID = 'promptCodingAgentActionOverlay';

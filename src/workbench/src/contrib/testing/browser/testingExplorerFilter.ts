@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { BaseActionViewItem, IActionViewItemOptions, IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { AnchorAlignment } from '../../../../base/browser/ui/contextview/contextview.js';
-import { DropdownMenuActionViewItem } from '../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { Action, IAction, IActionRunner, Separator } from '../../../../base/common/actions.js';
-import { Delayer } from '../../../../base/common/async.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { localize } from '../../../../nls.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { BaseActionViewItem, IActionViewItemOptions, IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { AnchorAlignment } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { DropdownMenuActionViewItem } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { Action, IAction, IActionRunner, Separator } from '@vswork/core/common/actions.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	ContextScopedSuggestEnabledInputWithHistory,
 	SuggestEnabledInputWithHistory,

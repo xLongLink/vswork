@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import * as nls from '@vswork/core/nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { ISystemWideKeybindingCandidate, selectSystemWideKeybindings } from './systemWideKeybindings.js';
 import { SystemWideKeybindingsSynchronizer } from './systemWideKeybindingsSynchronizer.js';

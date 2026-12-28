@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellation, raceTimeout } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../../../base/common/errors.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { ResourceMap, ResourceSet } from '../../../../../../base/common/map.js';
-import { shorten } from '../../../../../../base/common/labels.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { autorun, type IObservable } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { basename, dirname, extUri, extUriBiasedIgnorePathCase, isEqual } from '../../../../../../base/common/resources.js';
+import { raceCancellation, raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { shorten } from '@vswork/core/common/labels.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun, type IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename, dirname, extUri, extUriBiasedIgnorePathCase, isEqual } from '@vswork/core/common/resources.js';
 import {
 	getCustomizationDisabledReason,
 	getCustomizationEnablementDecision,
 	getSkillCustomizations,
 	isCustomizationEnabled,
 	type CustomizationDisabledReason
-} from '../../../../../../platform/agentHost/common/customizationEnablement.js';
+} from '@vswork/agents/common/customizationEnablement.js';
 import {
 	getMcpSkillNamePrefix,
 	hasReadableCustomizationContent,
 	isAgentBuiltinCustomizationUri
-} from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
+} from '@vswork/agents/common/agentHostCustomizationUri.js';
 import {
 	CustomizationLoadStatus,
 	CustomizationType,
@@ -36,11 +36,11 @@ import {
 	type CustomizationLoadState,
 	type DirectoryCustomization,
 	PluginCustomization
-} from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { CustomizationEnablementKind } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { CustomizationEnablementKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import {
 	type CustomizationSourceFolderReadiness,
 	ICustomizationItem,
@@ -51,16 +51,16 @@ import {
 	type IAgentFileToolInventoryEntry
 } from '../../../common/customizationHarnessService.js';
 import { SYNCED_CUSTOMIZATION_SCHEME } from '../../../../../services/agentHost/common/agentHostFileSystemService.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { type IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { type IAgentConnection } from '@vswork/agents/common/agentService.js';
 import { getAgentHostCustomizationSource, getAgentHostCustomizationUri } from '../../../common/agentHostSessionCustomizations.js';
-import { readMcpServerDisplayName, readMcpServerSource } from '../../../../../../platform/agentHost/common/meta/mcpCustomizationMeta.js';
-import { readAgentCustomizationMeta, readCustomizationSourceUri } from '../../../../../../platform/agentHost/common/meta/agentCustomizationMeta.js';
-import { readCustomizationDiscoveryMeta } from '../../../../../../platform/agentHost/common/meta/customizationDiscoveryMeta.js';
-import { readSkillArgumentHint } from '../../../../../../platform/agentHost/common/meta/skillCustomizationMeta.js';
-import { readRuntimePluginEnablement } from '../../../../../../platform/agentHost/common/meta/pluginEnablementMeta.js';
-import { readCustomizationOrganizationMeta } from '../../../../../../platform/agentHost/common/meta/customizationOrganizationMeta.js';
-import { readCustomizationTeamProvided } from '../../../../../../platform/agentHost/common/meta/customizationTeamMeta.js';
+import { readMcpServerDisplayName, readMcpServerSource } from '@vswork/agents/common/meta/mcpCustomizationMeta.js';
+import { readAgentCustomizationMeta, readCustomizationSourceUri } from '@vswork/platform/agentHost/common/meta/agentCustomizationMeta.js';
+import { readCustomizationDiscoveryMeta } from '@vswork/agents/common/meta/customizationDiscoveryMeta.js';
+import { readSkillArgumentHint } from '@vswork/platform/agentHost/common/meta/skillCustomizationMeta.js';
+import { readRuntimePluginEnablement } from '@vswork/agents/common/meta/pluginEnablementMeta.js';
+import { readCustomizationOrganizationMeta } from '@vswork/agents/common/meta/customizationOrganizationMeta.js';
+import { readCustomizationTeamProvided } from '@vswork/agents/common/meta/customizationTeamMeta.js';
 import { AICustomizationScope, AICustomizationScopes, AICustomizationSource, AICustomizationSources } from '../../../common/aiCustomizationWorkspaceService.js';
 import { PromptFileSource, PromptsType, Target } from '../../../common/promptSyntax/promptTypes.js';
 import { getAgentHookMetadata } from '../../../common/promptSyntax/hookTypes.js';
@@ -80,7 +80,7 @@ import { IChatExtensionCustomizationsService } from '../../../common/promptSynta
 import { IAgenticSkillsService } from '../../../common/promptSyntax/service/agenticSkillsService.js';
 import { getChatSessionType } from '../../../common/model/chatUri.js';
 import { ChatModeKind } from '../../../common/constants.js';
-import { localize } from '../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { getAgentHostPluginEnablementActions } from '../../agentPluginActions.js';
 import { type IClientPluginEnablement } from './agentHostClientCustomizationsService.js';
 import {

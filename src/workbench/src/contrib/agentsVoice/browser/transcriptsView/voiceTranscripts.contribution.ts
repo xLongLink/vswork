@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { ViewPaneContainer } from '../../../../browser/parts/views/viewPaneContainer.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';

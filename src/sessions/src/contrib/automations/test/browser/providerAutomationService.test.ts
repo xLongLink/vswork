@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { autorun, derived, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { autorun, derived, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAutomationDescriptor, IAutomationRun } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	AutomationCatalogueState,
 	AutomationMutationGuard,
@@ -22,11 +22,11 @@ import {
 	ICreateAutomationOptions,
 	IUpdateAutomationOptions,
 	serializeAutomationEditableState
-} from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { IAgentHostSessionsProvider } from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { ISessionsProvidersChangeEvent, ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionsProvider, ISessionsProviderAutomations } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { ProviderAutomationService } from '../../../../../workbench/contrib/sessions/browser/automations/providerAutomationService.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { IAgentHostSessionsProvider } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { ISessionsProvidersChangeEvent, ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionsProvider, ISessionsProviderAutomations } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { ProviderAutomationService } from '@vswork/workbench/contrib/sessions/browser/automations/providerAutomationService.js';
 
 function automation(providerId: string): IAutomationDescriptor {
 	return {

@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { Event } from '../../../../base/common/event.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { MainThreadSpeechShape } from '../../common/extHost.protocol.js';
 import { ExtHostSpeech } from '../../common/extHostSpeech.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getCodeEditor, ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { EditorAction, registerEditorAction } from '../../../../editor/browser/editorExtensions.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { DocumentFormattingEditProvider, DocumentRangeFormattingEditProvider } from '../../../../editor/common/languages.js';
-import * as nls from '../../../../nls.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { getCodeEditor, ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorAction, registerEditorAction } from '@vswork/editor/browser/editorExtensions.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { DocumentFormattingEditProvider, DocumentRangeFormattingEditProvider } from '@vswork/editor/common/languages.js';
+import * as nls from '@vswork/core/nls.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	formatDocumentRangesWithProvider,
 	formatDocumentWithProvider,
@@ -19,26 +19,26 @@ import {
 	FormattingConflicts,
 	FormattingMode,
 	FormattingKind
-} from '../../../../editor/contrib/format/browser/format.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/editor/contrib/format/browser/format.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IExtensionService, toExtension } from '../../../services/extensions/common/extensions.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { INotificationService, NotificationPriority, Severity } from '../../../../platform/notification/common/notification.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { INotificationService, NotificationPriority, Severity } from '@vswork/platform/notification/common/notification.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { editorConfigurationBaseNode } from '../../../../editor/common/config/editorConfigurationSchema.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
+import { editorConfigurationBaseNode } from '@vswork/editor/common/config/editorConfigurationSchema.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { ILanguageStatusService } from '../../../services/languageStatus/common/languageStatusService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 
 type FormattingEditProvider = DocumentFormattingEditProvider | DocumentRangeFormattingEditProvider;
 

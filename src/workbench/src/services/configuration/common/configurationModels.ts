@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../../base/common/objects.js';
+import { equals } from '@vswork/core/common/objects.js';
 import {
 	toValuesTree,
 	IConfigurationModel,
 	IConfigurationOverrides,
 	IConfigurationValue,
 	IConfigurationChange
-} from '../../../../platform/configuration/common/configuration.js';
+} from '@vswork/platform/configuration/common/configuration.js';
 import {
 	Configuration as BaseConfiguration,
 	ConfigurationModelParser,
 	ConfigurationModel,
 	ConfigurationParseOptions
-} from '../../../../platform/configuration/common/configurationModels.js';
-import { IStoredWorkspaceFolder } from '../../../../platform/workspaces/common/workspaces.js';
-import { Workspace } from '../../../../platform/workspace/common/workspace.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isBoolean } from '../../../../base/common/types.js';
-import { distinct } from '../../../../base/common/arrays.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
+} from '@vswork/platform/configuration/common/configurationModels.js';
+import { IStoredWorkspaceFolder } from '@vswork/platform/workspaces/common/workspaces.js';
+import { Workspace } from '@vswork/platform/workspace/common/workspace.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isBoolean } from '@vswork/core/common/types.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
 import { isLayoutOverridableSetting } from './configuration.js';
 
 export class WorkspaceConfigurationModelParser extends ConfigurationModelParser {

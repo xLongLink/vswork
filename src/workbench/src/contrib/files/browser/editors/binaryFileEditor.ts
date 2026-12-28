@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { BaseBinaryResourceEditor } from '../../../../browser/parts/editor/binaryEditor.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { FileEditorInput } from './fileEditorInput.js';
 import { BINARY_FILE_EDITOR_ID, BINARY_TEXT_FILE_MODE } from '../../common/files.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IEditorResolverService, ResolvedStatus, ResolvedEditor } from '../../../../services/editor/common/editorResolverService.js';
 import { OpenWithEditorPicker } from '../../../../services/editor/browser/openWithEditorPicker.js';
 import { isEditorInputWithOptions } from '../../../../common/editor.js';

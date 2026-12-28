@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IQuickAccessRegistry, Extensions } from '../../../../platform/quickinput/common/quickAccess.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { HelpQuickAccessProvider } from '../../../../platform/quickinput/browser/helpQuickAccess.js';
+import { localize } from '@vswork/core/nls.js';
+import { IQuickAccessRegistry, Extensions } from '@vswork/platform/quickinput/common/quickAccess.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { HelpQuickAccessProvider } from '@vswork/platform/quickinput/browser/helpQuickAccess.js';
 import { ViewQuickAccessProvider, OpenViewPickerAction, QuickAccessViewPickerAction } from './viewQuickAccess.js';
 import { CommandsQuickAccessProvider, ShowAllCommandsAction, ClearCommandHistoryAction } from './commandsQuickAccess.js';
-import { MenuRegistry, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { KeyMod } from '../../../../base/common/keyCodes.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
+import { MenuRegistry, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { inQuickPickContext, getQuickNavigateHandler } from '../../../browser/quickaccess.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 
 //#region Quick Access Proviers
 

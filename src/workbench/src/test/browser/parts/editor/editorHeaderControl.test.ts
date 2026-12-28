@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../base/browser/dom.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenuService, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenuService, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { DEFAULT_EDITOR_PART_OPTIONS, IEditorGroupsView, IEditorGroupView, IEditorGroupViewOptions } from '../../../../browser/parts/editor/editor.js';
 import { EditorHeaderControl } from '../../../../browser/parts/editor/editorHeaderControl.js';
 import { IActiveEditorChangeEvent, IEditorCommandsContext } from '../../../../common/editor.js';

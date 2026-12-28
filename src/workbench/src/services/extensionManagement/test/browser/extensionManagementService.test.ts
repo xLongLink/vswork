@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { createCommandUri, IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { markdownEscapeEscapedIcons } from '../../../../../base/common/iconLabels.js';
-import { marked, type Token } from '../../../../../base/common/marked/marked.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDialogService, IPrompt } from '../../../../../platform/dialogs/common/dialogs.js';
-import { AllowedExtensionsService } from '../../../../../platform/extensionManagement/common/allowedExtensionsService.js';
+import { Event } from '@vswork/core/common/event.js';
+import { createCommandUri, IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { markdownEscapeEscapedIcons } from '@vswork/core/common/iconLabels.js';
+import { marked, type Token } from '@vswork/core/common/marked/marked.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDialogService, IPrompt } from '@vswork/platform/dialogs/common/dialogs.js';
+import { AllowedExtensionsService } from '@vswork/platform/extensionManagement/common/allowedExtensionsService.js';
 import {
 	IAllowedExtensionsService,
 	IExtensionGalleryService,
 	IGalleryExtension
-} from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { TestContextService, TestProductService } from '../../../../test/common/workbenchTestServices.js';
 import {
 	IExtensionManagementServer,

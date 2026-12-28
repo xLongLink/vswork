@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestCommandService } from '../../../../../editor/test/browser/editorTestServices.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IURLService } from '../../../../../platform/url/common/url.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestCommandService } from '@vswork/editor/test/browser/editorTestServices.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
 import { DEFAULT_EDITOR_ASSOCIATION, EditorResourceAccessor, isEditorInput, IUntypedEditorInput } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
@@ -29,13 +29,13 @@ import {
 	TestEditorGroupsService,
 	TestEditorGroupView
 } from '../../../../test/browser/workbenchTestServices.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { AgentsWorkspaceContextService } from '../../../configuration/browser/agents/agentsWorkspaceContextService.js';
 
 suite('PreferencesService', () => {

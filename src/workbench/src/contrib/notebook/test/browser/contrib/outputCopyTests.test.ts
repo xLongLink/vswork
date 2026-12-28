@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ICellOutputViewModel, ICellViewModel } from '../../../browser/notebookBrowser.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { IClipboardService } from '../../../../../../platform/clipboard/common/clipboardService.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import assert from 'assert';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { IOutputItemDto } from '../../../common/notebookCommon.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { copyCellOutput } from '../../../browser/viewModel/cellOutputTextHelper.js';
 
 suite('Cell Output Clipboard Tests', () => {

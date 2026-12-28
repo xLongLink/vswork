@@ -5,12 +5,12 @@
 
 import * as assert from 'assert';
 import * as sinon from 'sinon';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { StorageScope } from '../../../../../platform/storage/common/storage.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { ISamplingStoredData, McpSamplingLog } from '../../common/mcpSamplingLog.js';
 import { IMcpServer } from '../../common/mcpTypes.js';
-import { asArray } from '../../../../../base/common/arrays.js';
+import { asArray } from '@vswork/core/common/arrays.js';
 
 suite('MCP - Sampling Log', () => {
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();

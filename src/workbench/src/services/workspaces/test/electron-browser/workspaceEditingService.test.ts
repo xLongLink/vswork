@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { INativeHostService } from '../../../../../platform/native/common/native.js';
-import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { testWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { IEnterWorkspaceResult } from '../../../../../platform/workspaces/common/workspaces.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { IEnterWorkspaceResult } from '@vswork/platform/workspaces/common/workspaces.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { TestContextService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { IAgentsModeService } from '../../../agentsMode/common/agentsMode.js';

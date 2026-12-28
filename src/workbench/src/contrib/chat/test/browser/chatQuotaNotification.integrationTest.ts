@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import type { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICommandEvent, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { getSingletonServiceDescriptors } from '../../../../../platform/instantiation/common/extensions.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryData, ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TelemetryService } from '../../../../../platform/telemetry/common/telemetryService.js';
-import { ITelemetryAppender } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandEvent, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryData, ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TelemetryService } from '@vswork/platform/telemetry/common/telemetryService.js';
+import { ITelemetryAppender } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { ChatEntitlement, IChatEntitlementService, IChatSentiment, IQuotaSnapshot } from '../../../../services/chat/common/chatEntitlementService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { ChatQuotaNotificationContribution } from '../../browser/chatQuotaNotification.js';

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { ILanguageService } from '../../../editor/common/languages/language.js';
-import { IModelService } from '../../../editor/common/services/model.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import {
 	MainThreadLanguagesShape,
 	MainContext,
@@ -16,17 +16,17 @@ import {
 	ISyntaxHighlightingTokenDto
 } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { IPosition } from '../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../editor/common/core/range.js';
-import { StandardTokenType, TokenMetadata, FontStyle } from '../../../editor/common/encodedTokenAttributes.js';
-import { TokenizationRegistry } from '../../../editor/common/languages.js';
-import { Color } from '../../../base/common/color.js';
-import { ITextModelService } from '../../../editor/common/services/resolverService.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { StandardTokenType, TokenMetadata, FontStyle } from '@vswork/editor/common/encodedTokenAttributes.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { ILanguageStatusService } from '../../services/languageStatus/common/languageStatusService.js';
-import { parseLinkedText } from '../../../base/common/linkedText.js';
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
+import { parseLinkedText } from '@vswork/core/common/linkedText.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
 import { ITextMateTokenizationService } from '../../services/textMate/browser/textMateTokenizationFeature.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
 @extHostNamedCustomer(MainContext.MainThreadLanguages)
 export class MainThreadLanguages extends Disposable implements MainThreadLanguagesShape {

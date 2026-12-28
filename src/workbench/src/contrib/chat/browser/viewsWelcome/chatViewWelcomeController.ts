@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asCSSUrl } from '../../../../../base/browser/cssValue.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { createCSSRule } from '../../../../../base/browser/domStylesheets.js';
-import { IRenderedMarkdown } from '../../../../../base/browser/markdownRenderer.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Event } from '../../../../../base/common/event.js';
-import { StringSHA1 } from '../../../../../base/common/hash.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { asCSSUrl } from '@vswork/core/browser/cssValue.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { createCSSRule } from '@vswork/core/browser/domStylesheets.js';
+import { IRenderedMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Event } from '@vswork/core/common/event.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { ChatAgentLocation } from '../../common/constants.js';
 import { chatViewsWelcomeRegistry, IChatViewsWelcomeDescriptor } from './chatViewsWelcome.js';
 

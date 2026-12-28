@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IViewDescriptor,
 	IViewsRegistry,
@@ -13,13 +13,13 @@ import {
 	ViewContainer,
 	IViewContainersRegistry,
 	ViewContainerLocation
-} from '../../../../workbench/common/views.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { ViewPaneContainer } from '../../../../workbench/browser/parts/views/viewPaneContainer.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { SessionWorkspacesContextKeys } from '../../../../workbench/contrib/sessions/browser/sessionWorkspacesContextKeys.js';
+} from '@vswork/workbench/common/views.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { ViewPaneContainer } from '@vswork/workbench/browser/parts/views/viewPaneContainer.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { SessionWorkspacesContextKeys } from '@vswork/workbench/contrib/sessions/browser/sessionWorkspacesContextKeys.js';
 import { SessionsTitleBarContribution } from './sessionsTitleBarWidget.js';
 import { SessionsTelemetryContribution, SessionWorkspacesExperimentTriggerContribution } from './sessionsTelemetry.contribution.js';
 import { SessionsAccountTelemetryContribution } from './sessionsAccountTelemetry.js';
@@ -30,36 +30,36 @@ import {
 	SessionConversationActionsContribution,
 	SessionListActionsExperimentContribution
 } from './sessionsActions.js';
-import { SessionsView, SessionsViewId } from '../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import { SessionsView, SessionsViewId } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
 import { AutomationHistoryActionsContribution } from '../../automations/browser/automationRunHistory.js';
 import './views/sessionsViewActions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { getEnabledViewContainerContextKey } from '../../../../workbench/common/contextkeys.js';
-import { ChatViewContainerId, ChatViewOpenKeybindings } from '../../../../workbench/contrib/chat/browser/chat.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { getEnabledViewContainerContextKey } from '@vswork/workbench/common/contextkeys.js';
+import { ChatViewContainerId, ChatViewOpenKeybindings } from '@vswork/workbench/contrib/chat/browser/chat.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationNode,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { SessionsListStateMigrationContribution } from '../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { SessionsListStateMigrationContribution } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
 import {
 	SESSIONS_LIST_CANVASES_SECTION_SETTING,
 	SESSIONS_LIST_INDENT_ITEMS_SETTING,
 	SESSIONS_LIST_SHOW_ARCHIVED_BY_DEFAULT_SETTING,
 	SESSIONS_LIST_SHOW_EMPTY_DEFAULT_GROUPS_SETTING,
 	SESSIONS_LIST_SHOW_UNREAD_IN_COLLAPSED_SECTIONS_SETTING
-} from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { SessionsMouseNavigationContribution } from './sessionsMouseNavigation.js';
 import { SessionsListToolsContribution } from './sessionsListTools.js';
 import './sessionDetailsAction.js';
 import './updateSessionFoldersAction.js';
-import { SESSIONS_MARK_AS_DONE_CONFETTI_SETTING } from '../../../../platform/chat/common/sessionArchiveActions.js';
+import { SESSIONS_MARK_AS_DONE_CONFETTI_SETTING } from '@vswork/platform/chat/common/sessionArchiveActions.js';
 import { SessionsWindowNotifier } from './sessionsWindowNotifier.js';
 import { AutomationSessionsListingContribution } from './automationSessionsListing.js';
 import { SessionsUnattendedRestartParticipant } from './sessionsUnattendedRestart.js';
-import '../../../../workbench/contrib/sessions/browser/sessionAttentionService.js';
+import '@vswork/workbench/contrib/sessions/browser/sessionAttentionService.js';
 import {
 	SESSIONS_CHAT_TABS_DEFAULT,
 	SESSIONS_CHAT_TABS_SETTING,
@@ -83,8 +83,8 @@ import {
 	SessionsSidebarCustomizationsCategories,
 	SESSIONS_WORKSPACES_ENABLED_SETTING,
 	USE_WORKTREE_SETTING
-} from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { sessionsListConfigurationProperties } from '../../../../workbench/contrib/sessions/browser/sessionsConfiguration.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { sessionsListConfigurationProperties } from '@vswork/workbench/contrib/sessions/browser/sessionsConfiguration.js';
 
 const agentSessionsViewIcon = registerIcon(
 	'chat-sessions-icon',

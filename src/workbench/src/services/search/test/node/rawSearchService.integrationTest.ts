@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancelablePromise, createCancelablePromise } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import * as path from '../../../../../base/common/path.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { flakySuite } from '../../../../../base/test/node/testUtils.js';
+import { CancelablePromise, createCancelablePromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { flakySuite } from '@vswork/core/test/node/testUtils.js';
 import {
 	IFileQuery,
 	IFileSearchStats,

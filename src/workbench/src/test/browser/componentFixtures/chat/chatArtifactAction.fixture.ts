@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { URI } from '../../../../../base/common/uri.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	AgentHostArtifactRequestMetaKey,
 	AgentHostArtifactRunMetaKey
-} from '../../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
-import { MessageKind, Turn, TurnState } from '../../../../../platform/agentHost/common/state/sessionState.js';
-import { ArtifactRequestPresentation } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { createTestArtifactRequestPresentation } from '../../../../../platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
-import { chartsGreen } from '../../../../../platform/theme/common/colors/chartsColors.js';
+} from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
+import { MessageKind, Turn, TurnState } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { ArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { createTestArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
+import { chartsGreen } from '@vswork/platform/theme/common/colors/chartsColors.js';
 import { turnsToHistory } from '../../../../contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { IFixtureMessage, renderChatWidget } from './chatWidget.fixture.js';

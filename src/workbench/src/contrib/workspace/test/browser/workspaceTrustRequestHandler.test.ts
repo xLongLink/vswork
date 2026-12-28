@@ -5,30 +5,30 @@
 
 import assert from 'assert';
 import { stub } from 'sinon';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AGENT_HOST_SCHEME } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IDialogService, IPrompt } from '../../../../../platform/dialogs/common/dialogs.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AGENT_HOST_SCHEME } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IDialogService, IPrompt } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IBannerService } from '../../../../services/banner/browser/bannerService.js';
 import { IStatusbarService } from '../../../../services/statusbar/browser/statusbar.js';
-import { isSingleFolderWorkspaceIdentifier, Workspace, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { isSingleFolderWorkspaceIdentifier, Workspace, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	IWorkspaceTrustEnablementService,
 	IWorkspaceTrustManagementService,
 	IWorkspaceTrustRequestService,
 	ResourceTrustRequestOptions
-} from '../../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { TestContextService, TestWorkspaceTrustManagementService } from '../../../../test/common/workbenchTestServices.js';
 import { WorkspaceTrustRequestHandler, WorkspaceTrustUXHandler } from '../../browser/workspace.contribution.js';

@@ -4,37 +4,37 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IContextMenuDelegate } from '../../../base/browser/contextmenu.js';
-import { $, addDisposableListener, append, EventType, scheduleAtNextAnimationFrame } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { Separator } from '../../../base/common/actions.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Color } from '../../../base/common/color.js';
-import { timeout } from '../../../base/common/async.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { ResolvedKeybinding } from '../../../base/common/keybindings.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { constObservable, IObservable, IReader, ISettableObservable, observableValue, transaction } from '../../../base/common/observable.js';
-import { isLinux } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IAccessibilityService } from '../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { extractChatReferenceDropData } from '../../../platform/dnd/browser/dnd.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../platform/actions/common/actions.js';
-import { DEFAULT_EDITOR_PART_OPTIONS } from '../../../workbench/browser/parts/editor/editor.js';
-import { IEditorPartOptions, IEditorPartOptionsChangeEvent } from '../../../workbench/common/editor.js';
-import { IEditorGroupsService } from '../../../workbench/services/editor/common/editorGroupsService.js';
-import { workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
-import { ChatCompositeBar, IChatCompositeBarDelegate } from '../../../workbench/contrib/sessions/browser/parts/chatCompositeBar.js';
-import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
-import { getSessionChatDragData, isSessionChatDrag, registerSessionChatDragEndHandler } from '../../../workbench/contrib/sessions/browser/dnd.js';
-import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { $, addDisposableListener, append, EventType, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Color } from '@vswork/core/common/color.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, IReader, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { extractChatReferenceDropData } from '@vswork/platform/dnd/browser/dnd.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { DEFAULT_EDITOR_PART_OPTIONS } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { IEditorPartOptions, IEditorPartOptionsChangeEvent } from '@vswork/workbench/common/editor.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { ChatCompositeBar, IChatCompositeBarDelegate } from '@vswork/workbench/contrib/sessions/browser/parts/chatCompositeBar.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { getSessionChatDragData, isSessionChatDrag, registerSessionChatDragEndHandler } from '@vswork/workbench/contrib/sessions/browser/dnd.js';
+import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import {
 	ARCHIVE_CHAT_COMMAND_ID,
 	CLOSE_CHAT_COMMAND_ID,
@@ -42,12 +42,12 @@ import {
 	RENAME_CHAT_COMMAND_ID,
 	RENAME_SESSION_COMMAND_ID,
 	UNARCHIVE_CHAT_COMMAND_ID
-} from '../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { SESSIONS_LIST_MARK_UNREAD_COMMAND_ID } from '../../../workbench/common/chatSessionCommands.js';
-import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionsListModelService } from '../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionsPartService } from '../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsService } from '../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { SESSIONS_LIST_MARK_UNREAD_COMMAND_ID } from '@vswork/workbench/common/chatSessionCommands.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	ChatInteractivity,
 	ChatOriginKind,
@@ -55,26 +55,26 @@ import {
 	ISession,
 	ISessionCapabilities,
 	SessionStatus
-} from '../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ITestSessionWithChat } from '../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ISessionsProvider } from '../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import '../../../workbench/contrib/sessions/browser/parts/media/chatGroupsView.css';
-import '../../../workbench/browser/parts/sessions/media/sessionsPart.css';
-import '../../../workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
-import '../../../workbench/contrib/sessions/browser/parts/media/sessionView.css';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatGroupsView.css';
+import '@vswork/workbench/browser/parts/sessions/media/sessionsPart.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionView.css';
 import '../../browser/media/workbench.css';
-import '../../../workbench/contrib/sessions/browser/media/chatBackground.css';
+import '@vswork/workbench/contrib/sessions/browser/media/chatBackground.css';
 // eslint-disable-next-line local/code-import-patterns -- Test the presentation supplied by the editor contribution.
-import '../../../workbench/contrib/modernUI/browser/media/tabs.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
 // eslint-disable-next-line local/code-import-patterns -- Test the presentation supplied by the editor contribution.
-import '../../../workbench/contrib/modernUI/browser/connectedEditorTabs.js';
-import { ISessionHost } from '../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISessionPaneTabs } from '../../../workbench/services/sessions/common/sessionPane.js';
-import { ColorThemeData } from '../../../workbench/services/themes/common/colorThemeData.js';
-import { applySessionViewThemeColors } from '../../../workbench/contrib/sessions/browser/parts/sessionBarStyles.js';
-import { activeSessionViewBackground, inactiveSessionViewBackground } from '../../../workbench/contrib/sessions/common/theme.js';
-import { EDITOR_GROUP_HEADER_TABS_BACKGROUND, TAB_ACTIVE_BACKGROUND } from '../../../workbench/common/theme.js';
+import '@vswork/workbench/contrib/modernUI/browser/connectedEditorTabs.js';
+import { ISessionHost } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISessionPaneTabs } from '@vswork/workbench/services/sessions/common/sessionPane.js';
+import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
+import { applySessionViewThemeColors } from '@vswork/workbench/contrib/sessions/browser/parts/sessionBarStyles.js';
+import { activeSessionViewBackground, inactiveSessionViewBackground } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { EDITOR_GROUP_HEADER_TABS_BACKGROUND, TAB_ACTIVE_BACKGROUND } from '@vswork/workbench/common/theme.js';
 
 class TestResizeObserver implements ResizeObserver {
 	static instance: TestResizeObserver | undefined;

@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent, IQuickChatService } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { IChatViewHostService } from '../../../../../workbench/contrib/chat/browser/chatViewHost.js';
-import { ChatWidgetService } from '../../../../../workbench/contrib/chat/browser/widget/chatWidgetService.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatViewModel } from '../../../../../workbench/contrib/chat/common/model/chatViewModel.js';
-import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IFocusedSessionHostService, ISessionHost } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChat } from '../../../../../workbench/services/sessions/common/session.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent, IQuickChatService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatViewHostService } from '@vswork/workbench/contrib/chat/browser/chatViewHost.js';
+import { ChatWidgetService } from '@vswork/workbench/contrib/chat/browser/widget/chatWidgetService.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IFocusedSessionHostService, ISessionHost } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChat } from '@vswork/workbench/services/sessions/common/session.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
 import { ActiveSessionChatRevealerContribution } from '../../browser/activeSessionChatRevealer.js';
 
 suite('ActiveSessionChatRevealer', () => {

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AnimationFrameScheduler, DisposableResizeObserver } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableFromEvent, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { AnimationFrameScheduler, DisposableResizeObserver } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableFromEvent, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { EditorPartModalVisibleContext } from '../../../../common/contextkeys.js';
 import {
 	isVisibleOnboardingTarget,

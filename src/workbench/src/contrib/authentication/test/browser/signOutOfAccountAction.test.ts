@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IAuthenticationAccessService } from '../../../../services/authentication/browser/authenticationAccessService.js';
 import { IAuthenticationUsageService } from '../../../../services/authentication/browser/authenticationUsageService.js';
 import { IAuthenticationService } from '../../../../services/authentication/common/authentication.js';

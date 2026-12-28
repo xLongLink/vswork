@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, IReference } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
-import type { IOpenEditorOptions } from '../../../../../../platform/editor/browser/editor.js';
-import type { IResolvedTextEditorModel } from '../../../../../../editor/common/services/resolverService.js';
+import { IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import type { IOpenEditorOptions } from '@vswork/platform/editor/browser/editor.js';
+import type { IResolvedTextEditorModel } from '@vswork/editor/common/services/resolverService.js';
 import type { IChatExternalEdit } from '../../../common/chatService/chatService.js';
 import type { IChatTextEditGroup } from '../../../common/model/chatModel.js';
 import type { IChatResponseViewModel } from '../../../common/model/chatViewModel.js';

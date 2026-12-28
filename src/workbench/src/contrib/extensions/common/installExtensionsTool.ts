@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { localize } from '../../../../nls.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import {
 	CountTokensCallback,
 	IPreparedToolInvocation,

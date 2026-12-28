@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { agentMergeDisableReasons, agentMergeEnabledNotice, defaultAgentMergeConfiguration } from '../../../../../platform/agentHost/common/agentMerge.js';
-import { buildAgentMergePrompt } from '../../../../../platform/agentHost/common/agentMergePrompt.js';
-import { AgentSystemNotificationKind, toAgentSystemNotificationMeta } from '../../../../../platform/agentHost/common/meta/agentSystemNotificationMeta.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { agentMergeDisableReasons, agentMergeEnabledNotice, defaultAgentMergeConfiguration } from '@vswork/agents/common/agentMerge.js';
+import { buildAgentMergePrompt } from '@vswork/agents/common/agentMergePrompt.js';
+import { AgentSystemNotificationKind, toAgentSystemNotificationMeta } from '@vswork/agents/common/meta/agentSystemNotificationMeta.js';
 import { systemNotificationToChatPart } from '../../../../contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.js';
 import { IChatSystemNotificationPart } from '../../../../contrib/chat/common/chatService/chatService.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';

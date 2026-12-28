@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IPowerService, PowerSaveBlockerType, SystemIdleState, ThermalState } from '../common/powerService.js';
-import { Event } from '../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 
 /**
  * Desktop implementation of IPowerService using Electron's powerMonitor.

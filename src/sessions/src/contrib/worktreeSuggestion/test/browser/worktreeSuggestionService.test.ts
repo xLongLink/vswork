@@ -4,36 +4,36 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY } from '../../../../../platform/chat/common/agentsWindowInvitation.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { ISpotlightPayload } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { onboardingScenarioRegistry } from '../../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { OnboardingOutcome } from '../../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { IOnboardingScenarioService } from '../../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { IView } from '../../../../../workbench/common/views.js';
-import { IChatEntitlementService, IChatSentiment } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY } from '@vswork/platform/chat/common/agentsWindowInvitation.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { ISpotlightPayload } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { OnboardingOutcome } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
+import { IOnboardingScenarioService } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { IView } from '@vswork/workbench/common/views.js';
+import { IChatEntitlementService, IChatSentiment } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { IsPhoneLayoutContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { IsPhoneLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import {
 	IChat,
 	ISessionChangeset,
@@ -41,28 +41,28 @@ import {
 	ISessionWorkspace,
 	SessionStatus,
 	UNCOMMITTED_CHANGES_CHANGESET_ID
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsProvider } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { ISendRequestSentEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { CHANGES_VIEW_ID } from '../../../../../workbench/contrib/sessions/common/changes.js';
-import { ISessionChangesEditorOptions, ISessionChangesService } from '../../../../../workbench/services/sessions/common/sessionChangesService.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { ISendRequestSentEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { CHANGES_VIEW_ID } from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { ISessionChangesEditorOptions, ISessionChangesService } from '@vswork/workbench/services/sessions/common/sessionChangesService.js';
 import {
 	WORKTREE_SUGGESTION_SETTING,
 	WORKTREE_SUGGESTION_TOUR_ID,
 	WorktreeSuggestionVariant
-} from '../../../../../workbench/contrib/sessions/common/worktreeSuggestion.js';
+} from '@vswork/workbench/contrib/sessions/common/worktreeSuggestion.js';
 import {
 	getChangedFileLabel,
 	getInlineHintMessage
-} from '../../../../../workbench/contrib/sessions/browser/worktreeSuggestion/worktreeSuggestionPresentation.js';
+} from '@vswork/workbench/contrib/sessions/browser/worktreeSuggestion/worktreeSuggestionPresentation.js';
 import {
 	IUncommittedChangesListItem,
 	IWorktreeSuggestion,
 	WorktreeSpotlightChoice,
 	WorktreeSuggestionService
-} from '../../../../../workbench/contrib/sessions/browser/worktreeSuggestion/worktreeSuggestionService.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { IChatSessionFileChange2 } from '../../../../../workbench/common/chatSessionFileChange.js';
+} from '@vswork/workbench/contrib/sessions/browser/worktreeSuggestion/worktreeSuggestionService.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { IChatSessionFileChange2 } from '@vswork/workbench/common/chatSessionFileChange.js';
 
 class RecordingTelemetryService extends TestExperimentTriggerTelemetryService {
 	readonly events: unknown[] = [];

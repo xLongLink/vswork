@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { ExtensionIdentifier, IExtensionDescription } from '../../extensions/common/extensions.js';
 
 export interface IActivationEventsGenerator<T> {

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceTimeout } from '../../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { LcsDiff, StringDiffSequence } from '../../../../../base/common/diff/diff.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { LcsDiff, StringDiffSequence } from '@vswork/core/common/diff/diff.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ServicesAccessor } from '../../../../browser/editorExtensions.js';
 import { IBulkEditService, ResourceTextEdit } from '../../../../browser/services/bulkEditService.js';
 import { TextReplacement } from '../../../../common/core/edits/textEdit.js';
@@ -25,9 +25,9 @@ import { renameSymbolCommandId } from '../controller/commandIds.js';
 import { InlineSuggestionItem } from './inlineSuggestionItem.js';
 import { IInlineSuggestDataActionEdit, InlineCompletionContextWithoutUuid } from './provideInlineCompletions.js';
 import { InlineSuggestAlternativeAction } from './InlineSuggestAlternativeAction.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { IRenameSymbolTrackerService } from '../../../../browser/services/renameSymbolTrackerService.js';
-import type { URI } from '../../../../../base/common/uri.js';
+import type { URI } from '@vswork/core/common/uri.js';
 import type { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { ICodeEditorService } from '../../../../browser/services/codeEditorService.js';
 import { TextModelValueReference } from './textModelValueReference.js';

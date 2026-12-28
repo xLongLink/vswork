@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IConfigurationPropertySchema } from '../../../../platform/configuration/common/configurationRegistry.js';
-import product from '../../../../platform/product/common/product.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import product from '@vswork/platform/product/common/product.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ConfigurationKeyValuePairs, ConfigurationMigration, Extensions, IConfigurationMigrationRegistry } from '../../../common/configuration.js';
 import { ChatConfiguration, ChatProgressAnimation, ChatProgressVerbosity, ChatResponseStats, ChatResponseStatsTokens } from '../common/constants.js';
 

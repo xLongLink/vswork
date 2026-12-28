@@ -3,39 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { renderLabelWithIcons } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { IDisposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { localize } from '../../../../../../nls.js';
-import { IActionWidgetService } from '../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IActionListItemInlineToggle } from '../../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetDropdownAction, IActionWidgetDropdownActionProvider } from '../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { equalsAgentHostSandboxTogglePresentation } from '../../../../../../platform/agentHost/browser/agentHostSandboxToggle.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IActionListItemInlineToggle } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetDropdownAction, IActionWidgetDropdownActionProvider } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { equalsAgentHostSandboxTogglePresentation } from '@vswork/agents/browser/agentHostSandboxToggle.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ChatConfiguration, ChatPermissionLevel } from '../../../common/constants.js';
 import { getOrganizationDefaultApprovalLevel } from '../../../common/agentHostConfigPolicy.js';
 import { IChatSessionProviderOptionItem, SessionType } from '../../../common/chatSessionsService.js';
-import { MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { ChatInputPickerActionViewItem, IChatInputPickerOptions } from './chatInputPickerActionItem.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { maybeConfirmElevatedPermissionLevel } from '../../../common/chatPermissionWarnings.js';
 import {
 	AgentSandboxEnabledSettingValue,
 	AgentSandboxEnabledValue,
 	AgentSandboxSettingId,
 	isAgentSandboxEnabledValue
-} from '../../../../../../platform/sandbox/common/settings.js';
+} from '@vswork/platform/sandbox/common/settings.js';
 import { getCompactCodicon } from '../../chatIcons.js';
 import {
 	equalsUnavailablePermissionLevels,

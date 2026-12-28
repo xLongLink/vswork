@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDragAndDropData } from '../../../../../base/browser/dnd.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { HighlightedLabel } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
-import { IconLabel, IIconLabelValueOptions } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { IIdentityProvider, IKeyboardNavigationLabelProvider, IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import { ElementsDragAndDropData } from '../../../../../base/browser/ui/list/listView.js';
-import { IListAccessibilityProvider } from '../../../../../base/browser/ui/list/listWidget.js';
-import { ITreeDragAndDrop, ITreeDragOverReaction, ITreeFilter, ITreeNode, ITreeRenderer } from '../../../../../base/browser/ui/tree/tree.js';
-import { safeIntl } from '../../../../../base/common/date.js';
-import { createMatches, FuzzyScore } from '../../../../../base/common/filters.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { DocumentSymbol, getAriaLabelForSymbol, SymbolKind, symbolKindNames, SymbolKinds, SymbolTag } from '../../../../../editor/common/languages.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { OutlineElement, OutlineGroup, OutlineModel } from '../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import '../../../../../editor/contrib/symbolIcons/browser/symbolIcons.js'; // The codicon symbol colors are defined here and must be loaded to get colors
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { fillInSymbolsDragData, IResourceStat } from '../../../../../platform/dnd/browser/dnd.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
-import { withSelection } from '../../../../../platform/opener/common/opener.js';
-import { listErrorForeground, listWarningForeground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { IDragAndDropData } from '@vswork/core/browser/dnd.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { HighlightedLabel } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
+import { IconLabel, IIconLabelValueOptions } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { IIdentityProvider, IKeyboardNavigationLabelProvider, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { ElementsDragAndDropData } from '@vswork/core/browser/ui/list/listView.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ITreeDragAndDrop, ITreeDragOverReaction, ITreeFilter, ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { createMatches, FuzzyScore } from '@vswork/core/common/filters.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { DocumentSymbol, getAriaLabelForSymbol, SymbolKind, symbolKindNames, SymbolKinds, SymbolTag } from '@vswork/editor/common/languages.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { OutlineElement, OutlineGroup, OutlineModel } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import '@vswork/editor/contrib/symbolIcons/browser/symbolIcons.js'; // The codicon symbol colors are defined here and must be loaded to get colors
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { fillInSymbolsDragData, IResourceStat } from '@vswork/platform/dnd/browser/dnd.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { withSelection } from '@vswork/platform/opener/common/opener.js';
+import { listErrorForeground, listWarningForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { fillEditorsDragData } from '../../../../browser/dnd.js';
 import { IOutlineComparator, OutlineConfigKeys, OutlineTarget } from '../../../../services/outline/browser/outline.js';
 import './documentSymbolsTree.css';

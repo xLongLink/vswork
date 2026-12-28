@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../platform/registry/common/platform.js';
-import { localize, localize2 } from '../../nls.js';
-import { MenuRegistry, MenuId, registerAction2 } from '../../platform/actions/common/actions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { MenuRegistry, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope
-} from '../../platform/configuration/common/configurationRegistry.js';
-import { KeyMod, KeyCode } from '../../base/common/keyCodes.js';
-import { isLinux, isMacintosh, isWindows } from '../../base/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
 import {
 	ConfigureRuntimeArgumentsAction,
 	ToggleDevToolsAction,
@@ -44,24 +44,24 @@ import {
 	EnableWindowAlwaysOnTopAction,
 	CloseOtherWindowsAction
 } from './actions/windowActions.js';
-import { ContextKeyExpr } from '../../platform/contextkey/common/contextkey.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../platform/keybinding/common/keybindingsRegistry.js';
-import { CommandsRegistry } from '../../platform/commands/common/commands.js';
-import { ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
-import { IsMacContext } from '../../platform/contextkey/common/contextkeys.js';
-import { INativeHostService } from '../../platform/native/common/native.js';
-import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { IJSONSchema } from '../../base/common/jsonSchema.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IsMacContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IJSONContributionRegistry, Extensions as JSONExtensions } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { InstallShellScriptAction, UninstallShellScriptAction } from './actions/installActions.js';
 import { EditorsVisibleContext, SingleEditorGroupsContext } from '../common/contextkeys.js';
-import { TELEMETRY_SETTING_ID } from '../../platform/telemetry/common/telemetry.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
+import { TELEMETRY_SETTING_ID } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ShutdownReason } from '../services/lifecycle/common/lifecycle.js';
 import { NativeWindow } from './window.js';
-import { ModifierKeyEmitter } from '../../base/browser/dom.js';
+import { ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
 import { applicationConfigurationNodeBase, securityConfigurationNodeBase } from '../common/configuration.js';
-import { MAX_ZOOM_LEVEL, MIN_ZOOM_LEVEL } from '../../platform/window/electron-browser/window.js';
-import product from '../../platform/product/common/product.js';
+import { MAX_ZOOM_LEVEL, MIN_ZOOM_LEVEL } from '@vswork/platform/window/electron-browser/window.js';
+import product from '@vswork/platform/product/common/product.js';
 
 // Actions
 (function registerActions(): void {

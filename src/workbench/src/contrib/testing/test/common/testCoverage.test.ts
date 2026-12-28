@@ -5,14 +5,14 @@
 
 import assert from 'assert';
 import { SinonSandbox, createSandbox } from 'sinon';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { onObservableChange } from '../../common/observableUtils.js';
 import { ICoverageAccessor, TestCoverage } from '../../common/testCoverage.js';
 import { LiveTestResult } from '../../common/testResult.js';
 import { IFileCoverage } from '../../common/testTypes.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { upcastDeepPartial, upcastPartial } from '../../../../../base/test/common/mock.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { upcastDeepPartial, upcastPartial } from '@vswork/core/test/common/mock.js';
 
 suite('TestCoverage', () => {
 	let sandbox: SinonSandbox;

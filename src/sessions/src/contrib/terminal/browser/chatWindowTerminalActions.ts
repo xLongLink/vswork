@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ActiveEditorContext, LayoutModeContext, TerminalsPositionContext, TerminalsVisibleContext } from '../../../../workbench/common/contextkeys.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ActiveEditorContext, LayoutModeContext, TerminalsPositionContext, TerminalsVisibleContext } from '@vswork/workbench/common/contextkeys.js';
 import {
 	ChatWindowCategory,
 	ChatWindowLayoutCommandsContext,
 	resolveChatWindow
-} from '../../../../workbench/contrib/chatWindow/browser/chatWindowLayoutActions.js';
-import { ChatWindowLayoutMode, ChatWindowTerminalPosition } from '../../../../workbench/contrib/chatWindow/common/chatWindowLayout.js';
-import { terminalEditorId } from '../../../../workbench/contrib/terminal/browser/terminal.js';
-import { Menus, SessionActivityBarGroup } from '../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.js';
+import { ChatWindowLayoutMode, ChatWindowTerminalPosition } from '@vswork/workbench/contrib/chatWindow/common/chatWindowLayout.js';
+import { terminalEditorId } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { IChatWindowTerminalsService } from './chatWindowTerminals.js';
 

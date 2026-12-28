@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { IResourceEditorInputIdentifier } from '../../../../../platform/editor/common/editor.js';
-import { isLocation } from '../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ISharedWebContentExtractorService } from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { IResourceEditorInputIdentifier } from '@vswork/platform/editor/common/editor.js';
+import { isLocation } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ISharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { IEditorIdentifier, IUntypedEditorInput } from '../../../../common/editor.js';
 import { IEditorService, ISaveEditorsResult } from '../../../../services/editor/common/editorService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ChatAttachmentModel } from '../../../chat/browser/attachments/chatAttachmentModel.js';
 import { IChatAttachmentResolveService } from '../../../chat/browser/attachments/chatAttachmentResolveService.js';
 import { getAgentHostAttachmentRange, InlineChatUntitledSaveHandler } from '../../browser/inlineChatController.js';

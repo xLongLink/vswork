@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { StopWatch } from '../../../../../base/common/stopwatch.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import {
 	getScreenshotToolImageData,

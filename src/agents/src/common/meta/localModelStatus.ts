@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LOCAL_MODEL_STATUS_KEY, type ILocalModelRowMetaV1, type ILocalModelStatusV1 } from '../localModel.js';
-import type { RootState } from '../state/protocol/state.js';
-import type { IAgentMetadataSource } from './metadata.js';
+import { LOCAL_MODEL_STATUS_KEY, type ILocalModelRowMetaV1, type ILocalModelStatusV1 } from '@vswork/platform/agentHost/common/localModel.js';
+import type { RootState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { IAgentMetadataSource } from '@vswork/platform/agentHost/common/meta/metadata.js';
 import { readLocalModelRowMeta as readVSCodeLocalModelRowMeta, readLocalModelStatus } from './vscode/localModelStatus.js';
 
 export { createLocalModelRowMeta, readLocalModelStatus } from './vscode/localModelStatus.js';

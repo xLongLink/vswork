@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISequence, LcsDiff } from '../../../../../base/common/diff/diff.js';
-import { Emitter, Event, PauseableEmitter } from '../../../../../base/common/event.js';
-import { hash } from '../../../../../base/common/hash.js';
-import { Disposable, dispose, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { filter } from '../../../../../base/common/objects.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { hasKey, isDefined } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { FindMatch, ITextModel } from '../../../../../editor/common/model.js';
-import { TextModel } from '../../../../../editor/common/model/textModel.js';
-import { SearchParams } from '../../../../../editor/common/model/textModelSearch.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
+import { ISequence, LcsDiff } from '@vswork/core/common/diff/diff.js';
+import { Emitter, Event, PauseableEmitter } from '@vswork/core/common/event.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { filter } from '@vswork/core/common/objects.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { hasKey, isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { FindMatch, ITextModel } from '@vswork/editor/common/model.js';
+import { TextModel } from '@vswork/editor/common/model/textModel.js';
+import { SearchParams } from '@vswork/editor/common/model/textModelSearch.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
 import {
 	IResourceUndoRedoElement,
 	IUndoRedoElement,
@@ -27,7 +27,7 @@ import {
 	IWorkspaceUndoRedoElement,
 	UndoRedoElementType,
 	UndoRedoGroup
-} from '../../../../../platform/undoRedo/common/undoRedo.js';
+} from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { ILanguageDetectionService } from '../../../../services/languageDetection/common/languageDetectionWorkerService.js';
 import { SnapshotContext } from '../../../../services/workingCopy/common/fileWorkingCopy.js';
 import {

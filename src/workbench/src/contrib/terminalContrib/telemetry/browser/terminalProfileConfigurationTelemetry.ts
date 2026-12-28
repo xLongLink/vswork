@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IConfigurationService, ConfigurationTargetToString } from '../../../../../platform/configuration/common/configuration.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService, ConfigurationTargetToString } from '@vswork/platform/configuration/common/configuration.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 import { TerminalChatAgentToolsSettingId } from '../../chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
 
 const terminalProfileSettings = [

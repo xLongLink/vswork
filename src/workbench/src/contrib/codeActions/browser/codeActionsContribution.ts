@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { HierarchicalKind } from '../../../../base/common/hierarchicalKind.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { editorConfigurationBaseNode } from '../../../../editor/common/config/editorConfigurationSchema.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
-import { codeActionCommandId, refactorCommandId, sourceActionCommandId } from '../../../../editor/contrib/codeAction/browser/codeAction.js';
-import { CodeActionKind } from '../../../../editor/contrib/codeAction/common/types.js';
-import * as nls from '../../../../nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { editorConfigurationBaseNode } from '@vswork/editor/common/config/editorConfigurationSchema.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { codeActionCommandId, refactorCommandId, sourceActionCommandId } from '@vswork/editor/contrib/codeAction/browser/codeAction.js';
+import { CodeActionKind } from '@vswork/editor/contrib/codeAction/common/types.js';
+import * as nls from '@vswork/core/nls.js';
 import {
 	ConfigurationScope,
 	Extensions,
 	IConfigurationNode,
 	IConfigurationPropertySchema,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 
 const createCodeActionsAutoSave = (description: string): IJSONSchema => {

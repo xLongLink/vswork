@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { localize2 } from '../../../../../nls.js';
-import { AGENT_HOST_ENABLED_CONTEXT_KEY } from '../../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { Action2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { AGENT_HOST_ENABLED_CONTEXT_KEY } from '@vswork/agents/common/agentHostEnablementService.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IsSessionsWindowContext, WorkbenchModeContext } from '../../../../common/contextkeys.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { SessionsCategories } from '../../common/categories.js';

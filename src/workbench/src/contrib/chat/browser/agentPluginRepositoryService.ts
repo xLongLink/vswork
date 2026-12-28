@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action } from '../../../../base/common/actions.js';
-import { SequencerByKey } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
-import { StringSHA1 } from '../../../../base/common/hash.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { revive } from '../../../../base/common/marshalling.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { dirname, getComparisonKey, isEqual, isEqualOrParent, joinPath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { isGitObjectId } from '../../../../platform/git/common/gitObjectId.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { NotificationTelemetryId } from '../../../../platform/notification/common/notificationTelemetry.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { SequencerByKey } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { dirname, getComparisonKey, isEqual, isEqualOrParent, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { isGitObjectId } from '@vswork/platform/git/common/gitObjectId.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import type { Dto } from '../../../services/extensions/common/proxyIdentifier.js';
 import { IAgentPluginRepositoryService, IEnsureRepositoryOptions, IPullRepositoryOptions } from '../common/plugins/agentPluginRepositoryService.js';

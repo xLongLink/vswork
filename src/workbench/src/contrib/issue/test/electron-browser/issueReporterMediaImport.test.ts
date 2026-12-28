@@ -5,37 +5,37 @@
 
 import assert from 'assert';
 import { spy } from 'sinon';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { decodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { FileAccess, Schemas } from '../../../../../base/common/network.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { hasKey } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ipcRenderer } from '../../../../../base/parts/sandbox/electron-browser/globals.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileContent, IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
-import { IInstantiationService, _util } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { INotificationService, NoOpNotification } from '../../../../../platform/notification/common/notification.js';
-import product from '../../../../../platform/product/common/product.js';
-import { IUserInteractionService } from '../../../../../platform/userInteraction/browser/userInteractionService.js';
-import { UserInteractionService } from '../../../../../platform/userInteraction/browser/userInteractionServiceImpl.js';
-import { IUpdateService, StateType } from '../../../../../platform/update/common/update.js';
-import { IUserDataProfile, IUserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ipcRenderer } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IFileContent, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService, _util } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { INotificationService, NoOpNotification } from '@vswork/platform/notification/common/notification.js';
+import product from '@vswork/platform/product/common/product.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
+import { UserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionServiceImpl.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
+import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IFilesConfigurationService } from '../../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { TestLayoutService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
@@ -57,7 +57,7 @@ import {
 	TestScreenshotToolService,
 	TestScreenshotToolTelemetryService
 } from '../../../screenshotTool/test/browser/screenshotToolTestUtils.js';
-import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 interface INativeResourceAccess {
 	status: number;

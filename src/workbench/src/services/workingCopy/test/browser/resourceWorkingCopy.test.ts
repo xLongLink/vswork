@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { TestServiceAccessor, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { FileChangesEvent, FileChangeType } from '../../../../../platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { FileChangesEvent, FileChangeType } from '@vswork/platform/files/common/files.js';
 import { IRevertOptions, ISaveOptions } from '../../../../common/editor.js';
 import { ResourceWorkingCopy } from '../../common/resourceWorkingCopy.js';
 import { WorkingCopyCapabilities, IWorkingCopyBackup } from '../../common/workingCopy.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('ResourceWorkingCopy', function () {
 	class TestResourceWorkingCopy extends ResourceWorkingCopy {

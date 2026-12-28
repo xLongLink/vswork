@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILinuxKeyboardLayoutInfo, ILinuxKeyboardMapping } from '../../../../../platform/keyboardLayout/common/keyboardLayout.js';
-import { IKeyboardLayoutData } from '../../../../../platform/keyboardLayout/common/keyboardLayoutService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILinuxKeyboardLayoutInfo, ILinuxKeyboardMapping } from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
+import { IKeyboardLayoutData } from '@vswork/platform/keyboardLayout/common/keyboardLayoutService.js';
 import { findKeyboardLayoutOfKeyPress, IKeyPress } from '../../common/keyboardLayoutOfKeyPress.js';
 import { readRawMapping } from './keyboardMapperTestUtils.js';
 

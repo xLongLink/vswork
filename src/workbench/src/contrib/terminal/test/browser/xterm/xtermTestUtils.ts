@@ -5,8 +5,8 @@
 
 import type { IWebglAddonOptions, WebglAddon } from '@xterm/addon-webgl';
 import type { IEvent } from '@xterm/xterm';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { IViewDescriptor, IViewDescriptorService, ViewContainerLocation } from '../../../../../common/views.js';
 import { XtermAddonImporter, type IXtermAddonNameToCtor } from '../../../browser/xterm/xtermAddonImporter.js';
 import { TERMINAL_VIEW_ID } from '../../../common/terminal.js';

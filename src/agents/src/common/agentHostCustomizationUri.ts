@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { fromAgentHostUri } from './agentHostUri.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { fromAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { buildMcpResourceUri } from './mcpResourceUri.js';
 
 /**

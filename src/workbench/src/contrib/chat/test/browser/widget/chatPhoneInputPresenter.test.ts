@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { getSingletonServiceDescriptors } from '../../../../../../platform/instantiation/common/extensions.js';
-import { createServices } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
+import { createServices } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IChatPhoneInputPresenter, IChatPhoneInputSessionContext } from '../../../browser/widget/input/chatPhoneInputPresenter.js';
 
 suite('Chat phone input presentation isolation', () => {

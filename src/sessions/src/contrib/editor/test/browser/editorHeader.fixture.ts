@@ -7,18 +7,18 @@ import '../../browser/media/editorBreadcrumbs.css';
 import '../../browser/media/editorHeader.css';
 import '../../../../browser/parts/media/editorPart.css';
 import '../../../../browser/media/workbench.css';
-import { $ } from '../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize2 } from '../../../../../nls.js';
-import { MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { renderEditorTabsFixture } from '../../../../../workbench/test/browser/componentFixtures/editor/tabs.fixture.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { renderEditorTabsFixture } from '@vswork/workbench/test/browser/componentFixtures/editor/tabs.fixture.js';
 import {
 	ComponentFixtureContext,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	waitForFixtureCondition
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 
 const primaryMenu = MenuId.for('sessions.fixture.editorHeaderPrimary');
 const secondaryMenu = MenuId.for('sessions.fixture.editorHeaderSecondary');

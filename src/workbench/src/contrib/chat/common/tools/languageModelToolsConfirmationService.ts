@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IQuickInputButton, IQuickTreeItem } from '../../../../../platform/quickinput/common/quickInput.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IQuickInputButton, IQuickTreeItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import { ConfirmedReason } from '../chatService/chatService.js';
 import { IToolData, ToolDataSource } from './languageModelToolsService.js';
 

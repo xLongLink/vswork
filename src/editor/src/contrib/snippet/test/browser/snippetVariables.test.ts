@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Event } from '../../../../../base/common/event.js';
-import { sep } from '../../../../../base/common/path.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { sep } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Selection } from '../../../../common/core/selection.js';
 import { TextModel } from '../../../../common/model/textModel.js';
 import { SnippetParser, Variable, VariableResolver } from '../../browser/snippetParser.js';
@@ -24,16 +24,16 @@ import {
 	WorkspaceBasedVariableResolver
 } from '../../browser/snippetVariables.js';
 import { createTextModel } from '../../../../test/common/testTextModel.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import {
 	IWorkspace,
 	IWorkspaceContextService,
 	toWorkspaceFolder,
 	WorkbenchMode,
 	getWorkspaceScope
-} from '../../../../../platform/workspace/common/workspace.js';
-import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { toWorkspaceFolders } from '../../../../../platform/workspaces/common/workspaces.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { toWorkspaceFolders } from '@vswork/platform/workspaces/common/workspaces.js';
 
 suite('Snippet Variables Resolver', function () {
 	const labelService = new (class extends mock<ILabelService>() {

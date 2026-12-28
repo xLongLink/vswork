@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { convertSimple2RegExpPattern } from '../../../base/common/strings.js';
-import { isArrayOf, isString } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
-import { ArtifactAutomationOption } from '../../artifactIntegrations/common/artifactIntegration.js';
+import { convertSimple2RegExpPattern } from '@vswork/core/common/strings.js';
+import { isArrayOf, isString } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ArtifactAutomationOption } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 import {
 	FragmentState,
 	PullRequestCheck,
@@ -15,16 +15,16 @@ import {
 	PullRequestReview,
 	PullRequestReviewThread,
 	PullRequestSnapshot
-} from '../../github/common/githubPullRequestService.js';
-import { getLatestPullRequestReviews, isPullRequestFeedbackAuthor } from '../../github/common/pullRequestFeedback.js';
+} from '@vswork/platform/github/common/githubPullRequestService.js';
+import { getLatestPullRequestReviews, isPullRequestFeedbackAuthor } from '@vswork/platform/github/common/pullRequestFeedback.js';
 import {
 	classifyRequiredPullRequestChecks,
 	getPullRequestCheckState,
 	PullRequestCheckState,
 	toMissingRequiredCheck,
 	toUnreportedCheckSuiteCheck
-} from '../../github/common/pullRequestRequiredChecks.js';
-import { deriveGitHubEndpoints } from '../../github/common/githubEndpoints.js';
+} from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
+import { deriveGitHubEndpoints } from '@vswork/platform/github/common/githubEndpoints.js';
 
 export const gitHubPullRequestArtifactIntegrationId = 'github.pullRequest';
 export const gitHubPullRequestMarkReadyIgnoredChecksSetting = 'chat.artifactIntegrations.githubPullRequests.autoMarkReadyIgnoredChecks';

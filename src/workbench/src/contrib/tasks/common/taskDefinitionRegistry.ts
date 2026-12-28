@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import * as Types from '../../../../base/common/types.js';
-import * as Objects from '../../../../base/common/objects.js';
+import * as nls from '@vswork/core/nls.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import * as Types from '@vswork/core/common/types.js';
+import * as Objects from '@vswork/core/common/objects.js';
 
 import { ExtensionsRegistry, ExtensionMessageCollector } from '../../../services/extensions/common/extensionsRegistry.js';
 
 import * as Tasks from './tasks.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 
 const taskDefinitionSchema: IJSONSchema = {
 	type: 'object',

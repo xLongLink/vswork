@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, IDisposable } from '../../../base/common/lifecycle.js';
-import { DeferredPromise, disposableTimeout, raceTimeout, timeout } from '../../../base/common/async.js';
+import { Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { DeferredPromise, disposableTimeout, raceTimeout, timeout } from '@vswork/core/common/async.js';
 import { ILogService } from '../../log/common/log.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { createSandboxNetworkFilter, IAgentNetworkFilterService } from '../../networkFilter/common/networkFilterService.js';
 import { ISandboxNetworkRestrictions } from '../../sandbox/common/sandboxSettingsResolutionHelper.js';
-import { equals } from '../../../base/common/objects.js';
+import { equals } from '@vswork/core/common/objects.js';
 import { IInvokeFunctionResult, IPlaywrightService } from '../common/playwrightService.js';
-import { IBrowserViewGroupRemoteService } from '../node/browserViewGroupRemoteService.js';
+import { IBrowserViewGroupRemoteService } from './browserViewGroupRemoteService.js';
 import { IBrowserViewGroup } from '../common/browserViewGroup.js';
 import { getAgentBrowserViewCreationDefaults, IBrowserViewNetwork } from '../common/browserView.js';
 import { PlaywrightTab, DialogInterruptedError } from './playwrightTab.js';
 import { CDPRequest, CDPResponse, CDPTargetInfo } from '../common/cdp/types.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 
 // eslint-disable-next-line local/code-import-patterns
 import type { Browser, BrowserContext, ConnectOverCDPTransport, Page } from 'playwright-core';

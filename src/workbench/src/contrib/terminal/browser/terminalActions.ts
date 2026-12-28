@@ -12,45 +12,45 @@ import {
 	getActiveElement,
 	isHTMLElement,
 	getWindow
-} from '../../../../base/browser/dom.js';
-import { Action, toAction } from '../../../../base/common/actions.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, dispose, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { isAbsolute } from '../../../../base/common/path.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { basename, dirname } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { hasKey, isObject, isString } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { EndOfLinePreference } from '../../../../editor/common/model.js';
-import { getIconClasses } from '../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { AccessibleViewProviderId } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '../../../../platform/accessibility/common/accessibility.js';
-import { Action2, IAction2Options, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { FileKind } from '../../../../platform/files/common/files.js';
-import { createDecorator, IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IListService } from '../../../../platform/list/browser/listService.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IPickOptions, IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { ITerminalProfile, TerminalExitReason, TerminalIcon, TerminalLocation, TerminalSettingId } from '../../../../platform/terminal/common/terminal.js';
-import { createProfileSchemaEnums } from '../../../../platform/terminal/common/terminalProfiles.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/core/browser/dom.js';
+import { Action, toAction } from '@vswork/core/common/actions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, dispose, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { basename, dirname } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { hasKey, isObject, isString } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { EndOfLinePreference } from '@vswork/editor/common/model.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { AccessibleViewProviderId } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '@vswork/platform/accessibility/common/accessibility.js';
+import { Action2, IAction2Options, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { createDecorator, IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IListService } from '@vswork/platform/list/browser/listService.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IPickOptions, IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalProfile, TerminalExitReason, TerminalIcon, TerminalLocation, TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
+import { createProfileSchemaEnums } from '@vswork/platform/terminal/common/terminalProfiles.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { PICK_WORKSPACE_FOLDER_COMMAND_ID } from '../../../browser/actions/workspaceCommands.js';
 import { CLOSE_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
 import { IConfigurationResolverService } from '../../../services/configurationResolver/common/configurationResolver.js';
@@ -84,7 +84,7 @@ import {
 	ITerminalService,
 	IXtermTerminal
 } from './terminal.js';
-import { isAuxiliaryWindow } from '../../../../base/browser/window.js';
+import { isAuxiliaryWindow } from '@vswork/core/browser/window.js';
 import { InstanceContext, withTerminalAppearanceActions } from './terminalContextMenu.js';
 import { TerminalEditorInput } from './terminalEditorInput.js';
 import {
@@ -98,7 +98,7 @@ import { killTerminalIcon, newTerminalIcon } from './terminalIcons.js';
 import { ITerminalQuickPickItem } from './terminalProfileQuickpick.js';
 import { TerminalTabList } from './terminalTabsList.js';
 import { LayoutModeContext, ResourceContextKey } from '../../../common/contextkeys.js';
-import { SeparatorSelectOption } from '../../../../base/browser/ui/selectBox/selectBox.js';
+import { SeparatorSelectOption } from '@vswork/core/browser/ui/selectBox/selectBox.js';
 import {
 	AppearanceCustomization,
 	AppearanceCustomizationControl,
@@ -113,10 +113,10 @@ import {
 } from '../../../browser/appearanceCustomization/appearanceCustomizationModel.js';
 import { APPEARANCE_OTHER_COLORS, APPEARANCE_PRESET_COLORS } from '../../../common/appearanceCustomization/appearanceValue.js';
 import { isEditorCommandsContext } from '../../../common/editor.js';
-import { IAnchor } from '../../../../base/browser/ui/contextview/contextview.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { logAppearanceCustomizationClosed } from '../../../browser/appearanceCustomization/appearanceCustomizationTelemetry.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { AppearanceEditorInput } from '../../../browser/appearanceCustomization/appearanceEditor.js';
 
 const appearanceCustomizationMenuModality: { entryPoint: 'pointerContext' | 'keyboardContext' } = { entryPoint: 'pointerContext' };

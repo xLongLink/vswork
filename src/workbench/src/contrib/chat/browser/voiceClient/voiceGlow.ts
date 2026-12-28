@@ -13,9 +13,9 @@
  * testable.
  */
 
-import { Color, HSLA } from '../../../../../base/common/color.js';
-import { inputBackground } from '../../../../../platform/theme/common/colors/inputColors.js';
-import { IColorTheme } from '../../../../../platform/theme/common/themeService.js';
+import { Color, HSLA } from '@vswork/core/common/color.js';
+import { inputBackground } from '@vswork/platform/theme/common/colors/inputColors.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { chatVoiceGlowBaseColor, chatVoiceListeningGlow } from '../../common/widget/chatColors.js';
 
 /**

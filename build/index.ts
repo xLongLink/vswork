@@ -14,8 +14,8 @@ const STATE_SCHEMA = 2;
 const BUILD_RECIPE = 5;
 const LOCK_STALE_AFTER_MS = 30_000;
 const BUILD_SCOPES = ['src', '.vscode/extensions', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
-const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
-const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
+const API_PROPOSALS_OUTPUT = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
+const EXTENSION_POINTS_OUTPUT = 'src/workbench/src/services/extensions/common/extensionPoints.json';
 const EXTENSION_BUILD_ARGS = ['build/extensions/compile.ts', 'transpile'];
 const CLIENT_BUILD_ARGS = ['build/client/index.ts'];
 
@@ -347,8 +347,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isGlobalBuildInput(filePath: string): boolean {
 	return filePath.startsWith('build/')
-		|| filePath === 'src/tsconfig.json'
-		|| filePath === 'src/tsconfig.base.json'
+		|| filePath === 'build/config/tsconfig.json'
+		|| filePath === 'build/config/tsconfig.base.json'
 		|| filePath === 'package.json'
 		|| filePath === 'bun.lock'
 		|| filePath === 'bunfig.toml';

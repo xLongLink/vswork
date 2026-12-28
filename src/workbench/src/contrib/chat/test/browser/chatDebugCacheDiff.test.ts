@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { appendSystemDrift, appendToolsDrift, CacheDiffKind, diffPromptSignature, parseInputMessages } from '../../browser/chatDebug/chatDebugCacheDiff.js';
 
 function msg(role: string, content: string, name?: string) {

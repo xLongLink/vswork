@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { IOffsetRange } from '../../../../../../editor/common/core/ranges/offsetRange.js';
-import { type MessageChatAttachment, type TextRange } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IOffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { type MessageChatAttachment, type TextRange } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { createChatReferenceVariableEntry, type IChatRequestChatReferenceVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 
 /**

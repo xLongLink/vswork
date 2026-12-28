@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { getOnboardingDeveloperModeVariation } from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { IWorkbenchAssignmentService } from '../../../../workbench/services/assignment/common/assignmentService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { getOnboardingDeveloperModeVariation } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
 import {
 	NEW_SESSION_VIEW_V2_TOUR_ID,
 	NEW_SESSION_VIEW_V2_VARIATION_TREATMENT,

@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IMarker as IXtermMarker } from '@xterm/xterm';
-import type { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore } from '../../../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../../../nls.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
+import type { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	ToolDataSource,
 	type CountTokensCallback,

@@ -33,12 +33,12 @@ import { HorizontalPosition } from '../view/renderingContext.js';
 import { ViewContext } from '../../common/viewModel/viewContext.js';
 import { IViewModel } from '../../common/viewModel.js';
 import { CursorColumns } from '../../common/core/cursorColumns.js';
-import * as dom from '../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 import { AtomicTabMoveOperations, Direction } from '../../common/cursor/cursorAtomicMoveOperations.js';
 import { PositionAffinity, TextDirection } from '../../common/model.js';
 import { InjectedText } from '../../common/modelLineProjectionData.js';
-import { Mutable } from '../../../base/common/types.js';
-import { Lazy } from '../../../base/common/lazy.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
 
 const enum HitTestResultType {
 	Unknown,

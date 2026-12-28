@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, reset } from '../../../../../base/browser/dom.js';
-import { IActionViewItemOptions } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { ActionWithDropdownActionViewItem } from '../../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { KeybindingLabel } from '../../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { ActionRunner, IAction } from '../../../../../base/common/actions.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { ResolvedKeybinding } from '../../../../../base/common/keybindings.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { localize } from '../../../../../nls.js';
-import { MenuItemAction, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { $, reset } from '@vswork/core/browser/dom.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { ActionWithDropdownActionViewItem } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import './media/newSplitButton.css';
 
 /** The options of a {@link NewSplitButtonActionViewItem}. */

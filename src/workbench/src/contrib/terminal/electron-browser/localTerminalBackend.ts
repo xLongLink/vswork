@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { IProcessEnvironment, isMacintosh, isWindows, OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IProcessEnvironment, isMacintosh, isWindows, OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import {
 	ILocalPtyService,
 	IProcessPropertyMap,
@@ -30,9 +30,9 @@ import {
 	TerminalIpcChannels,
 	TerminalSettingId,
 	TitleEventSource
-} from '../../../../platform/terminal/common/terminal.js';
-import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '../../../../platform/terminal/common/terminalProcess.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '@vswork/platform/terminal/common/terminalProcess.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { ITerminalInstanceService } from '../browser/terminal.js';
 import { ITerminalProfileResolverService } from '../common/terminal.js';
@@ -42,24 +42,24 @@ import { IConfigurationResolverService } from '../../../services/configurationRe
 import { IShellEnvironmentService } from '../../../services/environment/electron-browser/shellEnvironmentService.js';
 import { IHistoryService } from '../../../services/history/common/history.js';
 import * as terminalEnvironment from '../common/terminalEnvironment.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IEnvironmentVariableService } from '../common/environmentVariable.js';
 import { BaseTerminalBackend } from '../browser/baseTerminalBackend.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { Client as MessagePortClient } from '../../../../base/parts/ipc/common/ipc.mp.js';
-import { acquirePort } from '../../../../base/parts/ipc/electron-browser/ipc.mp.js';
-import { getDelayedChannel, ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { mark, PerformanceMark } from '../../../../base/common/performance.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { Client as MessagePortClient } from '@vswork/core/parts/ipc/common/ipc.mp.js';
+import { acquirePort } from '@vswork/core/parts/ipc/electron-browser/ipc.mp.js';
+import { getDelayedChannel, ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { mark, PerformanceMark } from '@vswork/core/common/performance.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
-import { DeferredPromise } from '../../../../base/common/async.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 import { IStatusbarService } from '../../../services/statusbar/browser/statusbar.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
-import { shouldUseEnvironmentVariableCollection } from '../../../../platform/terminal/common/terminalEnvironment.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { serializeEnvironmentVariableCollections } from '../../../../platform/terminal/common/environmentVariableShared.js';
+import { shouldUseEnvironmentVariableCollection } from '@vswork/platform/terminal/common/terminalEnvironment.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { serializeEnvironmentVariableCollections } from '@vswork/platform/terminal/common/environmentVariableShared.js';
 
 export class LocalTerminalBackendContribution implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.localTerminalBackend';

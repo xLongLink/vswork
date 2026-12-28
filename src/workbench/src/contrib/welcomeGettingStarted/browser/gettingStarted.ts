@@ -3,53 +3,53 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, Dimension, addDisposableListener, append, clearNode, reset } from '../../../../base/browser/dom.js';
-import { renderFormattedText } from '../../../../base/browser/formattedTextRenderer.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { renderLabelWithIcons } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Toggle } from '../../../../base/browser/ui/toggle/toggle.js';
-import { coalesce, equals } from '../../../../base/common/arrays.js';
-import { Delayer, Throttler } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { splitRecentLabel } from '../../../../base/common/labels.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ILink, LinkedText } from '../../../../base/common/linkedText.js';
-import { parse } from '../../../../base/common/marshalling.js';
-import { Schemas, matchesScheme } from '../../../../base/common/network.js';
-import { OS } from '../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { $, Dimension, addDisposableListener, append, clearNode, reset } from '@vswork/core/browser/dom.js';
+import { renderFormattedText } from '@vswork/core/browser/formattedTextRenderer.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Toggle } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { coalesce, equals } from '@vswork/core/common/arrays.js';
+import { Delayer, Throttler } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { splitRecentLabel } from '@vswork/core/common/labels.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ILink, LinkedText } from '@vswork/core/common/linkedText.js';
+import { parse } from '@vswork/core/common/marshalling.js';
+import { Schemas, matchesScheme } from '@vswork/core/common/network.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import './media/gettingStarted.css';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
-import { localize } from '../../../../nls.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILabelService, Verbosity } from '../../../../platform/label/common/label.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { Link } from '../../../../platform/opener/browser/link.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
-import { firstSessionDateStorageKey, ITelemetryService, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
-import { getTelemetryLevel } from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { defaultButtonStyles, defaultKeybindingLabelStyles, defaultToggleStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IWindowOpenable } from '../../../../platform/window/common/window.js';
-import { IWorkspaceContextService, UNKNOWN_EMPTY_WINDOW_WORKSPACE } from '../../../../platform/workspace/common/workspace.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILabelService, Verbosity } from '@vswork/platform/label/common/label.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
+import { firstSessionDateStorageKey, ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { getTelemetryLevel } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { defaultButtonStyles, defaultKeybindingLabelStyles, defaultToggleStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IWindowOpenable } from '@vswork/platform/window/common/window.js';
+import { IWorkspaceContextService, UNKNOWN_EMPTY_WINDOW_WORKSPACE } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	IRecentFolder,
 	IRecentWorkspace,
@@ -57,7 +57,7 @@ import {
 	IWorkspacesService,
 	isRecentFolder,
 	isRecentWorkspace
-} from '../../../../platform/workspaces/common/workspaces.js';
+} from '@vswork/platform/workspaces/common/workspaces.js';
 import { OpenRecentAction } from '../../../browser/actions/windowActions.js';
 import { OpenFileFolderAction, OpenFolderAction, OpenFolderViaWorkspaceAction } from '../../../browser/actions/workspaceActions.js';
 import { EditorPane } from '../../../browser/parts/editor/editorPane.js';
@@ -83,11 +83,11 @@ import { IHostService } from '../../../services/host/browser/host.js';
 import { IWorkbenchThemeService } from '../../../services/themes/common/workbenchThemeService.js';
 import { GettingStartedIndexList } from './gettingStartedList.js';
 import { GettingStartedFocusOutline } from './gettingStartedFocusOutline.js';
-import { ISizeService } from '../../../../platform/theme/common/sizeService.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { AccessibleViewAction } from '../../accessibility/browser/accessibleViewActions.js';
-import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 
 const SLIDE_TRANSITION_TIME_MS = 250;
 const configurationKey = 'workbench.startupEditor';

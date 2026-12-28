@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../base/common/buffer.js';
-import { CancellationToken } from '../../base/common/cancellation.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { Color } from '../../base/common/color.js';
-import { IReadonlyVSDataTransfer } from '../../base/common/dataTransfer.js';
-import { Event } from '../../base/common/event.js';
-import { HierarchicalKind } from '../../base/common/hierarchicalKind.js';
-import { IMarkdownString } from '../../base/common/htmlContent.js';
-import { IDisposable } from '../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { URI, UriComponents } from '../../base/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Color } from '@vswork/core/common/color.js';
+import { IReadonlyVSDataTransfer } from '@vswork/core/common/dataTransfer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { EditOperation, ISingleEditOperation } from './core/editOperation.js';
 import { IPosition, Position } from './core/position.js';
 import { IRange, Range } from './core/range.js';
@@ -23,9 +23,9 @@ import { LanguageSelector } from './languageSelector.js';
 import * as model from './model.js';
 import { TokenizationRegistry as TokenizationRegistryImpl } from './tokenizationRegistry.js';
 import { ContiguousMultilineTokens } from './tokens/contiguousMultilineTokens.js';
-import { localize } from '../../nls.js';
-import { ExtensionIdentifier } from '../../platform/extensions/common/extensions.js';
-import { IMarkerData } from '../../platform/markers/common/markers.js';
+import { localize } from '@vswork/core/nls.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IMarkerData } from '@vswork/platform/markers/common/markers.js';
 import { EditDeltaInfo } from './textModelEditSource.js';
 import { FontTokensUpdate } from './textModelEvents.js';
 

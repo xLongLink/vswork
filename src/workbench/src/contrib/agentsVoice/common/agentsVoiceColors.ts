@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerColor, transparent } from '../../../../platform/theme/common/colorRegistry.js';
-import { chartsBlue } from '../../../../platform/theme/common/colors/chartsColors.js';
-import { localize } from '../../../../nls.js';
+import { registerColor, transparent } from '@vswork/platform/theme/common/colorRegistry.js';
+import { chartsBlue } from '@vswork/platform/theme/common/colors/chartsColors.js';
+import { localize } from '@vswork/core/nls.js';
 
 export const agentsVoiceSpeakingForeground = registerColor(
 	'agentsVoice.speakingForeground',

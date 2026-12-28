@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise, disposableTimeout, RunOnceScheduler } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Event } from '../../../../base/common/event.js';
-import { DisposableStore, IDisposable, toDisposable, Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, observableValue, IObservable } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { ByteSize, IFileService, IFileStat } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { DefaultQuickAccessFilterValue, IQuickAccessProvider, IQuickAccessProviderRunOptions } from '../../../../platform/quickinput/common/quickAccess.js';
-import { IQuickInputService, IQuickPick, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
+import { DeferredPromise, disposableTimeout, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, toDisposable, Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, observableValue, IObservable } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { ByteSize, IFileService, IFileStat } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { DefaultQuickAccessFilterValue, IQuickAccessProvider, IQuickAccessProviderRunOptions } from '@vswork/platform/quickinput/common/quickAccess.js';
+import { IQuickInputService, IQuickPick, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IChatViewHostService } from '../../chat/browser/chatViewHost.js';
 import { IChatWidgetService } from '../../chat/browser/chat.js';
@@ -34,11 +34,11 @@ import {
 	McpResourceURI
 } from '../common/mcpTypes.js';
 import { McpIcons } from '../common/mcpIcons.js';
-import { IUriTemplateVariable } from '../../../../base/common/uriTemplate.js';
+import { IUriTemplateVariable } from '@vswork/core/common/uriTemplate.js';
 import { openPanelChatAndGetWidget } from './openPanelChatAndGetWidget.js';
-import { LinkedList } from '../../../../base/common/linkedList.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
 import { ChatContextPickAttachment } from '../../chat/browser/attachments/chatContextPickService.js';
-import { asArray } from '../../../../base/common/arrays.js';
+import { asArray } from '@vswork/core/common/arrays.js';
 
 export class McpResourcePickHelper extends Disposable {
 	private _resources = observableValue<{ picks: Map<IMcpServer, (IMcpResourceTemplate | IMcpResource)[]>; isBusy: boolean }>(this, {

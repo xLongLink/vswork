@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { IDisposable } from '../../../base/common/lifecycle.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ExtHostStorage } from './extHostStorage.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { DeferredPromise, RunOnceScheduler } from '../../../base/common/async.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { DeferredPromise, RunOnceScheduler } from '@vswork/core/common/async.js';
 
 export class ExtensionMemento implements vscode.Memento {
 	protected readonly _id: string;

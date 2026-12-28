@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, IObservable, IReader } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ServiceIdentifier } from '../../../../../platform/instantiation/common/instantiation.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, derived, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ServiceIdentifier } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import {
 	IFocusedSessionHostService,
@@ -25,7 +25,7 @@ import { SessionHostService } from '../../browser/sessionHostService.js';
 import { SessionsServiceNavigationService } from '../../browser/sessionsServiceNavigationService.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { INewSessionComposerService } from '../../browser/newSessionComposerService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ISessionsService } from '../../browser/sessionsService.js';
 import { ISessionsNavigationService } from '../../browser/sessionsNavigationService.js';
 import { ISessionsPartService, ISessionView } from '../../../../services/sessions/browser/sessionsPartService.js';

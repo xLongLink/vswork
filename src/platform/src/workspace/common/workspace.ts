@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { Event } from '../../../base/common/event.js';
-import { basename, extname } from '../../../base/common/path.js';
-import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
-import { extname as resourceExtname, basenameOrAuthority, joinPath, extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { Event } from '@vswork/core/common/event.js';
+import { basename, extname } from '@vswork/core/common/path.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { extname as resourceExtname, basenameOrAuthority, joinPath, extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
-import { Schemas } from '../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 export const IWorkspaceContextService = createDecorator<IWorkspaceContextService>('contextService');
 

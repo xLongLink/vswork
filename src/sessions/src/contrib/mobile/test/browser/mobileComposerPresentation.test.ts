@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import {
 	ChatInputNotificationActionKind,
 	ChatInputNotificationSeverity,
 	IChatInputNotification,
 	IChatInputNotificationService
-} from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputNotificationService.js';
-import { ChatInputNotificationWidget } from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputNotificationWidget.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputNotificationService.js';
+import { ChatInputNotificationWidget } from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputNotificationWidget.js';
 import { mobileNewSessionPresentation } from '../../browser/mobileNewSessionPresentation.js';
-import '../../../../../base/browser/ui/segmentedIconToggle/segmentedIconToggle.css';
-import '../../../../../workbench/contrib/chat/browser/voiceInputMode/media/voiceInputMode.css';
+import '@vswork/core/browser/ui/segmentedIconToggle/segmentedIconToggle.css';
+import '@vswork/workbench/contrib/chat/browser/voiceInputMode/media/voiceInputMode.css';
 import '../../../../browser/parts/mobile/mobileChatShell.css';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatWidget.css';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatInput.css';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/sharedChatInputComposer.css';
-import '../../../../../workbench/contrib/chat/browser/widget/media/chat.css';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatWidget.css';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatInput.css';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/sharedChatInputComposer.css';
+import '@vswork/workbench/contrib/chat/browser/widget/media/chat.css';
 import '../../../../browser/mobile/media/mobileWorkbench.css';
 import '../../../../browser/mobile/media/mobileChat.css';
 

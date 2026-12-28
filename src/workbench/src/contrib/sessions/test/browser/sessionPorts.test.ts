@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { constObservable, IReader, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CHAT_SUBAGENT_RESOURCE_QUERY_PARAM } from '../../../../../platform/agentHost/common/agentHostSessionIdentity.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { constObservable, IReader, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CHAT_SUBAGENT_RESOURCE_QUERY_PARAM } from '@vswork/agents/common/agentHostSessionIdentity.js';
 import { IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { FocusedChatSessionPortsService, SessionPortsService } from '../../browser/sessionPorts/sessionPortsService.js';
 import {

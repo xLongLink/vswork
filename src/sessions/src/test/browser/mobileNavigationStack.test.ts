@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IWorkbenchLayoutService } from '../../../workbench/services/layout/browser/layoutService.js';
-import { registerMobileSheetNavigation } from '../../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
-import { showMobileSortGroupSheet } from '../../../workbench/contrib/sessions/browser/mobile/mobileSortGroupSheet.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { registerMobileSheetNavigation } from '@vswork/workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
+import { showMobileSortGroupSheet } from '@vswork/workbench/contrib/sessions/browser/mobile/mobileSortGroupSheet.js';
 import { MobileNavigationStack } from '../../browser/mobileNavigationStack.js';
 import { showMobileDialogSheet } from '../../browser/parts/dialogs/mobileDialogSheet.js';
 

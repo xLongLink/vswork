@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ColorId, FontStyle, MetadataConsts } from '../../../common/encodedTokenAttributes.js';
 import { EncodedTokenizationResult, IState, TokenizationRegistry } from '../../../common/languages.js';
 import { ILanguageService } from '../../../common/languages/language.js';
@@ -13,7 +13,7 @@ import { _tokenizeToString, tokenizeLineToHTML } from '../../../common/languages
 import { LanguageIdCodec } from '../../../common/services/languagesRegistry.js';
 import { TestLineToken, TestLineTokens } from '../core/testLineToken.js';
 import { createModelServices } from '../testTextModel.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 
 suite('Editor Modes - textToHtmlTokenizer', () => {
 	let disposables: DisposableStore;

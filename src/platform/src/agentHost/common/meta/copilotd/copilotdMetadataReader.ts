@@ -5,7 +5,7 @@
 
 import type { Message, MessageAttachment, ToolDefinition, UsageInfo } from '../../state/protocol/state.js';
 import type { CopilotErrorDetail, CopilotToolAvailability, CopilotToolDefer, CopilotUsageDetail } from './generated/copilotdMetadata.js';
-import { isBoolean, isNumber, isObject, isString } from '../../../../../base/common/types.js';
+import { isBoolean, isNumber, isObject, isString } from '@vswork/core/common/types.js';
 import { hasAgentMetadata } from '../metadata.js';
 
 interface IMetadataSource {

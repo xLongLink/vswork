@@ -5,30 +5,30 @@
 
 import './media/aiCustomizationManagement.css';
 import './aiCustomizationColors.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { renderFormattedText } from '../../../../../base/browser/formattedTextRenderer.js';
-import { IMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { Disposable, DisposableStore, isDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { localize } from '../../../../../nls.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IListRenderer, IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import { RenderIndentGuides } from '../../../../../base/browser/ui/tree/abstractTree.js';
-import { IObjectTreeElement } from '../../../../../base/browser/ui/tree/tree.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { defaultButtonStyles, defaultInputBoxStyles, getButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { renderFormattedText } from '@vswork/core/browser/formattedTextRenderer.js';
+import { IMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Disposable, DisposableStore, isDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { RenderIndentGuides } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { IObjectTreeElement } from '@vswork/core/browser/ui/tree/tree.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { defaultButtonStyles, defaultInputBoxStyles, getButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	CustomizationMarketplaceIcon,
 	ICustomizationMarketplaceService
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	getConfiguredCustomMcpGalleryUrl,
 	IQueryOptions,
@@ -36,8 +36,8 @@ import {
 	mcpAccessConfig,
 	McpAccessValue,
 	normalizeMcpGalleryUrl
-} from '../../../../../platform/mcp/common/mcpManagement.js';
-import { IMcpGalleryManifest, IMcpGalleryManifestService } from '../../../../../platform/mcp/common/mcpGalleryManifest.js';
+} from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpGalleryManifest, IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
 import {
 	IMcpWorkbenchService,
 	IWorkbenchMcpServer,
@@ -49,29 +49,29 @@ import {
 	IMcpService,
 	IMcpServer,
 	McpServerTransportType
-} from '../../../../contrib/mcp/common/mcpTypes.js';
+} from '../../../mcp/common/mcpTypes.js';
 import { IMcpRegistry } from '../../../mcp/common/mcpRegistryTypes.js';
 import { MCP_PLUGIN_COLLECTION_ID_PREFIX } from '../../../mcp/common/discovery/pluginMcpDiscovery.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { ContributionEnablementState, isContributionDisabled, isContributionEnabled } from '../../common/enablement.js';
 import {
 	ICustomizationMarketplaceInstallationSnapshot,
 	ICustomizationMarketplaceInstallService,
 	IRecordedCustomizationMarketplaceResource
 } from '../../common/customizationMarketplaceInstallService.js';
-import { McpCommandIds } from '../../../../contrib/mcp/common/mcpCommandIds.js';
-import { autorun, derived, IObservable, IReader, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { getManagedSupportUrl, IManagedSettingsService } from '../../../../../platform/policy/common/copilotManagedSettings.js';
+import { McpCommandIds } from '../../../mcp/common/mcpCommandIds.js';
+import { autorun, derived, IObservable, IReader, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { getManagedSupportUrl, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { appendContactAdministratorLink } from '../../../../services/policies/browser/organizationSupportLink.js';
-import { Link } from '../../../../../platform/opener/browser/link.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isEqual, isEqualOrParent } from '../../../../../base/common/resources.js';
-import { InputBox, MessageType } from '../../../../../base/browser/ui/inputbox/inputBox.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Delayer } from '../../../../../base/common/async.js';
-import { Action, IAction, Separator } from '../../../../../base/common/actions.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual, isEqualOrParent } from '@vswork/core/common/resources.js';
+import { InputBox, MessageType } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
 import {
 	ConfigureModelAccessAction,
 	DisableMcpServerForWorkspaceAction,
@@ -84,18 +84,18 @@ import {
 	ShowServerOutputAction,
 	StartServerAction,
 	StopServerAction
-} from '../../../../contrib/mcp/browser/mcpServerActions.js';
+} from '../../../mcp/browser/mcpServerActions.js';
 import { LocalMcpServerScope } from '../../../../services/mcp/common/mcpWorkbenchManagementService.js';
 import { IAgentPlugin, IAgentPluginService } from '../../common/plugins/agentPluginService.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { mcpServerIcon } from './aiCustomizationIcons.js';
 import { createMcpSignInButton, registerMcpInlineButtonAction, registerMcpSignInButtonAction } from './mcpServerSignInButton.js';
 import { formatDisplayName, truncateToFirstLine } from './aiCustomizationListWidget.js';
 import { MiddleEllipsisPathLabel } from './aiCustomizationListWidgetUtils.js';
-import { createInstantHoverDelegate, getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { HoverStyle, IManagedHover } from '../../../../../base/browser/ui/hover/hover.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { createInstantHoverDelegate, getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverStyle, IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { AICustomizationManagementSection, IAICustomizationWorkspaceService } from '../../common/aiCustomizationWorkspaceService.js';
 import { CustomizationOrganizationPolicyNotice } from './customizationOrganizationPolicy.js';
 import {
@@ -110,7 +110,7 @@ import {
 	CustomizationLoadStatus,
 	CustomizationType,
 	McpServerStatus
-} from '../../../../../platform/agentHost/common/state/protocol/state.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { IOutputService } from '../../../../services/output/common/output.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { IMcpServerCustomizationMigrationCandidate } from '../../common/promptSyntax/service/customizationMigrationService.js';
@@ -124,18 +124,18 @@ import {
 	getCustomizationEnablementDecision,
 	getCustomizationScopeEnablement,
 	type CustomizationDisabledReason
-} from '../../../../../platform/agentHost/common/customizationEnablement.js';
+} from '@vswork/agents/common/customizationEnablement.js';
 import {
 	createAgentHostEnablePluginAction,
 	getPluginManagedByOrganizationMessage,
 	isPluginRequiredByPolicy,
 	removePluginWithMarketplaceOwnership
 } from '../agentPluginActions.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { getErrorMessage, isCancellationError } from '../../../../../base/common/errors.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IMcpServerConfiguration, McpServerType } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IMcpServerConfiguration, McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import {
 	createWorkbenchMcpServerDetailInput,
 	IMcpServerDefinitionUnavailable,
@@ -144,8 +144,8 @@ import {
 	isMcpServerDetailMigratable
 } from './embeddedMcpServerDetail.js';
 import { focusFirstCustomizationTreeItem, setVirtualizedRowActionsTabbable, stopListRowActionKeyDownPropagation } from './customizationCardList.js';
-import { WorkbenchObjectTree } from '../../../../../platform/list/browser/listService.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { ExtensionEditorTab, IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 import {
 	ActiveSessionMcpServerMatcher,
@@ -181,8 +181,8 @@ import {
 	isAICustomizationWorkspaceGroupKey,
 	isInAICustomizationWorkspaceFolder
 } from './aiCustomizationWorkspaceGroups.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 export type { AgentHostMcpServer } from './mcpServerCount.js';
 

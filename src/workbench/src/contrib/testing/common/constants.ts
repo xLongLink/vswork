@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stripIcons } from '../../../../base/common/iconLabels.js';
-import { localize } from '../../../../nls.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { localize } from '@vswork/core/nls.js';
 import { TestResultState, TestRunProfileBitset } from './testTypes.js';
 
 export const enum Testing {

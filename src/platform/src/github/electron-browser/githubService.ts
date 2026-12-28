@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { InstantiationType, registerSingleton } from '../../instantiation/common/extensions.js';
 import { ISharedProcessService } from '../../ipc/electron-browser/services.js';
 import { ILogService } from '../../log/common/log.js';

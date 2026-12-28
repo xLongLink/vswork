@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { TestContextService, TestWorkingCopy } from '../../../../test/common/workbenchTestServices.js';
-import { randomPath } from '../../../../../base/common/extpath.js';
-import { join } from '../../../../../base/common/path.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { randomPath } from '@vswork/core/common/extpath.js';
+import { join } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { WorkingCopyHistoryTracker } from '../../common/workingCopyHistoryTracker.js';
 import { WorkingCopyService } from '../../common/workingCopyService.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { TestFileService, TestPathService } from '../../../../test/browser/workbenchTestServices.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { basename, dirname, isEqual, joinPath } from '../../../../../base/common/resources.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { UndoRedoService } from '../../../../../platform/undoRedo/common/undoRedoService.js';
-import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, dirname, isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { UndoRedoService } from '@vswork/platform/undoRedo/common/undoRedoService.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IWorkingCopyHistoryEntry, IWorkingCopyHistoryEntryDescriptor } from '../../common/workingCopyHistory.js';
-import { assertReturnsDefined } from '../../../../../base/common/types.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestWorkingCopyHistoryService } from './workingCopyHistoryService.test.js';
 
 suite('WorkingCopyHistoryTracker', () => {

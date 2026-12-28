@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IConfigurationNode } from '../../../platform/configuration/common/configurationRegistry.js';
+import type { IConfigurationNode } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import {
 	TerminalAccessibilityCommandId,
 	defaultTerminalAccessibilityCommandsToSkipShell
@@ -13,7 +13,7 @@ import { terminalAutoRepliesConfiguration } from '../terminalContrib/autoReplies
 import { TerminalChatCommandId, TerminalChatContextKeyStrings } from '../terminalContrib/chat/browser/terminalChat.js';
 import { terminalInitialHintConfiguration } from '../terminalContrib/inlineHint/common/terminalInitialHintConfiguration.js';
 import { TerminalChatAgentToolsSettingId } from '../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
-import { AgentSandboxSettingId } from '../../../platform/sandbox/common/settings.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
 import { terminalCommandGuideConfiguration } from '../terminalContrib/commandGuide/common/terminalCommandGuideConfiguration.js';
 import { TerminalDeveloperCommandId } from '../terminalContrib/developer/common/terminal.developer.js';
 import { defaultTerminalFindCommandToSkipShell } from '../terminalContrib/find/common/terminal.find.js';

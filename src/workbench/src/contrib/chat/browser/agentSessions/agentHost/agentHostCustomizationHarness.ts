@@ -3,37 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { CancellationError, getErrorMessage, isCancellationError } from '../../../../../../base/common/errors.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { structuralEquals } from '../../../../../../base/common/equals.js';
-import { Disposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { derived, IObservable, observableFromEventOpts, observableSignalFromEvent, observableValue } from '../../../../../../base/common/observable.js';
-import { isEqualOrParent } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { derived, IObservable, observableFromEventOpts, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { isEqualOrParent } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IAgentPluginInstallation,
 	IAgentPluginMarketplace,
 	IAgentPluginMarketplaceRefreshResult,
 	IAgentPluginMarketplaceRemoveResult,
 	IAgentPluginUninstallRequest
-} from '../../../../../../platform/agentHost/common/agent.js';
-import { getCustomizationScopeEnablement } from '../../../../../../platform/agentHost/common/customizationEnablement.js';
-import { CustomizationEnablementKind, McpServerStatus } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { CustomizationType, type ChildCustomization } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+} from '@vswork/platform/agentHost/common/agent.js';
+import { getCustomizationScopeEnablement } from '@vswork/agents/common/customizationEnablement.js';
+import { CustomizationEnablementKind, McpServerStatus } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { CustomizationType, type ChildCustomization } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import {
 	ICustomizationMarketplaceResource,
 	ICustomizationMarketplaceSourcePage,
 	ICustomizationMarketplaceSourceQuery,
 	ICustomizationMarketplaceSourceRecoveryAction
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { IMcpServerConfiguration } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { IPathService } from '../../../../../services/path/common/pathService.js';
 import { readPluginHooksAndAutomations } from '../../../common/plugins/pluginContentsReader.js';
 import { AICustomizationScope, AICustomizationScopes } from '../../../common/aiCustomizationWorkspaceService.js';

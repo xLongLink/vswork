@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { IAction, toAction } from '../../../../../../base/common/actions.js';
-import { constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ActionListItemKind, IActionListItemHover } from '../../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IMenuService, MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
-import { IExtensionRemoteAgentHostsService } from '../../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ActionListItemKind, IActionListItemHover } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IMenuService, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IExtensionRemoteAgentHostsService } from '@vswork/agents/common/extensionRemoteAgentHosts.js';
 import {
 	getEntryAddress,
 	IRemoteAgentHostEntry,
@@ -22,15 +22,15 @@ import {
 	RemoteAgentHostConnectionStatus,
 	RemoteAgentHostEntryType,
 	RemoteAgentHostsSettingId
-} from '../../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { MockContextKeyService, MockKeybindingService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+} from '@vswork/agents/common/remoteAgentHostService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { MockContextKeyService, MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../common/agentHostSessionsProvider.js';
 import { ISessionWorkspace, SessionTypeAuthRequirement } from '../../../../../services/sessions/common/session.js';
 import { ISessionsProvider } from '../../../common/sessionsProvider.js';

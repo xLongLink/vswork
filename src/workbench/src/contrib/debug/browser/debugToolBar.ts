@@ -3,39 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { PixelRatio } from '../../../../base/browser/pixelRatio.js';
-import { ActionBar, ActionsOrientation, IActionViewItem } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { CodeWindow, mainWindow } from '../../../../base/browser/window.js';
-import { Action, IAction, IRunEvent, WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../../base/common/actions.js';
-import * as arrays from '../../../../base/common/arrays.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import * as errors from '../../../../base/common/errors.js';
-import { DisposableStore, markAsSingleton, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { Platform, platform } from '../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { localize } from '../../../../nls.js';
-import { ICommandAction, ICommandActionTitle } from '../../../../platform/action/common/action.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { ActionBar, ActionsOrientation, IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { CodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { Action, IAction, IRunEvent, WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import * as errors from '@vswork/core/common/errors.js';
+import { DisposableStore, markAsSingleton, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Platform, platform } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandAction, ICommandActionTitle } from '@vswork/platform/action/common/action.js';
 import {
 	DropdownWithPrimaryActionViewItem,
 	IDropdownWithPrimaryActionViewItemOptions
-} from '../../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
-import { createActionViewItem, getFlatActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { widgetBorder } from '../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
-import { getTitleBarStyle, TitlebarStyle } from '../../../../platform/window/common/window.js';
+} from '@vswork/platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
+import { createActionViewItem, getFlatActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { widgetBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+import { getTitleBarStyle, TitlebarStyle } from '@vswork/platform/window/common/window.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { EditorTabsMode, IWorkbenchLayoutService, LayoutSettings, Parts } from '../../../services/layout/browser/layoutService.js';
 import {

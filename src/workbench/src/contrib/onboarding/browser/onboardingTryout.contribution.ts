@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { appendEscapedMarkdownInlineCode } from '../../../../base/common/htmlContent.js';
-import { Event, Relay } from '../../../../base/common/event.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { Disposable, isDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { appendEscapedMarkdownInlineCode } from '@vswork/core/common/htmlContent.js';
+import { Event, Relay } from '@vswork/core/common/event.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, isDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import {
 	IOnboardingTryoutPresentationDefinition,

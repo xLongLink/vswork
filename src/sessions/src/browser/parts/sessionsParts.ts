@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { getClientArea } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
-import { SessionsPart } from '../../../workbench/browser/parts/sessions/sessionsPart.js';
-import { SessionsGridContent } from '../../../workbench/contrib/sessions/browser/parts/sessionsGridContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { getClientArea } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { SessionsPart } from '@vswork/workbench/browser/parts/sessions/sessionsPart.js';
+import { SessionsGridContent } from '@vswork/workbench/contrib/sessions/browser/parts/sessionsGridContent.js';
 import { MobileSessionsPart } from './mobile/mobileSessionsPart.js';
-import { SessionView } from '../../../workbench/contrib/sessions/browser/parts/sessionView.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
-import { ISession } from '../../../workbench/services/sessions/common/session.js';
-import { IProgressIndicator } from '../../../platform/progress/common/progress.js';
-import { Emitter, Event } from '../../../base/common/event.js';
+import { SessionView } from '@vswork/workbench/contrib/sessions/browser/parts/sessionView.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { IProgressIndicator } from '@vswork/platform/progress/common/progress.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import {
 	ISessionGridSlot,
 	ISessionsPartService,
 	IToggleMaximizeSessionEvent,
 	SessionGridRequest
-} from '../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { Direction } from '../../../base/browser/ui/grid/grid.js';
+} from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
 import { IAgentWorkbenchLayoutService } from '../workbench.js';
-import { createMainWindowInstantiationService, ISessionHost } from '../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISessionGridPane } from '../../../workbench/services/sessions/browser/sessionGridPane.js';
+import { createMainWindowInstantiationService, ISessionHost } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISessionGridPane } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
 
 /**
  * Owns the lifecycle of the {@link SessionsPart}. Selects the mobile vs. desktop

@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { autorun, constObservable, derived, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { ExtUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID } from '../../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
-import { readSessionGitState, SESSION_META_GIT_KEY } from '../../../../../platform/agentHost/common/state/sessionState.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun, constObservable, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID } from '@vswork/agents/common/agentHostChangesetOperationService.js';
+import { readSessionGitState, SESSION_META_GIT_KEY } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IChatDeletedEvent, ISessionsManagementService } from '../../../sessions/common/sessionsManagement.js';
 import {
 	BRANCH_CHANGES_CHANGESET_ID,
@@ -51,7 +51,7 @@ import { createChangesEditorScope, createChangesPickerLabelObservable } from '..
 import { getActiveSessionChanges, getChangesOfSession, IChangesSessionObservables, IChangesSessionScope } from '../../../sessions/common/changesViewService.js';
 import { IChangesRepository } from '../../../sessions/common/changesRepositories.js';
 import { buildAgentHostSessionWorkspace } from '../../../sessions/common/agentHostSessionWorkspace.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { SessionHost, SessionHostKind } from '../../../../services/sessions/browser/sessionHost.js';
 import { ChangesViewMode } from '../../../sessions/common/changes.js';
 import { ITestSessionWithChat, sessionHostServiceOf, withCreatedStatus } from '../../../sessions/test/browser/sessionHostTestUtils.js';

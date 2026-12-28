@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, autorunWithStore, IObservable, observableFromEvent } from '../../../../base/common/observable.js';
-import { basename } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILogService, LogLevel } from '../../../../platform/log/common/log.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, autorunWithStore, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
 import { MultiDiffEditorViewModel } from './multiDiffEditorViewModel.js';
 
 /** A diff item of the multi diff editor, as far as logging is concerned. */

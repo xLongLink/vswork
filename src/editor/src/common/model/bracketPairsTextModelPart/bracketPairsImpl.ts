@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CallbackIterable, compareBy } from '../../../../base/common/arrays.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, IReference, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { CallbackIterable, compareBy } from '@vswork/core/common/arrays.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, IReference, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { IPosition, Position } from '../../core/position.js';
 import { Range } from '../../core/range.js';
 import { ILanguageConfigurationService, LanguageConfigurationServiceChangeEvent } from '../../languages/languageConfigurationRegistry.js';

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { getCodiconFontCharacters } from '../../../base/common/codiconsUtil.js';
-import { ThemeIcon, IconIdentifier } from '../../../base/common/themables.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../base/common/jsonSchema.js';
-import { isString } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getCodiconFontCharacters } from '@vswork/core/common/codiconsUtil.js';
+import { ThemeIcon, IconIdentifier } from '@vswork/core/common/themables.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { isString } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { Extensions as JSONExtensions, IJSONContributionRegistry } from '../../jsonschemas/common/jsonContributionRegistry.js';
 import * as platform from '../../registry/common/platform.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 //  ------ API types
 

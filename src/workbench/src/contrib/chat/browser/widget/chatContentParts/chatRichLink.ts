@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getDefaultHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { createPixelSpinner, IPixelSpinner } from '../../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, type IReader } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { createPixelSpinner, IPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, type IReader } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ILinkPresentation,
 	ILinkPresentationService,
@@ -17,8 +17,8 @@ import {
 	ILinkPresentationWatcher,
 	LinkPresentationKind,
 	LinkPresentationStatusKind
-} from '../../../../../../platform/dataChannel/common/dataChannel.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
+} from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { ISessionSummaryHoverService } from '../../agentSessions/sessionSummaryHoverService.js';
 import './media/chatRichLink.css';
 

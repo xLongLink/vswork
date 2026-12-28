@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../../common/contributions.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';

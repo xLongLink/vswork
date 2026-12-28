@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 import './media/sessionView.css';
-import { $, isAncestorOfActiveElement, size } from '../../../../../base/browser/dom.js';
-import { ISerializableView, IViewSize } from '../../../../../base/browser/ui/grid/grid.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IAgentsWindowDraft } from '../../../../../platform/window/common/window.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { $, isAncestorOfActiveElement, size } from '@vswork/core/browser/dom.js';
+import { ISerializableView, IViewSize } from '@vswork/core/browser/ui/grid/grid.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IAgentsWindowDraft } from '@vswork/platform/window/common/window.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IChat, ISession, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { ISelectNoWorkspaceOptions, ISelectWorkspaceOptions, WorkspaceSelectionResult } from '../../../../services/sessions/common/workspaceSelection.js';
 import { AbstractChatView, IChatViewOptions, ISessionViewHostOptions } from './chatView.js';
@@ -29,7 +29,7 @@ import {
 	SessionHost,
 	SessionHostKind
 } from '../../../../services/sessions/browser/sessionHost.js';
-import { autorun, derived, disposableObservableValue, IObservable, observableValue, runOnChange, transaction } from '../../../../../base/common/observable.js';
+import { autorun, derived, disposableObservableValue, IObservable, observableValue, runOnChange, transaction } from '@vswork/core/common/observable.js';
 import { ISessionGridPane, paneShownOfSession } from '../../../../services/sessions/browser/sessionGridPane.js';
 import { ISessionsService } from '../sessionsService.js';
 import { SessionHasSplitChatsContext, SessionIsMaximizedContext } from '../../common/contextkeys.js';

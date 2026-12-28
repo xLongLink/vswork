@@ -3,51 +3,51 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { singlePagePager } from '../../../../../base/common/paging.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { singlePagePager } from '@vswork/core/common/paging.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import {
 	ExtensionGalleryManifestStatus,
 	IExtensionGalleryManifestService
-} from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 import {
 	IAllowedExtensionsService,
 	IExtensionGalleryService,
 	ILocalExtension
-} from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { IUserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import {
 	ExtensionRuntimeActionType,
 	ExtensionRuntimeState,
 	ExtensionState,
 	IExtension,
 	IExtensionsWorkbenchService
-} from '../../../../../workbench/contrib/extensions/common/extensions.js';
+} from '@vswork/workbench/contrib/extensions/common/extensions.js';
 import {
 	EnablementState,
 	IWorkbenchExtensionEnablementService,
 	IWorkbenchExtensionManagementService
-} from '../../../../../workbench/services/extensionManagement/common/extensionManagement.js';
-import { IExtensionManifestPropertiesService } from '../../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
-import { IExtensionService } from '../../../../../workbench/services/extensions/common/extensions.js';
-import { IHostService } from '../../../../../workbench/services/host/browser/host.js';
-import { IEditorGroup } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IPreferencesService } from '../../../../../workbench/services/preferences/common/preferences.js';
+} from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
+import { IExtensionManifestPropertiesService } from '@vswork/workbench/services/extensions/common/extensionManifestPropertiesService.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IPreferencesService } from '@vswork/workbench/services/preferences/common/preferences.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { AgentsWindowExtensionsWidget } from '../../browser/agentsWindowExtensionsWidget.js';
-import { IAgentsWindowExtensionSuggestionsService } from '../../../../../workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
+import { IAgentsWindowExtensionSuggestionsService } from '@vswork/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
 
 interface IFixtureExtension {
 	readonly name: string;

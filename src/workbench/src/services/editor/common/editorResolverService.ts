@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as glob from '../../../../base/common/glob.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { posix } from '../../../../base/common/path.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { basename } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { posix } from '@vswork/core/common/path.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { workbenchConfigurationNodeBase, Extensions as WorkbenchExtensions, IConfigurationMigrationRegistry } from '../../../common/configuration.js';
 import {
 	Extensions as ConfigurationExtensions,
 	IConfigurationNode,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
-import { IResourceEditorInput, ITextResourceEditorInput } from '../../../../platform/editor/common/editor.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IResourceEditorInput, ITextResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	DEFAULT_EDITOR_ASSOCIATION,
 	EditorInputWithOptions,
@@ -34,7 +34,7 @@ import {
 } from '../../../common/editor.js';
 import { IEditorGroup } from './editorGroupsService.js';
 import { PreferredGroup } from './editorService.js';
-import { AtLeastOne } from '../../../../base/common/types.js';
+import { AtLeastOne } from '@vswork/core/common/types.js';
 
 export const IEditorResolverService = createDecorator<IEditorResolverService>('editorResolverService');
 

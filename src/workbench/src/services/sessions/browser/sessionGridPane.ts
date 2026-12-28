@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { derived, IObservable, IReader } from '../../../../base/common/observable.js';
+import { derived, IObservable, IReader } from '@vswork/core/common/observable.js';
 import { IChat, ISession } from '../common/session.js';
 import { IPaneViewState, ISessionPaneTabs } from '../common/sessionPane.js';
 

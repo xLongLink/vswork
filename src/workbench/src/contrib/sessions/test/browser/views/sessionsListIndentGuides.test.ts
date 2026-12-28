@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { RenderIndentGuides } from '../../../../../../base/browser/ui/tree/abstractTree.js';
-import { ObjectTree } from '../../../../../../base/browser/ui/tree/objectTree.js';
-import { ITreeRenderer } from '../../../../../../base/browser/ui/tree/tree.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
-import { TestColorTheme } from '../../../../../../platform/theme/test/common/testThemeService.js';
-import { defaultListStyles } from '../../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { RenderIndentGuides } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { ObjectTree } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { defaultListStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { ISessionGroupAppearance, ISessionGroupsService } from '../../../browser/sessionGroupsService.js';
 import { ISessionGroupItem, ISessionSection, SessionListItem } from '../../../browser/views/sessionsListCommon.js';
 import { getSessionListHeaderGuideColor } from '../../../browser/views/sessionsListHelpers.js';

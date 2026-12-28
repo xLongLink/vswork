@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../instantiation/common/instantiation.js';
-import type { IDisposable } from '../../../base/common/lifecycle.js';
-import type { AuthenticateParams } from './agent.js';
-import type { AgentInfo } from './state/sessionState.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { AuthenticateParams } from '@vswork/platform/agentHost/common/agent.js';
+import type { AgentInfo } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const IAgentHostAdvertisedAuthenticationResolver = createDecorator<IAgentHostAdvertisedAuthenticationResolver>(
 	'agentHostAdvertisedAuthenticationResolver'

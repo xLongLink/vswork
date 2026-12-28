@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatExtensionsContent.css';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ExtensionsList, getExtensions } from '../../../../extensions/browser/extensionsViewer.js';
 import { IExtensionsWorkbenchService } from '../../../../extensions/common/extensions.js';
 import { IChatExtensionsContent } from '../../../common/chatService/chatService.js';
 import { IChatRendererContent } from '../../../common/model/chatViewModel.js';
 import { ChatTreeItem, ChatViewId, IChatCodeBlockInfo } from '../../chat.js';
 import { IChatContentPart } from './chatContentParts.js';
-import { PagedModel } from '../../../../../../base/common/paging.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { localize } from '../../../../../../nls.js';
+import { PagedModel } from '@vswork/core/common/paging.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 
 export class ChatExtensionsContentPart extends Disposable implements IChatContentPart {
 	public readonly domNode: HTMLElement;

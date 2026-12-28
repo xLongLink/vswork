@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../../../../../base/common/event.js';
-import { URI } from '../../../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../../../../editor/common/core/range.js';
-import { IDecorationOptions } from '../../../../../../../../editor/common/editorCommon.js';
-import { withTestCodeEditor } from '../../../../../../../../editor/test/browser/testCodeEditor.js';
-import { createTextModel } from '../../../../../../../../editor/test/common/testTextModel.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IDecorationOptions } from '@vswork/editor/common/editorCommon.js';
+import { withTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
 import { IDynamicVariable } from '../../../../../common/attachments/chatVariables.js';
 import { IChatWidget } from '../../../../../browser/chat.js';
 import { ChatWidget } from '../../../../../browser/widget/chatWidget.js';

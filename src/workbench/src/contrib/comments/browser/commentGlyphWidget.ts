@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Color } from '../../../../base/common/color.js';
-import { ContentWidgetPositionPreference, ICodeEditor, IContentWidgetPosition } from '../../../../editor/browser/editorBrowser.js';
-import { IModelDecorationOptions, OverviewRulerLane } from '../../../../editor/common/model.js';
-import { ModelDecorationOptions } from '../../../../editor/common/model/textModel.js';
+import * as nls from '@vswork/core/nls.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ContentWidgetPositionPreference, ICodeEditor, IContentWidgetPosition } from '@vswork/editor/browser/editorBrowser.js';
+import { IModelDecorationOptions, OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
 import {
 	darken,
 	editorBackground,
@@ -15,12 +15,12 @@ import {
 	listInactiveSelectionBackground,
 	opaque,
 	registerColor
-} from '../../../../platform/theme/common/colorRegistry.js';
-import { themeColorFromId } from '../../../../platform/theme/common/themeService.js';
-import { IEditorDecorationsCollection } from '../../../../editor/common/editorCommon.js';
-import { CommentThreadState } from '../../../../editor/common/languages.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../base/common/event.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
+import { IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
+import { CommentThreadState } from '@vswork/editor/common/languages.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
 
 export const overviewRulerCommentingRangeForeground = registerColor(
 	'editorGutter.commentRangeForeground',

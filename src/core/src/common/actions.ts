@@ -6,7 +6,7 @@
 import { Emitter, Event } from './event.js';
 import { Disposable, IDisposable } from './lifecycle.js';
 import { isLinux, isWindows } from './platform.js';
-import * as nls from '../../nls.js';
+import * as nls from '../nls.js';
 
 export interface ITelemetryData {
 	readonly from?: string;

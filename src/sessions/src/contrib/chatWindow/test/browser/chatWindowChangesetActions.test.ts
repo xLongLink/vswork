@@ -3,55 +3,55 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { ISessionAgentMergeService, SessionAgentMergeService } from '../../../../../workbench/contrib/sessions/browser/sessionAgentMerge.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ISessionAgentMergeService, SessionAgentMergeService } from '@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js';
 import assert from 'assert';
-import { IAction } from '../../../../../base/common/actions.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
-import { MenuId, MenuItemAction, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ActiveEditorContext } from '../../../../../workbench/common/contextkeys.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IVisibleEditorPane } from '../../../../../workbench/common/editor.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionChangeset, ISessionChangesetOperation, SessionChangesetOperationScope } from '../../../../../workbench/services/sessions/common/session.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ActiveEditorContext } from '@vswork/workbench/common/contextkeys.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IVisibleEditorPane } from '@vswork/workbench/common/editor.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionChangeset, ISessionChangesetOperation, SessionChangesetOperationScope } from '@vswork/workbench/services/sessions/common/session.js';
 import { createTestActiveSession } from '../../../../test/browser/sessionViewTestUtils.js';
-import { ChangesHeaderChangesetOperationsActionContribution } from '../../../../../workbench/contrib/sessionChanges/browser/changesEditorActions.js';
-import { bindSessionActionContextKeys } from '../../../../../workbench/contrib/sessionChanges/browser/sessionActionContextKeys.js';
-import { ChangesetReviewSupportContext } from '../../../../../workbench/contrib/sessionChanges/browser/changesViewService.js';
+import { ChangesHeaderChangesetOperationsActionContribution } from '@vswork/workbench/contrib/sessionChanges/browser/changesEditorActions.js';
+import { bindSessionActionContextKeys } from '@vswork/workbench/contrib/sessionChanges/browser/sessionActionContextKeys.js';
+import { ChangesetReviewSupportContext } from '@vswork/workbench/contrib/sessionChanges/browser/changesViewService.js';
 import {
 	CHANGESET_REVIEW_ACTION_ID,
 	SessionChangesEditor,
 	SessionChangesUIElementFactory
-} from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
-import { IGitHubService, IGitHubSessionPullRequestObservables } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+} from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
+import { IGitHubService, IGitHubSessionPullRequestObservables } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
 import {
 	ActiveSessionState,
 	IChangesSessionObservables,
 	IChangesSessionScope,
 	IChangesViewService
-} from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { bindSessionScopeContextKeys } from '../../../../../workbench/contrib/sessionChanges/browser/sessionActionsHost.js';
+} from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { bindSessionScopeContextKeys } from '@vswork/workbench/contrib/sessionChanges/browser/sessionActionsHost.js';
 import {
 	ITestSessionsService,
 	ITestSessionWithChat,
 	stubSessionHostsFromSessionsService
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 suite('Chat window changeset actions', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

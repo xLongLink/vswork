@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/changesSummaryWidget.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { derived, IObservable } from '../../../../base/common/observable.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable } from '@vswork/core/common/observable.js';
 import { ISessionChangesSummary } from '../../../services/sessions/common/session.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChangesStatsWidget, IChangesStats } from '../../../browser/changesStatsWidget.js';
 
 export class ChangesSummaryWidget extends Disposable {

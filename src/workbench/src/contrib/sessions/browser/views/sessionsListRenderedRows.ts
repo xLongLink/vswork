@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObjectTreeElement, ITreeNode, ObjectTreeElementCollapseState } from '../../../../../base/browser/ui/tree/tree.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { IObjectTreeElement, ITreeNode, ObjectTreeElementCollapseState } from '@vswork/core/browser/ui/tree/tree.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { isSessionChatItem, isSessionItem, SessionListItem } from './sessionsListCommon.js';
 
 /** The parts of the tree that tell which rows it shows and how. */

@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { FocusTracker } from '../../../browser/controller/editContext/native/nativeEditContextUtils.js';
-import { registerTestIframe } from '../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('NativeEditContextUtils', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

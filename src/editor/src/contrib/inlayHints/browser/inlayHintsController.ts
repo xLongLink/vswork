@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHTMLElement, ModifierKeyEmitter } from '../../../../base/browser/dom.js';
-import { isNonEmptyArray } from '../../../../base/common/arrays.js';
-import { disposableTimeout, RunOnceScheduler } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { IRange } from '../../../../base/common/range.js';
-import { assertType } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
+import { isHTMLElement, ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { disposableTimeout, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { IRange } from '@vswork/core/common/range.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IActiveCodeEditor, ICodeEditor, IEditorMouseEvent, MouseTargetType } from '../../../browser/editorBrowser.js';
 import { ClassNameReference, CssProperties, DynamicCssRules } from '../../../browser/editorDom.js';
 import { StableEditorScrollState } from '../../../browser/stableEditorScroll.js';
@@ -30,12 +30,12 @@ import { ITextModelService } from '../../../common/services/resolverService.js';
 import { ClickLinkGesture, ClickLinkMouseEvent } from '../../gotoSymbol/browser/link/clickLinkGesture.js';
 import { InlayHintAnchor, InlayHintItem, InlayHintsFragments } from './inlayHints.js';
 import { goToDefinitionWithLocation, showGoToContextMenu } from './inlayHintsLocations.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import * as colors from '../../../../platform/theme/common/colorRegistry.js';
-import { themeColorFromId } from '../../../../platform/theme/common/themeService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import * as colors from '@vswork/platform/theme/common/colorRegistry.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
 import { Position } from '../../../common/core/position.js';
 
 // --- hint caching service (per session)

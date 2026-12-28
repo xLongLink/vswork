@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatLiveResponseStats.css';
-import { $, reset } from '../../../../../base/browser/dom.js';
-import { HoverStyle } from '../../../../../base/browser/ui/hover/hover.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
+import { $, reset } from '@vswork/core/browser/dom.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { formatChatResponseStats, formatElapsedTime } from '../../common/chatProgressFormatting.js';
 import { getLatestModelCallTokensPerSecond } from '../../common/chatUsage.js';
 import { ChatConfiguration, ChatResponseStats, ChatResponseStatsTokens } from '../../common/constants.js';

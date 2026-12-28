@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { BrowserWindow } from 'electron';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { OPTIONS, parseArgs } from '../../environment/node/argv.js';
 import { IWindowsMainService, OpenContext } from '../../windows/electron-main/windows.js';
 import { IOpenExtensionWindowResult } from '../common/extensionHostDebug.js';

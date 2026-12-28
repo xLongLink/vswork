@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 const slashCommandResourceKey = 'vscode.slashCommandResource';
 

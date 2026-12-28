@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, rejects } from 'assert';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { isWindows, OperatingSystem } from '../../../../../../base/common/platform.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IResourceEditorInputIdentifier, ITextEditorSelection, ITextResourceEditorInput } from '../../../../../../platform/editor/common/editor.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWindows, OperatingSystem } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IResourceEditorInputIdentifier, ITextEditorSelection, ITextResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import { EditorInput } from '../../../../../common/editor/editorInput.js';
 import { IEditorIdentifier } from '../../../../../common/editor.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IQuickInputService } from '../../../../../../platform/quickinput/common/quickInput.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
-import { CommandDetectionCapability } from '../../../../../../platform/terminal/common/capabilities/commandDetectionCapability.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { CommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/commandDetectionCapability.js';
 import { TerminalBuiltinLinkType } from '../../browser/links.js';
 import {
 	TerminalLocalFileLinkOpener,
@@ -24,8 +24,8 @@ import {
 	TerminalSearchLinkOpener,
 	TerminalUrlLinkOpener
 } from '../../browser/terminalLinkOpeners.js';
-import { TerminalCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalCapabilityStore } from '../../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 import { IEditorService, PreferredGroup } from '../../../../../services/editor/common/editorService.js';
 import { IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../../services/editor/common/editorGroupsService.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
@@ -33,14 +33,14 @@ import { TestContextService } from '../../../../../test/common/workbenchTestServ
 import type { Terminal } from '@xterm/xterm';
 import { IFileQuery, ISearchComplete, ISearchService } from '../../../../../services/search/common/search.js';
 import { SearchService } from '../../../../../services/search/common/searchService.js';
-import { IShellLaunchConfig, ITerminalLogService } from '../../../../../../platform/terminal/common/terminal.js';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { TerminalCommand } from '../../../../../../platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
+import { IShellLaunchConfig, ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { TerminalCommand } from '@vswork/platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
 import type { IMarker } from '@xterm/headless';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { TestXtermLogger } from '../../../../../../platform/terminal/test/common/terminalTestHelpers.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { TestXtermLogger } from '@vswork/platform/terminal/test/common/terminalTestHelpers.js';
 import { TestFileService } from './linkTestUtils.js';
 
 interface ITerminalLinkActivationResult {

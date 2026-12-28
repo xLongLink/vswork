@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { relativePath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { linesDiffComputers } from '../../../../editor/common/diff/linesDiffComputers.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IFileService, FileOperationError, FileOperationResult } from '../../../../platform/files/common/files.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { relativePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { linesDiffComputers } from '@vswork/editor/common/diff/linesDiffComputers.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IFileService, FileOperationError, FileOperationResult } from '@vswork/platform/files/common/files.js';
 import { detectEncodingFromBuffer } from '../../../services/textfile/common/encoding.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
 import { ISCMService, ISCMResource } from '../../scm/common/scm.js';
 import { IChatService } from '../common/chatService/chatService.js';
 import { ChatConfiguration } from '../common/constants.js';
 import { IChatModel, IExportableRepoData, IExportableRepoDiff } from '../common/model/chatModel.js';
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
 const MAX_CHANGES = 100;
 const MAX_DIFFS_SIZE_BYTES = 900 * 1024;

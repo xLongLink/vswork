@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import type { McpServerRequestHandler } from './mcpServerRequestHandler.js';
 import { McpError } from './mcpTypes.js';
 import { MCP } from './modelContextProtocol.js';

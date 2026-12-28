@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BrowserFeatures } from '../../../../base/browser/canIUse.js';
-import * as DOM from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { applyDragImage } from '../../../../base/browser/ui/dnd/dnd.js';
-import { InputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { SelectBox } from '../../../../base/browser/ui/selectBox/selectBox.js';
-import { Toggle, unthemedToggleStyles } from '../../../../base/browser/ui/toggle/toggle.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { isIOS } from '../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { isDefined, isUndefinedOrNull } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { defaultButtonStyles, getInputBoxStyle, getSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { hasNativeContextMenu } from '../../../../platform/window/common/window.js';
+import { BrowserFeatures } from '@vswork/core/browser/canIUse.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { applyDragImage } from '@vswork/core/browser/ui/dnd/dnd.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { Toggle, unthemedToggleStyles } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isIOS } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isDefined, isUndefinedOrNull } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { defaultButtonStyles, getInputBoxStyle, getSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { hasNativeContextMenu } from '@vswork/platform/window/common/window.js';
 import { SettingValueType } from '../../../services/preferences/common/preferences.js';
 import { validatePropertyName } from '../../../services/preferences/common/preferencesValidation.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import {
 	settingsSelectBackground,
 	settingsSelectBorder,

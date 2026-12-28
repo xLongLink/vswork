@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
 import {
@@ -23,21 +23,21 @@ import {
 	TextSearchCompleteMessageType
 } from '../common/search.js';
 import { SearchService } from '../common/searchService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWebWorkerClient, logOnceWebWorkerWarning } from '../../../../base/common/worker/webWorker.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { WebWorkerDescriptor } from '../../../../platform/webWorker/browser/webWorkerDescriptor.js';
-import { IWebWorkerService } from '../../../../platform/webWorker/browser/webWorkerService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWebWorkerClient, logOnceWebWorkerWarning } from '@vswork/core/common/worker/webWorker.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { WebWorkerDescriptor } from '@vswork/platform/webWorker/browser/webWorkerDescriptor.js';
+import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { ILocalFileSearchWorker, LocalFileSearchWorkerHost } from '../common/localFileSearchWorkerTypes.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { HTMLFileSystemProvider } from '../../../../platform/files/browser/htmlFileSystemProvider.js';
-import { FileAccess, Schemas } from '../../../../base/common/network.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { localize } from '../../../../nls.js';
-import { WebFileSystemAccess } from '../../../../platform/files/browser/webFileSystemAccess.js';
-import { revive } from '../../../../base/common/marshalling.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { HTMLFileSystemProvider } from '@vswork/platform/files/browser/htmlFileSystemProvider.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { WebFileSystemAccess } from '@vswork/platform/files/browser/webFileSystemAccess.js';
+import { revive } from '@vswork/core/common/marshalling.js';
 
 export class RemoteSearchService extends SearchService {
 	constructor(

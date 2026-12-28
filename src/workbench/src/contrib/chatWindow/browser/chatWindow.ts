@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IRectangle } from '../../../../platform/window/common/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IRectangle } from '@vswork/platform/window/common/window.js';
 import { IGridEdgeInsets } from '../../../browser/parts/partGrid/partGridGap.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { DeepPartial } from '../../../../base/common/types.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { DeepPartial } from '@vswork/core/common/types.js';
 import { IEditorGroupViewOptions } from '../../../browser/parts/editor/editor.js';
 import { IEditorPartOptions } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';

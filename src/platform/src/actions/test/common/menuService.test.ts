@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { Event } from '../../../../base/common/event.js';
-import { Separator } from '../../../../base/common/actions.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getMenuActionGroupTitle, IMenuItem, isIMenuItem, MenuId, MenuItemAction, MenuRegistry, SubmenuItemAction } from '../../common/actions.js';
 import { getEnabledMenuItems, MenuService } from '../../common/menuService.js';
 import { NullCommandService } from '../../../commands/test/common/nullCommandService.js';

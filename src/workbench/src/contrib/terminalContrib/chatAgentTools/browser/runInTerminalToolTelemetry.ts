@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TelemetryTrustedValue } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { ChatConfiguration } from '../../../chat/common/constants.js';
 import type { ITerminalInstance } from '../../../terminal/browser/terminal.js';
 import type { Report } from './tools/consoleCompactor/consoleCompactor.js';

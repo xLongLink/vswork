@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { readErrorDetail } from '../../../../platform/agentHost/common/meta/errorMeta.js';
-import type { ErrorInfo } from '../../../../platform/agentHost/common/state/protocol/state.js';
+import { localize } from '@vswork/core/nls.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { readErrorDetail } from '@vswork/agents/common/meta/errorMeta.js';
+import type { ErrorInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { ChatEntitlement } from '../../../services/chat/common/chatEntitlementService.js';
 import { ChatErrorLevel, IChatResponseErrorDetails } from './chatService/chatService.js';
 

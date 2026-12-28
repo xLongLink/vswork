@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getNewSessionWelcomePhrases, resolveWelcomePhraseTemplate } from '../../common/welcomePhrases.js';
 
 suite('New session welcome phrases', () => {

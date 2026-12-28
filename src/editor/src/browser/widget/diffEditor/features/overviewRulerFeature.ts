@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EventType, addDisposableListener, addStandardDisposableListener, h } from '../../../../../base/browser/dom.js';
-import { createFastDomNode } from '../../../../../base/browser/fastDomNode.js';
-import { IMouseWheelEvent } from '../../../../../base/browser/mouseEvent.js';
-import { ScrollbarState } from '../../../../../base/browser/ui/scrollbar/scrollbarState.js';
-import { Color } from '../../../../../base/common/color.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, autorun, autorunWithStore, derived, observableFromEvent, observableSignalFromEvent } from '../../../../../base/common/observable.js';
+import { EventType, addDisposableListener, addStandardDisposableListener, h } from '@vswork/core/browser/dom.js';
+import { createFastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { ScrollbarState } from '@vswork/core/browser/ui/scrollbar/scrollbarState.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, autorun, autorunWithStore, derived, observableFromEvent, observableSignalFromEvent } from '@vswork/core/common/observable.js';
 import { CodeEditorWidget } from '../../codeEditor/codeEditorWidget.js';
 import { DiffEditorEditors } from '../components/diffEditorEditors.js';
 import { DiffEditorViewModel } from '../diffEditorViewModel.js';
@@ -25,8 +25,8 @@ import {
 	diffOverviewRulerInserted,
 	diffOverviewRulerRemoved,
 	diffRemoved
-} from '../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
 export class OverviewRulerFeature extends Disposable {
 	private static readonly ONE_OVERVIEW_WIDTH = 15;

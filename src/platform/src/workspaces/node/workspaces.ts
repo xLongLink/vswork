@@ -5,10 +5,10 @@
 
 import { createHash } from 'crypto';
 import { Stats } from 'fs';
-import { Schemas } from '../../../base/common/network.js';
-import { isLinux, isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { originalFSPath } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { originalFSPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IEmptyWorkspaceIdentifier, ISingleFolderWorkspaceIdentifier, IWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 
 /**

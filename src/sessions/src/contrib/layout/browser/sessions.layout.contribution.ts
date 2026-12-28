@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { MobileLayoutController } from './mobileSessionLayoutController.js';
 import { IAgentWorkbenchLayoutService } from '../../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { DesktopLayoutController } from './desktopLayoutController.js';
-import { localize } from '../../../../nls.js';
-import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import product from '../../../../platform/product/common/product.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationScope, Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import product from '@vswork/platform/product/common/product.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { SESSIONS_LAYOUT_SCOPE_SETTING } from '../../../common/chatLayout.js';
 import {
 	LEGACY_SESSION_TOOLBAR_SETTING,
@@ -27,12 +27,12 @@ import {
 	DetailsPosition,
 	SESSIONS_SIDE_CHATS_IN_SIDE_PANE_SETTING,
 	SESSIONS_SPLIT_SIZING_SETTING
-} from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import {
 	ConfigurationKeyValuePairs,
 	Extensions as WorkbenchConfigurationExtensions,
 	IConfigurationMigrationRegistry
-} from '../../../../workbench/common/configuration.js';
+} from '@vswork/workbench/common/configuration.js';
 import { ISessionEditorWorkingSetService, SessionEditorWorkingSetService } from '../common/sessionEditorWorkingSet.js';
 
 registerSingleton(ISessionEditorWorkingSetService, SessionEditorWorkingSetService, InstantiationType.Delayed);

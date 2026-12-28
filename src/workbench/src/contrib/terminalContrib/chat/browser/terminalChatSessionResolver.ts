@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { withChatSurfaceMeta } from '../../../../../platform/agentHost/common/meta/agentChatSurfaceMeta.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { withChatSurfaceMeta } from '@vswork/agents/common/meta/agentChatSurfaceMeta.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatModelReference, IChatService } from '../../../chat/common/chatService/chatService.js';
 import { ChatAgentLocation, ChatConfiguration } from '../../../chat/common/constants.js';
 import { IChatSessionsService, ResolvedChatSessionsExtensionPoint, SessionType } from '../../../chat/common/chatSessionsService.js';

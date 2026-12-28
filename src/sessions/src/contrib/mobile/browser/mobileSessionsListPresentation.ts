@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { installPullToRefresh } from '../../../browser/mobile/mobilePullToRefresh.js';
-import { IAgentHostFilterService } from '../../../../workbench/contrib/sessions/common/agentHostFilter.js';
-import { ISessionsListPresentation, SessionNameKind } from '../../../../workbench/contrib/sessions/browser/sessionsListPresentation.js';
+import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
+import { ISessionsListPresentation, SessionNameKind } from '@vswork/workbench/contrib/sessions/browser/sessionsListPresentation.js';
 import { renderMobileSessionToolbar } from './mobileSessionToolbar.js';
 
 export class MobileSessionsListPresentation implements ISessionsListPresentation {

@@ -6,9 +6,9 @@
 import assert from 'assert';
 import { createHash } from 'crypto';
 import { promises } from 'fs';
-import { FileAccess } from '../../../base/common/network.js';
-import { htmlAttributeEncodeValue } from '../../../base/common/strings.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { htmlAttributeEncodeValue } from '@vswork/core/common/strings.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { createNlsUrl, createScriptNonce, createWorkbenchContentSecurityPolicy, isSafeBasePath, renderWorkbenchTemplate } from '../../node/webClientServer.js';
 
 /**

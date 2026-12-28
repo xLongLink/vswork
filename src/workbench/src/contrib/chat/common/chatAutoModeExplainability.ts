@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { formatTokenCount } from '../../../../base/common/numbers.js';
-import { localize } from '../../../../nls.js';
-import { getReasoningEffortLabel } from '../../../../platform/agentHost/common/reasoningEffort.js';
+import { formatTokenCount } from '@vswork/core/common/numbers.js';
+import { localize } from '@vswork/core/nls.js';
+import { getReasoningEffortLabel } from '@vswork/agents/common/reasoningEffort.js';
 import { IChatAutoModeResolutionPart } from './chatService/chatService.js';
 
 /**

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
-import { ContextKeyExpr, ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
-import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
-import { ExtensionsLocalizedLabel } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { ContextKeyExpr, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { ExtensionsLocalizedLabel } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { IAICustomizationItemsModel, ItemsModelSection } from '../../chat/browser/aiCustomization/aiCustomizationItemsModel.js';
 import { ILanguageModelToolsService } from '../../chat/common/tools/languageModelToolsService.js';
 import {
@@ -31,15 +31,15 @@ import {
 import { extensionsViewIcon } from '../../extensions/browser/extensionsIcons.js';
 import { VIEWLET_ID as EXTENSIONS_VIEWLET_ID } from '../../extensions/common/extensions.js';
 import { getEnabledViewContainerContextKey } from '../../../common/contextkeys.js';
-import { EXTENSIONS_AGENTS_WINDOW_MANAGEMENT } from '../../../../platform/extensions/common/extensions.js';
-import { autorun, IReader } from '../../../../base/common/observable.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { EXTENSIONS_AGENTS_WINDOW_MANAGEMENT } from '@vswork/platform/extensions/common/extensions.js';
+import { autorun, IReader } from '@vswork/core/common/observable.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { IAgentHostCustomizationService } from '../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { AICustomizationManagementSection } from '../../chat/common/aiCustomizationWorkspaceService.js';
 import { ICustomizationHarnessService } from '../../chat/common/customizationHarnessService.js';
-import { CanvasesEnabledSettingId } from '../../../../platform/agentHost/common/agentService.js';
+import { CanvasesEnabledSettingId } from '@vswork/agents/common/agentService.js';
 import { IAICustomizationMcpServerCountService } from './customizationMcpServerCount.js';
 
 export interface ICustomizationItemConfig {

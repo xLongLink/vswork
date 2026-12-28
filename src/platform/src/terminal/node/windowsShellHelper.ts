@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../base/common/async.js';
-import { debounce } from '../../../base/common/decorators.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import { isWindows, platform } from '../../../base/common/platform.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { debounce } from '@vswork/core/common/decorators.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { isWindows, platform } from '@vswork/core/common/platform.js';
 import { GeneralShellType, TerminalShellType, WindowsShellType } from '../common/terminal.js';
 import type * as WindowsProcessTreeType from '@vscode/windows-process-tree';
 

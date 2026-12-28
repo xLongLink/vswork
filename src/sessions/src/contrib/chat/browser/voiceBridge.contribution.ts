@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { IVoiceSessionController, VoiceNewSessionPreparationResult } from '../../../../workbench/contrib/chat/browser/voiceClient/voiceSessionController.js';
-import { combineVoiceInput } from '../../../../workbench/contrib/chat/browser/voiceClient/voiceInputUtils.js';
-import { IVoiceModelSelectionResult, resolveVoiceModel } from '../../../../workbench/contrib/chat/browser/voiceClient/voiceToolDispatchService.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IVoiceSessionController, VoiceNewSessionPreparationResult } from '@vswork/workbench/contrib/chat/browser/voiceClient/voiceSessionController.js';
+import { combineVoiceInput } from '@vswork/workbench/contrib/chat/browser/voiceClient/voiceInputUtils.js';
+import { IVoiceModelSelectionResult, resolveVoiceModel } from '@vswork/workbench/contrib/chat/browser/voiceClient/voiceToolDispatchService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	getFocusedSessionChatSource,
 	getMainWindowHost,
 	IFocusedSessionHostService,
 	ISessionHostService
-} from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { isSessionCreated, SessionStatus, ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { inheritableSessionTarget, ISendRequestOptions, ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { isSessionCreated, SessionStatus, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { inheritableSessionTarget, ISendRequestOptions, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	INewChatVoiceComposer,
 	INewChatVoiceTargetService,
 	NEW_CHAT_VOICE_SENTINEL
-} from '../../../../workbench/contrib/sessions/browser/chat/newChatVoice.js';
-import { INewSessionComposerService } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { ChatRequestQueueKind } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/newChatVoice.js';
+import { INewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { ChatRequestQueueKind } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
 
 export async function prepareNewVoiceSession(
 	text: string,

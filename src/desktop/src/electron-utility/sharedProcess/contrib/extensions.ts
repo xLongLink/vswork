@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IExtensionGalleryService, IGlobalExtensionEnablementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionStorageService, IExtensionStorageService } from '../../../../platform/extensionManagement/common/extensionStorage.js';
-import { migrateUnsupportedExtensions } from '../../../../platform/extensionManagement/common/unsupportedExtensionsMigration.js';
-import { INativeServerExtensionManagementService } from '../../../../platform/extensionManagement/node/extensionManagementService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IExtensionGalleryService, IGlobalExtensionEnablementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ExtensionStorageService, IExtensionStorageService } from '@vswork/platform/extensionManagement/common/extensionStorage.js';
+import { migrateUnsupportedExtensions } from '@vswork/platform/extensionManagement/common/unsupportedExtensionsMigration.js';
+import { INativeServerExtensionManagementService } from '@vswork/platform/extensionManagement/node/extensionManagementService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 
 export class ExtensionsContributions extends Disposable {
 	constructor(

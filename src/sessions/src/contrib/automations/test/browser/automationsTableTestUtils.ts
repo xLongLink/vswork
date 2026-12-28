@@ -3,41 +3,41 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { DisposableStore, markAsSingleton } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ExtUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { getChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IOpenerService, OpenOptions } from '../../../../../platform/opener/common/opener.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IMissionControlEnvironmentService } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
-import { IExtensionRemoteAgentHost, IExtensionRemoteAgentHostsService } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore, markAsSingleton } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { getChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IMissionControlEnvironmentService } from '@vswork/agents/common/missionControlEnvironment.js';
+import { IExtensionRemoteAgentHost, IExtensionRemoteAgentHostsService } from '@vswork/agents/common/extensionRemoteAgentHosts.js';
+import { IAutomationDescriptor, IAutomationRun } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	AutomationCatalogueState,
 	IAutomationProviderConfiguration,
 	IAutomationProviderDescriptor,
 	IAutomationRefreshOptions,
 	IAutomationService
-} from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IAgentPluginService } from '../../../../../workbench/contrib/chat/common/plugins/agentPluginService.js';
-import { IChatModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { IVoicePlaybackService } from '../../../../../workbench/contrib/chat/common/voicePlaybackService.js';
-import { IChatSessionAttentionService } from '../../../../../workbench/contrib/chat/common/sessionObserver/chatSessionObserver.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { ISessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionChange, ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { stubSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IAgentPluginService } from '@vswork/workbench/contrib/chat/common/plugins/agentPluginService.js';
+import { IChatModel } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { IVoicePlaybackService } from '@vswork/workbench/contrib/chat/common/voicePlaybackService.js';
+import { IChatSessionAttentionService } from '@vswork/workbench/contrib/chat/common/sessionObserver/chatSessionObserver.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionChange, ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { stubSessionsService } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { registerAutomationHistoryItemActions } from '../../browser/automationRunHistory.js';
 import { TestSessionsManagementService } from '../../../sessions/test/browser/sessionsListTestUtils.js';

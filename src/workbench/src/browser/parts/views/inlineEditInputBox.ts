@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { isContextViewFocused } from '../../../../base/browser/ui/contextview/contextview.js';
-import { IKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { InputBox, MessageType } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { timeout } from '../../../../base/common/async.js';
-import { Event } from '../../../../base/common/event.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import Severity from '../../../../base/common/severity.js';
-import { IContextMenuService, IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { defaultInputBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { isContextViewFocused } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { IKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { InputBox, MessageType } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IEditableData } from '../../../common/views.js';
 
 export interface IInlineEditInputBoxOptions {

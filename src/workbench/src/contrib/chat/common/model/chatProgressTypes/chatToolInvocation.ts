@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { encodeBase64 } from '../../../../../../base/common/buffer.js';
-import { IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { IObservable, ISettableObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { localize } from '../../../../../../nls.js';
+import { encodeBase64 } from '@vswork/core/common/buffer.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ConfirmedReason,
 	IChatAgentFeedbackReviewConfirmationData,

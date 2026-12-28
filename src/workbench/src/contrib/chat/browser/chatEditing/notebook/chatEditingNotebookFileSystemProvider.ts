@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { ReadableStreamEvents } from '../../../../../../base/common/stream.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { ReadableStreamEvents } from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	FileSystemProviderCapabilities,
 	FileType,
@@ -23,8 +23,8 @@ import {
 	IFileWriteOptions,
 	IStat,
 	IWatchOptions
-} from '../../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution } from '../../../../../common/contributions.js';
 import { IChatEditingService } from '../../../common/editing/chatEditingService.js';
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';

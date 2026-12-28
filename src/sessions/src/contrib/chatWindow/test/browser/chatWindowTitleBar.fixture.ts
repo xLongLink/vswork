@@ -3,60 +3,60 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../../base/browser/dom.js';
-import { Direction } from '../../../../../base/browser/ui/grid/grid.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IActionViewItemFactory, IActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IActionViewItemFactory, IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import { NewSessionActionViewItem, type NewSessionButtonStyle } from '../../../sessions/browser/sessionsActions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { MenuActivityBarSize } from '../../../../../workbench/browser/parts/activitybar/menuActivityBar.js';
-import { CONNECTED_EDITOR_TABS_CLASS } from '../../../../../workbench/browser/parts/editor/editor.js';
-import { IPartGridView, PartGrid } from '../../../../../workbench/browser/parts/partGrid/partGrid.js';
-import { ChatWindowLayoutMode } from '../../../../../workbench/contrib/chatWindow/common/chatWindowLayout.js';
-import { AgentSessionApprovalModel } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
-import { IAgentHostFilterService } from '../../../../../workbench/contrib/sessions/common/agentHostFilter.js';
-import { BlockedSessions } from '../../../../../workbench/contrib/sessions/browser/blockedSessions.js';
-import { Menus, SessionActivityBarGroup } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { ChatViewSessionActivityBar } from '../../../../../workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
-import { registerSessionActivityBarExternalHost, setSessionActivityBarSize } from '../../../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
-import { AgentWorkbenchLayout } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { AGENTS_FLOATING_PANEL_GAP } from '../../../../../workbench/contrib/sessions/common/layoutConstants.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { MenuActivityBarSize } from '@vswork/workbench/browser/parts/activitybar/menuActivityBar.js';
+import { CONNECTED_EDITOR_TABS_CLASS } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { IPartGridView, PartGrid } from '@vswork/workbench/browser/parts/partGrid/partGrid.js';
+import { ChatWindowLayoutMode } from '@vswork/workbench/contrib/chatWindow/common/chatWindowLayout.js';
+import { AgentSessionApprovalModel } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
+import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
+import { BlockedSessions } from '@vswork/workbench/contrib/sessions/browser/blockedSessions.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ChatViewSessionActivityBar } from '@vswork/workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
+import { registerSessionActivityBarExternalHost, setSessionActivityBarSize } from '@vswork/workbench/browser/parts/sessions/sessionActivityBarHost.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { AGENTS_FLOATING_PANEL_GAP } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
 import {
 	ISessionActivityBarActivityService,
 	SessionActivityBarActivityService
-} from '../../../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
-import { SESSION_ACTIVITY_BAR_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { IChat, ISession, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ITestSessionWithChat, stubSessionHosts, testGridPanes } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IHostService } from '../../../../../workbench/services/host/browser/host.js';
-import { IWorkbenchLayoutService, LayoutSettings, ModernUIDensity } from '../../../../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import { SESSION_ACTIVITY_BAR_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { IChat, ISession, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ITestSessionWithChat, stubSessionHosts, testGridPanes } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { IWorkbenchLayoutService, LayoutSettings, ModernUIDensity } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { AuxiliaryTitlebarPart, TitlebarPart } from '../../../../browser/parts/titlebarPart.js';
@@ -78,16 +78,16 @@ import { BlockedSessionsIndicatorModel } from '../../../sessions/browser/blocked
 import { SessionActionFeedback } from '../../../sessions/browser/sessionActionFeedback.js';
 import { SessionsTitleBarWidget } from '../../../sessions/browser/sessionsTitleBarWidget.js';
 import { AGENTS_CHAT_WINDOW_CLASS, getChatWindowStripWidth } from '../../browser/sessionsChatWindowProvider.js';
-import '../../../../../workbench/contrib/modernUI/browser/media/connectedEditorTabs.css';
-import '../../../../../workbench/contrib/modernUI/browser/media/titlebar.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/connectedEditorTabs.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/titlebar.css';
 import '../../../../browser/parts/media/editorPart.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/chatGroupsView.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/sessionView.css';
-import '../../../../../workbench/browser/parts/sessions/media/sessionsPart.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatGroupsView.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionView.css';
+import '@vswork/workbench/browser/parts/sessions/media/sessionsPart.css';
 import '../../browser/media/chatWindow.css';
-import { ISessionWorkspacesService } from '../../../../../workbench/services/sessions/common/sessionWorkspaces.js';
-import { TestSessionWorkspacesService } from '../../../../../workbench/contrib/sessions/test/browser/testSessionWorkspacesService.js';
+import { ISessionWorkspacesService } from '@vswork/workbench/services/sessions/common/sessionWorkspaces.js';
+import { TestSessionWorkspacesService } from '@vswork/workbench/contrib/sessions/test/browser/testSessionWorkspacesService.js';
 
 /**
  * A chat window as it shows the Agents window's title bar across its top, in each layout mode and density: the real title

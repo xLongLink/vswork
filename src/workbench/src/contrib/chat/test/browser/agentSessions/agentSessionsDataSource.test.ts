@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	AgentSessionsDataSource,
 	AgentSessionListItem,
@@ -28,12 +28,12 @@ import {
 	isAgentSessionShowMore
 } from '../../../browser/agentSessions/agentSessionsModel.js';
 import { ChatSessionStatus } from '../../../common/chatSessionsService.js';
-import { ITreeSorter } from '../../../../../../base/browser/ui/tree/tree.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Event } from '../../../../../../base/common/event.js';
+import { ITreeSorter } from '@vswork/core/browser/ui/tree/tree.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
 import { AgentSessionsGrouping, AgentSessionsSorting } from '../../../browser/agentSessions/agentSessionsFilter.js';
 import { shouldShowSessionInPicker } from '../../../browser/agentSessions/agentSessionsPicker.js';
-import { themeColorFromId } from '../../../../../../base/common/themables.js';
+import { themeColorFromId } from '@vswork/core/common/themables.js';
 
 suite('sessionDateFromNow', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

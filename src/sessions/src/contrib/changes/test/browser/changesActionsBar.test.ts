@@ -4,37 +4,37 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IAction, Separator, toAction } from '../../../../../base/common/actions.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { AgentHostPullRequestOperationId } from '../../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
-import { ProtocolError } from '../../../../../platform/agentHost/common/state/sessionProtocol.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { MockKeybindingService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService, NotificationMessage } from '../../../../../platform/notification/common/notification.js';
-import { IStorageService, InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { IChatPetService } from '../../../../../workbench/contrib/chat/browser/chatPetService.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { SessionArtifactIntegrationsEnabledContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { AgentHostPullRequestOperationId } from '@vswork/agents/common/agentHostChangesetOperationService.js';
+import { ProtocolError } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, NotificationMessage } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService, InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IChatPetService } from '@vswork/workbench/contrib/chat/browser/chatPetService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { SessionArtifactIntegrationsEnabledContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	IChat,
 	ISessionChangeset,
@@ -43,11 +43,11 @@ import {
 	ISessionFolder,
 	SessionChangesetOperationScope,
 	SessionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { IChangesSessionObservables, IChangesSessionScope, IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { actionsNamingSession, ChangesActionsBar, createChangesSessionScope } from '../../../../../workbench/contrib/sessionChanges/browser/changesView.js';
-import { SessionHost, SessionHostKind } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { IChangesSessionObservables, IChangesSessionScope, IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { actionsNamingSession, ChangesActionsBar, createChangesSessionScope } from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
+import { SessionHost, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 suite('ChangesActionsBar', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

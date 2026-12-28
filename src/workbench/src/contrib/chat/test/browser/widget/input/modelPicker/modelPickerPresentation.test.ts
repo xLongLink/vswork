@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { ExtensionIdentifier } from '../../../../../../../../platform/extensions/common/extensions.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { ChatEntitlement } from '../../../../../../../services/chat/common/chatEntitlementService.js';
-import { getAutoModeTierLabel, getFusionAutoModeTierLabel } from '../../../../../../../../platform/agentHost/common/autoModeTiers.js';
+import { getAutoModeTierLabel, getFusionAutoModeTierLabel } from '@vswork/agents/common/autoModeTiers.js';
 import {
 	getFusionTierLabel,
 	getModelPickerUnavailableReason,

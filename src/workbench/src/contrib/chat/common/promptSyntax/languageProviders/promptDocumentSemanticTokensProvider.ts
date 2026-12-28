@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { DocumentSemanticTokensProvider, ProviderResult, SemanticTokens, SemanticTokensLegend } from '../../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DocumentSemanticTokensProvider, ProviderResult, SemanticTokens, SemanticTokensLegend } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { getPromptsTypeForLanguageId, Target } from '../promptTypes.js';
 import { IPromptsService } from '../service/promptsService.js';
 import { getTarget, isVSCodeOrDefaultTarget } from './promptFileAttributes.js';
 import { ICustomizationHarnessService } from '../../customizationHarnessService.js';
-import { Event } from '../../../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 
 export class PromptDocumentSemanticTokensProvider implements DocumentSemanticTokensProvider {
 	/**

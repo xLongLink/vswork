@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as paths from '../../../../base/common/path.js';
-import { IExternalTerminalSettings } from '../../../../platform/externalTerminal/common/externalTerminal.js';
-import { MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { KeyMod, KeyCode } from '../../../../base/common/keyCodes.js';
+import * as nls from '@vswork/core/nls.js';
+import * as paths from '@vswork/core/common/path.js';
+import { IExternalTerminalSettings } from '@vswork/platform/externalTerminal/common/externalTerminal.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
 import { IHistoryService } from '../../../services/history/common/history.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import {
 	IConfigurationRegistry,
 	Extensions,
 	ConfigurationScope,
 	type IConfigurationPropertySchema
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { IExternalTerminalService } from '../../../../platform/externalTerminal/electron-browser/externalTerminalService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IExternalTerminalService } from '@vswork/platform/externalTerminal/electron-browser/externalTerminalService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { TerminalContextKeys } from '../../terminal/common/terminalContextKey.js';
-import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 
 const OPEN_NATIVE_CONSOLE_COMMAND_ID = 'workbench.action.terminal.openNativeConsole';
 KeybindingsRegistry.registerCommandAndKeybindingRule({

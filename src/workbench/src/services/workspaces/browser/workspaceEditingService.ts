@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IWorkspaceFolderLocationService } from '../../../../platform/workspace/common/folderLocations.js';
-import { IWorkspaceContextService, toWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
+import { IWorkspaceContextService, toWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
 import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
-import { IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IFileDialogService, IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IFileDialogService, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
 import { IHostService } from '../../host/browser/host.js';
 import { AbstractWorkspaceEditingService } from './abstractWorkspaceEditingService.js';
 import { IWorkspaceEditingService } from '../common/workspaceEditing.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IEditableWorkspaceContextService, IWorkbenchConfigurationService } from '../../configuration/common/configuration.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export class BrowserWorkspaceEditingService extends AbstractWorkspaceEditingService {
 	constructor(

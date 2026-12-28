@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IAgentFeedbackService } from '../agentFeedback.js';
 import { AgentFeedbackState } from '../agentFeedbackModel.js';
 import { ATTACHMENT_ID_PREFIX, createAgentFeedbackVariableEntry } from '../agentFeedbackAttachmentEntry.js';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import type * as vscode from 'vscode';
 import { URL } from 'url';
 import { ExtHostAuthentication, DynamicAuthProvider, IExtHostAuthentication } from '../common/extHostAuthentication.js';
@@ -12,7 +12,7 @@ import { IExtHostRpcService } from '../common/extHostRpcService.js';
 import { IExtHostInitDataService } from '../common/extHostInitDataService.js';
 import { IExtHostWindow } from '../common/extHostWindow.js';
 import { IExtHostUrlsService } from '../common/extHostUrls.js';
-import { ILoggerService, ILogService } from '../../../platform/log/common/log.js';
+import { ILoggerService, ILogService } from '@vswork/platform/log/common/log.js';
 import { MainThreadAuthenticationShape } from '../common/extHost.protocol.js';
 import { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
 import {
@@ -25,13 +25,13 @@ import {
 	IAuthorizationDeviceTokenErrorResponse,
 	AuthorizationErrorType,
 	AuthorizationDeviceCodeErrorType
-} from '../../../base/common/oauth.js';
-import { Emitter } from '../../../base/common/event.js';
-import { raceCancellationError } from '../../../base/common/async.js';
+} from '@vswork/core/common/oauth.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
 import { IExtHostProgress } from '../common/extHostProgress.js';
-import { IProgressStep } from '../../../platform/progress/common/progress.js';
-import { CancellationError, isCancellationError } from '../../../base/common/errors.js';
-import { URI } from '../../../base/common/uri.js';
+import { IProgressStep } from '@vswork/platform/progress/common/progress.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { LoopbackAuthServer } from './loopbackServer.js';
 
 export class NodeDynamicAuthProvider extends DynamicAuthProvider {

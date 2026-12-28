@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { ChatUtilityModelService, IChatUtilityModelRequest } from '../../common/chatUtilityModelService.js';
 import {
 	ChatMessageRole,

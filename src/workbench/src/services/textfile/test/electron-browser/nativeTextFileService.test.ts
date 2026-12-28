@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import { ITextFileService } from '../../common/textfiles.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { TextFileEditorModelManager } from '../../common/textFileEditorModelManager.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	TestNativeTextFileServiceWithEncodingOverrides,
 	TestServiceAccessor,
@@ -19,11 +19,11 @@ import {
 } from '../../../../test/electron-browser/workbenchTestServices.js';
 import { IWorkingCopyFileService, WorkingCopyFileService } from '../../../workingCopy/common/workingCopyFileService.js';
 import { WorkingCopyService } from '../../../workingCopy/common/workingCopyService.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TextFileEditorModel } from '../../common/textFileEditorModel.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 
 suite('Files - NativeTextFileService', function () {
 	const disposables = new DisposableStore();

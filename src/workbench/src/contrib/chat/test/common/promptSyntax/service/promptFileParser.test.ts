@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { URI } from '../../../../../../../base/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IScalarValue, parseCommaSeparatedList, PromptFileParser } from '../../../../common/promptSyntax/promptFileParser.js';
 
 suite('PromptFileParser', () => {

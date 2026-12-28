@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../base/browser/window.js';
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
-import { isThenable, Sequencer } from '../../../../base/common/async.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { isThenable, Sequencer } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import {
 	autorun,
 	derived,
@@ -19,59 +19,59 @@ import {
 	IReader,
 	observableFromEvent,
 	runOnChange
-} from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../../base/common/map.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILifecycleService } from '../../../../workbench/services/lifecycle/common/lifecycle.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { AuxiliaryBarVisibleContext, IsAuxiliaryWindowContext, MainEditorAreaVisibleContext } from '../../../../workbench/common/contextkeys.js';
-import { IViewDescriptorService, ViewContainerLocation } from '../../../../workbench/common/views.js';
-import { TERMINAL_VIEW_ID } from '../../../../workbench/contrib/terminal/common/terminal.js';
-import { IEditorGroupsService, IEditorWorkingSet } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { IUntitledTextEditorService } from '../../../../workbench/services/untitled/common/untitledTextEditorService.js';
-import { Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { IPaneCompositePartService } from '../../../../workbench/services/panecomposite/browser/panecomposite.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
+} from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILifecycleService } from '@vswork/workbench/services/lifecycle/common/lifecycle.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { AuxiliaryBarVisibleContext, IsAuxiliaryWindowContext, MainEditorAreaVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { IViewDescriptorService, ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { TERMINAL_VIEW_ID } from '@vswork/workbench/contrib/terminal/common/terminal.js';
+import { IEditorGroupsService, IEditorWorkingSet } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IUntitledTextEditorService } from '@vswork/workbench/services/untitled/common/untitledTextEditorService.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IPaneCompositePartService } from '@vswork/workbench/services/panecomposite/browser/panecomposite.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
 import { IAgentWorkbenchLayoutService } from '../../../browser/workbench.js';
-import { Menus, SessionActivityBarGroup } from '../../../../workbench/contrib/sessions/browser/menus.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
-import { SessionsWelcomeVisibleContext, IsQuickChatSessionContext, DesktopLayoutContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { SessionsWelcomeVisibleContext, IsQuickChatSessionContext, DesktopLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { CustomViewVisibleContext, SessionActivityBarLayoutActionsContext } from '../../../common/agentsWindowContextKeys.js';
-import { TOGGLE_SIDE_PANEL_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
+import { TOGGLE_SIDE_PANEL_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
 import {
 	ChatWindowLayoutCommandsContext,
 	toggleChatWindowEditorAsSidePanel
-} from '../../../../workbench/contrib/chatWindow/browser/chatWindowLayoutActions.js';
-import { logSidePanelToggle } from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
+} from '@vswork/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.js';
+import { logSidePanelToggle } from '@vswork/workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { ChatLayoutContext } from '../../../common/chatLayout.js';
-import { ISessionChangesService } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { getMainWindowHost, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { IChat, ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { getMainWindowHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { IChat, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { ChatLayoutOwnerKeyRegistry } from './chatLayoutOwnerKeys.js';
 import { ISessionEditorWorkingSetOwner, ISessionEditorWorkingSetService, IStashedSessionEditors } from '../common/sessionEditorWorkingSet.js';
-import { IShownChat } from '../../../../workbench/services/sessions/common/sessionPane.js';
-import { SessionWorktreeCleanupEditorInput } from '../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupEditorInput.js';
+import { IShownChat } from '@vswork/workbench/services/sessions/common/sessionPane.js';
+import { SessionWorktreeCleanupEditorInput } from '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupEditorInput.js';
 
 const secondarySidebarToggleClosedIcon = registerIcon(
 	'agent-secondary-sidebar-toggle-closed',

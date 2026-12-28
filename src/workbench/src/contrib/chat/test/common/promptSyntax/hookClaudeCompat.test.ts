@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { HookType } from '../../../common/promptSyntax/hookTypes.js';
 import { parseClaudeHooks, resolveClaudeHookType, extractHookCommandsFromItem } from '../../../common/promptSyntax/hookClaudeCompat.js';
 import { getHookSourceFormat, HookSourceFormat, buildNewHookEntry } from '../../../common/promptSyntax/hookCompatibility.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 suite('HookClaudeCompat', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

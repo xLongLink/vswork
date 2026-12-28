@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IChatOutputRendererService } from '../../contrib/chat/browser/chatOutputItemRenderer.js';
 import { IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostChatOutputRendererShape, ExtHostContext, MainThreadChatOutputRendererShape } from '../common/extHost.protocol.js';

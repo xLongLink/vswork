@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { basename, IExtUri } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { basename, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	ISessionChangesetFolderFailure,
 	ISessionFolder,

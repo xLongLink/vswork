@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IHostColorSchemeService } from '../common/hostColorSchemeService.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { isBoolean, isObject } from '../../../../base/common/types.js';
-import { IColorScheme } from '../../../../platform/window/common/window.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { isBoolean, isObject } from '@vswork/core/common/types.js';
+import { IColorScheme } from '@vswork/platform/window/common/window.js';
 import { ILifecycleService, StartupKind } from '../../lifecycle/common/lifecycle.js';
 
 export class NativeHostColorSchemeService extends Disposable implements IHostColorSchemeService {

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { TernarySearchTree } from '../../../../base/common/ternarySearchTree.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
 import { IPosition } from '../../../common/core/position.js';
 import { ITextModel } from '../../../common/model.js';
 import { CompletionItemKind, CompletionItemKinds } from '../../../common/languages.js';
 import { CompletionItem } from './suggest.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
 
 export abstract class Memory {
 	constructor(readonly name: MemMode) {}

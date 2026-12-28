@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Disposable, DisposableMap, IDisposable, IReference, toDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { getMediaOrTextMime } from '../../../base/common/mime.js';
-import { FileAccess } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableMap, IDisposable, IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { getMediaOrTextMime } from '@vswork/core/common/mime.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { IBrowserResourceService } from '../common/browserResourceService.js';
 import { IFileService } from '../common/files.js';
 export { IBrowserResourceService } from '../common/browserResourceService.js';

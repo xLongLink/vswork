@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkspaceFolderCreationData } from '../../../../platform/workspaces/common/workspaces.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IAnyWorkspaceIdentifier, IWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
-import { FolderLocationChangeReason } from '../../../../platform/workspace/common/folderLocations.js';
+import { Event } from '@vswork/core/common/event.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceFolderCreationData } from '@vswork/platform/workspaces/common/workspaces.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IAnyWorkspaceIdentifier, IWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
+import { FolderLocationChangeReason } from '@vswork/platform/workspace/common/folderLocations.js';
 
 export const IWorkspaceEditingService = createDecorator<IWorkspaceEditingService>('workspaceEditingService');
 

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ILanguageModelsService } from '../../../../chat/common/languageModels.js';
 import { createSessionModelCommands, NewChatModelPickerService } from '../../../browser/chat/newChatModelPicker.js';
 import { ISessionModelSelection } from '../../../browser/chat/sessionModelSelection.js';

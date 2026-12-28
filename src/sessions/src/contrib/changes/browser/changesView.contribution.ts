@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { MenuItemAction, registerAction2, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { MenuItemAction, registerAction2, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import {
 	CHANGES_HEADER_ACTIONS_ID,
@@ -18,15 +18,15 @@ import {
 	VersionsPickerAction,
 	ChangesDiffStatsAction,
 	RevealCIChecksAction
-} from '../../../../workbench/contrib/sessionChanges/browser/changesView.js';
+} from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
 // The changeset picker of the Changes editor's header, which the editor window registers too
-import { ChangesPickerActionViewItemContribution } from '../../../../workbench/contrib/sessionChanges/browser/changesPicker.js';
-import { CreatePullRequestFormOpeners } from '../../../../workbench/contrib/sessionChanges/browser/createPullRequestContextView.js';
-import { localize2 } from '../../../../nls.js';
-import { NEW_FILE_TAB_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { OpenEditorCommandId } from '../../../../workbench/contrib/searchEditor/browser/constants.js';
-import { searchViewIcon } from '../../../../workbench/contrib/search/browser/searchIcons.js';
+import { ChangesPickerActionViewItemContribution } from '@vswork/workbench/contrib/sessionChanges/browser/changesPicker.js';
+import { CreatePullRequestFormOpeners } from '@vswork/workbench/contrib/sessionChanges/browser/createPullRequestContextView.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { NEW_FILE_TAB_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { OpenEditorCommandId } from '@vswork/workbench/contrib/searchEditor/browser/constants.js';
+import { searchViewIcon } from '@vswork/workbench/contrib/search/browser/searchIcons.js';
 
 /** Registers the custom Changes actions bar of the session title bar. */
 class ChangesActionViewItemsContribution extends Disposable implements IWorkbenchContribution {

@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Dimension, getWindow } from '../../../base/browser/dom.js';
-import { toAction } from '../../../base/common/actions.js';
-import { Event } from '../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { CommandsRegistry, ICommandService } from '../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { IListService, WorkbenchList } from '../../../platform/list/browser/listService.js';
+import { Dimension, getWindow } from '@vswork/core/browser/dom.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IListService, WorkbenchList } from '@vswork/platform/list/browser/listService.js';
 import {
 	INotificationService,
 	IPromptChoiceWithMenu,
 	NotificationPriority,
 	NotificationsFilter,
 	Severity
-} from '../../../platform/notification/common/notification.js';
+} from '@vswork/platform/notification/common/notification.js';
 import {
 	NotificationActionTelemetryId,
 	NotificationTelemetryId,
 	withNotificationActionTelemetry
-} from '../../../platform/notification/common/notificationTelemetry.js';
-import { NotificationText } from '../../../platform/notification/common/notificationMessage.js';
-import { IOpenerService } from '../../../platform/opener/common/opener.js';
-import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ClearNotificationAction } from '../../browser/parts/notifications/notificationsActions.js';
 import { NotificationsCenter } from '../../browser/parts/notifications/notificationsCenter.js';
 import {

@@ -3,38 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellationError } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { fromNow } from '../../../../base/common/date.js';
-import { isCancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, IObservable, IReader, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IExtUri } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuRegistry, MenuId, registerAction2, MenuItemAction, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
-import { MenuEntryActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService, isConfigured } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { InputFocusedContext } from '../../../../platform/contextkey/common/contextkeys.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IChatWindow, IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, IReader, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuRegistry, MenuId, registerAction2, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { MenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InputFocusedContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
 import { openChatInWindow } from '../../chatWindow/browser/openChatInWindow.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IKeybindings, KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { WorkbenchListFocusContextKey } from '../../../../platform/list/browser/listService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IKeybindings, KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { WorkbenchListFocusContextKey } from '@vswork/platform/list/browser/listService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	ActiveEditorContext,
 	ChordRepeatContext,
@@ -43,13 +43,13 @@ import {
 	IsAuxiliaryWindowContext,
 	IsSessionsWindowContext,
 	LayoutModeContext
-} from '../../../../workbench/common/contextkeys.js';
-import { IWorkbenchLayoutService, Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
-import { getQuickNavigateHandler, inQuickPickContext } from '../../../../workbench/browser/quickaccess.js';
-import { Menus, SessionHeaderMenus } from '../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { getQuickNavigateHandler, inQuickPickContext } from '@vswork/workbench/browser/quickaccess.js';
+import { Menus, SessionHeaderMenus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
-import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
+import { SessionsCategories } from '@vswork/workbench/contrib/sessions/common/categories.js';
 import {
 	CanGoBackContext,
 	CanGoForwardContext,
@@ -87,7 +87,7 @@ import {
 	IsPhoneLayoutContext,
 	SessionToolbarShowsSessionContext,
 	SessionsListRearrangeContext
-} from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { SessionsTitleBarNewSessionEnabledContext } from '../../../common/agentsWindowContextKeys.js';
 import {
 	ARRANGE_SESSIONS_COMMAND_ID,
@@ -111,13 +111,13 @@ import {
 	TOGGLE_MAXIMIZE_SESSION_COMMAND_ID,
 	TOGGLE_PIN_CHAT_COMMAND_ID,
 	TOGGLE_PIN_SESSION_COMMAND_ID
-} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISideChatPlacementService } from '../../../../workbench/contrib/sessions/browser/sideChatPlacement.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { getWindowHost, IFocusedSessionHostService, ISessionHost, SessionHostKind } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { IChatHostOpenerService } from '../../../../workbench/services/sessions/browser/chatHostOpener.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISideChatPlacementService } from '@vswork/workbench/contrib/sessions/browser/sideChatPlacement.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { getWindowHost, IFocusedSessionHostService, ISessionHost, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatHostOpenerService } from '@vswork/workbench/services/sessions/browser/chatHostOpener.js';
 import {
 	ISessionCommandTarget,
 	resolveCommandOriginHost,
@@ -125,8 +125,8 @@ import {
 	resolveGridCommandView,
 	resolvePaneCommandTarget,
 	resolveSessionCommandTarget
-} from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { WindowCanvasInput } from '../../../../workbench/contrib/sessions/browser/windowCanvas.js';
+} from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
+import { WindowCanvasInput } from '@vswork/workbench/contrib/sessions/browser/windowCanvas.js';
 import {
 	ChatOriginKind,
 	getChatCapabilities,
@@ -140,42 +140,42 @@ import {
 	ISession,
 	SessionStatus,
 	SessionWorkspaceKind
-} from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsListModelService } from '../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { $, append, EventHelper, EventLike, getWindow, isMouseEvent, ModifierKeyEmitter, reset } from '../../../../base/browser/dom.js';
-import { BaseActionViewItem, IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { NewSplitButtonActionViewItem } from '../../../../workbench/contrib/sessions/browser/newSplitButton/newSplitButtonActionViewItem.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { IAction, toAction } from '../../../../base/common/actions.js';
-import { isWeb, OS } from '../../../../base/common/platform.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { asCssVariable } from '../../../../platform/theme/common/colorRegistry.js';
-import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { markOnboardingTarget } from '../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
-import { IWorkbenchAssignmentService } from '../../../../workbench/services/assignment/common/assignmentService.js';
-import { registerViewNavigationCommand } from '../../../../workbench/browser/actions/navigationActions.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { $, append, EventHelper, EventLike, getWindow, isMouseEvent, ModifierKeyEmitter, reset } from '@vswork/core/browser/dom.js';
+import { BaseActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { NewSplitButtonActionViewItem } from '@vswork/workbench/contrib/sessions/browser/newSplitButton/newSplitButtonActionViewItem.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { isWeb, OS } from '@vswork/core/common/platform.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorRegistry.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { markOnboardingTarget } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
+import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
+import { registerViewNavigationCommand } from '@vswork/workbench/browser/actions/navigationActions.js';
 import {
 	agentsNewSessionButtonBackground,
 	agentsNewSessionButtonBorder,
 	agentsNewSessionButtonForeground,
 	agentsNewSessionButtonHoverBackground
-} from '../../../../workbench/contrib/sessions/common/theme.js';
-import { logSessionsInteraction, SessionsInteractionSource } from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
-import { NEW_SESSION_ACTION_ID, NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { IWindowCommandContext } from '../../../../workbench/common/windowCommandContext.js';
+} from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { logSessionsInteraction, SessionsInteractionSource } from '@vswork/workbench/contrib/sessions/common/sessionsTelemetry.js';
+import { NEW_SESSION_ACTION_ID, NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
+import { IWindowCommandContext } from '@vswork/workbench/common/windowCommandContext.js';
 import { groupSessionsForPicker } from './sessionsPicker.js';
 import {
 	getSessionConversationActionId,
 	SESSION_CONVERSATION_SIDE_CHATS_GROUP
-} from '../../../../workbench/contrib/sessions/browser/sessionConversationGroups.js';
-import { SessionsList } from '../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
+} from '@vswork/workbench/contrib/sessions/browser/sessionConversationGroups.js';
+import { SessionsList } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
 import {
 	ISessionChatItem,
 	SessionChatItemCanDeleteContext,
@@ -188,16 +188,16 @@ import {
 	SessionItemIsCloudContext,
 	SessionsGrouping,
 	SessionsListFocusedChatItemContext
-} from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { SessionsView, SessionsViewGroupingContext, SessionsViewId } from '../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { SessionsView, SessionsViewGroupingContext, SessionsViewId } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
 import './media/newSessionActionViewItem.css';
-import { INewSessionComposerService } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { Direction } from '../../../../base/browser/ui/grid/grid.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ChatMoveSettingId } from '../../../../platform/agentHost/common/agentHostChatMove.js';
-import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { INewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ChatMoveSettingId } from '@vswork/agents/common/agentHostChatMove.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	getChatMoveDestinations,
 	getSessionMoveDestinations,
@@ -206,7 +206,7 @@ import {
 	ISessionsListMoveDestination,
 	runSessionsListMove,
 	SessionsListMove
-} from '../../../../workbench/contrib/sessions/browser/views/sessionsListChatMove.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListChatMove.js';
 
 export const NEW_SESSION_BUTTON_STYLE_SETTING = 'sessions.newSessionButton.style';
 export const NEW_SESSION_BUTTON_STYLE_TREATMENT = 'agentSessionsNewSessionButtonStyle';

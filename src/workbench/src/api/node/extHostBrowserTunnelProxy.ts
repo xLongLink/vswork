@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../base/common/async.js';
-import { Disposable, DisposableMap, IDisposable } from '../../../base/common/lifecycle.js';
-import { ISocket } from '../../../base/parts/ipc/common/ipc.net.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { IAddress, IAddressProvider, IConnectionOptions, connectRemoteAgentTunnel } from '../../../platform/remote/common/remoteAgentConnection.js';
-import { IRemoteConnectionData, RemoteConnectionType } from '../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IRemoteSocketFactoryService } from '../../../platform/remote/common/remoteSocketFactoryService.js';
-import { nodeSocketFactory } from '../../../platform/remote/node/nodeSocketFactory.js';
-import { ITunnelConnectFn, TunnelProxy } from '../../../platform/tunnel/node/tunnelProxy.js';
-import { takeRemoteTunnelStream } from '../../../platform/tunnel/node/tunnelStream.js';
-import { ITunnelProxyInfo } from '../../../platform/tunnel/common/tunnelProxy.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ISocket } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IAddress, IAddressProvider, IConnectionOptions, connectRemoteAgentTunnel } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { IRemoteConnectionData, RemoteConnectionType } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IRemoteSocketFactoryService } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
+import { nodeSocketFactory } from '@vswork/platform/remote/node/nodeSocketFactory.js';
+import { ITunnelConnectFn, TunnelProxy } from '@vswork/platform/tunnel/node/tunnelProxy.js';
+import { takeRemoteTunnelStream } from '@vswork/platform/tunnel/node/tunnelStream.js';
+import { ITunnelProxyInfo } from '@vswork/platform/tunnel/common/tunnelProxy.js';
 import { IExtHostBrowserTunnelProxy } from '../common/extHostBrowserTunnelProxy.js';
 import { IExtHostExtensionService } from '../common/extHostExtensionService.js';
 import { IExtHostManagedSockets } from '../common/extHostManagedSockets.js';
 import { IExtHostInitDataService } from '../common/extHostInitDataService.js';
 import { ExtHostManagedSocket } from './extHostTunnelService.js';
-import { ISignService } from '../../../platform/sign/common/sign.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
 
 /**
  * Node implementation of {@link IExtHostBrowserTunnelProxy}: hosts, in the

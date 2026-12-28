@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getActiveElement, isHTMLElement } from '../../../base/browser/dom.js';
+import { getActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
 import {
 	CONTEXT_VIEW_MENU_MOTION_ANCESTOR_CLASSES,
 	CONTEXT_VIEW_MENU_MOTION_CLOSE_ANIMATION_DURATION
-} from '../../../base/browser/ui/contextview/contextview.js';
-import { BaseDropdown, IActionProvider, IBaseDropdownOptions } from '../../../base/browser/ui/dropdown/dropdown.js';
-import { IListAccessibilityProvider } from '../../../base/browser/ui/list/listWidget.js';
-import { IAction } from '../../../base/common/actions.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Event } from '../../../base/common/event.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { ResolvedKeybinding } from '../../../base/common/keybindings.js';
-import { MutableDisposable } from '../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
+} from '@vswork/core/browser/ui/contextview/contextview.js';
+import { BaseDropdown, IActionProvider, IBaseDropdownOptions } from '@vswork/core/browser/ui/dropdown/dropdown.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IKeybindingService } from '../../keybinding/common/keybinding.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import {

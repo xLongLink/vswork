@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as performance from './vs/base/common/performance.js';
+import * as performance from './common/performance.js';
 import { removeGlobalNodeJsModuleLookupPaths, devInjectNodeModuleLookupPath } from './bootstrap-node.js';
 import { bootstrapESM } from './bootstrap-esm.js';
-import { enableNodeCompileCache, getNodeCompileCacheKindForUtilityProcess } from './vs/base/node/nodeCompileCache.js';
+import { enableNodeCompileCache, getNodeCompileCacheKindForUtilityProcess } from './node/nodeCompileCache.js';
 
 performance.mark('code/fork/start');
 

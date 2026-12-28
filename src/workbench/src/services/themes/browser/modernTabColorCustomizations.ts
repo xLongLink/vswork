@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Color } from '../../../../base/common/color.js';
-import { ColorIdentifier, editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
-import { registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ColorIdentifier, editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 import {
 	EDITOR_GROUP_HEADER_TABS_BORDER,
 	MODERN_EDITOR_TAB_ACTIVE_ACTION_BACKGROUND,

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	createScreenshotToolImage,
 	getScreenshotToolImageData,

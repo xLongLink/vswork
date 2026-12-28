@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { IExpression } from '../../../../../base/common/glob.js';
-import { join } from '../../../../../base/common/path.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { URI, URI as uri } from '../../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IWorkspaceContextService, toWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
-import { toWorkspaceFolders } from '../../../../../platform/workspaces/common/workspaces.js';
+import { IExpression } from '@vswork/core/common/glob.js';
+import { join } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI, URI as uri } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IWorkspaceContextService, toWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { toWorkspaceFolders } from '@vswork/platform/workspaces/common/workspaces.js';
 import { ISearchPathsInfo, QueryBuilder } from '../../common/queryBuilder.js';
 import { IPathService } from '../../../path/common/pathService.js';
 import { IFileQuery, IFolderQuery, IPatternInfo, ITextQuery, QueryType } from '../../common/search.js';
 import { TestPathService, TestEnvironmentService } from '../../../../test/browser/workbenchTestServices.js';
 import { TestContextService } from '../../../../test/common/workbenchTestServices.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { ExtUri, extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { ExtUri, extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../editor/common/editorGroupsService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 const DEFAULT_EDITOR_CONFIG = {};
 const DEFAULT_USER_CONFIG = { useIgnoreFiles: true, useGlobalIgnoreFiles: true, useParentIgnoreFiles: true };

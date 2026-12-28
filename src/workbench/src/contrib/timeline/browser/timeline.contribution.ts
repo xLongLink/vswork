@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IViewsRegistry, IViewDescriptor, Extensions as ViewExtensions } from '../../../common/views.js';
 import { VIEW_CONTAINER } from '../../files/browser/explorerViewlet.js';
 import { ITimelineService, TimelinePaneId } from '../common/timeline.js';
 import { TimelineHasProviderContext } from '../common/timelineService.js';
 import { TimelinePane } from './timelinePane.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ISubmenuItem, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { ICommandHandler, CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ISubmenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ICommandHandler, CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { ResourceContextKey } from '../../../common/contextkeys.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
-import { IListService } from '../../../../platform/list/browser/listService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { IListService } from '@vswork/platform/list/browser/listService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { getResourceForCommand } from '../../files/browser/files.js';

@@ -5,15 +5,15 @@
 
 import assert from 'assert';
 import { ITextFileService, snapshotToString, TextFileOperationError, TextFileOperationResult, stringToSnapshot } from '../../common/textfiles.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { join, basename } from '../../../../../base/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { join, basename } from '@vswork/core/common/path.js';
 import { UTF16le, UTF8_with_bom, UTF16be, UTF8, UTF16le_BOM, UTF16be_BOM, UTF8_BOM } from '../../common/encoding.js';
-import { bufferToStream, VSBuffer } from '../../../../../base/common/buffer.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { ITextSnapshot, DefaultEndOfLine } from '../../../../../editor/common/model.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { createTextBufferFactoryFromStream } from '../../../../../editor/common/model/textModel.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { bufferToStream, VSBuffer } from '@vswork/core/common/buffer.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { ITextSnapshot, DefaultEndOfLine } from '@vswork/editor/common/model.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { createTextBufferFactoryFromStream } from '@vswork/editor/common/model/textModel.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 export interface Params {
 	setup(): Promise<{

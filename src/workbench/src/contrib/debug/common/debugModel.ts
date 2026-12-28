@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../../base/common/arrays.js';
-import { DeferredPromise, RunOnceScheduler } from '../../../../base/common/async.js';
-import { VSBuffer, decodeBase64, encodeBase64 } from '../../../../base/common/buffer.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Emitter, Event, trackSetChanges } from '../../../../base/common/event.js';
-import { stringHash } from '../../../../base/common/hash.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { mixin } from '../../../../base/common/objects.js';
-import { autorun } from '../../../../base/common/observable.js';
-import * as resources from '../../../../base/common/resources.js';
-import { isString, isUndefinedOrNull } from '../../../../base/common/types.js';
-import { URI, URI as uri } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import * as nls from '../../../../nls.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { DeferredPromise, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { VSBuffer, decodeBase64, encodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event, trackSetChanges } from '@vswork/core/common/event.js';
+import { stringHash } from '@vswork/core/common/hash.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { mixin } from '@vswork/core/common/objects.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { isString, isUndefinedOrNull } from '@vswork/core/common/types.js';
+import { URI, URI as uri } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import * as nls from '@vswork/core/nls.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IEditorPane } from '../../../common/editor.js';
 import {
 	DEBUG_MEMORY_SCHEME,

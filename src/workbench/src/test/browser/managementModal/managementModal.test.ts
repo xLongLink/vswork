@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../base/browser/dom.js';
-import { BaseActionViewItem, IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { ITableRenderer } from '../../../../base/browser/ui/table/table.js';
-import { IAction, toAction } from '../../../../base/common/actions.js';
-import { timeout } from '../../../../base/common/async.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IMenuService, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../platform/actions/common/menuService.js';
-import { ContextKeyService } from '../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuMenuDelegate, IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { BaseActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { ITableRenderer } from '@vswork/core/browser/ui/table/table.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenuService, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuMenuDelegate, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	getManagementModalAccessibilityHelp,
 	IManagementModalFilterChange,

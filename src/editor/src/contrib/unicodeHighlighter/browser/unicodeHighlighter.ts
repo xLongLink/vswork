@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { CharCode } from '../../../../base/common/charCode.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { createCommandUri, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import * as platform from '../../../../base/common/platform.js';
-import { InvisibleCharacters, isBasicASCII } from '../../../../base/common/strings.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { createCommandUri, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { InvisibleCharacters, isBasicASCII } from '@vswork/core/common/strings.js';
 import './unicodeHighlighter.css';
 import { IActiveCodeEditor, ICodeEditor } from '../../../browser/editorBrowser.js';
 import { EditorAction, EditorContributionInstantiation, registerEditorContribution, ServicesAccessor } from '../../../browser/editorExtensions.js';
@@ -42,16 +42,16 @@ import {
 } from '../../hover/browser/hoverTypes.js';
 import { MarkdownHover, renderMarkdownHovers } from '../../hover/browser/markdownHoverParticipant.js';
 import { BannerController } from './bannerController.js';
-import * as nls from '../../../../nls.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { safeIntl } from '../../../../base/common/date.js';
+import * as nls from '@vswork/core/nls.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { safeIntl } from '@vswork/core/common/date.js';
 import { isModelDecorationInComment, isModelDecorationInString, isModelDecorationVisible } from '../../../common/viewModel/viewModelDecoration.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 
 export const warningIcon = registerIcon(
 	'extensions-warning-message',

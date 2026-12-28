@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import electron from 'electron';
-import { Event } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../base/common/platform.js';
-import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService.js';
 import { ILogService } from '../../log/common/log.js';

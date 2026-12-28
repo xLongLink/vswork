@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { disposableTimeout } from '../../../../../../../base/common/async.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
 
 /**
  * The auto-expand algorithm for terminal tool progress parts.

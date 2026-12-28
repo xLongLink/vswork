@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toAction } from '../../../../../base/common/actions.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { constObservable, derived, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IActionViewItemFactory, IActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IActionViewItemFactory, IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
 import {
 	IMenu,
 	IMenuActionOptions,
@@ -20,52 +20,52 @@ import {
 	MenuItemAction,
 	MenuRegistry,
 	SubmenuItemAction
-} from '../../../../../platform/actions/common/actions.js';
-import { IMcpServer, IMcpService } from '../../../../../workbench/contrib/mcp/common/mcpTypes.js';
-import { IAgentPluginService } from '../../../../../workbench/contrib/chat/common/plugins/agentPluginService.js';
-import { ILanguageModelToolsService, IToolSet } from '../../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
+} from '@vswork/platform/actions/common/actions.js';
+import { IMcpServer, IMcpService } from '@vswork/workbench/contrib/mcp/common/mcpTypes.js';
+import { IAgentPluginService } from '@vswork/workbench/contrib/chat/common/plugins/agentPluginService.js';
+import { ILanguageModelToolsService, IToolSet } from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
 import {
 	IAgentHostToolSetEnablementService,
 	IToolEnablementState
-} from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
-import { IAICustomizationItemsModel, ItemsModelSection } from '../../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.js';
-import { ICustomizationHarnessService, IHarnessDescriptor } from '../../../../../workbench/contrib/chat/common/customizationHarnessService.js';
-import { getChatSessionType } from '../../../../../workbench/contrib/chat/common/model/chatUri.js';
+} from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
+import { IAICustomizationItemsModel, ItemsModelSection } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.js';
+import { ICustomizationHarnessService, IHarnessDescriptor } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
+import { getChatSessionType } from '@vswork/workbench/contrib/chat/common/model/chatUri.js';
 import {
 	AICustomizationManagementSection,
 	IAICustomizationWorkspaceService
-} from '../../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { IAICustomizationListItem } from '../../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemSource.js';
-import { AICustomizationShortcutsWidget } from '../../../../../workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.js';
+} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { IAICustomizationListItem } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemSource.js';
+import { AICustomizationShortcutsWidget } from '@vswork/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.js';
 import { CustomizationLinkViewItem } from '../../browser/customizationsToolbar.contribution.js';
-import { CUSTOMIZATION_ITEMS, ICustomizationItemConfig } from '../../../../../workbench/contrib/sessions/browser/customizationItems.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
+import { CUSTOMIZATION_ITEMS, ICustomizationItemConfig } from '@vswork/workbench/contrib/sessions/browser/customizationItems.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IAutomationService } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ContributionEnablementState } from '../../../../../workbench/contrib/chat/common/enablement.js';
-import { IAgentHostCustomizationService } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IAutomationService } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ContributionEnablementState } from '@vswork/workbench/contrib/chat/common/enablement.js';
+import { IAgentHostCustomizationService } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import {
 	AICustomizationMcpServerCountService,
 	IAICustomizationMcpServerCountService
-} from '../../../../../workbench/contrib/sessions/browser/customizationMcpServerCount.js';
+} from '@vswork/workbench/contrib/sessions/browser/customizationMcpServerCount.js';
 import {
 	getExtensionSuggestionsSectionBadge,
 	IAgentsWindowExtensionSuggestionsService
-} from '../../../../../workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
-import { aiCustomizationManagementSectionRegistry } from '../../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
+import { aiCustomizationManagementSectionRegistry } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
 
 // Ensure color registrations are loaded
-import '../../../../../workbench/contrib/sessions/common/theme.js';
-import '../../../../../platform/theme/common/colors/inputColors.js';
+import '@vswork/workbench/contrib/sessions/common/theme.js';
+import '@vswork/platform/theme/common/colors/inputColors.js';
 
 // ============================================================================
 // One-time menu item registration (module-level).

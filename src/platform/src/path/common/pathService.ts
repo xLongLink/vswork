@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IDisposable } from '../../../base/common/lifecycle.js';
-import type { IPath } from '../../../base/common/path.js';
-import type { OperatingSystem } from '../../../base/common/platform.js';
-import type { URI } from '../../../base/common/uri.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { IPath } from '@vswork/core/common/path.js';
+import type { OperatingSystem } from '@vswork/core/common/platform.js';
+import type { URI } from '@vswork/core/common/uri.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 
 export const IPathService = createDecorator<IPathService>('pathService');

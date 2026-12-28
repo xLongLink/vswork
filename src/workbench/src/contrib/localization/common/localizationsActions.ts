@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../nls.js';
-import { IQuickInputService, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILanguagePackItem, ILanguagePackService } from '../../../../platform/languagePacks/common/languagePacks.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IQuickInputService, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILanguagePackItem, ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
 import { ILocaleService } from '../../../services/localization/common/locale.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 

@@ -5,27 +5,27 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { setARIAContainer } from '../../../../../base/browser/ui/aria/aria.js';
-import { SplitView } from '../../../../../base/browser/ui/splitview/splitview.js';
-import { ITreeElement, TreeVisibility } from '../../../../../base/browser/ui/tree/tree.js';
-import { Delayer, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationTarget, IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { ITreeElement, TreeVisibility } from '@vswork/core/browser/ui/tree/tree.js';
+import { Delayer, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget, IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ConfigurationScope,
 	Extensions,
 	IConfigurationNode,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IExtensionGalleryService, IExtensionManagementService } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IEditorProgressService, IProgressRunner } from '../../../../../platform/progress/common/progress.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IExtensionGalleryService, IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IEditorProgressService, IProgressRunner } from '@vswork/platform/progress/common/progress.js';
 import {
 	COPILOT_SANDBOX_ALLOW_BYPASS_KEY,
 	COPILOT_SANDBOX_ALLOW_DEV_TOOL_ACCESS_KEY,
@@ -36,9 +36,9 @@ import {
 	COPILOT_SANDBOX_MCP_SERVERS_KEY,
 	IManagedSettingsService,
 	NullManagedSettingsService
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { AgentSandboxSettingId } from '../../../../../platform/sandbox/common/settings.js';
-import { IUserDataSyncEnablementService } from '../../../../../platform/userDataSync/common/userDataSync.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
+import { IUserDataSyncEnablementService } from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { ExperimentalSettingsService, IExperimentalSettingsService } from '../../../../services/configuration/common/experimentalSettings.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IPreferencesService, ISetting, ISettingsGroup, SettingMatchType, SettingValueType } from '../../../../services/preferences/common/preferences.js';
@@ -65,9 +65,9 @@ import {
 } from '../../../../services/configuration/common/managedSettingsPresentation.js';
 import { ILayoutSettings } from '../../../../services/configuration/common/configuration.js';
 import { terminalChatAgentToolsConfiguration } from '../../../terminal/terminalContribExports.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 
 suite('SettingsTargetsWidget Agents mode', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

@@ -7,13 +7,13 @@ import assert from 'assert';
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as os from 'os';
-import { Schemas } from '../../../../base/common/network.js';
-import * as path from '../../../../base/common/path.js';
-import * as platform from '../../../../base/common/platform.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Promises } from '../../../../base/node/pfs.js';
-import { flakySuite, getRandomTestPath } from '../../../../base/test/node/testUtils.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { flakySuite, getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
 import { BackupMainService } from '../../electron-main/backupMainService.js';
 import { ISerializedBackupWorkspaces, ISerializedWorkspaceBackupInfo } from '../../node/backup.js';
 import { TestConfigurationService } from '../../../configuration/test/common/testConfigurationService.js';
@@ -26,7 +26,7 @@ import { IFolderBackupInfo, isFolderBackupInfo, IWorkspaceBackupInfo, WORKING_CO
 import { IWorkspaceIdentifier } from '../../../workspace/common/workspace.js';
 import { InMemoryTestStateMainService } from '../../../test/electron-main/workbenchTestServices.js';
 import { LogService } from '../../../log/common/logService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 flakySuite('BackupMainService', () => {
 	function assertEqualFolderInfos(actual: IFolderBackupInfo[], expected: IFolderBackupInfo[]) {

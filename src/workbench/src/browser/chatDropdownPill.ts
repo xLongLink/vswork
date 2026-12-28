@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, getWindow } from '../../base/browser/dom.js';
-import { IActionViewItemOptions } from '../../base/browser/ui/actionbar/actionViewItems.js';
-import type { IManagedHoverContent, IManagedHoverOptions } from '../../base/browser/ui/hover/hover.js';
-import { IAction } from '../../base/common/actions.js';
-import { equals } from '../../base/common/arrays.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { onUnexpectedError } from '../../base/common/errors.js';
-import { AnchorPosition } from '../../base/common/layout.js';
-import { IObservable, autorun, derived } from '../../base/common/observable.js';
-import { isEqual } from '../../base/common/resources.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { asCssVariable } from '../../platform/theme/common/colorUtils.js';
-import { ActionListItemKind, IActionListDelegate, IActionListItem, type IActionListItemHover } from '../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../platform/actionWidget/browser/actionWidget.js';
-import { getIconClasses } from '../../editor/common/services/getIconClasses.js';
-import { ILanguageService } from '../../editor/common/languages/language.js';
-import { IModelService } from '../../editor/common/services/model.js';
-import { FileKind, IFileService } from '../../platform/files/common/files.js';
-import { IHoverService } from '../../platform/hover/browser/hover.js';
+import { $, getWindow } from '@vswork/core/browser/dom.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import type { IManagedHoverContent, IManagedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { IObservable, autorun, derived } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { ActionListItemKind, IActionListDelegate, IActionListItem, type IActionListItemHover } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { FileKind, IFileService } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import {
 	ChatPillActionViewItem,
 	createChatPillMediaPreview,
@@ -35,11 +35,11 @@ import {
 	type IChatPillEntry,
 	type IChatPillSection
 } from './chatPills.js';
-import { IAccessibilityService } from '../../platform/accessibility/common/accessibility.js';
-import { ILayoutService } from '../../platform/layout/browser/layoutService.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { ChatResourcePillActionViewItem } from './chatResourcePill.js';
 import type { ResourceLabels } from './labels.js';
-import type { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
+import type { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
 /**
  * How a pill holding exactly one entry renders. Several entries always collapse

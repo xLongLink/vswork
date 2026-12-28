@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import '../../../../../base/browser/ui/codicons/codiconStyles.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
 import '../../../../browser/media/style.css';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextMenuService } from '../../../../../platform/contextview/browser/contextMenuService.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { HoverService } from '../../../../../platform/hover/browser/hoverService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IStorageService, InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { CreatePullRequestPreferences, ICreatePullRequestPreferences } from '../../../../../workbench/contrib/sessions/common/createPullRequestPreferences.js';
-import { ISessionPullRequestAgentMergeOptions, ISessionPullRequestDetails } from '../../../../../workbench/contrib/sessions/common/pullRequestCreation.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IStorageService, InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { CreatePullRequestPreferences, ICreatePullRequestPreferences } from '@vswork/workbench/contrib/sessions/common/createPullRequestPreferences.js';
+import { ISessionPullRequestAgentMergeOptions, ISessionPullRequestDetails } from '@vswork/workbench/contrib/sessions/common/pullRequestCreation.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { CreatePullRequestWidget } from '../../../../../workbench/contrib/sessionChanges/browser/createPullRequestWidget.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { CreatePullRequestWidget } from '@vswork/workbench/contrib/sessionChanges/browser/createPullRequestWidget.js';
 
 const details: ISessionPullRequestDetails = {
 	title: 'Preserve keyboard focus when switching sessions',

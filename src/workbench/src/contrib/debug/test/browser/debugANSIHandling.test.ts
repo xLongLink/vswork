@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getWindow, isHTMLSpanElement } from '../../../../../base/browser/dom.js';
-import { Color, RGBA } from '../../../../../base/common/color.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { Extensions as ThemeServiceExtensions, IThemingRegistry } from '../../../../../platform/theme/common/themeService.js';
+import { getWindow, isHTMLSpanElement } from '@vswork/core/browser/dom.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { Extensions as ThemeServiceExtensions, IThemingRegistry } from '@vswork/platform/theme/common/themeService.js';
 import { generateColorThemeCSS } from '../../../../services/themes/browser/colorThemeCss.js';
 import { ColorThemeData } from '../../../../services/themes/common/colorThemeData.js';
 import { TestEnvironmentService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

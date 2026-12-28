@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatWidget.css';
-import * as dom from '../../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Action, toAction } from '../../../../../base/common/actions.js';
-import { disposableTimeout, raceTimeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { isErrorWithActions, toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Action, toAction } from '@vswork/core/common/actions.js';
+import { disposableTimeout, raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isErrorWithActions, toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -26,24 +26,24 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	waitForState
-} from '../../../../../base/common/observable.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { RemoteAgentHostConnectionStatus } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { getSessionWorkspaceProperties, readSessionIsolation } from '../../../../../platform/agentHost/common/sessionConfigProperties.js';
-import { localize } from '../../../../../nls.js';
+} from '@vswork/core/common/observable.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { RemoteAgentHostConnectionStatus } from '@vswork/agents/common/remoteAgentHostService.js';
+import { getSessionWorkspaceProperties, readSessionIsolation } from '@vswork/agents/common/sessionConfigProperties.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ICreateNewSessionOptions,
 	INewSessionDraftSlot,
@@ -88,7 +88,7 @@ import { IAquariumService, IMountedToggleHandle } from '../aquarium.js';
 import { IWorkspacePickerNewWorktreeOption, IWorkspacePickerNoWorkspaceOption, IWorkspacePickerTrigger, WorkspacePicker } from './sessionWorkspacePicker.js';
 import { NewWorktreeChoice } from './newWorktreeChoice.js';
 import { NewWorktreeCheckbox } from './newWorktreeCheckbox.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { WebWorkspacePicker } from './webWorkspacePicker.js';
 import { SessionFolderPills } from './sessionFolderPills.js';
 import { IPickedSessionType, IPreferredSessionType } from './sessionTypePicker.js';
@@ -121,8 +121,8 @@ import { AGENT_FEEDBACK_NEW_SESSION_RESOURCE, IAgentFeedbackService } from '../a
 import { AgentFeedbackState, IAgentFeedback } from '../agentFeedbackModel.js';
 import { buildNewSessionPrompt } from '../agentFeedbackAttachmentEntry.js';
 import { SessionInputBannerWidget } from '../sessionInputBanners/sessionInputBannerWidget.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ChatInputTipPresenter } from '../../../chat/browser/widget/input/chatInputTipPresenter.js';
 import {
 	chatInputStackClass,
@@ -142,11 +142,11 @@ import { isOnInAgentsMode, observeOnInAgentsMode } from '../../../chat/common/ag
 import { IAgentsModeService } from '../../../../services/agentsMode/common/agentsMode.js';
 import { ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService } from '../../../chat/common/languageModels.js';
 import { findSameModel } from '../../../chat/browser/widget/input/chatInputModelUtils.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { Link } from '../../../../../platform/opener/browser/link.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
 import { AgentsWindowUsage } from '../../../chat/common/agentsWindowUsage.js';
 import { INewSessionComposerService, INewSessionTargetLabels, NewSessionWorkspacePreselectionSource } from '../newSessionComposerService.js';
 import { ISessionDraftsService, SessionDraftComposer } from '../sessionDraftsService.js';
@@ -167,12 +167,12 @@ import {
 	WORKSPACE_OPT_OUT_SETTING
 } from '../../common/chatConstants.js';
 import { getNewSessionWelcomePhrases, INewSessionWelcomeMessagesConfiguration } from '../../common/welcomePhrases.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { getSessionComparisonWorkspaceError, ISessionComparisonHarness, ISessionComparisonService } from '../../common/sessionComparison.js';
 import { OPEN_SESSION_COMPARISON_COMMAND_ID } from '../../common/sessionComparisonConstants.js';
 import { SessionComparisonModelSelection } from './sessionComparisonModelSelection.js';
 import { isModelComparisonSupported } from '../../../chat/browser/widget/input/modelPicker/modelPickerPresentation.js';
-import { IAgentsWindowDraft } from '../../../../../platform/window/common/window.js';
+import { IAgentsWindowDraft } from '@vswork/platform/window/common/window.js';
 import { reviveChatDraft } from '../../../chat/common/attachments/chatDraft.js';
 import { NewChatMigrationNotice } from './newChatMigrationNotice.js';
 import type { INewSessionInputController } from '../newSessionInputPresentation.js';
@@ -184,8 +184,8 @@ import {
 } from './newChatPickerKeybinding.js';
 import { WelcomeName } from './welcomeName.js';
 import { NewSessionWelcomeGraphic } from './newSessionWelcomeGraphic.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { ISessionsRecentWorkspacesService } from '../sessionsRecentWorkspacesService.js';
 import { filterConfigurationToSchema } from '../../../chat/browser/widget/input/chatModelConfigurationLogic.js';

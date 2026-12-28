@@ -5,15 +5,15 @@
 
 import * as assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { LogLevel, NullLogService } from '../../../../platform/log/common/log.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { LogLevel, NullLogService } from '@vswork/platform/log/common/log.js';
 import { MainThreadMcpShape } from '../../common/extHost.protocol.js';
 import { createAuthMetadata, CommonRequestInit, CommonResponse, IAuthMetadata, McpHTTPHandle } from '../../common/extHostMcp.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { McpConnectionState, McpServerTransportHTTP, McpServerTransportType } from '../../../contrib/mcp/common/mcpTypes.js';
 import { MCP } from '../../../contrib/mcp/common/modelContextProtocol.js';
 

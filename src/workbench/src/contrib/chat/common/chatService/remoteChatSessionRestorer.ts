@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise, raceCancellationError } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { setTimeout0 } from '../../../../../base/common/platform.js';
-import { autorun, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { clearMarks, mark } from '../../../../../base/common/performance.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { DeferredPromise, raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { setTimeout0 } from '@vswork/core/common/platform.js';
+import { autorun, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { clearMarks, mark } from '@vswork/core/common/performance.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	getChatSessionHistoryContent,
 	IChatSession,

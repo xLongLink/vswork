@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../../../../base/browser/markdownRenderer.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../../base/common/observable.js';
-import { equals } from '../../../../../../base/common/objects.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IMarkdownRenderer } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { IChatSystemNotificationPart } from '../../../common/chatService/chatService.js';
 import { IChatRendererContent } from '../../../common/model/chatViewModel.js';
 import { getModelProviderLogo } from '../input/modelPicker/modelProviderIcons.js';

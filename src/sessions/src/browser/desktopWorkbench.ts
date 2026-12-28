@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISerializableView, ISerializedNode, IViewSize } from '../../base/browser/ui/grid/grid.js';
-import { alert } from '../../base/browser/ui/aria/aria.js';
-import { localize } from '../../nls.js';
-import { IEditorWillOpenEvent } from '../../workbench/common/editor.js';
-import { Parts } from '../../workbench/services/layout/browser/layoutService.js';
-import { DockedEditorInput } from '../../workbench/browser/parts/editor/dockedEditorInput.js';
-import { getActiveElement } from '../../base/browser/dom.js';
-import { clamp } from '../../base/common/numbers.js';
-import { DetailsPosition } from '../../workbench/contrib/sessions/common/sessionConfig.js';
+import { ISerializableView, ISerializedNode, IViewSize } from '@vswork/core/browser/ui/grid/grid.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEditorWillOpenEvent } from '@vswork/workbench/common/editor.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { DockedEditorInput } from '@vswork/workbench/browser/parts/editor/dockedEditorInput.js';
+import { getActiveElement } from '@vswork/core/browser/dom.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { DetailsPosition } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import { DockedAuxiliaryBarController } from './dockedAuxiliaryBarController.js';
 import { DesktopMainEditorPart } from './parts/desktopEditorPart.js';
-import { EDITOR_PART_DEFAULT_WIDTH, EDITOR_PART_MINIMUM_WIDTH } from '../../workbench/browser/parts/sessions/editorPartSizing.js';
+import { EDITOR_PART_DEFAULT_WIDTH, EDITOR_PART_MINIMUM_WIDTH } from '@vswork/workbench/browser/parts/sessions/editorPartSizing.js';
 import { Workbench } from './workbench.js';
-import { AgentWorkbenchLayout } from '../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 
 /**
  * Remembers the editor width captured around visibility transitions.

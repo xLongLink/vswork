@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../../base/common/network.js';
-import { IReader } from '../../../../../base/common/observable.js';
-import { isEqualOrParent } from '../../../../../base/common/resources.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { EditorResourceAccessor, SideBySideEditor } from '../../../../../workbench/common/editor.js';
-import { BrowserEditorInput } from '../../../../../workbench/contrib/browserView/common/browserEditorInput.js';
-import { CustomEditorInput } from '../../../../../workbench/contrib/customEditor/browser/customEditorInput.js';
-import { WebviewInput } from '../../../../../workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
-import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { CanvasInput } from '../../../../../workbench/contrib/canvases/common/canvas.js';
-import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { ISessionWorkspace, isWorkspacelessQuickChat } from '../../../../../workbench/services/sessions/common/session.js';
-import { IShownChat } from '../../../../../workbench/services/sessions/common/sessionPane.js';
-import { WindowCanvasInput } from '../../../../../workbench/contrib/sessions/browser/windowCanvas.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { isEqualOrParent } from '@vswork/core/common/resources.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { EditorResourceAccessor, SideBySideEditor } from '@vswork/workbench/common/editor.js';
+import { BrowserEditorInput } from '@vswork/workbench/contrib/browserView/common/browserEditorInput.js';
+import { CustomEditorInput } from '@vswork/workbench/contrib/customEditor/browser/customEditorInput.js';
+import { WebviewInput } from '@vswork/workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { CanvasInput } from '@vswork/workbench/contrib/canvases/common/canvas.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { ISessionWorkspace, isWorkspacelessQuickChat } from '@vswork/workbench/services/sessions/common/session.js';
+import { IShownChat } from '@vswork/workbench/services/sessions/common/sessionPane.js';
+import { WindowCanvasInput } from '@vswork/workbench/contrib/sessions/browser/windowCanvas.js';
 
 const PULL_REQUEST_OVERVIEW_VIEW_TYPE = 'PullRequestOverview';
 const ISSUE_OVERVIEW_VIEW_TYPE = 'IssueOverview';

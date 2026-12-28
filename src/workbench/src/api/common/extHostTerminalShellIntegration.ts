@@ -5,14 +5,14 @@
 
 import type * as vscode from 'vscode';
 import { TerminalShellExecutionCommandLineConfidence } from './extHostTypes.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { MainContext, type ExtHostTerminalShellIntegrationShape, type MainThreadTerminalShellIntegrationShape } from './extHost.protocol.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import { IExtHostTerminalService } from './extHostTerminalService.js';
-import { Emitter, type Event } from '../../../base/common/event.js';
-import { URI } from '../../../base/common/uri.js';
-import { AsyncIterableObject, Barrier, type AsyncIterableEmitter } from '../../../base/common/async.js';
+import { Emitter, type Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { AsyncIterableObject, Barrier, type AsyncIterableEmitter } from '@vswork/core/common/async.js';
 
 export interface IExtHostTerminalShellIntegration extends ExtHostTerminalShellIntegrationShape {
 	readonly _serviceBrand: undefined;

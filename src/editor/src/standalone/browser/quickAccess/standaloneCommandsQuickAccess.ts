@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IQuickAccessRegistry, Extensions } from '../../../../platform/quickinput/common/quickAccess.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IQuickAccessRegistry, Extensions } from '@vswork/platform/quickinput/common/quickAccess.js';
 import { QuickCommandNLS } from '../../../common/standaloneStrings.js';
-import { ICommandQuickPick } from '../../../../platform/quickinput/browser/commandsQuickAccess.js';
+import { ICommandQuickPick } from '@vswork/platform/quickinput/browser/commandsQuickAccess.js';
 import { ICodeEditorService } from '../../../browser/services/codeEditorService.js';
 import { AbstractEditorCommandsQuickAccessProvider } from '../../../contrib/quickAccess/browser/commandsQuickAccess.js';
 import { IEditor } from '../../../common/editorCommon.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { EditorAction, registerEditorAction } from '../../../browser/editorExtensions.js';
 import { EditorContextKeys } from '../../../common/editorContextKeys.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 
 export class StandaloneCommandsQuickAccessProvider extends AbstractEditorCommandsQuickAccessProvider {
 	protected get activeTextEditorControl(): IEditor | undefined {

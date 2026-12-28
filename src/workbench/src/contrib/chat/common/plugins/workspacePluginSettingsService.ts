@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse as parseJSONC } from '../../../../../base/common/json.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableFromEvent, observableValue } from '../../../../../base/common/observable.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { parse as parseJSONC } from '@vswork/core/common/json.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { CLAUDE_CONFIG_FOLDER } from '../promptSyntax/config/promptFileLocations.js';
 import { IMarketplaceReference, parseMarketplaceObjectEntry } from './marketplaceReference.js';
 

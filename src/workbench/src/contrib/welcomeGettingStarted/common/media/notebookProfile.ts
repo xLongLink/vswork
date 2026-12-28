@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createCommandUri } from '../../../../../base/common/htmlContent.js';
-import { escape } from '../../../../../base/common/strings.js';
-import { localize } from '../../../../../nls.js';
+import { createCommandUri } from '@vswork/core/common/htmlContent.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
 
 const createSetProfileCommandUri = (profile: string) => createCommandUri('notebook.setProfile', { profile }).toString();
 const imageSize = 400;

@@ -5,20 +5,20 @@
 
 import { CellLayoutState, ICellOutputViewModel, ICommonCellInfo, IGenericCellViewModel, IInsetRenderOutput, INotebookEditor } from '../notebookBrowser.js';
 import { DiffElementCellViewModelBase, IDiffElementViewModelBase } from './diffElementViewModel.js';
-import { Event } from '../../../../../base/common/event.js';
-import { BareFontInfo } from '../../../../../editor/common/config/fontInfo.js';
-import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { BareFontInfo } from '@vswork/editor/common/config/fontInfo.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
-import { CodeEditorWidget } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { IMouseWheelEvent } from '../../../../../base/browser/mouseEvent.js';
-import { RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { NotebookOptions } from '../notebookOptions.js';
 import { NotebookLayoutInfo } from '../notebookViewEvents.js';
-import { WorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { DiffEditorWidget } from '../../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { localize } from '../../../../../nls.js';
-import { IObservable } from '../../../../../base/common/observable.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { DiffEditorWidget } from '@vswork/editor/browser/widget/diffEditor/diffEditorWidget.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 
 export enum DiffSide {
 	Original = 0,

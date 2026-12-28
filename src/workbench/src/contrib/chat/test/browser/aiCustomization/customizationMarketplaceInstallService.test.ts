@@ -4,41 +4,41 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { CancellationError, isCancellationError } from '../../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { isWeb } from '../../../../../../base/common/platform.js';
-import { isEqual, joinPath } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplaceResource,
 	ICustomizationMarketplaceService
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { IPlatformCustomizationMarketplaceService } from '../../../../../../platform/customizationMarketplace/common/platformCustomizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { IPlatformCustomizationMarketplaceService } from '@vswork/platform/customizationMarketplace/common/platformCustomizationMarketplaceService.js';
 import {
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDefaultAccountService } from '../../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { FileService } from '../../../../../../platform/files/common/fileService.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { InMemoryFileSystemProvider } from '../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IGalleryMcpServer, mcpGalleryServiceUrlConfig } from '../../../../../../platform/mcp/common/mcpManagement.js';
-import { IMcpGalleryManifest, IMcpGalleryManifestService } from '../../../../../../platform/mcp/common/mcpGalleryManifest.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IGalleryMcpServer, mcpGalleryServiceUrlConfig } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpGalleryManifest, IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IChatEntitlementService } from '../../../../../services/chat/common/chatEntitlementService.js';
 import { IAuthenticationService } from '../../../../../services/authentication/common/authentication.js';
 import { IMcpWorkbenchService, IWorkbenchMcpServer, McpServerInstallState } from '../../../../mcp/common/mcpTypes.js';
@@ -78,7 +78,7 @@ import {
 } from '../../../common/plugins/pluginMarketplaceService.js';
 import { SKILL_FILENAME } from '../../../common/promptSyntax/config/promptFileLocations.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
-import { TestDataTelemetryService } from '../../../../../../platform/telemetry/test/common/testTelemetryService.js';
+import { TestDataTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
 
 const skillDestination = URI.file('/workspace/.github/skills/demo-skill');
 const connectorInstallationTarget = { kind: 'copilotConnector', name: 'mail' } as const;

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { URI } from '../../../base/common/uri.js';
-import { OperatingSystem, OS } from '../../../base/common/platform.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { TerminalCapability } from '../../terminal/common/capabilities/capabilities.js';
 

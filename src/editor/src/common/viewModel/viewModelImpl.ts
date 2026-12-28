@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ArrayQueue } from '../../../base/common/arrays.js';
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { Color } from '../../../base/common/color.js';
-import { Event } from '../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import * as platform from '../../../base/common/platform.js';
-import * as strings from '../../../base/common/strings.js';
+import { ArrayQueue } from '@vswork/core/common/arrays.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as strings from '@vswork/core/common/strings.js';
 import {
 	ConfigurationChangedEvent,
 	EditorOption,
@@ -82,7 +82,7 @@ import {
 	WidgetFocusChangedEvent
 } from '../viewModelEventDispatcher.js';
 import { IViewModelLines, ViewModelLinesFromModelAsIs, ViewModelLinesFromProjectedModel } from './viewModelLines.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { GlyphMarginLanesModel } from './glyphLanesModel.js';
 import { CustomLineHeightData } from '../viewLayout/lineHeights.js';
 import { TextModelEditSource } from '../textModelEditSource.js';

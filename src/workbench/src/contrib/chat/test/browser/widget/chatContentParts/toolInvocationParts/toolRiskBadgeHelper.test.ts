@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { toolRiskLevelForSafety } from '../../../../../browser/widget/chatContentParts/toolInvocationParts/toolRiskBadgeHelper.js';
 import { ToolRiskLevel } from '../../../../../browser/tools/chatToolRiskAssessmentService.js';
 

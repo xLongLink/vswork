@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindowById } from '../../../base/browser/dom.js';
-import { Action } from '../../../base/common/actions.js';
-import { isCancellationError } from '../../../base/common/errors.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { INotificationService, Severity } from '../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../platform/opener/common/opener.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
+import { getWindowById } from '@vswork/core/browser/dom.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { ExtHostContext, ExtHostUriOpenersShape, MainContext, MainThreadUriOpenersShape } from '../common/extHost.protocol.js';
 import { defaultExternalUriOpenerId } from '../../contrib/externalUriOpener/common/configuration.js';
 import { ContributedExternalUriOpenersStore } from '../../contrib/externalUriOpener/common/contributedOpeners.js';

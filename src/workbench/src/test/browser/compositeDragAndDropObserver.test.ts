@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../base/common/async.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CompositeDragAndDropObserver } from '../../browser/dnd.js';
 
 suite('CompositeDragAndDropObserver', () => {

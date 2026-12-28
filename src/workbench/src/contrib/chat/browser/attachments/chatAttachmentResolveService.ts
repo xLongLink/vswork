@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../../../base/common/types.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { basename, getComparisonKey } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { SymbolKinds } from '../../../../../editor/common/languages.js';
-import { localize } from '../../../../../nls.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { basename, getComparisonKey } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { SymbolKinds } from '@vswork/editor/common/languages.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import {
 	IDraggedResourceEditorInput,
 	MarkerTransferData,
 	DocumentSymbolTransferData,
 	NotebookCellOutputTransferData
-} from '../../../../../platform/dnd/browser/dnd.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+} from '@vswork/platform/dnd/browser/dnd.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { isUntitledResourceEditorInput } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -48,7 +48,7 @@ import {
 } from '../../common/attachments/chatVariableEntries.js';
 import { imageToHash } from '../widget/input/editor/chatPasteProviders.js';
 import { resizeImage } from '../chatImageUtils.js';
-import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
 import { BrowserEditorInput } from '../../../browserView/common/browserEditorInput.js';
 import { BrowserViewSharingState, IBrowserViewWorkbenchService } from '../../../browserView/common/browserView.js';
 

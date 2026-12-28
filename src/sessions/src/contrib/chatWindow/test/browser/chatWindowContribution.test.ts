@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, derived } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { IBrowserViewWorkbenchService } from '../../../../../workbench/contrib/browserView/common/browserView.js';
-import { openNewSearchEditor } from '../../../../../workbench/contrib/searchEditor/browser/searchEditorActions.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IChatWindow, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { IBrowserViewWorkbenchService } from '@vswork/workbench/contrib/browserView/common/browserView.js';
+import { openNewSearchEditor } from '@vswork/workbench/contrib/searchEditor/browser/searchEditorActions.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IChat, ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenuItem, isIMenuItem, ISubmenuItem, isISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpression, ContextKeyValue, IContext, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenuItem, isIMenuItem, ISubmenuItem, isISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpression, ContextKeyValue, IContext, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	EditorAreaFocusContext,
 	EditorTabsVisibleContext,
@@ -31,11 +31,11 @@ import {
 	IsTopRightEditorGroupContext,
 	LayoutModeContext,
 	SplitLayoutContext
-} from '../../../../../workbench/common/contextkeys.js';
-import { KeybindingsRegistry } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ChatWindowLayoutMode } from '../../../../../workbench/contrib/chatWindow/common/chatWindowLayout.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ChatWindowLayoutMode } from '@vswork/workbench/contrib/chatWindow/common/chatWindowLayout.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import {
 	DesktopLayoutContext,
@@ -43,7 +43,7 @@ import {
 	SessionHasWorkspaceContext,
 	SessionInChatEditorContext,
 	SessionsWelcomeVisibleContext
-} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	DesktopChangesTabAvailableContext,
 	DesktopFilesTabAvailableContext,
@@ -54,9 +54,9 @@ import {
 	CHAT_WINDOW_OPEN_CHANGES_COMMAND_ID,
 	CHAT_WINDOW_OPEN_FILES_COMMAND_ID,
 	NEW_FILE_TAB_COMMAND_ID
-} from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { ISessionHostService, SessionHost, SessionHostKind } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISessionChangesService } from '../../../../../workbench/services/sessions/common/sessionChangesService.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { ISessionHostService, SessionHost, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISessionChangesService } from '@vswork/workbench/services/sessions/common/sessionChangesService.js';
 import {
 	NEW_BROWSER_TAB_COMMAND_ID,
 	NEW_CHANGES_TAB_COMMAND_ID,
@@ -72,16 +72,16 @@ import '../../../sessions/browser/sessionsActions.js';
 import '../../../accountMenu/browser/account.contribution.js';
 import { registerSessionsTitleBarMenus } from '../../../sessions/browser/sessionsTitleBarWidget.js';
 import { appendNewSessionTitleBarMenuItem } from '../../../chat/browser/newSessionTitleBarMenu.js';
-import { SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING, SESSION_ACTIVITY_BAR_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
+import { SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING, SESSION_ACTIVITY_BAR_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import '../../browser/chatWindow.contribution.js';
 import '../../browser/chatWindowActions.js';
-import { NewChatInSessionsWindowAction } from '../../../../../workbench/contrib/sessions/browser/chat/newSessionAction.js';
-import { NEW_SESSION_ACTION_ID, NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+import { NewChatInSessionsWindowAction } from '@vswork/workbench/contrib/sessions/browser/chat/newSessionAction.js';
+import { NEW_SESSION_ACTION_ID, NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import { EmptyFileEditorSearchPickerFocusedContext } from '../../../editor/browser/emptyFileEditorSearch.js';
-import { KeybindingResolver, ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
-import { ResolvedKeybindingItem } from '../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { USLayoutResolvedKeybinding } from '../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
+import { KeybindingResolver, ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 import {
 	MOVE_CHAT_TO_MAIN_WINDOW_COMMAND_ID,
 	OPEN_ACTIVE_CHAT_IN_WINDOW_COMMAND_ID,
@@ -97,7 +97,7 @@ import {
 	stubMissingSessionHostsFromSessionsService,
 	testGridPanes,
 	withCreatedStatus
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { stubSessionsHostLayout } from '../../../../test/browser/sessionsHostLayoutTestUtils.js';
 
 const noEditorWorkingSetOwner = constObservable<ISessionEditorWorkingSetRestoreState>({ owner: undefined, restoring: false, applying: false });

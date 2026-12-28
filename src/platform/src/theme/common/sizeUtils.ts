@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IJSONSchema } from '../../../base/common/jsonSchema.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../jsonschemas/common/jsonContributionRegistry.js';
 import * as platform from '../../registry/common/platform.js';
 import { IColorTheme } from './themeService.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { RunOnceScheduler } from '../../../base/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
 
 //  ------ API types
 

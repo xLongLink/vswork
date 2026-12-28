@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { assertSnapshot } from '../../../../../../base/test/common/snapshot.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { assertSnapshot } from '@vswork/core/test/common/snapshot.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IChatMarkdownContent, IChatResponseCodeblockUriPart, IChatToolInvocationSerialized } from '../../../common/chatService/chatService.js';
 import {
 	annotateSpecialMarkdownContent,

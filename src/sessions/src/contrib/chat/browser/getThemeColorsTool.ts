@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Color } from '../../../../base/common/color.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { descriptionForeground, focusBorder, foreground, textLinkForeground } from '../../../../platform/theme/common/colors/baseColors.js';
-import { editorBackground, editorForeground } from '../../../../platform/theme/common/colors/editorColors.js';
-import { buttonBackground, buttonForeground } from '../../../../platform/theme/common/colors/inputColors.js';
-import { isHighContrast } from '../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { SIDE_BAR_FOREGROUND } from '../../../../workbench/common/theme.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Color } from '@vswork/core/common/color.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { descriptionForeground, focusBorder, foreground, textLinkForeground } from '@vswork/platform/theme/common/colors/baseColors.js';
+import { editorBackground, editorForeground } from '@vswork/platform/theme/common/colors/editorColors.js';
+import { buttonBackground, buttonForeground } from '@vswork/platform/theme/common/colors/inputColors.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { SIDE_BAR_FOREGROUND } from '@vswork/workbench/common/theme.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	CountTokensCallback,
 	ILanguageModelToolsService,
@@ -34,7 +34,7 @@ import {
 	IToolResult,
 	ToolDataSource,
 	ToolProgress
-} from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
+} from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
 import {
 	activeSessionViewBackground,
 	activeSessionViewForeground,
@@ -44,8 +44,8 @@ import {
 	agentsChatInputFocusBorder,
 	agentsChatInputForeground,
 	agentsPanelBorder
-} from '../../../../workbench/contrib/sessions/common/theme.js';
-import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
+} from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 
 export const GetThemeColorsToolId = 'vscode_getThemeColors';
 

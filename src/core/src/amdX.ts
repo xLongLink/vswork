@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AppResourcePath, FileAccess, nodeModulesAsarPath, nodeModulesPath, Schemas, VSCODE_AUTHORITY } from './base/common/network.js';
-import * as platform from './base/common/platform.js';
-import { IProductConfiguration } from './base/common/product.js';
-import { URI } from './base/common/uri.js';
-import { generateUuid } from './base/common/uuid.js';
+import { AppResourcePath, FileAccess, nodeModulesAsarPath, nodeModulesPath, Schemas, VSCODE_AUTHORITY } from './common/network.js';
+import * as platform from './common/platform.js';
+import { IProductConfiguration } from './common/product.js';
+import { URI } from './common/uri.js';
+import { generateUuid } from './common/uuid.js';
 
 declare const window: any;
 declare const document: any;

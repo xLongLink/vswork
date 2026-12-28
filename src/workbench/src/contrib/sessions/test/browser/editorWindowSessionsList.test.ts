@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewlet.js';
 import {
 	ChatViewSessionsGroupingState,
@@ -25,28 +25,28 @@ import {
 	SessionsView,
 	SessionsViewId
 } from '../../browser/views/sessionsView.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { SessionsGrouping } from '../../browser/views/sessionsListCommon.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IWorkspace,
 	IWorkspaceContextService,
 	IWorkspaceFolder,
 	IWorkspaceFoldersChangeEvent,
 	WorkbenchMode
-} from '../../../../../platform/workspace/common/workspace.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
-import { AccessibleViewRegistry } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import { registerSessionsListAccessibilityHelp, registerSessionsListActions } from '../../browser/views/sessionsListActions.js';
 import { registerSessionsListConfiguration, sessionsListConfigurationProperties } from '../../browser/sessionsConfiguration.js';
 import {

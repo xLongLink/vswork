@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { getComparisonKey } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { isGitObjectId } from '../../../../platform/git/common/gitObjectId.js';
-import { RepositoryRef } from '../../../../platform/github/common/client/types.js';
-import { IContentClient } from '../../../../platform/github/common/content/content.js';
-import { GitHubRequestError } from '../../../../platform/github/common/githubTypes.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { getComparisonKey } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { isGitObjectId } from '@vswork/platform/git/common/gitObjectId.js';
+import { RepositoryRef } from '@vswork/platform/github/common/client/types.js';
+import { IContentClient } from '@vswork/platform/github/common/content/content.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { AuthenticationSession, IAuthenticationService } from '../../../services/authentication/common/authentication.js';
 import { IWorkbenchGitHubService } from '../../../services/github/common/githubService.js';
 import { IPluginGitService } from '../common/plugins/pluginGitService.js';

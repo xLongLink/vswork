@@ -5,17 +5,17 @@
 
 import { MainContext, MainThreadFileSystemShape } from './extHost.protocol.js';
 import type * as vscode from 'vscode';
-import * as files from '../../../platform/files/common/files.js';
+import * as files from '@vswork/platform/files/common/files.js';
 import { FileSystemError } from './extHostTypes.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import { IExtHostFileSystemInfo } from './extHostFileSystemInfo.js';
-import { IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceQueue } from '../../../base/common/async.js';
-import { IExtUri, extUri, extUriIgnorePathCase } from '../../../base/common/resources.js';
-import { Schemas } from '../../../base/common/network.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceQueue } from '@vswork/core/common/async.js';
+import { IExtUri, extUri, extUriIgnorePathCase } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 
 export class ExtHostConsumerFileSystem {
 	readonly _serviceBrand: undefined;

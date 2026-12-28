@@ -5,21 +5,21 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { Range } from '../../../../editor/common/core/range.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import {
 	StructuralDiffClassification,
 	StructuralDiffContext,
 	StructuralDiffResult,
 	StructuralDiffTag,
 	SymbolKind
-} from '../../../../editor/common/languages.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+} from '@vswork/editor/common/languages.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { SerializableObjectWithBuffers } from '../../../services/extensions/common/proxyIdentifier.js';
 import { ExtHostContext, MainContext, MainThreadCommandsShape, MainThreadLanguageFeaturesShape } from '../../common/extHost.protocol.js';

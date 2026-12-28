@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { append, DisposableResizeObserver, getWindow, h } from '../../../../../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../../../../../base/browser/markdownRenderer.js';
-import { Separator } from '../../../../../../../base/common/actions.js';
-import { asArray } from '../../../../../../../base/common/arrays.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { ErrorNoTelemetry } from '../../../../../../../base/common/errors.js';
-import { createCommandUri, escapeMarkdownSyntaxTokens, MarkdownString, type IMarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import Severity from '../../../../../../../base/common/severity.js';
-import { isObject, isDefined } from '../../../../../../../base/common/types.js';
-import { ILanguageService } from '../../../../../../../editor/common/languages/language.js';
-import { localize } from '../../../../../../../nls.js';
-import { ConfirmationOption } from '../../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../../../platform/keybinding/common/keybinding.js';
-import { IMarkdownRenderer } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../../platform/storage/common/storage.js';
+import { append, DisposableResizeObserver, getWindow, h } from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
+import { createCommandUri, escapeMarkdownSyntaxTokens, MarkdownString, type IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
+import { isObject, isDefined } from '@vswork/core/common/types.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfirmationOption } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IPreferencesService } from '../../../../../../services/preferences/common/preferences.js';
 import { ITerminalChatService } from '../../../../../terminal/browser/terminal.js';
 import { TerminalContribCommandId, TerminalContribSettingId } from '../../../../../terminal/terminalContribExports.js';

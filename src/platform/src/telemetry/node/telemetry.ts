@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
-import { join } from '../../../base/common/path.js';
-import { Promises } from '../../../base/node/pfs.js';
+import { join } from '@vswork/core/common/path.js';
+import { Promises } from '@vswork/core/node/pfs.js';
 
 export async function buildTelemetryMessage(appRoot: string, extensionsPath?: string): Promise<string> {
 	const mergedTelemetry = Object.create(null);

@@ -5,52 +5,52 @@
 
 import assert from 'assert';
 import { spy, stub, useFakeTimers } from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../../../base/common/async.js';
-import { IAction, Separator } from '../../../../../../../base/common/actions.js';
-import { decodeBase64, encodeBase64, VSBuffer } from '../../../../../../../base/common/buffer.js';
-import { addDisposableListener, scheduleAtNextAnimationFrame } from '../../../../../../../base/browser/dom.js';
-import { DomScrollableElement } from '../../../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { DisposableStore, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../../base/common/observable.js';
-import { OffsetRange } from '../../../../../../../editor/common/core/ranges/offsetRange.js';
-import { resolvePath } from '../../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { mock, upcastPartial } from '../../../../../../../base/test/common/mock.js';
-import { IMenuService, MenuId } from '../../../../../../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../../../../../../platform/contextview/browser/contextView.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { SymbolKind, SymbolTag } from '../../../../../../../editor/common/languages.js';
-import { ILinkPresentation, ILinkPresentationService } from '../../../../../../../platform/dataChannel/common/dataChannel.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IMarkdownRenderer, MarkdownRendererService } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { BrowserResourceService } from '../../../../../../../platform/files/browser/browserResourceService.js';
-import { IOpenerService, OpenOptions } from '../../../../../../../platform/opener/common/opener.js';
-import { IFileDialogService } from '../../../../../../../platform/dialogs/common/dialogs.js';
-import { IEditorOptions } from '../../../../../../../platform/editor/common/editor.js';
-import { AccessibleViewType } from '../../../../../../../platform/accessibility/browser/accessibleView.js';
-import { ContextKeyService } from '../../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { AGENT_HOST_SCHEME, toAgentHostUri } from '../../../../../../../platform/agentHost/common/agentHostUri.js';
-import { AgentHostFileSystemProvider, IRemoteFilesystemConnection } from '../../../../../../../platform/agentHost/common/agentHostFileSystemProvider.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { IAction, Separator } from '@vswork/core/common/actions.js';
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { addDisposableListener, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { resolvePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { SymbolKind, SymbolTag } from '@vswork/editor/common/languages.js';
+import { ILinkPresentation, ILinkPresentationService } from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IMarkdownRenderer, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { BrowserResourceService } from '@vswork/platform/files/browser/browserResourceService.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { AGENT_HOST_SCHEME, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { AgentHostFileSystemProvider, IRemoteFilesystemConnection } from '@vswork/agents/common/agentHostFileSystemProvider.js';
 import {
 	ContentEncoding,
 	ResourceReadResult,
 	ResourceResolveParams,
 	ResourceResolveResult,
 	ResourceType
-} from '../../../../../../../platform/agentHost/common/state/protocol/commands.js';
-import { IFileService } from '../../../../../../../platform/files/common/files.js';
-import { FileService } from '../../../../../../../platform/files/common/fileService.js';
-import { createInMemoryFileService } from '../../../../../../../platform/files/test/common/inMemoryFileService.js';
-import { ILogService, NullLogService } from '../../../../../../../platform/log/common/log.js';
-import { getSizeRegistry } from '../../../../../../../platform/theme/common/sizeRegistry.js';
-import { ISizeService } from '../../../../../../../platform/theme/common/sizeService.js';
+} from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { getSizeRegistry } from '@vswork/platform/theme/common/sizeRegistry.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { IChatContentPartRenderContext } from '../../../../browser/widget/chatContentParts/chatContentParts.js';
 import { ChatMarkdownContentPart, IChatMarkdownContentPartOptions } from '../../../../browser/widget/chatContentParts/chatMarkdownContentPart.js';
@@ -73,8 +73,8 @@ import { IChatLayoutService } from '../../../../common/widget/chatLayoutService.
 import { ChatLayoutService } from '../../../../browser/widget/chatLayoutService.js';
 import { MarkedKatexSupport } from '../../../../../markdown/browser/markedKatexSupport.js';
 import { messageAttachmentsToVariableData, rewriteAgentHostLinkTarget } from '../../../../browser/agentSessions/agentHost/stateToProgressAdapter.js';
-import { MessageAttachmentKind, type MessageAttachment } from '../../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { agentHostConnectionKinds } from '../../../../../../../platform/agentHost/test/common/testAgentHostResourceUriMappers.js';
+import { MessageAttachmentKind, type MessageAttachment } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { agentHostConnectionKinds } from '@vswork/agents/test/common/testAgentHostResourceUriMappers.js';
 import { ChatRequestParser } from '../../../../common/requestParser/chatRequestParser.js';
 import { IChatAgentService } from '../../../../common/participants/chatAgents.js';
 import { IChatSlashCommandService } from '../../../../common/participants/chatSlashCommands.js';
@@ -105,8 +105,8 @@ import { IEditorService } from '../../../../../../services/editor/common/editorS
 import { IWorkbenchLayoutService } from '../../../../../../services/layout/browser/layoutService.js';
 import { OverlayWebview } from '../../../../../webview/browser/overlayWebview.js';
 import { EditorInput } from '../../../../../../common/editor/editorInput.js';
-import { isWeb } from '../../../../../../../base/common/platform.js';
-import { Schemas } from '../../../../../../../base/common/network.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { BrowserViewEditorId } from '../../../../../browserView/common/browserView.js';
 
 suite('ChatMarkdownContentPart', () => {

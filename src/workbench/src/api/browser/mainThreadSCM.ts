@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Barrier } from '../../../base/common/async.js';
-import { isUriComponents, URI, UriComponents } from '../../../base/common/uri.js';
-import { Event, Emitter } from '../../../base/common/event.js';
-import { IObservable, observableValue, observableValueOpts, transaction } from '../../../base/common/observable.js';
-import { IDisposable, DisposableStore, combinedDisposable, dispose, Disposable } from '../../../base/common/lifecycle.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { isUriComponents, URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { IObservable, observableValue, observableValueOpts, transaction } from '@vswork/core/common/observable.js';
+import { IDisposable, DisposableStore, combinedDisposable, dispose, Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	ISCMService,
 	ISCMRepository,
@@ -32,12 +32,12 @@ import {
 	SCMHistoryItemRefsChangeEventDto,
 	SCMHistoryItemRefDto
 } from '../common/extHost.protocol.js';
-import { Command } from '../../../editor/common/languages.js';
+import { Command } from '@vswork/editor/common/languages.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { MarshalledId } from '../../../base/common/marshallingIds.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IQuickDiffService } from '../../contrib/scm/common/quickDiff.js';
 import {
 	ISCMHistoryItem,
@@ -47,18 +47,18 @@ import {
 	ISCMHistoryOptions,
 	ISCMHistoryProvider
 } from '../../contrib/scm/common/history.js';
-import { ResourceTree } from '../../../base/common/resourceTree.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceContextService } from '../../../platform/workspace/common/workspace.js';
-import { basename } from '../../../base/common/resources.js';
-import { ILanguageService } from '../../../editor/common/languages/language.js';
-import { IModelService } from '../../../editor/common/services/model.js';
-import { ITextModelContentProvider, ITextModelService } from '../../../editor/common/services/resolverService.js';
-import { Schemas } from '../../../base/common/network.js';
-import { ITextModel } from '../../../editor/common/model.js';
-import { structuralEquals } from '../../../base/common/equals.js';
+import { ResourceTree } from '@vswork/core/common/resourceTree.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelContentProvider, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
 import { historyItemBaseRefColor, historyItemRefColor, historyItemRemoteRefColor } from '../../contrib/scm/browser/scmHistory.js';
-import { ColorIdentifier } from '../../../platform/theme/common/colorUtils.js';
+import { ColorIdentifier } from '@vswork/platform/theme/common/colorUtils.js';
 import { ISCMArtifact, ISCMArtifactGroup, ISCMArtifactProvider } from '../../contrib/scm/common/artifact.js';
 
 function getIconFromIconDto(

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../../../base/common/async.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { isString } from '../../../../../base/common/types.js';
-import { isWindows } from '../../../../../base/common/platform.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isString } from '@vswork/core/common/types.js';
+import { isWindows } from '@vswork/core/common/platform.js';
 import { ILogService } from '../../../../log/common/log.js';
 import { ITerminalChildProcess } from '../../../common/terminal.js';
 

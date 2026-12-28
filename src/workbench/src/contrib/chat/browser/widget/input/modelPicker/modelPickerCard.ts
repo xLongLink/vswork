@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { getBaseLayerHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { getDefaultHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { renderLabelWithIcons } from '../../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { IRadioOptionItem, Radio } from '../../../../../../../base/browser/ui/radio/radio.js';
-import { Action } from '../../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { onUnexpectedError } from '../../../../../../../base/common/errors.js';
-import { Event } from '../../../../../../../base/common/event.js';
-import { DisposableStore, IDisposable, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { formatTokenCount } from '../../../../../../../base/common/numbers.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../../nls.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { getBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { IRadioOptionItem, Radio } from '@vswork/core/browser/ui/radio/radio.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { formatTokenCount } from '@vswork/core/common/numbers.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { getModelContextWindowTotal, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier } from '../../../../common/languageModels.js';
 import { formatModelCost, getCreditsPerMillionTokensLabel, getMaxContextLabel, getModelCostMetrics, renderModelDescription } from './modelPickerDetails.js';
 import { createMessageBanner, HYDRA_FUSION_LEARN_MORE_URL, repeatsMessageBanner } from './modelPickerHover.js';

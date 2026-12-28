@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../base/common/async.js';
-import { Event } from '../../../base/common/event.js';
-import { KeyCode } from '../../../base/common/keyCodes.js';
-import { KeyCodeChord } from '../../../base/common/keybindings.js';
-import { isMacintosh, OperatingSystem } from '../../../base/common/platform.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IMenu, IMenuService } from '../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { USLayoutResolvedKeybinding } from '../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
-import { IMenubarData } from '../../../platform/menubar/common/menubar.js';
-import { IMenubarService } from '../../../platform/menubar/electron-browser/menubar.js';
-import { INativeHostService } from '../../../platform/native/common/native.js';
-import { IUpdateService, State } from '../../../platform/update/common/update.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { KeyCodeChord } from '@vswork/core/common/keybindings.js';
+import { isMacintosh, OperatingSystem } from '@vswork/core/common/platform.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenu, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { IMenubarData } from '@vswork/platform/menubar/common/menubar.js';
+import { IMenubarService } from '@vswork/platform/menubar/electron-browser/menubar.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IUpdateService, State } from '@vswork/platform/update/common/update.js';
 import { NativeMenubarControl } from '../../electron-browser/parts/titlebar/menubarControl.js';
 import { IPreferencesService } from '../../services/preferences/common/preferences.js';
 import { TestMenuService, workbenchInstantiationService } from '../browser/workbenchTestServices.js';

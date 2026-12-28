@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../base/common/event.js';
-import { URI, UriComponents } from '../../base/common/uri.js';
-import { IURITransformer } from '../../base/common/uriIpc.js';
-import { IFileChange, IWatchOptions } from '../../platform/files/common/files.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { createURITransformer } from '../../base/common/uriTransformer.js';
-import { RemoteAgentConnectionContext } from '../../platform/remote/common/remoteAgentEnvironment.js';
-import { DiskFileSystemProvider } from '../../platform/files/node/diskFileSystemProvider.js';
-import { delimiter } from '../../base/common/path.js';
-import { toSlashes } from '../../base/common/extpath.js';
-import { isWindows } from '../../base/common/platform.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { IFileChange, IWatchOptions } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
+import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { DiskFileSystemProvider } from '@vswork/platform/files/node/diskFileSystemProvider.js';
+import { delimiter } from '@vswork/core/common/path.js';
+import { toSlashes } from '@vswork/core/common/extpath.js';
+import { isWindows } from '@vswork/core/common/platform.js';
 import { IServerEnvironmentService } from './serverEnvironmentService.js';
 import {
 	AbstractDiskFileSystemProviderChannel,
 	AbstractSessionFileWatcher,
 	ISessionFileWatcher
-} from '../../platform/files/node/diskFileSystemProviderServer.js';
-import { IRecursiveWatcherOptions } from '../../platform/files/common/watcher.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
+} from '@vswork/platform/files/node/diskFileSystemProviderServer.js';
+import { IRecursiveWatcherOptions } from '@vswork/platform/files/common/watcher.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 
 export class RemoteAgentFileSystemProviderChannel extends AbstractDiskFileSystemProviderChannel<RemoteAgentConnectionContext> {
 	private readonly uriTransformerCache = new Map<string, IURITransformer>();

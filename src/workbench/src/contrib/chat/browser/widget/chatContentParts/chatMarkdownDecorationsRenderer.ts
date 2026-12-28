@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Button } from '../../../../../../base/browser/ui/button/button.js';
-import { getDefaultHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { toErrorMessage } from '../../../../../../base/common/errorMessage.js';
-import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Lazy } from '../../../../../../base/common/lazy.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { escape } from '../../../../../../base/common/strings.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isUUID } from '../../../../../../base/common/uuid.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { ILinkPresentationService } from '../../../../../../platform/dataChannel/common/dataChannel.js';
-import { AGENT_HOST_SESSION_LINK_SCHEME } from '../../../../../../platform/agentHost/common/openSessionLink.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { asCssVariable } from '../../../../../../platform/theme/common/colorUtils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isUUID } from '@vswork/core/common/uuid.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILinkPresentationService } from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { AGENT_HOST_SESSION_LINK_SCHEME } from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
 import { contentRefUrl } from '../../../common/widget/annotations.js';
 import { getFullyQualifiedId, IChatAgentCommand, IChatAgentData, IChatAgentNameService, IChatAgentService } from '../../../common/participants/chatAgents.js';
 import { chatSlashCommandBackground, chatSlashCommandForeground } from '../../../common/widget/chatColors.js';

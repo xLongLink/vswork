@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isString } from '../../../../../base/common/types.js';
+import { isString } from '@vswork/core/common/types.js';
 import {
 	MessageAttachmentKind,
 	type MessageAnnotationsAttachment,
 	type MessageAttachment,
 	type SimpleMessageAttachment,
 	type TextRange
-} from '../../state/protocol/state.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 export const AgentFeedbackAttachmentDisplayKind = 'agentFeedback';
 export const AgentFeedbackAttachmentMetadataKey = 'agentFeedback';

@@ -4,31 +4,31 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { isDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastDeepPartial, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyValue } from '../../../../../platform/contextkey/common/contextkey.js';
-import { FileOperationError, FileOperationResult, IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IAllowedMcpServersService, IGalleryMcpServer, IInstallableMcpServer } from '../../../../../platform/mcp/common/mcpManagement.js';
-import { IMcpResourceScannerService } from '../../../../../platform/mcp/common/mcpResourceScannerService.js';
-import { McpResourceFormat } from '../../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
-import { IMcpServerConfiguration, McpServerType, McpServerVariableType } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { isDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastDeepPartial, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyValue } from '@vswork/platform/contextkey/common/contextkey.js';
+import { FileOperationError, FileOperationResult, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IAllowedMcpServersService, IGalleryMcpServer, IInstallableMcpServer } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpResourceScannerService } from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
+import { McpResourceFormat } from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
+import { IMcpServerConfiguration, McpServerType, McpServerVariableType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import {
 	IInputOptions,
 	IPickOptions,
@@ -37,18 +37,18 @@ import {
 	IQuickPickDidAcceptEvent,
 	IQuickPickItem,
 	QuickPickInput
-} from '../../../../../platform/quickinput/common/quickInput.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	isWorkspaceFolder,
 	IWorkspaceContextService,
 	toWorkspaceFolder,
 	WorkbenchMode,
 	WorkbenchState
-} from '../../../../../platform/workspace/common/workspace.js';
-import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { ActiveEditorContext, ResourceContextKey } from '../../../../common/contextkeys.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';

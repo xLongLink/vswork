@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, getWindow } from '../../../../../base/browser/dom.js';
-import { cloneGlobalStylesheets, createStyleSheet } from '../../../../../base/browser/domStylesheets.js';
-import { OverlayLayoutElement } from '../../../../../base/browser/overlayLayoutElement.js';
-import { Button, unthemedButtonStyles } from '../../../../../base/browser/ui/button/button.js';
-import { InputBox, unthemedInboxStyles } from '../../../../../base/browser/ui/inputbox/inputBox.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { $, append, getWindow } from '@vswork/core/browser/dom.js';
+import { cloneGlobalStylesheets, createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { OverlayLayoutElement } from '@vswork/core/browser/overlayLayoutElement.js';
+import { Button, unthemedButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { InputBox, unthemedInboxStyles } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	agentsPanelsCornerRadius,
 	agentsPanelsSpacing,
@@ -26,9 +26,9 @@ import {
 	toolsPanelCornerRadius,
 	editorAreaCornerRadius,
 	agentsChatPanelsCornerRadius
-} from '../../../../../platform/theme/common/sizeRegistry.js';
-import { SIZE_CUSTOMIZATIONS_SETTING } from '../../../../../platform/theme/common/sizeService.js';
-import { TestColorTheme, TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+} from '@vswork/platform/theme/common/sizeRegistry.js';
+import { SIZE_CUSTOMIZATIONS_SETTING } from '@vswork/platform/theme/common/sizeService.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { PartOverlayCorners } from '../../../../browser/part.js';
 import { WorkbenchSizeService } from '../../browser/workbenchSizeService.js';
 import { generateColorThemeCSS } from '../../browser/colorThemeCss.js';
@@ -45,9 +45,9 @@ import '../../../../browser/media/floatingPanels.css';
 import '../../../../browser/media/part.css';
 import '../../../../contrib/modernUI/browser/media/editorBorder.css';
 import '../../../../contrib/modernUI/browser/media/roundedCorners.css';
-import '../../../../../base/browser/ui/dialog/dialog.css';
-import '../../../../../platform/quickinput/browser/media/quickInput.css';
-import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
+import '@vswork/core/browser/ui/dialog/dialog.css';
+import '@vswork/platform/quickinput/browser/media/quickInput.css';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('WorkbenchSizeService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

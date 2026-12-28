@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { Disposable } from './extHostTypes.js';
 import type * as vscode from 'vscode';
 import { MainContext, ExtHostDocumentContentProvidersShape, MainThreadDocumentContentProvidersShape, IMainContext } from './extHost.protocol.js';
 import { ExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
-import { Schemas } from '../../../base/common/network.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { splitLines } from '../../../base/common/strings.js';
-import { SequencerByKey } from '../../../base/common/async.js';
-import { getComparisonKey } from '../../../base/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { splitLines } from '@vswork/core/common/strings.js';
+import { SequencerByKey } from '@vswork/core/common/async.js';
+import { getComparisonKey } from '@vswork/core/common/resources.js';
 
 export class ExtHostDocumentContentProvider implements ExtHostDocumentContentProvidersShape {
 	private static _handlePool = 0;

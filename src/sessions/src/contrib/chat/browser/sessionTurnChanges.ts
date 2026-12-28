@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { constObservable, derived, derivedObservableWithCache, IObservable, IReader } from '../../../../base/common/observable.js';
-import { extUriBiasedIgnorePathCase, isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { constObservable, derived, derivedObservableWithCache, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { extUriBiasedIgnorePathCase, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	AbstractChatResponseFileChangesService,
 	AUTHORITATIVE_EMPTY_CHAT_RESPONSE_FILE_CHANGES,
 	IChatResponseFileChangesOpenContext,
 	IChatResponseFileChangesStats
-} from '../../../../workbench/contrib/chat/browser/chatResponseFileChangesService.js';
-import { IEditSessionEntryDiff } from '../../../../workbench/contrib/chat/common/editing/chatEditingService.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { isAgentHostProviderId } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IFocusedSessionHostService, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChat, ISession, ISessionChangeset, ISessionFileChange, TURN_CHANGES_CHANGESET_ID } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionChangesEditorOptions, ISessionChangesService } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { getEditorTarget, revealEditorTarget } from '../../../../workbench/contrib/sessions/browser/chatWindowEditorTarget.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
+} from '@vswork/workbench/contrib/chat/browser/chatResponseFileChangesService.js';
+import { IEditSessionEntryDiff } from '@vswork/workbench/contrib/chat/common/editing/chatEditingService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { isAgentHostProviderId } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IFocusedSessionHostService, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChat, ISession, ISessionChangeset, ISessionFileChange, TURN_CHANGES_CHANGESET_ID } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionChangesEditorOptions, ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { getEditorTarget, revealEditorTarget } from '@vswork/workbench/contrib/sessions/browser/chatWindowEditorTarget.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
 
 interface ISessionTransientTurnChanges {
 	readonly id: string;

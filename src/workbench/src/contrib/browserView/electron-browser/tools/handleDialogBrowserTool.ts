@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { isAbsolute } from '../../../../../base/common/path.js';
-import { localize } from '../../../../../nls.js';
-import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import type { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { localize } from '@vswork/core/nls.js';
+import { IPlaywrightService } from '@vswork/platform/browserView/common/playwrightService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { ChatExternalPathConfirmationContribution } from '../../../chat/common/tools/builtinTools/chatExternalPathConfirmation.js';
 import { ILanguageModelToolConfirmationActions } from '../../../chat/common/tools/languageModelToolsConfirmationService.js';
 import {
@@ -24,7 +24,7 @@ import {
 	type ToolProgress
 } from '../../../chat/common/tools/languageModelToolsService.js';
 import { createBrowserPageLink, errorResult, getSessionId } from './browserToolHelpers.js';
-import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
+import { BrowserChatToolReferenceName } from '@vswork/platform/browserView/common/browserChatToolReferenceNames.js';
 import { OpenPageToolId } from './openBrowserTool.js';
 
 export const HandleDialogBrowserToolId = 'handle_dialog';

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import type { ITerminalLogService } from '../../../../../platform/terminal/common/terminal.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import type { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
 import type { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { RemotePty } from '../../browser/remotePty.js';
 import type { RemoteTerminalChannelClient } from '../../common/remote/remoteTerminalChannel.js';

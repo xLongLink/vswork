@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import { SnippetFile, Snippet, SnippetSource } from '../../browser/snippetsFile.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { SnippetParser } from '../../../../../editor/contrib/snippet/browser/snippetParser.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Snippets', function () {
 	ensureNoDisposablesAreLeakedInTestSuite();

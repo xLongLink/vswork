@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	createAgentHostResourceUriMapper,
 	createEditorRemoteAgentHostResourceUriMapper,
 	IAgentHostResourceUriMapper,
 	identityAgentHostResourceUriMapper,
 	toAgentHostUri
-} from '../../common/agentHostUri.js';
+} from '@vswork/platform/agentHost/common/agentHostUri.js';
 
 const clientScheme = 'agent-host-test-client';
 

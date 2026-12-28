@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../../../../browser/parts/media/editorPart.css';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { NEW_UNTITLED_FILE_COMMAND_ID } from '../../../../../workbench/contrib/files/browser/fileConstants.js';
-import { IEditorGroup } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { NEW_UNTITLED_FILE_COMMAND_ID } from '@vswork/workbench/contrib/files/browser/fileConstants.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import {
 	ComponentFixtureContext,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { FixtureKeybindingService, FixtureMenuService, IFixtureEntry } from '../../../../test/browser/addTabFixtureUtils.js';
 import { EmptyFileEditor, OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID } from '../../browser/emptyFileEditor.js';
 

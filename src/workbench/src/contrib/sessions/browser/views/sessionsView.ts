@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../media/sessionsViewPane.css';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { getOrSet } from '../../../../../base/common/map.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { getOrSet } from '@vswork/core/common/map.js';
 import {
 	autorun,
 	derived,
@@ -21,37 +21,37 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	runOnChange
-} from '../../../../../base/common/observable.js';
-import { structuralEquals } from '../../../../../base/common/equals.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { getComparisonKey } from '../../../../../base/common/resources.js';
-import { Orientation } from '../../../../../base/browser/ui/sash/sash.js';
-import { IView, Sizing, SplitView } from '../../../../../base/browser/ui/splitview/splitview.js';
-import { Color } from '../../../../../base/common/color.js';
+} from '@vswork/core/common/observable.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { getComparisonKey } from '@vswork/core/common/resources.js';
+import { Orientation } from '@vswork/core/browser/ui/sash/sash.js';
+import { IView, Sizing, SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Color } from '@vswork/core/common/color.js';
 import { ChatViewId } from '../../../chat/browser/chat.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { FocusedViewContext, IsAuxiliaryWindowContext, IsSessionsWindowContext } from '../../../../common/contextkeys.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { createDecorator, IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
-import { SyncDescriptor0 } from '../../../../../platform/instantiation/common/descriptors.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { createDecorator, IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { SyncDescriptor0 } from '@vswork/platform/instantiation/common/descriptors.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IViewPaneOptions, IViewPaneLocationColors, ViewPane } from '../../../../browser/parts/views/viewPane.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	ChatSessionArchiveActionWording,
 	ChatSessionArchiveActionWordingSettingId,
 	getChatSessionArchiveActionWording
-} from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { localize, localize2 } from '../../../../../nls.js';
+} from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { SessionsList } from './sessionsList.js';
 import { IPendingSessionItem } from './pendingSessions.js';
 import { SessionsGrouping, SessionsSorting } from './sessionsListCommon.js';
@@ -73,17 +73,17 @@ import {
 } from './sessionsListFilters.js';
 import { AICustomizationShortcutsWidget } from '../aiCustomizationShortcutsWidget.js';
 import { AgentHostShortcutsWidget } from '../agentHostShortcutsWidget.js';
-import { Action2, IMenuService, MenuItemAction, MenuRegistry, registerAction2, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
+import { Action2, IMenuService, MenuItemAction, MenuRegistry, registerAction2, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import {
 	getFlatContextMenuActions,
 	MenuEntryActionViewItem,
 	SubmenuEntryActionViewItem
-} from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IDropdownMenuActionViewItemOptions } from '../../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { IActionViewItem } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IAction } from '../../../../../base/common/actions.js';
+} from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IDropdownMenuActionViewItemOptions } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IAction } from '@vswork/core/common/actions.js';
 import { agentsBackground } from '../../common/theme.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { Parts, IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { PANEL_SECTION_BORDER } from '../../../../common/theme.js';
@@ -93,9 +93,9 @@ import { ISessionsService } from '../sessionsService.js';
 import { ISessionDraftsService } from '../sessionDraftsService.js';
 import { IScheduledChatsService } from '../scheduledChatsService.js';
 import { IChatScheduledRequest } from '../../../chat/common/model/chatViewModel.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { IWorkspaceContextService, WorkbenchMode } from '../../../../../platform/workspace/common/workspace.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IWorkspaceContextService, WorkbenchMode } from '@vswork/platform/workspace/common/workspace.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { Menus, SessionsViewShowGroup } from '../menus.js';
 import { MobileSessionFilterChips } from '../mobile/mobileSessionFilterChips.js';
 import { IMobileSortGroupSheetItem, showMobileSortGroupSheet } from '../mobile/mobileSortGroupSheet.js';

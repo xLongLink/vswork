@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import * as nls from '../../../nls.js';
-import { Emitter, Event } from '../../../base/common/event.js';
+import * as nls from '@vswork/core/nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { MainContext, MainThreadAuthenticationShape, ExtHostAuthenticationShape } from './extHost.protocol.js';
 import { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
 import { Disposable, ProgressLocation } from './extHostTypes.js';
-import { IExtensionDescription, ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
+import { IExtensionDescription, ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import {
 	getAuthenticationSessionRequestKey,
 	IAuthenticationGetSessionsOptions,
 	IAuthenticationProviderSessionOptions,
 	INTERNAL_AUTH_PROVIDER_PREFIX
 } from '../../services/authentication/common/authentication.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import {
 	AuthorizationErrorType,
 	fetchDynamicRegistration,
@@ -29,21 +29,21 @@ import {
 	IAuthorizationTokenResponse,
 	isAuthorizationErrorResponse,
 	isAuthorizationTokenResponse
-} from '../../../base/common/oauth.js';
+} from '@vswork/core/common/oauth.js';
 import { IExtHostWindow } from './extHostWindow.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
-import { ILogger, ILoggerService, ILogService } from '../../../platform/log/common/log.js';
-import { autorun, derivedOpts, IObservable, ISettableObservable, observableValue } from '../../../base/common/observable.js';
-import { stringHash } from '../../../base/common/hash.js';
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
+import { ILogger, ILoggerService, ILogService } from '@vswork/platform/log/common/log.js';
+import { autorun, derivedOpts, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { stringHash } from '@vswork/core/common/hash.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IExtHostUrlsService } from './extHostUrls.js';
-import { encodeBase64, VSBuffer } from '../../../base/common/buffer.js';
-import { equals as arraysEqual } from '../../../base/common/arrays.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { equals as arraysEqual } from '@vswork/core/common/arrays.js';
 import { IExtHostProgress } from './extHostProgress.js';
-import { NotificationTelemetryId } from '../../../platform/notification/common/notificationTelemetry.js';
-import { IProgressStep } from '../../../platform/progress/common/progress.js';
-import { CancellationError, isCancellationError } from '../../../base/common/errors.js';
-import { raceCancellationError, SequencerByKey } from '../../../base/common/async.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { IProgressStep } from '@vswork/platform/progress/common/progress.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { raceCancellationError, SequencerByKey } from '@vswork/core/common/async.js';
 import { XaaifyAuthProvider } from './extHostXaaAuthProvider.js';
 
 export interface IExtHostAuthentication extends ExtHostAuthentication {}

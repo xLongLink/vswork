@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { extUriBiasedIgnorePathCase, isEqual } from '../../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { extUriBiasedIgnorePathCase, isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getWorktreeFilterKey } from '../../../common/sessionWorktreeFolders.js';
 import { AgentSessionsWorktreeOpener } from '../../../browser/agentSessions/agentSessionsWorktreeOpener.js';
 import { IChatViewHostService, IChatViewHostShownSession } from '../../../browser/chatViewHost.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import {
 	AgentSessionsModel,
@@ -26,9 +26,9 @@ import {
 } from '../../../browser/agentSessions/agentSessionsModel.js';
 import { AgentSessionsService, IAgentSessionsService } from '../../../browser/agentSessions/agentSessionsService.js';
 import { AgentSessionsControl } from '../../../browser/agentSessions/agentSessionsControl.js';
-import { HoverPosition } from '../../../../../../base/browser/ui/hover/hoverWidget.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
 import { IVoicePlaybackService } from '../../../common/voicePlaybackService.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
+import { observableValue } from '@vswork/core/common/observable.js';
 import { AgentSessionsFilter } from '../../../browser/agentSessions/agentSessionsFilter.js';
 import {
 	ChatSessionRefreshReason,
@@ -43,16 +43,16 @@ import { IChatService } from '../../../common/chatService/chatService.js';
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';
 import { MockChatSessionsService } from '../../common/mockChatSessionsService.js';
 import { TestChatWidgetService, TestLifecycleService, workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { isIMenuItem, MenuId, MenuRegistry } from '../../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpression } from '../../../../../../platform/contextkey/common/contextkey.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ILifecycleService } from '../../../../../services/lifecycle/common/lifecycle.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent } from '../../../../../../platform/workspace/common/workspace.js';
-import { IWorkspaceTrustManagementService } from '../../../../../../platform/workspace/common/workspaceTrust.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import {
 	AgentSessionProviders,
 	getAgentCanContinueIn,
@@ -63,7 +63,7 @@ import {
 } from '../../../browser/agentSessions/agentSessions.js';
 import { ILocalChatAvailabilityService, LocalChatAvailabilityService } from '../../../common/localChatAvailability.js';
 import { COPILOT_CLI_EH_SCHEME, COPILOT_CLI_LOCAL_AH_SCHEME } from '../../../browser/copilotCliEventsUri.js';
-import { SESSION_META_EHCLI_ADOPTABLE_KEY } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import { SESSION_META_EHCLI_ADOPTABLE_KEY } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 class StaticChatSessionItemController implements IChatSessionItemController {
 	readonly onDidChangeChatSessionItems = Event.None;

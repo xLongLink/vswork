@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI, UriDto } from '../../../base/common/uri.js';
+import { URI, UriDto } from '@vswork/core/common/uri.js';
 import { INativeEnvironmentService } from '../../environment/common/environment.js';
 import { IFileService } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';
@@ -15,7 +15,7 @@ import {
 	StoredUserDataProfile,
 	StoredProfileAssociations
 } from '../common/userDataProfile.js';
-import { isString } from '../../../base/common/types.js';
+import { isString } from '@vswork/core/common/types.js';
 import { SaveStrategy, StateService } from '../../state/node/stateService.js';
 
 type StoredUserDataProfileState = StoredUserDataProfile & { location: URI | string };

@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { createTextModel } from '../../../../editor/test/common/testTextModel.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MainThreadCustomTextEditorNavigation } from '../../browser/mainThreadCustomTextEditorNavigation.js';
 import { ExtHostCustomEditorsShape } from '../../common/extHost.protocol.js';
 

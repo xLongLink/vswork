@@ -3,39 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { assert } from '../../../../../base/common/assert.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { AgentChatInputState } from '../../../../../platform/agentHost/common/meta/agentHostChatInputState.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { assert } from '@vswork/core/common/assert.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { AgentChatInputState } from '@vswork/agents/common/meta/agentHostChatInputState.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	AgentHostChatInputState,
 	RETRY_CHAT_PREPARATION_COMMAND
-} from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputState.js';
+} from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputState.js';
 import {
 	IChatInputNotification,
 	IChatInputNotificationService
-} from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputNotificationService.js';
-import { SessionType } from '../../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { renderChatInput } from '../../../../../workbench/test/browser/componentFixtures/chat/renderChatInput.js';
-import { shortNameModels } from '../../../../../workbench/test/browser/componentFixtures/chat/chatInput.fixture.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputNotificationService.js';
+import { SessionType } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { renderChatInput } from '@vswork/workbench/test/browser/componentFixtures/chat/renderChatInput.js';
+import { shortNameModels } from '@vswork/workbench/test/browser/componentFixtures/chat/chatInput.fixture.js';
 import {
 	ComponentFixtureContext,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { ChatAgentLocation } from '../../../../../workbench/contrib/chat/common/constants.js';
-import { ILanguageModelChatMetadataAndIdentifier } from '../../../../../workbench/contrib/chat/common/languageModels.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ChatAgentLocation } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { ILanguageModelChatMetadataAndIdentifier } from '@vswork/workbench/contrib/chat/common/languageModels.js';
 
 // Loaded here (rather than in the workbench-layer fixture) so the
 // `.interactive-input-part` padding (32px each side) that the `isSessionsWindow`
 // layout path accounts for is available without a layering violation.
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatView.css';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatInput.css';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatView.css';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatInput.css';
 
 /**
  * Wraps the fixture context in `.agent-sessions-workbench > .part.sessionspart > .sessions-chat`, the root a session chat styles

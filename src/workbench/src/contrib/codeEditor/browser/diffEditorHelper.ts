@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorunWithStore, observableFromEvent } from '../../../../base/common/observable.js';
-import { IDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { registerDiffEditorContribution } from '../../../../editor/browser/editorExtensions.js';
-import { EmbeddedDiffEditorWidget } from '../../../../editor/browser/widget/diffEditor/embeddedDiffEditorWidget.js';
-import { IDiffEditorContribution } from '../../../../editor/common/editorCommon.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { localize } from '../../../../nls.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorunWithStore, observableFromEvent } from '@vswork/core/common/observable.js';
+import { IDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { registerDiffEditorContribution } from '@vswork/editor/browser/editorExtensions.js';
+import { EmbeddedDiffEditorWidget } from '@vswork/editor/browser/widget/diffEditor/embeddedDiffEditorWidget.js';
+import { IDiffEditorContribution } from '@vswork/editor/common/editorCommon.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { localize } from '@vswork/core/nls.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { FloatingEditorClickWidget } from '../../../browser/codeeditor.js';
 import { Extensions, IConfigurationMigrationRegistry } from '../../../common/configuration.js';
 import { DiffEditorAccessibilityHelp } from './diffEditorAccessibilityHelp.js';

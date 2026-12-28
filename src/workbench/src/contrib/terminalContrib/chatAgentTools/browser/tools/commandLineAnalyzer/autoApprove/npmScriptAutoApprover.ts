@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MarkdownString, type IMarkdownString } from '../../../../../../../../base/common/htmlContent.js';
-import { visit, type JSONVisitor } from '../../../../../../../../base/common/json.js';
-import { Disposable } from '../../../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../../../base/common/uri.js';
-import { IUriIdentityService } from '../../../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { localize } from '../../../../../../../../nls.js';
-import { IConfigurationService } from '../../../../../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../../../../../platform/files/common/files.js';
-import { IWorkspaceContextService, type IWorkspaceFolder } from '../../../../../../../../platform/workspace/common/workspace.js';
+import { MarkdownString, type IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { visit, type JSONVisitor } from '@vswork/core/common/json.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IWorkspaceContextService, type IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { TerminalChatAgentToolsSettingId } from '../../../../common/terminalChatAgentToolsConfiguration.js';
 
 /**

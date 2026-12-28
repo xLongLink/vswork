@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { groupBy, isFalsyOrEmpty } from '../../../../../base/common/arrays.js';
-import { compare } from '../../../../../base/common/strings.js';
-import { getCodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { SnippetController2 } from '../../../../../editor/contrib/snippet/browser/snippetController2.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../../platform/quickinput/common/quickInput.js';
+import { groupBy, isFalsyOrEmpty } from '@vswork/core/common/arrays.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { getCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
 import { SnippetsAction } from './abstractSnippetsActions.js';
 import { ISnippetsService } from '../snippets.js';
 import { Snippet } from '../snippetsFile.js';

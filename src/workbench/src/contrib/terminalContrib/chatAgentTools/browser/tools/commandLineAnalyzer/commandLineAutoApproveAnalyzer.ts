@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asArray } from '../../../../../../../base/common/arrays.js';
-import { createCommandUri, MarkdownString, type IMarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import type { SingleOrMany } from '../../../../../../../base/common/types.js';
-import { localize } from '../../../../../../../nls.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { createCommandUri, MarkdownString, type IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import type { SingleOrMany } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ITerminalChatService } from '../../../../../terminal/browser/terminal.js';
-import { IStorageService, StorageScope } from '../../../../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { TerminalToolConfirmationStorageKeys } from '../../../../../chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolConfirmationSubPart.js';
 import { ChatConfiguration } from '../../../../../chat/common/constants.js';
 import type { ToolConfirmationAction } from '../../../../../chat/common/tools/languageModelToolsService.js';
 import { TerminalChatAgentToolsSettingId } from '../../../common/terminalChatAgentToolsConfiguration.js';
-import { getTerminalAutoApproveRuleKeyForms } from '../../../../../../../platform/terminal/common/autoApprove/autoApproveRuleKeyForm.js';
+import { getTerminalAutoApproveRuleKeyForms } from '@vswork/platform/terminal/common/autoApprove/autoApproveRuleKeyForm.js';
 import { dedupeRules, generateAutoApproveActions, isPowerShell } from '../../runInTerminalHelpers.js';
 import type { RunInTerminalToolTelemetry } from '../../runInTerminalToolTelemetry.js';
 import { type TreeSitterCommandParser } from '../../treeSitterCommandParser.js';

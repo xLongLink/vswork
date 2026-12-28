@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { parse as parseJson, ParseError } from '../../../../../base/common/json.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { parse as parseJson, ParseError } from '@vswork/core/common/json.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { SessionWorkspaceFile } from '../../common/sessionWorkspaceFile.js';
 import { localDrive, localFile, pathOf } from './sessionWorkspaceTestPaths.js';
 

@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatPetAchievementBadges.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { autorun, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE, renderChatPetAchievementPreview } from '../../../../workbench/contrib/chat/browser/chatPetAchievementPreview.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE, renderChatPetAchievementPreview } from '@vswork/workbench/contrib/chat/browser/chatPetAchievementPreview.js';
 import {
 	chatPetAchievements,
 	ChatPetAccessoryId,
 	ChatPetAchievementId,
 	getChatPetAchievementRewardLabels,
 	IChatPetAchievement
-} from '../../../../workbench/contrib/chat/browser/chatPetAchievements.js';
-import { chatPetWindowKinds, IChatPetService } from '../../../../workbench/contrib/chat/browser/chatPetService.js';
-import { ChatPetColor } from '../../../../workbench/contrib/chat/browser/chatPetColors.js';
-import { ChatPetCustomizationTab } from '../../../../workbench/contrib/chat/browser/chatPetAchievementsEditorInput.js';
+} from '@vswork/workbench/contrib/chat/browser/chatPetAchievements.js';
+import { chatPetWindowKinds, IChatPetService } from '@vswork/workbench/contrib/chat/browser/chatPetService.js';
+import { ChatPetColor } from '@vswork/workbench/contrib/chat/browser/chatPetColors.js';
+import { ChatPetCustomizationTab } from '@vswork/workbench/contrib/chat/browser/chatPetAchievementsEditorInput.js';
 
 export interface ISessionsChatPetAchievementBadge {
 	readonly achievement: IChatPetAchievement;

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import * as Types from '../../../base/common/types.js';
-import * as Platform from '../../../base/common/platform.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import * as Types from '@vswork/core/common/types.js';
+import * as Platform from '@vswork/core/common/platform.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '../../../platform/workspace/common/workspace.js';
+import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 
 import {
 	ContributedTask,
@@ -66,9 +66,9 @@ import {
 	ITaskProblemMatcherEnded
 } from '../common/shared/tasks.js';
 import { IConfigurationResolverService } from '../../services/configurationResolver/common/configurationResolver.js';
-import { ConfigurationTarget } from '../../../platform/configuration/common/configuration.js';
-import { ErrorNoTelemetry } from '../../../base/common/errors.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { ConfigurationResolverExpression } from '../../services/configurationResolver/common/configurationResolverExpression.js';
 
 namespace TaskExecutionDTO {

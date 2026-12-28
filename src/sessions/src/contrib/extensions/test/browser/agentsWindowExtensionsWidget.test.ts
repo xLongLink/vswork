@@ -4,48 +4,48 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { addDisposableListener } from '../../../../../base/browser/dom.js';
-import { IKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise, retry, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { singlePagePager } from '../../../../../base/common/paging.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { IKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, retry, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { singlePagePager } from '@vswork/core/common/paging.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ExtensionGalleryManifestStatus,
 	IExtensionGalleryManifestService
-} from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 import {
 	IAllowedExtensionsService,
 	IExtensionGalleryService,
 	ILocalExtension,
 	IQueryOptions
-} from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IExtensionContributions, IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
-import { IContextMenuMenuDelegate, IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IContextMenuDelegate } from '../../../../../base/browser/contextmenu.js';
-import { Separator } from '../../../../../base/common/actions.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfirmation, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IContextKeyService, IContextKeyServiceTarget } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ResolutionResult, ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IUserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionContributions, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { IContextMenuMenuDelegate, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfirmation, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService, IContextKeyServiceTarget } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResolutionResult, ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import {
 	ExtensionRuntimeActionType,
 	ExtensionRuntimeState,
@@ -53,22 +53,22 @@ import {
 	IExtension,
 	IExtensionsWorkbenchService,
 	InstallExtensionOptions
-} from '../../../../../workbench/contrib/extensions/common/extensions.js';
+} from '@vswork/workbench/contrib/extensions/common/extensions.js';
 import {
 	EnablementState,
 	IWorkbenchExtensionEnablementService,
 	IWorkbenchExtensionManagementService
-} from '../../../../../workbench/services/extensionManagement/common/extensionManagement.js';
+} from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
 import {
 	IExtensionManifestPropertiesService,
 	SessionsWindowMissingFeature
-} from '../../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
-import { IExtensionService } from '../../../../../workbench/services/extensions/common/extensions.js';
-import { IHostService } from '../../../../../workbench/services/host/browser/host.js';
-import { MOUSE_BACK_FORWARD_NAVIGATION_SETTING } from '../../../../../workbench/services/history/common/history.js';
-import { IEditorGroup } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IPreferencesService } from '../../../../../workbench/services/preferences/common/preferences.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+} from '@vswork/workbench/services/extensions/common/extensionManifestPropertiesService.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { MOUSE_BACK_FORWARD_NAVIGATION_SETTING } from '@vswork/workbench/services/history/common/history.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IPreferencesService } from '@vswork/workbench/services/preferences/common/preferences.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import {
 	AGENTS_WINDOW_EXTENSIONS_BACK_COMMAND_ID,
 	AgentsWindowExtensionGroup,
@@ -81,7 +81,7 @@ import {
 } from '../../browser/agentsWindowExtensionsWidget.js';
 import { AGENTS_WINDOW_MARKETPLACE_QUERY_SOURCE } from '../../browser/agentsWindowExtensionsMarketplace.js';
 import { AgentsWindowExtensionPage } from '../../browser/agentsWindowExtensionPage.js';
-import { IAgentsWindowExtensionSuggestionsService } from '../../../../../workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
+import { IAgentsWindowExtensionSuggestionsService } from '@vswork/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
 
 interface ITestExtensionOptions {
 	readonly displayName: string;

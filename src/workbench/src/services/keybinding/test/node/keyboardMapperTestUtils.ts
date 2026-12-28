@@ -5,12 +5,12 @@
 
 import * as fs from 'fs';
 import assert from 'assert';
-import * as path from '../../../../../base/common/path.js';
-import { SingleModifierChord, ResolvedKeybinding, Keybinding } from '../../../../../base/common/keybindings.js';
-import { Promises } from '../../../../../base/node/pfs.js';
-import { IKeyboardEvent } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IKeyboardMapper } from '../../../../../platform/keyboardLayout/common/keyboardMapper.js';
-import { FileAccess } from '../../../../../base/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import { SingleModifierChord, ResolvedKeybinding, Keybinding } from '@vswork/core/common/keybindings.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { IKeyboardEvent } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IKeyboardMapper } from '@vswork/platform/keyboardLayout/common/keyboardMapper.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 
 export interface IResolvedKeybinding {
 	label: string | null;

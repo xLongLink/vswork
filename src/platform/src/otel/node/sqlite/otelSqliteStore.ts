@@ -9,7 +9,7 @@ import { mkdirSync } from 'fs';
 import { createRequire } from 'module';
 // eslint-disable-next-line local/code-import-patterns
 import type { DatabaseSync, StatementSync } from 'node:sqlite';
-import { dirname } from '../../../../base/common/path.js';
+import { dirname } from '@vswork/core/common/path.js';
 import { createDecorator } from '../../../instantiation/common/instantiation.js';
 import { CopilotChatAttr, GenAiAttr } from '../../common/genAiAttributes.js';
 import type { ICompletedSpanData } from '../../common/spanData.js';

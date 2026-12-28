@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../../../../base/common/async.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { ICodeEditor } from '../../../../../../editor/browser/editorBrowser.js';
-import { EditorExtensionsRegistry } from '../../../../../../editor/browser/editorExtensions.js';
-import { EditorContextKeys } from '../../../../../../editor/common/editorContextKeys.js';
-import { localize, localize2 } from '../../../../../../nls.js';
-import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '../../../../../../platform/accessibility/common/accessibility.js';
-import { Action2, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { InputFocusedContextKey, IsWindowsContext } from '../../../../../../platform/contextkey/common/contextkeys.js';
-import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { Registry } from '../../../../../../platform/registry/common/platform.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '@vswork/platform/accessibility/common/accessibility.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InputFocusedContextKey, IsWindowsContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { InlineChatController } from '../../../../inlineChat/browser/inlineChatController.js';
 import {
 	INotebookActionContext,

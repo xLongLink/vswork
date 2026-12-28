@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import * as nls from '@vswork/core/nls.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { SetLogLevelAction } from './logsActions.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import {
@@ -16,15 +16,15 @@ import {
 	isMultiSourceOutputChannelDescriptor,
 	isSingleSourceOutputChannelDescriptor
 } from '../../../services/output/common/output.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { CONTEXT_LOG_LEVEL, ILoggerResource, ILoggerService, LogLevel, LogLevelToString, isLogLevel } from '../../../../platform/log/common/log.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Event } from '../../../../base/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { CONTEXT_LOG_LEVEL, ILoggerResource, ILoggerService, LogLevel, LogLevelToString, isLogLevel } from '@vswork/platform/log/common/log.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
 import { windowLogId, showWindowLogActionId } from '../../../services/log/common/logConstants.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { CounterSet } from '../../../../base/common/map.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { CounterSet } from '@vswork/core/common/map.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IDefaultLogLevelsService } from '../../../services/log/common/defaultLogLevels.js';
 
 registerAction2(

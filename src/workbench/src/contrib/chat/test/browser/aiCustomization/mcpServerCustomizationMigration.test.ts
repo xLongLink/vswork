@@ -4,37 +4,37 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../../../base/common/errors.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { parse } from '../../../../../../base/common/jsonc.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { sep } from '../../../../../../base/common/path.js';
-import { IProcessEnvironment } from '../../../../../../base/common/platform.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { parse } from '@vswork/core/common/jsonc.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { sep } from '@vswork/core/common/path.js';
+import { IProcessEnvironment } from '@vswork/core/common/platform.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ConfigurationTarget,
 	IConfigurationOverrides,
 	IConfigurationService,
 	IConfigurationValue
-} from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { FileService } from '../../../../../../platform/files/common/fileService.js';
-import { IFileWriteOptions, IStat } from '../../../../../../platform/files/common/files.js';
-import { InMemoryFileSystemProvider } from '../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { TestSecretStorageService } from '../../../../../../platform/secrets/test/common/testSecretStorageService.js';
-import { IAllowedMcpServersService } from '../../../../../../platform/mcp/common/mcpManagement.js';
-import { IMcpServerConfiguration, McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { parseWorkspaceRootMcpConfiguration } from '../../../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
-import { StorageScope } from '../../../../../../platform/storage/common/storage.js';
-import { IWorkspaceFolderData } from '../../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { IFileWriteOptions, IStat } from '@vswork/platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { TestSecretStorageService } from '@vswork/platform/secrets/test/common/testSecretStorageService.js';
+import { IAllowedMcpServersService } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpServerConfiguration, McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { parseWorkspaceRootMcpConfiguration } from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import { AbstractVariableResolverService } from '../../../../../services/configurationResolver/common/variableResolver.js';
 import {
 	IMcpServer,

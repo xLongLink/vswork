@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hash } from '../../../../../base/common/hash.js';
-import { Disposable, DisposableResourceMap, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../../base/common/map.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { StorageScope } from '../../../../../platform/storage/common/storage.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable, DisposableResourceMap, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { IAgentPlugin, IAgentPluginMcpServerDefinition, IAgentPluginService } from '../../../chat/common/plugins/agentPluginService.js';
 import { isContributionEnabled } from '../../../chat/common/enablement.js';
 import { IMcpRegistry } from '../mcpRegistryTypes.js';

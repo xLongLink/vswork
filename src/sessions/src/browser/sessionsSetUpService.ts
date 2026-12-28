@@ -3,46 +3,46 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
-import { CancellationTokenSource } from '../../base/common/cancellation.js';
-import { DeferredPromise, disposableTimeout } from '../../base/common/async.js';
-import { createDecorator, IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
-import { IUserDataProfileStorageService } from '../../platform/userDataProfile/common/userDataProfileStorageService.js';
-import { IUserDataProfilesService } from '../../platform/userDataProfile/common/userDataProfile.js';
-import { ServiceCollection } from '../../platform/instantiation/common/serviceCollection.js';
-import { ChatEntitlementContext, IChatEntitlementService } from '../../workbench/services/chat/common/chatEntitlementService.js';
-import { isWeb } from '../../base/common/platform.js';
-import { GitHubPaths, IDefaultAccountService } from '../../platform/defaultAccount/common/defaultAccount.js';
-import { IProductService } from '../../platform/product/common/productService.js';
-import { IContextKeyService } from '../../platform/contextkey/common/contextkey.js';
-import { IWorkbenchEnvironmentService } from '../../workbench/services/environment/common/environmentService.js';
-import { IAuthenticationService } from '../../workbench/services/authentication/common/authentication.js';
-import { ICommandService } from '../../platform/commands/common/commands.js';
-import { IWorkbenchLayoutService } from '../../workbench/services/layout/browser/layoutService.js';
-import { IKeybindingService } from '../../platform/keybinding/common/keybinding.js';
-import { IHostService } from '../../workbench/services/host/browser/host.js';
-import { IMarkdownRendererService } from '../../platform/markdown/browser/markdownRenderer.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DeferredPromise, disposableTimeout } from '@vswork/core/common/async.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUserDataProfileStorageService } from '@vswork/platform/userDataProfile/common/userDataProfileStorageService.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ChatEntitlementContext, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { GitHubPaths, IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IWorkbenchEnvironmentService } from '@vswork/workbench/services/environment/common/environmentService.js';
+import { IAuthenticationService } from '@vswork/workbench/services/authentication/common/authentication.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { WELCOME_COMPLETE_KEY } from '../common/welcome.js';
-import { SessionsWelcomeVisibleContext } from '../../workbench/contrib/sessions/common/contextkeys.js';
+import { SessionsWelcomeVisibleContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	ConditionalAuthState,
 	conditionalAuthState,
 	resolveSignedOutWindowGate,
 	SignedOutWindowGate
-} from '../../workbench/services/sessions/browser/sessionsAuthGate.js';
+} from '@vswork/workbench/services/sessions/browser/sessionsAuthGate.js';
 
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { $, append } from '../../base/browser/dom.js';
-import { Dialog, DialogContentsAlignment } from '../../base/browser/ui/dialog/dialog.js';
-import { createWorkbenchDialogOptions } from '../../workbench/browser/parts/dialogs/dialog.js';
-import { MarkdownString } from '../../base/common/htmlContent.js';
-import { localize } from '../../nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Dialog, DialogContentsAlignment } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { createWorkbenchDialogOptions } from '@vswork/workbench/browser/parts/dialogs/dialog.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
 import { createSessionsSignInDialogOptions, SessionsSigningInDialog } from './sessionsSignInDialog.js';
-import { SHOULD_SHOW_RETURN_TO_VSCODE_EDITOR_COMMAND_ID } from '../../workbench/contrib/sessions/common/sessionCommands.js';
-import { ISessionsManagementService } from '../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { SHOULD_SHOW_RETURN_TO_VSCODE_EDITOR_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 
 const AIDisabledConfig = 'chat.disableAIFeatures';
 

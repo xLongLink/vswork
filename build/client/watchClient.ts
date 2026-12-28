@@ -12,7 +12,7 @@ import { runTypeScript } from '../lib/typescript.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
 
 export const watchProposals = () => watchBuild('src/vscode-dts', async () => writeApiProposalNames());
-export const watchExtensionPoints = () => watchBuild('src/vs/workbench', async () => writeExtensionPointNames(), file => file.endsWith('.ts'));
+export const watchExtensionPoints = () => watchBuild('src/workbench/src', async () => writeExtensionPointNames(), file => file.endsWith('.ts'));
 export const watchCodicons = () => watchBuild('node_modules/@vscode/codicons/dist', async () => copyCodicons());
 
 export async function watchClient() {
@@ -22,7 +22,7 @@ export async function watchClient() {
 		console.log('Starting compilation...');
 		let errors = 0;
 		try {
-			await runTypeScript(path.resolve('src/tsconfig.json'), 'watch-client-noEmit');
+			await runTypeScript(path.resolve('build/config/tsconfig.json'), 'watch-client-noEmit');
 		} catch (error) {
 			errors++;
 			throw error;

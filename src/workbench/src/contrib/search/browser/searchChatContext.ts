@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { getExcludes, IFileQuery, ISearchComplete, ISearchConfiguration, ISearchService, QueryType, VIEW_ID } from '../../../services/search/common/search.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
@@ -23,22 +23,22 @@ import {
 import { IChatRequestVariableEntry, ISymbolVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
 import { SearchContext } from '../common/constants.js';
 import { SearchView } from './searchView.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { basename, dirname, joinPath, relativePath } from '../../../../base/common/resources.js';
-import { compare } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { getIconClasses } from '../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { FileKind, FileType, IFileService } from '../../../../platform/files/common/files.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { basename, dirname, joinPath, relativePath } from '@vswork/core/common/resources.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FileKind, FileType, IFileService } from '@vswork/platform/files/common/files.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IHistoryService } from '../../../services/history/common/history.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import * as glob from '../../../../base/common/glob.js';
-import { ResourceSet } from '../../../../base/common/map.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
 import { SymbolsQuickAccessProvider } from './symbolsQuickAccess.js';
-import { SymbolKinds } from '../../../../editor/common/languages.js';
+import { SymbolKinds } from '@vswork/editor/common/languages.js';
 import { isSupportedChatFileScheme } from '../../chat/common/constants.js';
 import { IChatWidget } from '../../chat/browser/chat.js';
 

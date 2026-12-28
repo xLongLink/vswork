@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 
-import { getWindow } from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { FileAccess } from '../../../../base/common/network.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import { apps, type AppId } from './registry.js';
 
 type Api = {

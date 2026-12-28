@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IAgentHostPlanReview } from '../agentHostPlanReview.js';
-import { ChatInputAnswerState, ChatInputAnswerValueKind, ChatInputResponseKind, type ChatInputAnswer, type ChatInputRequest } from '../state/protocol/state.js';
+import { ChatInputAnswerState, ChatInputAnswerValueKind, ChatInputResponseKind, type ChatInputAnswer, type ChatInputRequest } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { readCopilotPlanReview } from './copilotd/planReview.js';
 import { readVSCodePlanReview } from './vscode/planReview.js';
 

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { createTrustedTypesPolicy } from '../../../../base/browser/trustedTypes.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { createTrustedTypesPolicy } from '@vswork/core/browser/trustedTypes.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import './stickyScroll.css';
 import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition, OverlayWidgetPositionPreference } from '../../../browser/editorBrowser.js';
 import { getColumnOfNodeOffset } from '../../../browser/viewParts/viewLines/viewLine.js';
@@ -19,7 +19,7 @@ import { LineDecoration } from '../../../common/viewLayout/lineDecorations.js';
 import { CharacterMapping, RenderLineInput, renderViewLine } from '../../../common/viewLayout/viewLineRenderer.js';
 import { foldingCollapsedIcon, foldingExpandedIcon } from '../../folding/browser/foldingDecorations.js';
 import { FoldingModel } from '../../folding/browser/foldingModel.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { IViewModel } from '../../../common/viewModel.js';
 
 export class StickyScrollWidgetState {

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EditArcTracker, IArcTextEdit } from '../../../../base/common/editArcTracker.js';
-import { BaseStringEdit } from '../../../../editor/common/core/edits/stringEdit.js';
-import { AbstractText } from '../../../../editor/common/core/text/abstractText.js';
+import { EditArcTracker, IArcTextEdit } from '@vswork/core/common/editArcTracker.js';
+import { BaseStringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { AbstractText } from '@vswork/editor/common/core/text/abstractText.js';
 
 /**
  * The ARC (accepted and retained characters) counts how many characters inserted by the initial suggestion (trackedEdit)

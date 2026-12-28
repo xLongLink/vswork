@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Promises } from '../../../base/common/async.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { getErrorMessage } from '../../../base/common/errors.js';
-import { Event } from '../../../base/common/event.js';
-import { toFormattedString } from '../../../base/common/jsonFormatter.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { compare } from '../../../base/common/strings.js';
-import { URI } from '../../../base/common/uri.js';
+import { Promises } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toFormattedString } from '@vswork/core/common/jsonFormatter.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { GlobalExtensionEnablementService } from '../../extensionManagement/common/extensionEnablementService.js';

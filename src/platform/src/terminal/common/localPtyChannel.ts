@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { IServerChannel, ProxyChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IServerChannel, ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { ILocalPtyService } from './terminal.js';
 
 export function createLocalPtyChannel(service: ILocalPtyService, disposables: DisposableStore): IServerChannel {

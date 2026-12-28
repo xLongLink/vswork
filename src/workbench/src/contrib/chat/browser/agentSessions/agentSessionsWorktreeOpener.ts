@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, observableSignalFromEvent } from '../../../../../base/common/observable.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableSignalFromEvent } from '@vswork/core/common/observable.js';
 import { getWorktreeFilterKey, getWorktreeSessionToOpen, IWorktreeFilterSession, WorktreeLastSessions } from '../../common/sessionWorktreeFolders.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IChatViewHostService } from '../chatViewHost.js';
 import { getAgentSessionWorktreeFolder } from './agentSessionsFilter.js';
 import { IAgentSession } from './agentSessionsModel.js';

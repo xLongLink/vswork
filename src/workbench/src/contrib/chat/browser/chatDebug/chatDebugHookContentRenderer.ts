@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { ChatDebugHookResult, IChatDebugEventHookContent } from '../../common/chatDebugService.js';
 import { renderSection, tokenizeContent } from './chatDebugToolCallContentRenderer.js';
 

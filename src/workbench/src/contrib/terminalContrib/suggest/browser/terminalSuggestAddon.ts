@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { ITerminalAddon, Terminal } from '@xterm/xterm';
-import * as dom from '../../../../../base/browser/dom.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { combinedDisposable, Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { commonPrefixLength } from '../../../../../base/common/strings.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { TerminalCapability, type ITerminalCapabilityStore } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import type { IPromptInputModel, IPromptInputModelState } from '../../../../../platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { combinedDisposable, Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { commonPrefixLength } from '@vswork/core/common/strings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { TerminalCapability, type ITerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import type { IPromptInputModel, IPromptInputModelState } from '@vswork/platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
 import type { IXtermCore } from '../../../terminal/browser/xterm-private.js';
 import { TerminalStorageKeys } from '../../../terminal/common/terminalStorageKeys.js';
 import {
@@ -32,17 +32,17 @@ import {
 	WindowsShellType,
 	GeneralShellType,
 	ITerminalLogService
-} from '../../../../../platform/terminal/common/terminal.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { createCancelablePromise, CancelablePromise, IntervalTimer, TimeoutTimer } from '../../../../../base/common/async.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { createCancelablePromise, CancelablePromise, IntervalTimer, TimeoutTimer } from '@vswork/core/common/async.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
 import { ISimpleSuggestWidgetFontInfo } from '../../../../services/suggest/browser/simpleSuggestWidgetRenderer.js';
 import { ITerminalConfigurationService } from '../../../terminal/browser/terminal.js';
-import { GOLDEN_LINE_HEIGHT_RATIO } from '../../../../../editor/common/config/fontInfo.js';
+import { GOLDEN_LINE_HEIGHT_RATIO } from '@vswork/editor/common/config/fontInfo.js';
 import { TerminalCompletionModel } from './terminalCompletionModel.js';
 import { TerminalCompletionItem, TerminalCompletionItemKind, type ITerminalCompletion } from './terminalCompletionItem.js';
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { TerminalSuggestTelemetry } from './terminalSuggestTelemetry.js';
 import {
 	terminalSymbolAliasIcon,
@@ -67,7 +67,7 @@ import {
 } from './terminalSymbolIcons.js';
 import { TerminalSuggestShownTracker } from './terminalSuggestShownTracker.js';
 import { SimpleSuggestDetailsPlacement } from '../../../../services/suggest/browser/simpleSuggestWidgetDetails.js';
-import { isString } from '../../../../../base/common/types.js';
+import { isString } from '@vswork/core/common/types.js';
 
 export interface ISuggestController {
 	isPasting: boolean;

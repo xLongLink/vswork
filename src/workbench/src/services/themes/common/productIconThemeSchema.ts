@@ -2,12 +2,12 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { Extensions as JSONExtensions, IJSONContributionRegistry } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { fontIdErrorMessage, fontIdRegex, fontStyleRegex, fontWeightRegex, iconsSchemaId } from '../../../../platform/theme/common/iconRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { Extensions as JSONExtensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { fontIdErrorMessage, fontIdRegex, fontStyleRegex, fontWeightRegex, iconsSchemaId } from '@vswork/platform/theme/common/iconRegistry.js';
 
 const schemaId = 'vscode://schemas/product-icon-theme';
 const schema: IJSONSchema = {

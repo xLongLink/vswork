@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { TestConfigurationService, TestExperimentConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { TestConfigurationService, TestExperimentConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	COPILOT_MODEL_DEFAULT_MODE_KEY,
 	COPILOT_TOP_LEVEL_MODEL_KEY,
 	ManagedSettingsData
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { ILanguageModelChatMetadataAndIdentifier } from '../../common/languageModels.js';
 import {

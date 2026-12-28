@@ -5,11 +5,11 @@
 import { randomBytes } from 'crypto';
 import type * as http from 'http';
 import { URL } from 'url';
-import { DeferredPromise } from '../../../base/common/async.js';
-import { DEFAULT_AUTH_FLOW_PORT } from '../../../base/common/oauth.js';
-import { escape, htmlAttributeEncodeValue } from '../../../base/common/strings.js';
-import { URI } from '../../../base/common/uri.js';
-import { ILogger } from '../../../platform/log/common/log.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { DEFAULT_AUTH_FLOW_PORT } from '@vswork/core/common/oauth.js';
+import { escape, htmlAttributeEncodeValue } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogger } from '@vswork/platform/log/common/log.js';
 
 export interface IOAuthResult {
 	code: string;

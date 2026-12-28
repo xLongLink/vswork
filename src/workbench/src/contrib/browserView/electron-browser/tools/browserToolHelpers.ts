@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IBrowserViewNetwork } from '../../../../../platform/browserView/common/browserView.js';
-import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
-import { IInvokeFunctionResult, IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
-import { isLocalhostAuthority } from '../../../../../platform/url/common/trustedDomains.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IBrowserViewNetwork } from '@vswork/platform/browserView/common/browserView.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
+import { IInvokeFunctionResult, IPlaywrightService } from '@vswork/platform/browserView/common/playwrightService.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { isLocalhostAuthority } from '@vswork/platform/url/common/trustedDomains.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IToolInvocation, IToolResult } from '../../../chat/common/tools/languageModelToolsService.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
 import { browserViewUrlMatches, BrowserViewSharingState, IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { IRemoteExplorerService } from '../../../../services/remote/common/remoteExplorerService.js';
 import { mapHasAddressLocalhostOrAllInterfaces } from '../../../../services/remote/common/tunnelModel.js';
-import { extractLocalHostUriMetaDataForPortMapping } from '../../../../../platform/tunnel/common/tunnel.js';
+import { extractLocalHostUriMetaDataForPortMapping } from '@vswork/platform/tunnel/common/tunnel.js';
 
 // eslint-disable-next-line local/code-import-patterns
 import type { Page } from 'playwright-core';

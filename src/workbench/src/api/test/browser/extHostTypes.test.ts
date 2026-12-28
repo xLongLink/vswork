@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { MarshalledId } from '../../../../base/common/marshallingIds.js';
-import { Mimes } from '../../../../base/common/mime.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { assertType } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import * as types from '../../common/extHostTypes.js';
 
 function assertToJSON(a: any, expected: any) {

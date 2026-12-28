@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IFilesConfiguration, ISortOrderConfiguration, SortOrder, LexicographicOptions, SESSIONS_FILES_VIEW_ID, VIEW_ID } from '../common/files.js';
 import { ExplorerItem, ExplorerModel, NewExplorerItem } from '../common/explorerModel.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	FileOperationEvent,
 	FileOperation,
@@ -17,24 +17,24 @@ import {
 	FileChangeType,
 	IResolveFileOptions,
 	FileSystemProviderCapabilities
-} from '../../../../platform/files/common/files.js';
-import { dirname, basename } from '../../../../base/common/resources.js';
-import { IConfigurationService, IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
+} from '@vswork/platform/files/common/files.js';
+import { dirname, basename } from '@vswork/core/common/resources.js';
+import { IConfigurationService, IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IEditableData } from '../../../common/views.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IBulkEditService, ResourceFileEdit } from '../../../../editor/browser/services/bulkEditService.js';
-import { UndoRedoSource } from '../../../../platform/undoRedo/common/undoRedo.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IBulkEditService, ResourceFileEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { UndoRedoSource } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { IExplorerView, IExplorerService } from './files.js';
-import { IProgressService, ProgressLocation, IProgressCompositeOptions, IProgressOptions } from '../../../../platform/progress/common/progress.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Promises, RunOnceScheduler } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { IProgressService, ProgressLocation, IProgressCompositeOptions, IProgressOptions } from '@vswork/platform/progress/common/progress.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Promises, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { IExpression } from '../../../../base/common/glob.js';
+import { IExpression } from '@vswork/core/common/glob.js';
 import { ResourceGlobMatcher } from '../../../common/resources.js';
 import { IFilesConfigurationService } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { IDecorationsService } from '../../../services/decorations/common/decorations.js';

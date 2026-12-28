@@ -6,8 +6,8 @@
 import assert from 'assert';
 import { EnvironmentMainService } from '../../electron-main/environmentMainService.js';
 import product from '../../../product/common/product.js';
-import { isLinux } from '../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('EnvironmentMainService', () => {
 	test('can unset and restore snap env variables', () => {

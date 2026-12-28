@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { localize } from '../../../../../../../nls.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetDropdownAction } from '../../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetDropdownAction } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ChatEntitlement, IChatEntitlementService, isProUser } from '../../../../../../services/chat/common/chatEntitlementService.js';
 import { MANAGE_CHAT_COMMAND_ID } from '../../../../common/constants.js';
 import { IModelControlEntry, ILanguageModelChatMetadataAndIdentifier, IModelsControlManifest } from '../../../../common/languageModels.js';

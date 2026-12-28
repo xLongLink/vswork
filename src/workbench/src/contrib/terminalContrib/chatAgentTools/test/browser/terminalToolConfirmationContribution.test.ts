@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IInputOptions, IQuickInputService } from '../../../../../../platform/quickinput/common/quickInput.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IInputOptions, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IPreferencesService } from '../../../../../services/preferences/common/preferences.js';
 import { TerminalToolConfirmationContribution } from '../../browser/terminalToolConfirmationContribution.js';
 import { TerminalChatAgentToolsSettingId } from '../../common/terminalChatAgentToolsConfiguration.js';

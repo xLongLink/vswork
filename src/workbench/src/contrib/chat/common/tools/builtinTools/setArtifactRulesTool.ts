@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../../../../base/common/jsonSchema.js';
-import { localize } from '../../../../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IToolData,
 	IToolImpl,
@@ -17,7 +17,7 @@ import {
 	ToolInvocationPresentation
 } from '../languageModelToolsService.js';
 import { IArtifactGroupConfig, IArtifactRuleOverrides, IChatArtifactsService } from '../chatArtifactsService.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 
 export const SetArtifactRulesToolId = 'setArtifactRules';
 

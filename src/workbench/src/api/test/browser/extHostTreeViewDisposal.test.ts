@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import type { TreeDataProvider, TreeItem } from 'vscode';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { MainThreadCommandsShape, MainThreadTreeViewsShape } from '../../common/extHost.protocol.js';
 import { ExtHostCommands } from '../../common/extHostCommands.js';

@@ -5,33 +5,33 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	IDefaultAccountRefreshOptions,
 	IDefaultAccountService,
 	IManagedSettingsCompatibilityError
-} from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { NoOpNotification, Severity } from '../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { IOpenerService, OpenOptions } from '../../../../../platform/opener/common/opener.js';
-import { COPILOT_COMMUNICATION_SUPPORT_URL_KEY, NullManagedSettingsService } from '../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { NoOpNotification, Severity } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
+import { COPILOT_COMMUNICATION_SUPPORT_URL_KEY, NullManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import {
 	IManagedSettingsFreshness,
 	ManagedSettingsFreshnessFailure,
 	ManagedSettingsFreshnessState
-} from '../../../../../platform/policy/common/managedSettingsFreshness.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+} from '@vswork/platform/policy/common/managedSettingsFreshness.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { IChatEntitlementService } from '../../../chat/common/chatEntitlementService.js';
 import { AccountPolicyGateContribution } from '../../browser/accountPolicyGateContribution.js';
 import {

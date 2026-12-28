@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../base/common/errors.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Position } from '../../../common/core/position.js';
 import { IRange, Range } from '../../../common/core/range.js';
 import { TextEdit } from '../../../common/languages.js';

@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getActiveDocument } from '../../../../../../base/browser/dom.js';
-import { OS } from '../../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { EditorContextKeys } from '../../../../../../editor/common/editorContextKeys.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { KeybindingResolver, ResultKind } from '../../../../../../platform/keybinding/common/keybindingResolver.js';
-import { KeybindingsRegistry } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ResolvedKeybindingItem } from '../../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { USLayoutResolvedKeybinding } from '../../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { getActiveDocument } from '@vswork/core/browser/dom.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { KeybindingResolver, ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
 import { IChatFindController, IChatWidget } from '../../../browser/chat.js';
 import { registerChatFindActions, resolveFocusedChatWidget } from '../../../browser/actions/chatFindActions.js';
 import { ChatFindCommandId } from '../../../browser/widget/chatFind/chatFindCommandIds.js';

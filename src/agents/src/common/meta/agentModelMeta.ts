@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { SessionModelInfo } from '../state/protocol/state.js';
-import type { IAgentModelInfo } from '../agent.js';
-import { hasAgentMetadata } from './metadata.js';
-import { readCopilotModelCategory } from './copilotd/copilotdMetadataReader.js';
+import type { SessionModelInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { IAgentModelInfo } from '@vswork/platform/agentHost/common/agent.js';
+import { hasAgentMetadata } from '@vswork/platform/agentHost/common/meta/metadata.js';
+import { readCopilotModelCategory } from '@vswork/platform/agentHost/common/meta/copilotd/copilotdMetadataReader.js';
 import { readAgentModelPricingMeta as readVSCodeModelPricing, type IAgentModelPricingMeta } from './vscode/agentModelPricing.js';
 
 export { createAgentModelPricingMeta, createPricingMetaFromBilling, hasLongContextSurcharge, normalizeCAPIBilling } from './vscode/agentModelPricing.js';

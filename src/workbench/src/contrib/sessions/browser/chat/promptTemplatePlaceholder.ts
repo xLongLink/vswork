@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ICodeEditor, MouseTargetType } from '../../../../../editor/browser/editorBrowser.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { IEditorDecorationsCollection } from '../../../../../editor/common/editorCommon.js';
-import { localize } from '../../../../../nls.js';
-import { IContextKey, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor, MouseTargetType } from '@vswork/editor/browser/editorBrowser.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKey, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 
 export const REPLACE_PROMPT_TEMPLATE_PLACEHOLDER_COMMAND_ID = 'sessions.chat.replacePromptTemplatePlaceholder';
 export const PromptTemplatePlaceholderFocused = new RawContextKey<boolean>(

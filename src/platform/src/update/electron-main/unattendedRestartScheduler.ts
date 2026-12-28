@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import electron from 'electron';
-import { equals } from '../../../base/common/arrays.js';
-import { raceTimeout, RunOnceScheduler } from '../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { IProcessEnvironment, OperatingSystem, OS } from '../../../base/common/platform.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { raceTimeout, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IProcessEnvironment, OperatingSystem, OS } from '@vswork/core/common/platform.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IAuxiliaryWindowsMainService } from '../../auxiliaryWindow/electron-main/auxiliaryWindows.js';
 import { IDialogMainService } from '../../dialogs/electron-main/dialogMainService.js';

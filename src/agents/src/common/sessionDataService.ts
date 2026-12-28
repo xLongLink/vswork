@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, IReference } from '../../../base/common/lifecycle.js';
-import { extUriBiasedIgnorePathCase, normalizePath } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { Event } from '../../../base/common/event.js';
-import { getLargeFileConfirmationLimit } from '../../files/common/files.js';
-import type { FileEditKind, MarkdownResponsePart, Message, ReasoningResponsePart, ResponsePartKind } from './state/sessionState.js';
+import { IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { extUriBiasedIgnorePathCase, normalizePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { getLargeFileConfirmationLimit } from '@vswork/platform/files/common/files.js';
+import type { FileEditKind, MarkdownResponsePart, Message, ReasoningResponsePart, ResponsePartKind } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const ISessionDataService = createDecorator<ISessionDataService>('sessionDataService');
 

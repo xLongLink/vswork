@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { observableSignal, runOnChange, IReader } from '../../../../../base/common/observable.js';
-import { AnnotatedStringEdit } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { observableSignal, runOnChange, IReader } from '@vswork/core/common/observable.js';
+import { AnnotatedStringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
 import { IDocumentWithAnnotatedEdits, EditKeySourceData, EditSource, EditSourceBase } from '../helpers/documentWithAnnotatedEdits.js';
 import { IExternalEditCorrelation, IExternalEditCorrelationResolution } from './agentHostEditMarkerService.js';
 

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, dispose, IDisposable } from '../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import * as nls from '../../../../nls.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+import { Disposable, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import * as nls from '@vswork/core/nls.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationScope, Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { EditorInputWithOptions } from '../../../common/editor.js';
@@ -24,9 +24,9 @@ import {
 } from '../../../services/preferences/common/preferences.js';
 import { SplitSettingsEditorInput } from '../../../services/preferences/common/preferencesEditorInput.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { SettingsFileSystemProvider } from './settingsFilesystemProvider.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export class PreferencesContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.preferences';

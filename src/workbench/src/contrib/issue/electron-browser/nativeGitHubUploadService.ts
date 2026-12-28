@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IGitHubUploadResult, IGitHubUploadService } from '../browser/githubUploadService.js';
 
 /**

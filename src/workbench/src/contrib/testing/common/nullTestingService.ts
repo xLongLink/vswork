@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { constObservable, IObservable } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { Location } from '../../../../editor/common/languages.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { MainThreadTestCollection } from './mainThreadTestCollection.js';
 import { MutableObservableValue } from './observableValue.js';
 import { TestExclusions } from './testExclusions.js';

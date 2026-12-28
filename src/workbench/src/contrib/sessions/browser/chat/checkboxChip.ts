@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { Checkbox } from '../../../../../base/browser/ui/toggle/toggle.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { Gesture, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { defaultCheckboxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { defaultCheckboxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import './media/checkboxChip.css';
 
 /** Static configuration for a {@link CheckboxChip}. */

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ChildProcessWithoutNullStreams } from 'child_process';
-import { TimeoutTimer } from '../../../../base/common/async.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { killTree } from '../../../../base/node/processes.js';
-import { isWindows } from '../../../../base/common/platform.js';
+import { TimeoutTimer } from '@vswork/core/common/async.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { killTree } from '@vswork/core/node/processes.js';
+import { isWindows } from '@vswork/core/common/platform.js';
 
 const enum McpProcessState {
 	Running,

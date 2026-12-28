@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { localize } from '../../../../../nls.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { createSandboxNetworkFilter, IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { ISandboxNetworkRestrictions } from '../../../../../platform/sandbox/common/sandboxSettingsResolutionHelper.js';
-import { IBrowserViewNetwork } from '../../../../../platform/browserView/common/browserView.js';
-import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { createSandboxNetworkFilter, IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ISandboxNetworkRestrictions } from '@vswork/platform/sandbox/common/sandboxSettingsResolutionHelper.js';
+import { IBrowserViewNetwork } from '@vswork/platform/browserView/common/browserView.js';
+import { IPlaywrightService } from '@vswork/platform/browserView/common/playwrightService.js';
 import { registerWorkbenchContribution2, WorkbenchPhase, type IWorkbenchContribution } from '../../../../common/contributions.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IChatContextService } from '../../../chat/browser/contextContrib/chatContextService.js';

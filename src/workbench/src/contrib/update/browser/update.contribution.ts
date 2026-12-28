@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../../platform/update/common/update.config.contribution.js';
-import { localize, localize2 } from '../../../../nls.js';
+import '@vswork/platform/update/common/update.config.contribution.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { MenuId, registerAction2, Action2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { MenuId, registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	ProductContribution,
 	UpdateContribution,
@@ -23,18 +23,18 @@ import { PostUpdateWidgetContribution } from './postUpdateWidget.js';
 import { OutdatedBuildReminderContribution } from './outdatedBuildReminder.js';
 import { WorkbenchUnattendedRestartParticipants } from './unattendedRestartParticipants.js';
 import { UpdateExperimentsContribution } from './updateExperiments.js';
-import product from '../../../../platform/product/common/product.js';
-import { IUpdateService, StateType } from '../../../../platform/update/common/update.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { isWeb, isWindows } from '../../../../base/common/platform.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { mnemonicButtonLabel } from '../../../../base/common/labels.js';
+import product from '@vswork/platform/product/common/product.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { mnemonicButtonLabel } from '@vswork/core/common/labels.js';
 import { PostUpdateReleaseNotesSource, ShowCurrentReleaseNotesActionId, ShowCurrentReleaseNotesFromCurrentFileActionId } from '../common/update.js';
-import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import { ReleaseNotesAccessibilityHelp } from './releaseNotesAccessibilityHelp.js';
 
 registerWorkbenchContribution2(ProductContribution.ID, ProductContribution, WorkbenchPhase.AfterRestored);

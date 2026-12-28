@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getWindow } from '../../../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../../../base/browser/window.js';
-import { DeferredPromise, timeout } from '../../../../../../../../base/common/async.js';
-import { IStringDictionary } from '../../../../../../../../base/common/collections.js';
-import { Color, RGBA } from '../../../../../../../../base/common/color.js';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../../../../../base/common/errors.js';
-import { Emitter } from '../../../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../../../base/common/lifecycle.js';
-import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { NullOpenerService } from '../../../../../../../../platform/opener/test/common/nullOpenerService.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullOpenerService } from '@vswork/platform/opener/test/common/nullOpenerService.js';
 import { IModelCardOptions, IPricingDisclosure, ModelCard } from '../../../../../browser/widget/input/modelPicker/modelPickerCard.js';
 import { getModelHoverContent } from '../../../../../browser/widget/input/modelPicker/modelPickerHover.js';
 import {

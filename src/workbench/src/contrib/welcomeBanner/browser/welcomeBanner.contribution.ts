@@ -5,10 +5,10 @@
 
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IBannerService } from '../../../services/banner/browser/bannerService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 class WelcomeBannerContribution {
 	static readonly ID = 'workbench.contrib.welcomeBanner.banner';

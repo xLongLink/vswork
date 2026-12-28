@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { isMacintosh } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
-import { registerInputDropTarget } from '../../../../../workbench/browser/dnd.js';
-import { IChatWindowOpenOptions, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { DraggedSessionIdentifier, fillSessionChatDragData } from '../../../../../workbench/contrib/sessions/browser/dnd.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IChat, ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+import { registerInputDropTarget } from '@vswork/workbench/browser/dnd.js';
+import { IChatWindowOpenOptions, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { DraggedSessionIdentifier, fillSessionChatDragData } from '@vswork/workbench/contrib/sessions/browser/dnd.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { ChatWindowSessionDropTarget } from '../../browser/chatWindowSessionDropTarget.js';
 
 suite('Chat Window Session Drop Target', () => {

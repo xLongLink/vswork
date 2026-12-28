@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { parse, YamlMapNode, YamlNode } from '../../../../../base/common/yaml.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { PositionOffsetTransformer } from '../../../../../editor/common/core/text/positionToOffset.js';
-import { LanguageSelector, score } from '../../../../../editor/common/languageSelector.js';
-import { CompletionItem, CompletionItemKind, CompletionList } from '../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { parse, YamlMapNode, YamlNode } from '@vswork/core/common/yaml.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { PositionOffsetTransformer } from '@vswork/editor/common/core/text/positionToOffset.js';
+import { LanguageSelector, score } from '@vswork/editor/common/languageSelector.js';
+import { CompletionItem, CompletionItemKind, CompletionList } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import {
 	findUnreadModelRouterLine,
 	IModelRouterKey,
@@ -24,8 +24,8 @@ import {
 	modelRouterKeys,
 	modelRouterRouteKeys,
 	parseModelRouter
-} from '../../../../../platform/agentHost/common/modelRouter.js';
-import { IMarkerData, IMarkerService, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+} from '@vswork/agents/common/modelRouter.js';
+import { IMarkerData, IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 
 const MARKERS_OWNER = 'modelRouter';
 /** A router file is told by its name, wherever it is. */

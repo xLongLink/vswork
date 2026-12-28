@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../../../../base/browser/dom.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../../../platform/observable/common/platformObservableUtils.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import './media/chatModelProviderLogo.css';
 

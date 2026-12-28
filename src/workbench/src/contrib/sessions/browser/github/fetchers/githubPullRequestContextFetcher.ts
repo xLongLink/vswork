@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../../../../base/common/types.js';
-import { ChangedFile } from '../../../../../../platform/github/common/core/core.js';
-import { IssueComment } from '../../../../../../platform/github/common/core/issues.js';
-import { ReviewComment } from '../../../../../../platform/github/common/core/reviews.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { ChangedFile } from '@vswork/platform/github/common/core/core.js';
+import { IssueComment } from '@vswork/platform/github/common/core/issues.js';
+import { ReviewComment } from '@vswork/platform/github/common/core/reviews.js';
 import { IGitHubPullRequestContext, IGitHubPullRequestContextComment } from '../../../common/github/types.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 

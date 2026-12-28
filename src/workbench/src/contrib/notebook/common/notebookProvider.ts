@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as glob from '../../../../base/common/glob.js';
-import { URI } from '../../../../base/common/uri.js';
-import { basename } from '../../../../base/common/path.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename } from '@vswork/core/common/path.js';
 import { INotebookExclusiveDocumentFilter, isDocumentExcludePattern, TransientOptions } from './notebookCommon.js';
 import { RegisteredEditorPriority } from '../../../services/editor/common/editorResolverService.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 
 type NotebookSelector = string | glob.IRelativePattern | INotebookExclusiveDocumentFilter;
 

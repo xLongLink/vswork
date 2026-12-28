@@ -5,30 +5,30 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { allowedMarkdownHtmlAttributes } from '../../../../../../base/browser/markdownRenderer.js';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { assertSnapshot } from '../../../../../../base/test/common/snapshot.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { OpenerService } from '../../../../../../editor/browser/services/openerService.js';
+import { allowedMarkdownHtmlAttributes } from '@vswork/core/browser/markdownRenderer.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { assertSnapshot } from '@vswork/core/test/common/snapshot.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { OpenerService } from '@vswork/editor/browser/services/openerService.js';
 import {
 	AGENT_HOST_LABEL_FORMATTER,
 	agentHostAuthority,
 	agentHostLabelFormatter,
 	registerLocalAgentHostWindowScheme,
 	toAgentHostUri
-} from '../../../../../../platform/agentHost/common/agentHostUri.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { ServiceCollection } from '../../../../../../platform/instantiation/common/serviceCollection.js';
-import { IOpenerService, OPEN_LINKS_IN_MODAL_ON_MIDDLE_CLICK_SETTING } from '../../../../../../platform/opener/common/opener.js';
-import { PathStyle } from '../../../../../../platform/agentHost/common/state/protocol/common/commands.js';
+} from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IOpenerService, OPEN_LINKS_IN_MODAL_ON_MIDDLE_CLICK_SETTING } from '@vswork/platform/opener/common/opener.js';
+import { PathStyle } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
 import { MarkedKatexSupport } from '../../../../markdown/browser/markedKatexSupport.js';
 import { allowedChatMarkdownHtmlTags, ChatContentMarkdownRenderer, getChatMarkdownRenderOptions } from '../../../browser/widget/chatContentMarkdownRenderer.js';
 import { ChatMarkdownAnchorService, IChatMarkdownAnchorService } from '../../../browser/widget/chatContentParts/chatMarkdownAnchorService.js';

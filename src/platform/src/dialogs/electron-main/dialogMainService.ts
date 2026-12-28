@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import electron from 'electron';
-import { Queue } from '../../../base/common/async.js';
-import { Event } from '../../../base/common/event.js';
-import { hash } from '../../../base/common/hash.js';
-import { mnemonicButtonLabel } from '../../../base/common/labels.js';
-import { Disposable, dispose, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { normalizeNFC } from '../../../base/common/normalization.js';
-import { isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { Promises } from '../../../base/node/pfs.js';
-import { localize } from '../../../nls.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { mnemonicButtonLabel } from '@vswork/core/common/labels.js';
+import { Disposable, dispose, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { normalizeNFC } from '@vswork/core/common/normalization.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { localize } from '@vswork/core/nls.js';
 import { INativeOpenDialogOptions } from '../common/dialogs.js';
 import { massageMessageBoxOptions } from './dialogMainUtils.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';

@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asCSSUrl } from '../../../base/browser/cssValue.js';
-import { $, addDisposableListener, append, EventType, ModifierKeyEmitter, prepend } from '../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../base/browser/keyboardEvent.js';
-import { ActionViewItem, BaseActionViewItem, SelectActionViewItem } from '../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IActionProvider } from '../../../base/browser/ui/dropdown/dropdown.js';
-import { DropdownMenuActionViewItem, IDropdownMenuActionViewItemOptions } from '../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { IHoverDelegate } from '../../../base/browser/ui/hover/hoverDelegate.js';
-import { SeparatorSelectOption } from '../../../base/browser/ui/selectBox/selectBox.js';
-import { ActionRunner, IAction, IActionRunner, IRunEvent, Separator, SubmenuAction } from '../../../base/common/actions.js';
-import { Event } from '../../../base/common/event.js';
-import { UILabelProvider } from '../../../base/common/keybindingLabels.js';
-import { ResolvedKeybinding } from '../../../base/common/keybindings.js';
-import { KeyCode } from '../../../base/common/keyCodes.js';
-import { combinedDisposable, DisposableStore, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { OS } from '../../../base/common/platform.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { assertType } from '../../../base/common/types.js';
-import { localize } from '../../../nls.js';
+import { asCSSUrl } from '@vswork/core/browser/cssValue.js';
+import { $, addDisposableListener, append, EventType, ModifierKeyEmitter, prepend } from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { ActionViewItem, BaseActionViewItem, SelectActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IActionProvider } from '@vswork/core/browser/ui/dropdown/dropdown.js';
+import { DropdownMenuActionViewItem, IDropdownMenuActionViewItemOptions } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { SeparatorSelectOption } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { ActionRunner, IAction, IActionRunner, IRunEvent, Separator, SubmenuAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { UILabelProvider } from '@vswork/core/common/keybindingLabels.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { combinedDisposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import { IAccessibilityService } from '../../accessibility/common/accessibility.js';
 import { ICommandAction, isICommandActionToggleInfo } from '../../action/common/action.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
@@ -33,7 +33,7 @@ import { INotificationService } from '../../notification/common/notification.js'
 import { IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
 import { defaultSelectBoxStyles } from '../../theme/browser/defaultStyles.js';
 import { asCssVariable, selectBorder } from '../../theme/common/colorRegistry.js';
-import { captureAnimationTarget, ClickAnimation, triggerClickAnimation } from '../../../base/browser/ui/animations/animations.js';
+import { captureAnimationTarget, ClickAnimation, triggerClickAnimation } from '@vswork/core/browser/ui/animations/animations.js';
 import { isDark } from '../../theme/common/theme.js';
 import { IThemeService } from '../../theme/common/themeService.js';
 import { hasNativeContextMenu } from '../../window/common/window.js';

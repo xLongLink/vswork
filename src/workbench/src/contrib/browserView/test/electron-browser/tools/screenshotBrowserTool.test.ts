@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IPlaywrightService } from '../../../../../../platform/browserView/common/playwrightService.js';
-import { IAgentNetworkFilterService } from '../../../../../../platform/networkFilter/common/networkFilterService.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IPlaywrightService } from '@vswork/platform/browserView/common/playwrightService.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IEditorGroupsService } from '../../../../../services/editor/common/editorGroupsService.js';
 import { BrowserEditorInput } from '../../../common/browserEditorInput.js';
 import { BrowserViewSharingState, IBrowserViewModel, IBrowserViewWorkbenchService } from '../../../common/browserView.js';

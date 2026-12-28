@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { Composite, CompositeDescriptor, CompositeRegistry } from './composite.js';
-import { IConstructorSignature, BrandedService, IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { URI } from '../../base/common/uri.js';
-import { Dimension } from '../../base/browser/dom.js';
-import { IActionViewItem } from '../../base/browser/ui/actionbar/actionbar.js';
-import { IAction, Separator } from '../../base/common/actions.js';
-import { MenuId, SubmenuItemAction } from '../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../platform/contextview/browser/contextView.js';
-import { IStorageService } from '../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../platform/theme/common/themeService.js';
-import { IWorkspaceContextService } from '../../platform/workspace/common/workspace.js';
+import { IConstructorSignature, BrandedService, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IAction, Separator } from '@vswork/core/common/actions.js';
+import { MenuId, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { ViewPaneContainer, ViewsSubMenu } from './parts/views/viewPaneContainer.js';
 import { IPaneComposite } from '../common/panecomposite.js';
 import { IView } from '../common/views.js';
 import { IExtensionService } from '../services/extensions/common/extensions.js';
 import { VIEWPANE_FILTER_ACTION } from './parts/views/viewPane.js';
-import { IBoundarySashes } from '../../base/browser/ui/sash/sash.js';
-import { IBaseActionViewItemOptions } from '../../base/browser/ui/actionbar/actionViewItems.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
+import { IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 
 export abstract class PaneComposite<MementoType extends object = object> extends Composite<MementoType> implements IPaneComposite {
 	private viewPaneContainer?: ViewPaneContainer;

@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../base/browser/dom.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IRectangle } from '../../../../platform/window/common/window.js';
-import { getNewWindowBoundsAtDragEnd, isWindowDraggedOver } from '../../../../workbench/browser/dnd.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { IHostService } from '../../../../workbench/services/host/browser/host.js';
-import { registerSessionChatDragEndHandler } from '../../../../workbench/contrib/sessions/browser/dnd.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IRectangle } from '@vswork/platform/window/common/window.js';
+import { getNewWindowBoundsAtDragEnd, isWindowDraggedOver } from '@vswork/workbench/browser/dnd.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { registerSessionChatDragEndHandler } from '@vswork/workbench/contrib/sessions/browser/dnd.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { openChatInWindow } from './openChatInWindow.js';
 
 /**

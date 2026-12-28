@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/progressService.css';
-import { localize } from '../../../../nls.js';
-import { IDisposable, dispose, DisposableStore, Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDisposable, dispose, DisposableStore, Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IProgressService,
 	IProgressOptions,
@@ -19,9 +19,9 @@ import {
 	IProgressIndicator,
 	IProgressWindowOptions,
 	IProgressDialogOptions
-} from '../../../../platform/progress/common/progress.js';
+} from '@vswork/platform/progress/common/progress.js';
 import { StatusbarAlignment, IStatusbarService, IStatusbarEntryAccessor, IStatusbarEntry } from '../../statusbar/browser/statusbar.js';
-import { DeferredPromise, RunOnceScheduler, timeout } from '../../../../base/common/async.js';
+import { DeferredPromise, RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
 import { ProgressBadge, IActivityService } from '../../activity/common/activity.js';
 import {
 	INotificationService,
@@ -30,21 +30,21 @@ import {
 	NotificationPriority,
 	isNotificationSource,
 	NotificationsFilter
-} from '../../../../platform/notification/common/notification.js';
-import { Action } from '../../../../base/common/actions.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { Dialog } from '../../../../base/browser/ui/dialog/dialog.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { parseLinkedText } from '../../../../base/common/linkedText.js';
-import { isLegacyExtensionLinkParsing } from '../../../../platform/notification/common/notificationLegacy.js';
-import { NotificationText } from '../../../../platform/notification/common/notificationMessage.js';
-import { NotificationActionTelemetryId, withNotificationActionTelemetry } from '../../../../platform/notification/common/notificationTelemetry.js';
+} from '@vswork/platform/notification/common/notification.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { Dialog } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { parseLinkedText } from '@vswork/core/common/linkedText.js';
+import { isLegacyExtensionLinkParsing } from '@vswork/platform/notification/common/notificationLegacy.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
+import { NotificationActionTelemetryId, withNotificationActionTelemetry } from '@vswork/platform/notification/common/notificationTelemetry.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../common/views.js';
 import { IViewsService } from '../../views/common/viewsService.js';
 import { IPaneCompositePartService } from '../../panecomposite/browser/panecomposite.js';
-import { stripIcons } from '../../../../base/common/iconLabels.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
 import { IUserActivityService } from '../../userActivity/common/userActivityService.js';
 import { createWorkbenchDialogOptions } from '../../../browser/parts/dialogs/dialog.js';
 import { IHostService } from '../../host/browser/host.js';

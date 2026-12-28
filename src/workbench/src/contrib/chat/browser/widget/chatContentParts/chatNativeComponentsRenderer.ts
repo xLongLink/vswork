@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { IdGenerator } from '../../../../../../base/common/idGenerator.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IdGenerator } from '@vswork/core/common/idGenerator.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	INativeBadge,
 	INativeBarChart,

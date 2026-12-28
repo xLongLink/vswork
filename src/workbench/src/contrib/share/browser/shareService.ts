@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { score } from '../../../../editor/common/languageSelector.js';
-import { localize } from '../../../../nls.js';
-import { ISubmenuItem, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { score } from '@vswork/editor/common/languageSelector.js';
+import { localize } from '@vswork/core/nls.js';
+import { ISubmenuItem, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ToggleTitleBarConfigAction } from '../../../browser/parts/titlebar/titlebarActions.js';
 import { IsCompactTitleBarContext, WorkspaceFolderCountContext } from '../../../common/contextkeys.js';
 import { IShareProvider, IShareService, IShareableItem } from '../common/share.js';

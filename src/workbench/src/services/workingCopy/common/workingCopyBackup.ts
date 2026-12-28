@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { VSBufferReadable, VSBufferReadableStream } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { VSBufferReadable, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IWorkingCopyBackupMeta, IWorkingCopyIdentifier } from './workingCopy.js';
 
 export const IWorkingCopyBackupService = createDecorator<IWorkingCopyBackupService>('workingCopyBackupService');

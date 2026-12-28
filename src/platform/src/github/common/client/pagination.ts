@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { nextLink } from '../githubResponse.js';
 import { GitHubRequestError } from '../githubTypes.js';
 import { ApiRequest, ApiRequestOptions, ApiResponseMetadata, PaginationOptions } from './request.js';

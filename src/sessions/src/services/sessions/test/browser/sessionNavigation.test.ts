@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { AbstractCustomView, ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { AbstractCustomView, ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
 import { CustomViewService } from '../../../customView/browser/customViewService.js';
 import {
 	ICanvasSessionDraft,
@@ -25,7 +25,7 @@ import {
 	IProviderSessionType,
 	IRecentlyOpenedSessions,
 	ISessionsManagementService
-} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	ChatInteractivity,
 	IChat,
@@ -36,14 +36,14 @@ import {
 	ISessionWorkspace,
 	ISideChatSelection,
 	SessionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { SessionsNavigation } from '../../../../../workbench/contrib/sessions/browser/sessionNavigation.js';
-import { getRecencyEntryKey, SessionsRecencyHistory } from '../../../../../workbench/services/sessions/browser/sessionsRecencyHistory.js';
-import { Event } from '../../../../../base/common/event.js';
-import { INestedChatWorkspace, ISendRequestOptions } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { SessionsNavigation } from '@vswork/workbench/contrib/sessions/browser/sessionNavigation.js';
+import { getRecencyEntryKey, SessionsRecencyHistory } from '@vswork/workbench/services/sessions/browser/sessionsRecencyHistory.js';
+import { Event } from '@vswork/core/common/event.js';
+import { INestedChatWorkspace, ISendRequestOptions } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import { TestWindowCanvasService } from '../../../canvas/test/browser/testWindowCanvasService.js';
-import { IWindowCanvasDescriptor } from '../../../../../workbench/contrib/sessions/browser/windowCanvas.js';
-import { testGridPanes, TestShown } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { IWindowCanvasDescriptor } from '@vswork/workbench/contrib/sessions/browser/windowCanvas.js';
+import { testGridPanes, TestShown } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 const stubChat = {
 	resource: URI.parse('test:///chat'),

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	mergeSectionOrder,
 	resolveSectionOrder,
@@ -14,7 +14,7 @@ import {
 	spliceSectionOrder
 } from '../../browser/sessionSectionOrderService.js';
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 
 /** The environment of the Agents window, which adopts the Sessions list state of older builds. */
 const agentsWindowEnvironment = upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true });

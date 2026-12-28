@@ -6,13 +6,13 @@
 import * as cp from 'child_process';
 import * as net from 'net';
 import * as stream from 'stream';
-import * as objects from '../../../../base/common/objects.js';
-import * as path from '../../../../base/common/path.js';
-import * as platform from '../../../../base/common/platform.js';
-import * as strings from '../../../../base/common/strings.js';
-import { Promises } from '../../../../base/node/pfs.js';
-import * as nls from '../../../../nls.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
+import * as objects from '@vswork/core/common/objects.js';
+import * as path from '@vswork/core/common/path.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import * as nls from '@vswork/core/nls.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import {
 	IDebugAdapterExecutable,
 	IDebugAdapterNamedPipeServer,
@@ -21,7 +21,7 @@ import {
 	IPlatformSpecificAdapterContribution
 } from '../common/debug.js';
 import { AbstractDebugAdapter } from '../common/abstractDebugAdapter.js';
-import { killTree } from '../../../../base/node/processes.js';
+import { killTree } from '@vswork/core/node/processes.js';
 
 const windowsBatchUnquotedCharacters = '#$*+-./:?@\\_';
 const windowsBatchInvalidCharacters = /[\0\r\n]/;

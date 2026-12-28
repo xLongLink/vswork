@@ -4,34 +4,34 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/createPullRequest.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Button, ButtonBar, ButtonWithDropdown, IButton } from '../../../../base/browser/ui/button/button.js';
-import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
-import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { InputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { Radio } from '../../../../base/browser/ui/radio/radio.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Checkbox } from '../../../../base/browser/ui/toggle/toggle.js';
-import { toAction } from '../../../../base/common/actions.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { gitHubPullRequestArtifactOptions } from '../../../../platform/agentHost/common/githubPullRequestArtifact.js';
-import { ArtifactAutomationOption } from '../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultInputBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button, ButtonBar, ButtonWithDropdown, IButton } from '@vswork/core/browser/ui/button/button.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { Radio } from '@vswork/core/browser/ui/radio/radio.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { gitHubPullRequestArtifactOptions } from '@vswork/agents/common/githubPullRequestArtifact.js';
+import { ArtifactAutomationOption } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { defaultButtonStyles, defaultCheckboxStyles, defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import {
 	ISessionPullRequestAgentMergeOptions,
 	ISessionPullRequestAutopilotOptions,

@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { rejects, strictEqual } from 'assert';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import type { ITerminalLogService } from '../../../../../../platform/terminal/common/terminal.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import type { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
 import { RichExecuteStrategy } from '../../browser/executeStrategy/richExecuteStrategy.js';
 import type { ITerminalInstance } from '../../../../terminal/browser/terminal.js';
-import type { ICommandDetectionCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
+import type { ICommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 
 function createLogService(): ITerminalLogService {
 	return new (class extends NullLogService {

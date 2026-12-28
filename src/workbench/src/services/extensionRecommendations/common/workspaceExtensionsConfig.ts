@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../../base/common/arrays.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { JSONPath, parse } from '../../../../base/common/json.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { getIconClasses } from '../../../../editor/common/services/getIconClasses.js';
-import { FileKind, IFileService } from '../../../../platform/files/common/files.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { isWorkspace, IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
-import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { JSONPath, parse } from '@vswork/core/common/json.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { FileKind, IFileService } from '@vswork/platform/files/common/files.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { isWorkspace, IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IJSONEditingService, IJSONValue } from '../../configuration/common/jsonEditing.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 
 export const EXTENSIONS_CONFIG = '.vscode/extensions.json';
 

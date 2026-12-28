@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, getWindow } from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ILayoutService } from '../../../../../../platform/layout/browser/layoutService.js';
+import { $, getWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { ChatEditorOverflowWidgetsHost } from '../../../browser/widget/chatEditorOverflowWidgetsHost.js';
-import { registerTestIframe } from '../../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('ChatEditorOverflowWidgetsHost', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

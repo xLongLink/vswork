@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { upcastPartial } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { AccountClient } from '../../../../platform/github/common/account/accountClient.js';
-import { AnonymousClient } from '../../../../platform/github/common/anonymous/anonymousClient.js';
-import { ApiRequest, ApiRequestOptions, ApiResponse, IApiRequestProvider } from '../../../../platform/github/common/client/request.js';
-import { parse } from '../../../../platform/github/common/client/schema.js';
-import { GitHubAuthorizationContext, GitHubRequestError } from '../../../../platform/github/common/githubTypes.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { AccountClient } from '@vswork/platform/github/common/account/accountClient.js';
+import { AnonymousClient } from '@vswork/platform/github/common/anonymous/anonymousClient.js';
+import { ApiRequest, ApiRequestOptions, ApiResponse, IApiRequestProvider } from '@vswork/platform/github/common/client/request.js';
+import { parse } from '@vswork/platform/github/common/client/schema.js';
+import { GitHubAuthorizationContext, GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { IAuthenticationAccessService } from '../../../services/authentication/browser/authenticationAccessService.js';
 import { AuthenticationSession, IAuthenticationService } from '../../../services/authentication/common/authentication.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';

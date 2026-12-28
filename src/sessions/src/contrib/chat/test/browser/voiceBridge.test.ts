@@ -4,39 +4,39 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IChatWidget, IChatWidgetService } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { IChatModel, IChatResponseModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { ChatRequestQueueKind } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatViewModel } from '../../../../../workbench/contrib/chat/common/model/chatViewModel.js';
-import { IVoiceSessionController } from '../../../../../workbench/contrib/chat/browser/voiceClient/voiceSessionController.js';
-import { IChat, ISession, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IChatWidget, IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatModel, IChatResponseModel } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { ChatRequestQueueKind } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
+import { IVoiceSessionController } from '@vswork/workbench/contrib/chat/browser/voiceClient/voiceSessionController.js';
+import { IChat, ISession, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	ICreateNewSessionOptions,
 	ISendRequestOptions,
 	ISendRequestSentEvent,
 	ISessionsManagementService
-} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IOpenNewSessionOptions, ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IOpenNewSessionOptions, ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	INewChatVoiceComposer,
 	INewChatVoiceTargetService,
 	NEW_CHAT_VOICE_SENTINEL,
 	NewChatVoiceTargetService
-} from '../../../../../workbench/contrib/sessions/browser/chat/newChatVoice.js';
-import { INewSessionComposer, INewSessionComposerService } from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { SharedChatInputComposer } from '../../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
-import { INewChatComposerInputOptions } from '../../../../../workbench/contrib/sessions/browser/chat/newChatComposerInput.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/newChatVoice.js';
+import { INewSessionComposer, INewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { SharedChatInputComposer } from '@vswork/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
+import { INewChatComposerInputOptions } from '@vswork/workbench/contrib/sessions/browser/chat/newChatComposerInput.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	prepareNewVoiceSession,
 	SessionsVoiceActiveSessionContribution,
@@ -48,7 +48,7 @@ import {
 	ITestSessionWithChat,
 	sessionHostServiceOf,
 	withCreatedStatus
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 suite('SessionsVoiceBridgeContribution - input ownership', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

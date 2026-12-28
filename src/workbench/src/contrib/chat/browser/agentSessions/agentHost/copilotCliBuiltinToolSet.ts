@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { localize } from '../../../../../../nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { localize } from '@vswork/core/nls.js';
 import { IToolData, IToolSet, ToolDataSource } from '../../../common/tools/languageModelToolsService.js';
 
 /** Id of the read-only tool set listing the Copilot CLI's built-in tools. */

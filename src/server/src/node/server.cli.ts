@@ -7,15 +7,15 @@ import * as fs from 'fs';
 import { pathToFileURL } from 'url';
 import * as cp from 'child_process';
 import type * as http from 'http';
-import { cwd } from '../../base/common/process.js';
-import { dirname, extname, resolve, join } from '../../base/common/path.js';
-import { parseArgs, buildHelpMessage, buildVersionMessage, OPTIONS, OptionDescriptions, ErrorReporter } from '../../platform/environment/node/argv.js';
-import { NativeParsedArgs } from '../../platform/environment/common/argv.js';
-import { createWaitMarkerFileSync } from '../../platform/environment/node/wait.js';
-import { PipeCommand } from '../../workbench/api/node/extHostCLIServer.js';
-import { hasStdinWithoutTty, getStdinFilePath, readFromStdin } from '../../platform/environment/node/stdin.js';
-import { DeferredPromise } from '../../base/common/async.js';
-import { FileAccess } from '../../base/common/network.js';
+import { cwd } from '@vswork/core/common/process.js';
+import { dirname, extname, resolve, join } from '@vswork/core/common/path.js';
+import { parseArgs, buildHelpMessage, buildVersionMessage, OPTIONS, OptionDescriptions, ErrorReporter } from '@vswork/platform/environment/node/argv.js';
+import { NativeParsedArgs } from '@vswork/platform/environment/common/argv.js';
+import { createWaitMarkerFileSync } from '@vswork/platform/environment/node/wait.js';
+import { PipeCommand } from '@vswork/workbench/api/node/extHostCLIServer.js';
+import { hasStdinWithoutTty, getStdinFilePath, readFromStdin } from '@vswork/platform/environment/node/stdin.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import { hasAgentCommand } from './server.cliAgent.js';
 
 /*

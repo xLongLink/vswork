@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import * as nls from '../../../../nls.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Disposable, DisposableMap, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
-import * as languages from '../../../../editor/common/languages.js';
-import { Emitter } from '../../../../base/common/event.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as nls from '@vswork/core/nls.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { ICommentService } from './commentService.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { CommentNode } from './commentNode.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICommentThreadWidget } from '../common/commentThreadWidget.js';
-import { IMarkdownRendererExtraOptions } from '../../../../platform/markdown/browser/markdownRenderer.js';
+import { IMarkdownRendererExtraOptions } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { ICellRange } from '../../notebook/common/notebookRange.js';
-import { IRange } from '../../../../editor/common/core/range.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
 import { LayoutableEditor } from './simpleCommentEditor.js';
 
 export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends Disposable {

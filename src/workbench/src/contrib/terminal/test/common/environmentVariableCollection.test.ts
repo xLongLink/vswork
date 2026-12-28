@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, strictEqual } from 'assert';
-import { EnvironmentVariableMutatorType } from '../../../../../platform/terminal/common/environmentVariable.js';
-import { IProcessEnvironment, isWindows } from '../../../../../base/common/platform.js';
-import { MergedEnvironmentVariableCollection } from '../../../../../platform/terminal/common/environmentVariableCollection.js';
+import { EnvironmentVariableMutatorType } from '@vswork/platform/terminal/common/environmentVariable.js';
+import { IProcessEnvironment, isWindows } from '@vswork/core/common/platform.js';
+import { MergedEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableCollection.js';
 import {
 	deserializeEnvironmentDescriptionMap,
 	deserializeEnvironmentVariableCollection
-} from '../../../../../platform/terminal/common/environmentVariableShared.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+} from '@vswork/platform/terminal/common/environmentVariableShared.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('EnvironmentVariable - MergedEnvironmentVariableCollection', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

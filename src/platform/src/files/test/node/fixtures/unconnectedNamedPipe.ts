@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { consumeStream } from '../../../../../base/common/stream.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { consumeStream } from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { NullLogService } from '../../../../log/common/log.js';
 import { FileSystemProviderErrorCode, toFileSystemProviderErrorCode } from '../../../common/files.js';
 import { DiskFileSystemProvider } from '../../../node/diskFileSystemProvider.js';

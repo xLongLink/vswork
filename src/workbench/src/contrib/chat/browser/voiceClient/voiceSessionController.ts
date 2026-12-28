@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, ITransaction, observableValue, autorun, transaction, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { addDisposableListener, disposableWindowInterval } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { alert as ariaAlert, status as ariaStatus } from '../../../../../base/browser/ui/aria/aria.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { localize } from '../../../../../nls.js';
-import { disposableTimeout, raceCancellationError } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { isObject } from '../../../../../base/common/types.js';
-import { CancellationError, isCancellationError } from '../../../../../base/common/errors.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, ITransaction, observableValue, autorun, transaction, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { addDisposableListener, disposableWindowInterval } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { alert as ariaAlert, status as ariaStatus } from '@vswork/core/browser/ui/aria/aria.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { disposableTimeout, raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IAuthenticationService } from '../../../../services/authentication/common/authentication.js';
 import { AgentsVoiceSettingId, AgentsVoiceStorageKeys } from '../../../agentsVoice/common/agentsVoice.js';
 import {
@@ -86,13 +86,13 @@ import { isAgentHostTarget } from '../../common/chatSessionsService.js';
 import { isExplicitFileOrImageVariableEntry } from '../../common/attachments/chatVariableEntries.js';
 import { ChatAgentLocation } from '../../common/constants.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { INotificationService, IPromptChoice, Severity } from '../../../../../platform/notification/common/notification.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { SESSION_META_EHCLI_ADOPTABLE_KEY } from '../../../../../platform/agentHost/common/state/sessionState.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { INotificationService, IPromptChoice, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { SESSION_META_EHCLI_ADOPTABLE_KEY } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
 import { ChatEntitlement, IChatEntitlementService, isProUser } from '../../../../services/chat/common/chatEntitlementService.js';
 import {

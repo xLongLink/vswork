@@ -5,13 +5,13 @@
 
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { NotificationTelemetryId } from '../../../../platform/notification/common/notificationTelemetry.js';
-import { localize } from '../../../../nls.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 
 export class ExtensionActivationProgress implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.extensionActivationProgress';

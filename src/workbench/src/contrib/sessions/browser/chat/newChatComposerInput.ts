@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../../base/common/observable.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 import { IChatViewOptions } from '../parts/chatView.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { localize } from '../../../../../nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatInputPickerResponsiveLayoutItem } from '../../../chat/browser/widget/input/chatInputPickerResponsiveLayout.js';
 import { IModelPickerComparison } from '../../../chat/browser/widget/input/modelPicker/modelPickerComparison.js';
 import { getGitHubIssueOrPullRequestAttachments } from '../../../chat/browser/widget/input/editor/chatPasteProviders.js';

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IBuffer, IBufferCell, IBufferLine, IMarker, Terminal } from '@xterm/headless';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ILogService, LogLevel } from '../../../../log/common/log.js';
 import { PosixShellType, TerminalShellType } from '../../terminal.js';
 import type { ITerminalCommand } from '../capabilities.js';

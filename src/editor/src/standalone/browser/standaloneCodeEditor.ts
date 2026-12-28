@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as aria from '../../../base/browser/ui/aria/aria.js';
-import { Disposable, IDisposable, toDisposable, DisposableStore } from '../../../base/common/lifecycle.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
+import { Disposable, IDisposable, toDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { ICodeEditor, IDiffEditor, IDiffEditorConstructionOptions } from '../../browser/editorBrowser.js';
 import { ICodeEditorService } from '../../browser/services/codeEditorService.js';
 import { CodeEditorWidget } from '../../browser/widget/codeEditor/codeEditorWidget.js';
@@ -14,37 +14,37 @@ import { IModelChangedEvent } from '../../common/editorCommon.js';
 import { ITextModel } from '../../common/model.js';
 import { StandaloneKeybindingService, updateConfigurationService } from './standaloneServices.js';
 import { IStandaloneThemeService } from '../common/standaloneTheme.js';
-import { IMenuItem, MenuId, MenuRegistry } from '../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandHandler, ICommandService } from '../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, ContextKeyValue, IContextKey, IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService, ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { IAccessibilityService } from '../../../platform/accessibility/common/accessibility.js';
+import { IMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandHandler, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, ContextKeyValue, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { StandaloneCodeEditorNLS } from '../../common/standaloneStrings.js';
-import { IClipboardService } from '../../../platform/clipboard/common/clipboardService.js';
-import { IEditorProgressService } from '../../../platform/progress/common/progress.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
 import { StandaloneThemeService } from './standaloneThemeService.js';
 import { IModelService } from '../../common/services/model.js';
 import { ILanguageSelection, ILanguageService } from '../../common/languages/language.js';
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { StandaloneCodeEditorService } from './standaloneCodeEditorService.js';
 import { PLAINTEXT_LANGUAGE_ID } from '../../common/languages/modesRegistry.js';
 import { ILanguageConfigurationService } from '../../common/languages/languageConfigurationRegistry.js';
 import { IEditorConstructionOptions } from '../../browser/config/editorConfiguration.js';
 import { ILanguageFeaturesService } from '../../common/services/languageFeatures.js';
 import { DiffEditorWidget } from '../../browser/widget/diffEditor/diffEditorWidget.js';
-import { IAccessibilitySignalService } from '../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { setHoverDelegateFactory } from '../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IHoverService, WorkbenchHoverDelegate } from '../../../platform/hover/browser/hover.js';
-import { setBaseLayerHoverDelegate } from '../../../base/browser/ui/hover/hoverDelegate2.js';
-import { IMarkdownRendererService } from '../../../platform/markdown/browser/markdownRenderer.js';
+import { IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { setHoverDelegateFactory } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IHoverService, WorkbenchHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
+import { setBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { EditorMarkdownCodeBlockRenderer } from '../../browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
-import { IUserInteractionService } from '../../../platform/userInteraction/browser/userInteractionService.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 
 /**
  * Description of an action contribution

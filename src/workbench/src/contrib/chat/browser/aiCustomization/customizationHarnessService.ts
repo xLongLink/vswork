@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { CustomizationHarnessServiceBase, ICustomizationHarnessService, createVSCodeHarnessDescriptor } from '../../common/customizationHarnessService.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
 import { SessionType } from '../../common/chatSessionsService.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IActiveChatSessionService } from '../../common/activeChatSessionService.js';
 import '../activeChatSessionService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { LocalCustomizationHarness } from './localCustomizationHarness.js';
 
 /**

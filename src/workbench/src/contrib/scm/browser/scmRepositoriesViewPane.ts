@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/scm.css';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { ViewPane, IViewPaneOptions } from '../../../browser/parts/views/viewPane.js';
-import { append, $ } from '../../../../base/browser/dom.js';
-import { IListVirtualDelegate, IIdentityProvider } from '../../../../base/browser/ui/list/list.js';
-import { IAsyncDataSource, ITreeEvent, ITreeContextMenuEvent, ITreeNode, ITreeElementRenderDetails } from '../../../../base/browser/ui/tree/tree.js';
-import { IOpenEvent, WorkbenchCompressibleAsyncDataTree } from '../../../../platform/list/browser/listService.js';
+import { append, $ } from '@vswork/core/browser/dom.js';
+import { IListVirtualDelegate, IIdentityProvider } from '@vswork/core/browser/ui/list/list.js';
+import { IAsyncDataSource, ITreeEvent, ITreeContextMenuEvent, ITreeNode, ITreeElementRenderDetails } from '@vswork/core/browser/ui/tree/tree.js';
+import { IOpenEvent, WorkbenchCompressibleAsyncDataTree } from '@vswork/platform/list/browser/listService.js';
 import { ISCMRepository, ISCMService, ISCMViewService } from '../common/scm.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IViewDescriptorService } from '../../../common/views.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { RepositoryActionRunner, RepositoryRenderer } from './scmRepositoryRenderer.js';
 import {
 	collectContextMenuActions,
@@ -30,31 +30,31 @@ import {
 	isSCMArtifactTreeElement,
 	isSCMRepository
 } from './util.js';
-import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { autorun, IObservable, observableSignalFromEvent, runOnChange } from '../../../../base/common/observable.js';
-import { Sequencer, Throttler } from '../../../../base/common/async.js';
+import { Orientation } from '@vswork/core/browser/ui/sash/sash.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { autorun, IObservable, observableSignalFromEvent, runOnChange } from '@vswork/core/common/observable.js';
+import { Sequencer, Throttler } from '@vswork/core/common/async.js';
 import { SCMArtifactGroupTreeElement, SCMArtifactTreeElement } from '../common/artifact.js';
-import { FuzzyScore } from '../../../../base/common/fuzzyScorer.js';
-import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
+import { FuzzyScore } from '@vswork/core/common/fuzzyScorer.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
 import { SCMViewService } from './scmViewService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { WorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IResourceNode, ResourceTree } from '../../../../base/common/resourceTree.js';
-import { URI } from '../../../../base/common/uri.js';
-import { basename } from '../../../../base/common/resources.js';
-import { ICompressibleTreeRenderer } from '../../../../base/browser/ui/tree/objectTree.js';
-import { ICompressedTreeNode } from '../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
-import { IAsyncDataTreeViewState, ITreeCompressionDelegate } from '../../../../base/browser/ui/tree/asyncDataTree.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IActionViewItemProvider } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { fromNow } from '../../../../base/common/date.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IResourceNode, ResourceTree } from '@vswork/core/common/resourceTree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ICompressibleTreeRenderer } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { ICompressedTreeNode } from '@vswork/core/browser/ui/tree/compressedObjectTreeModel.js';
+import { IAsyncDataTreeViewState, ITreeCompressionDelegate } from '@vswork/core/browser/ui/tree/asyncDataTree.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IActionViewItemProvider } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { fromNow } from '@vswork/core/common/date.js';
 
 type TreeElement = ISCMRepository | SCMArtifactGroupTreeElement | SCMArtifactTreeElement | IResourceNode<SCMArtifactTreeElement, SCMArtifactGroupTreeElement>;
 

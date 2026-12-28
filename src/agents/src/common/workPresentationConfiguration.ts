@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
-import { ConfigurationScope, IConfigurationPropertySchema } from '../../configuration/common/configurationRegistry.js';
+import * as nls from '@vswork/core/nls.js';
+import { ConfigurationScope, IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
 
 /** Turns on the `present_work` tool and the rendering of its presentations in the Agents window. */
 export const WorkPresentationSettingId = 'chat.workPresentation.enabled';

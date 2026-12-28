@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { VSBuffer } from '../../../../../../../base/common/buffer.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ResourceMap } from '../../../../../../../base/common/map.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IFileContent, IReadFileOptions } from '../../../../../../../platform/files/common/files.js';
-import { IWebContentExtractorService, WebContentExtractResult } from '../../../../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { testWorkspace } from '../../../../../../../platform/workspace/test/common/testWorkspace.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileContent, IReadFileOptions } from '@vswork/platform/files/common/files.js';
+import { IWebContentExtractorService, WebContentExtractResult } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { FetchWebPageTool } from '../../../../electron-browser/builtInTools/fetchPageTool.js';
 import { TestContextService, TestFileService } from '../../../../../../test/common/workbenchTestServices.js';
 import { MockTrustedDomainService } from '../../../../../url/test/browser/mockTrustedDomainService.js';
 import { InternalFetchWebPageToolId } from '../../../../common/tools/builtinTools/tools.js';
 import { MockChatService } from '../../../common/chatService/mockChatService.js';
-import { upcastDeepPartial } from '../../../../../../../base/test/common/mock.js';
+import { upcastDeepPartial } from '@vswork/core/test/common/mock.js';
 import { IChatService } from '../../../../common/chatService/chatService.js';
 import { LocalChatSessionUri } from '../../../../common/model/chatUri.js';
-import { Event } from '../../../../../../../base/common/event.js';
-import { AgentNetworkFilterService, IAgentNetworkFilterService } from '../../../../../../../platform/networkFilter/common/networkFilterService.js';
-import { AgentNetworkDomainSettingId } from '../../../../../../../platform/networkFilter/common/settings.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { Event } from '@vswork/core/common/event.js';
+import { AgentNetworkFilterService, IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 
 class TestWebContentExtractorService implements IWebContentExtractorService {
 	_serviceBrand: undefined;

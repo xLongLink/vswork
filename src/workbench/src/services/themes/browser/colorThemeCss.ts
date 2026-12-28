@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IColorTheme, ICssStyleCollector, IThemingParticipant } from '../../../../platform/theme/common/themeService.js';
-import { asCssVariableName, getColorRegistry } from '../../../../platform/theme/common/colorRegistry.js';
-import { asCssVariableName as asSizeCssVariableName, getSizeRegistry, sizeValueToCss } from '../../../../platform/theme/common/sizeRegistry.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { ISizeService } from '../../../../platform/theme/common/sizeService.js';
+import { IColorTheme, ICssStyleCollector, IThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
+import { asCssVariableName, getColorRegistry } from '@vswork/platform/theme/common/colorRegistry.js';
+import { asCssVariableName as asSizeCssVariableName, getSizeRegistry, sizeValueToCss } from '@vswork/platform/theme/common/sizeRegistry.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
 
 /**
  * Generates CSS content (variables + theming participant rules) for a color theme.

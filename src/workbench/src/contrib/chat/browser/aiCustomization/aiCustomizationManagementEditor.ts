@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/aiCustomizationManagement.css';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { IManagedHover } from '../../../../../base/browser/ui/hover/hover.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
 import {
 	CustomizationMarketplaceIcon,
 	CustomizationMarketplaceMediaType,
@@ -16,54 +16,54 @@ import {
 	ICustomizationMarketplacePage,
 	ICustomizationMarketplaceResource,
 	ICustomizationMarketplaceService
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import {
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources,
 	getVisibleCustomizationMarketplaceSources
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { mcpAccessConfig, McpAccessValue, normalizeMcpGalleryUrl } from '../../../../../platform/mcp/common/mcpManagement.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { mcpAccessConfig, McpAccessValue, normalizeMcpGalleryUrl } from '@vswork/platform/mcp/common/mcpManagement.js';
 import { getGitHubMcpRegistryIdentity, getGitHubMcpRegistryResourceIdentity } from '../../common/githubMcpRegistryIcons.js';
-import { dirname as dirnamePath } from '../../../../../base/common/path.js';
+import { dirname as dirnamePath } from '@vswork/core/common/path.js';
 
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Delayer, RunOnceScheduler, Sequencer, timeout } from '../../../../../base/common/async.js';
-import { cancelOnDispose, CancellationToken } from '../../../../../base/common/cancellation.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { getErrorMessage, isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { DisposableStore, IDisposable, IReference, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Event } from '../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { Orientation, Sizing, SplitView } from '../../../../../base/browser/ui/splitview/splitview.js';
-import { Color } from '../../../../../base/common/color.js';
-import { localize } from '../../../../../nls.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { IDialogService, IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Delayer, RunOnceScheduler, Sequencer, timeout } from '@vswork/core/common/async.js';
+import { cancelOnDispose, CancellationToken } from '@vswork/core/common/cancellation.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { getErrorMessage, isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { DisposableStore, IDisposable, IReference, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { Orientation, Sizing, SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Color } from '@vswork/core/common/color.js';
+import { localize } from '@vswork/core/nls.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { EditorPane } from '../../../../browser/parts/editor/editorPane.js';
 import { IEditorOpenContext, SaveReason } from '../../../../common/editor.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { WorkbenchList } from '../../../../../platform/list/browser/listService.js';
-import { IListEvent, IListRenderer, IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { basename, dirname, getComparisonKey, isEqual } from '../../../../../base/common/resources.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { IListEvent, IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { basename, dirname, getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { AICustomizationManagementEditorInput } from './aiCustomizationManagementEditorInput.js';
 import { aiCustomizationManagementSectionRegistry, IAICustomizationManagementSectionWidget } from './aiCustomizationManagementSectionRegistry.js';
 import { observeVisibleSectionBadges } from './aiCustomizationSectionBadges.js';
@@ -95,7 +95,7 @@ import { ChatModelsWidget } from '../chatManagement/chatModelsWidget.js';
 import { IChatWidgetService } from '../chat.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { startCopilotChatWithPrompt } from '../agentSessions/copilotChatPrompt.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { PromptsType, Target } from '../../common/promptSyntax/promptTypes.js';
 import {
 	CustomizationMigration,
@@ -130,34 +130,34 @@ import {
 	NEW_SKILL_COMMAND_ID
 } from '../promptSyntax/newPromptFileActions.js';
 import { createCopilotHook } from '../promptSyntax/hookActions.js';
-import { Range } from '../../../../../editor/common/core/range.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { resolveWorkspaceTargetDirectory, resolveUserTargetDirectory, CustomizationLocationPicker } from './customizationCreatorService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { AICustomizationSources, IAICustomizationWorkspaceService } from '../../common/aiCustomizationWorkspaceService.js';
 import { isAgentHostTarget, isRemoteAgentHostTarget, NEW_SESSION_IN_AGENTS_WINDOW_COMMAND_ID } from '../../common/chatSessionsService.js';
-import { IAgentCustomizationInstallationAnswers, IAgentCustomizationInstallationConfigurationRequest } from '../../../../../platform/agentHost/common/agent.js';
-import { hasReadableCustomizationContent } from '../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { isRemoteAgentHostSessionType, parseAgentHostHarness } from '../../../../../platform/agentHost/common/agentHostSessionType.js';
-import { CodeEditorWidget } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { createTextBufferFactoryFromSnapshot } from '../../../../../editor/common/model/textModel.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IAgentCustomizationInstallationAnswers, IAgentCustomizationInstallationConfigurationRequest } from '@vswork/platform/agentHost/common/agent.js';
+import { hasReadableCustomizationContent } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { isRemoteAgentHostSessionType, parseAgentHostHarness } from '@vswork/agents/common/agentHostSessionType.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { createTextBufferFactoryFromSnapshot } from '@vswork/editor/common/model/textModel.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { isCustomizationDiscoveryAvailable, isCustomizationMarketplaceValueFromDefault } from './customizationMarketplaceConfiguration.js';
 import { getSimpleEditorOptions } from '../../../codeEditor/browser/simpleEditorOptions.js';
 import { IWorkingCopyService } from '../../../../services/workingCopy/common/workingCopyService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { FileSystemProviderCapabilities, IFileService } from '../../../../../platform/files/common/files.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { NotificationTelemetryId } from '../../../../../platform/notification/common/notificationTelemetry.js';
-import { IProgressService, ProgressLocation } from '../../../../../platform/progress/common/progress.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
-import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { FileSystemProviderCapabilities, IFileService } from '@vswork/platform/files/common/files.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 import { isHarnessPluginDetailInput, PluginDetailInput } from './customizationHarnessPlugins.js';
 import {
 	createWorkbenchMcpServerDetailInput,
@@ -177,7 +177,7 @@ import {
 	type IWorkbenchMcpServer,
 	McpServerInstallState
 } from '../../../mcp/common/mcpTypes.js';
-import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 import { IAgentHostCustomizationService } from '../agentSessions/agentHost/agentHostCustomizationService.js';
 import { IAgentHostActiveClientService } from '../agentSessions/agentHost/agentHostActiveClientService.js';
 import { ICustomizationInstallationConfigurationService } from '../agentSessions/agentHost/customizationInstallationConfigurationService.js';
@@ -240,7 +240,7 @@ import {
 } from './customizationMigrationDashboard.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { showNoFoldersDialog } from '../promptSyntax/pickers/askForPromptSourceFolder.js';
 import { showExtensionsWithIdsCommandId } from '../../../extensions/browser/extensionsActions.js';
 

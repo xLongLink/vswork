@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { isIOS, isMacintosh, isWindows } from '../../../../../base/common/platform.js';
-import { isObject, isString } from '../../../../../base/common/types.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, type ContextKeyExpression } from '../../../../../platform/contextkey/common/contextkey.js';
-import type { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingsRegistry, KeybindingWeight, type IKeybindings } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
-import { GeneralShellType, TerminalSettingId, WindowsShellType } from '../../../../../platform/terminal/common/terminal.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isIOS, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, type ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import type { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingsRegistry, KeybindingWeight, type IKeybindings } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { GeneralShellType, TerminalSettingId, WindowsShellType } from '@vswork/platform/terminal/common/terminal.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';
 import { IHistoryService } from '../../../../services/history/common/history.js';
 import { ITerminalService } from '../../../terminal/browser/terminal.js';

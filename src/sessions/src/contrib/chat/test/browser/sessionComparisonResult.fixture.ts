@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { Event } from '../../../../../base/common/event.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ReasoningEffortConfigKey } from '../../../../../platform/agentHost/common/reasoningEffort.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextMenuService } from '../../../../../platform/contextview/browser/contextMenuService.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { HoverService } from '../../../../../platform/hover/browser/hoverService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ReasoningEffortConfigKey } from '@vswork/agents/common/reasoningEffort.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { activeSessionViewBackground } from '../../../../../workbench/contrib/sessions/common/theme.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { activeSessionViewBackground } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	ISessionComparison,
 	ISessionComparisonAttemptVerdict,
@@ -38,8 +38,8 @@ import {
 	SessionComparisonValidationEvidence,
 	SessionComparisonValidationSource,
 	SessionComparisonValidationState
-} from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { SessionComparisonResult } from '../../../../../workbench/contrib/sessions/browser/chat/sessionComparisonResult.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { SessionComparisonResult } from '@vswork/workbench/contrib/sessions/browser/chat/sessionComparisonResult.js';
 
 import '../../../../browser/media/style.css';
 

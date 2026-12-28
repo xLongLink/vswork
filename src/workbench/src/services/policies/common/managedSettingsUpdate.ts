@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IManagedSettingsCompatibilityError } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { DisablementReason, State, StateType } from '../../../../platform/update/common/update.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IManagedSettingsCompatibilityError } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { DisablementReason, State, StateType } from '@vswork/platform/update/common/update.js';
 
 export const ManagedSettingsUpdateRequiredContext = new RawContextKey<boolean>('managedSettingsUpdateRequired', false);
 export const MANAGED_SETTINGS_UPDATE_VIEW_ID = 'workbench.panel.chat.updateRequired';

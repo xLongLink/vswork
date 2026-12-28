@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { DisposableStore, IReference, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { observableValue, transaction } from '../../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../../nls.js';
-import { IEditorOptions } from '../../../../../../../platform/editor/common/editor.js';
-import { IStorageService } from '../../../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
-import { registerIcon } from '../../../../../../../platform/theme/common/iconRegistry.js';
-import { IThemeService } from '../../../../../../../platform/theme/common/themeService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IReference, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue, transaction } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { EditorPane } from '../../../../../../browser/parts/editor/editorPane.js';
 import { EditorInputCapabilities, IEditorOpenContext, IUntypedEditorInput } from '../../../../../../common/editor.js';
 import { EditorInput } from '../../../../../../common/editor/editorInput.js';

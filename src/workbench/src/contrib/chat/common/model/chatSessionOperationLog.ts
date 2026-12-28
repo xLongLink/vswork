@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { softAssertNever } from '../../../../../base/common/assert.js';
-import { isMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { equals as objectsEqual } from '../../../../../base/common/objects.js';
-import { isEqual as _urisEqual } from '../../../../../base/common/resources.js';
-import { hasKey } from '../../../../../base/common/types.js';
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
+import { softAssertNever } from '@vswork/core/common/assert.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { equals as objectsEqual } from '@vswork/core/common/objects.js';
+import { isEqual as _urisEqual } from '@vswork/core/common/resources.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { IChatRequestVariableEntry } from '../attachments/chatVariableEntries.js';
 import { serializeChatRequestOrigin } from '../chatRequestOrigin.js';
 import {

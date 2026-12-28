@@ -3,43 +3,43 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { ISessionAgentMergeService, SessionAgentMergeService } from '../../../../../workbench/contrib/sessions/browser/sessionAgentMerge.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IChangesRepository } from '../../../../../workbench/contrib/sessions/common/changesRepositories.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ISessionAgentMergeService, SessionAgentMergeService } from '@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IChangesRepository } from '@vswork/workbench/contrib/sessions/common/changesRepositories.js';
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { constObservable, derived, observableValue } from '../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AgentHostPullRequestOperationId } from '../../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
-import { ArtifactIntegrationsSettingId } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+import { Event } from '@vswork/core/common/event.js';
+import { constObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AgentHostPullRequestOperationId } from '@vswork/agents/common/agentHostChangesetOperationService.js';
+import { ArtifactIntegrationsSettingId } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import {
 	DesktopChangesEditorTransitionContext,
 	SessionArtifactIntegrationsEnabledContext,
 	SessionHasOpenPullRequestContext,
 	SessionPrimaryPullRequestOperationContext
-} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ISessionChangeset, ISessionChangesetOperation } from '../../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ISessionChangeset, ISessionChangesetOperation } from '@vswork/workbench/services/sessions/common/session.js';
 import { createTestActiveSession } from '../../../../test/browser/sessionViewTestUtils.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { GitHubCheckConclusion, GitHubCheckStatus, IGitHubCICheck } from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { PullRequestCheck } from '../../../../../platform/github/common/githubPullRequestService.js';
-import { RequiredPullRequestChecks } from '../../../../../platform/github/common/pullRequestRequiredChecks.js';
-import { ActiveSessionState } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { GitHubCheckConclusion, GitHubCheckStatus, IGitHubCICheck } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { PullRequestCheck } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { RequiredPullRequestChecks } from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
+import { ActiveSessionState } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
 import {
 	registerSessionActionContextKeyBinder,
 	bindSessionActionContextKeys,
 	ISessionActionContextKeysSource
-} from '../../../../../workbench/contrib/sessionChanges/browser/sessionActionContextKeys.js';
-import { activeSessionCIFixRequested, hasActiveSessionFailedCIChecks } from '../../../../../workbench/contrib/sessions/browser/fixCIChecks.js';
-import { SessionChangesReviewedFilesContext } from '../../../../../workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js';
+} from '@vswork/workbench/contrib/sessionChanges/browser/sessionActionContextKeys.js';
+import { activeSessionCIFixRequested, hasActiveSessionFailedCIChecks } from '@vswork/workbench/contrib/sessions/browser/fixCIChecks.js';
+import { SessionChangesReviewedFilesContext } from '@vswork/workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js';
 
 suite('Session Action Context Keys', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

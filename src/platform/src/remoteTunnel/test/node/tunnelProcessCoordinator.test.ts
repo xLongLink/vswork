@@ -15,7 +15,7 @@ import { TestConfigurationService } from '../../../configuration/test/common/tes
 import { ActiveTunnelMode, INACTIVE_TUNNEL_MODE } from '../../common/remoteTunnel.js';
 import { CodeTunnelCli, CodeTunnelSpawn } from '../../node/codeTunnelCliProcess.js';
 import { ITunnelProcessMachineStatus, resolveTunnelProcessMode, TunnelProcessCoordinator } from '../../node/tunnelProcessCoordinator.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullTelemetryService } from '../../../telemetry/common/telemetryUtils.js';
 import { ITelemetryService } from '../../../telemetry/common/telemetry.js';
 

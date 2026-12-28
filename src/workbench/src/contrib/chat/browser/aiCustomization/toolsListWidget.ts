@@ -3,39 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { HighlightedLabel } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
-import { InputBox } from '../../../../../base/browser/ui/inputbox/inputBox.js';
-import { IListRenderer, IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import { RenderIndentGuides } from '../../../../../base/browser/ui/tree/abstractTree.js';
-import { IObjectTreeElement, ObjectTreeElementCollapseState } from '../../../../../base/browser/ui/tree/tree.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IAnchor } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { Delayer } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { getErrorMessage } from '../../../../../base/common/errors.js';
-import { IMatch } from '../../../../../base/common/filters.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, observableSignal, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { CustomizationType, McpServerStatus, type PluginCustomization } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { WorkbenchObjectTree } from '../../../../../platform/list/browser/listService.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { defaultInputBoxStyles, getButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { HighlightedLabel } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { RenderIndentGuides } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { IObjectTreeElement, ObjectTreeElementCollapseState } from '@vswork/core/browser/ui/tree/tree.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { IMatch } from '@vswork/core/common/filters.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, IReader, observableSignal, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { CustomizationType, McpServerStatus, type PluginCustomization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { defaultInputBoxStyles, getButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
@@ -56,7 +56,7 @@ import {
 import { COPILOT_CLI_BUILTIN_TOOL_SET_ID, getCustomizationToolSets } from '../agentSessions/agentHost/copilotCliBuiltinToolSet.js';
 import { IMcpService, IMcpWorkbenchService } from '../../../mcp/common/mcpTypes.js';
 import { IMcpRegistry } from '../../../mcp/common/mcpRegistryTypes.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	authenticateMcpServer,
 	createAgentHostMcpServerDetailInput,

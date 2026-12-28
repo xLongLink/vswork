@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as arrays from '../../../../base/common/arrays.js';
-import { Delayer, first } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Color } from '../../../../base/common/color.js';
-import { isCancellationError, onUnexpectedError, onUnexpectedExternalError } from '../../../../base/common/errors.js';
-import { Event } from '../../../../base/common/event.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import * as strings from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { Delayer, first } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Color } from '@vswork/core/common/color.js';
+import { isCancellationError, onUnexpectedError, onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import {
 	EditorAction,
@@ -34,15 +34,15 @@ import { IModelDeltaDecoration, ITextModel, TrackedRangeStickiness } from '../..
 import { ModelDecorationOptions } from '../../../common/model/textModel.js';
 import { LinkedEditingRangeProvider, LinkedEditingRanges } from '../../../common/languages.js';
 import { ILanguageConfigurationService } from '../../../common/languages/languageConfigurationRegistry.js';
-import * as nls from '../../../../nls.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import * as nls from '@vswork/core/nls.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
-import { registerColor } from '../../../../platform/theme/common/colorRegistry.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
 import { LanguageFeatureRegistry } from '../../../common/languageFeatureRegistry.js';
 import { ISingleEditOperation } from '../../../common/core/editOperation.js';
 import { IFeatureDebounceInformation, ILanguageFeatureDebounceService } from '../../../common/services/languageFeatureDebounce.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import './linkedEditing.css';
 
 export const CONTEXT_ONTYPE_RENAME_INPUT_VISIBLE = new RawContextKey<boolean>('LinkedEditingInputVisible', false);

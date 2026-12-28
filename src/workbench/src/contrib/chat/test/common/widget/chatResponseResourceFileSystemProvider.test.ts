@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { FileSystemProviderErrorCode, IFileService } from '../../../../../../platform/files/common/files.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileSystemProviderErrorCode, IFileService } from '@vswork/platform/files/common/files.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { ChatResponseResource } from '../../../common/model/chatModel.js';
 import { ChatResponseResourceFileSystemProvider } from '../../../common/widget/chatResponseResourceFileSystemProvider.js';

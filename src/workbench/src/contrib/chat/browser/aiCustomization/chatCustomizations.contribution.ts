@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
-import { MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { ConfigurationScope, IConfigurationPropertySchema } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ConfigurationScope, IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ConfigurationKeyValuePairs, ConfigurationMigration } from '../../../../common/configuration.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
 import { IsSessionsWindowContext } from '../../../../common/contextkeys.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { AICustomizationManagementCommands } from '../../common/aiCustomizationWorkspaceService.js';
 import { ChatAgentLocation, ChatConfiguration } from '../../common/constants.js';

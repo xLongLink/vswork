@@ -9,7 +9,7 @@ import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 import { AbstractExtensionsProfileScannerService } from '../common/extensionsProfileScannerService.js';
 import { IFileService } from '../../files/common/files.js';
 import { INativeEnvironmentService } from '../../environment/common/environment.js';
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export class ExtensionsProfileScannerService extends AbstractExtensionsProfileScannerService {
 	constructor(

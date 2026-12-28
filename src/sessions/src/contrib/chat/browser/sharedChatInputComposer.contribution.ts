@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { localize2 } from '../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IChatExecuteActionContext } from '../../../../workbench/contrib/chat/browser/actions/chatExecuteActions.js';
-import { CHAT_CATEGORY } from '../../../../workbench/contrib/chat/browser/actions/chatActions.js';
-import { IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { SharedChatInputComposer } from '../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
-import { ChatInputCanScheduleContext, ChatInputSupportsBackgroundContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { SessionsViewGroupingContext } from '../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
-import { SEND_IN_BACKGROUND_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { SessionsGrouping } from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { IScheduledChatsService } from '../../../../workbench/contrib/sessions/browser/scheduledChatsService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IChatExecuteActionContext } from '@vswork/workbench/contrib/chat/browser/actions/chatExecuteActions.js';
+import { CHAT_CATEGORY } from '@vswork/workbench/contrib/chat/browser/actions/chatActions.js';
+import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { SharedChatInputComposer } from '@vswork/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
+import { ChatInputCanScheduleContext, ChatInputSupportsBackgroundContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { SessionsViewGroupingContext } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
+import { SEND_IN_BACKGROUND_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { SessionsGrouping } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { IScheduledChatsService } from '@vswork/workbench/contrib/sessions/browser/scheduledChatsService.js';
 import {
 	SharedChatInputComposerContribution,
 	registerSharedChatInputComposerToolbar
-} from '../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposerToolbar.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/sharedChatInputComposerToolbar.js';
 
 registerSharedChatInputComposerToolbar();
 

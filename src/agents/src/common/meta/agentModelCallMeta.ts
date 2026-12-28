@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { UsageInfo } from '../state/protocol/common/state.js';
-import { hasAgentMetadata } from './metadata.js';
-import { readCopilotUsageDetail } from './copilotd/copilotdMetadataReader.js';
+import type { UsageInfo } from '@vswork/platform/agentHost/common/state/protocol/common/state.js';
+import { hasAgentMetadata } from '@vswork/platform/agentHost/common/meta/metadata.js';
+import { readCopilotUsageDetail } from '@vswork/platform/agentHost/common/meta/copilotd/copilotdMetadataReader.js';
 import { agentModelCallMetaKey, readAgentModelCallDiagnostics } from './vscode/agentModelCallMeta.js';
 
 export { agentModelCallMetaKey, readAgentModelCallDiagnostics } from './vscode/agentModelCallMeta.js';

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { EventType, getWindow } from '../../../../../base/browser/dom.js';
+import { EventType, getWindow } from '@vswork/core/browser/dom.js';
 import {
 	CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE,
 	CONTEXT_VIEW_MENU_MOTION_CLASS,
@@ -12,13 +12,13 @@ import {
 	ContextView,
 	ContextViewDOMPosition,
 	contextViewMenuCloseAnimation
-} from '../../../../../base/browser/ui/contextview/contextview.js';
-import { Menu } from '../../../../../base/browser/ui/menu/menu.js';
-import { Action, SubmenuAction } from '../../../../../base/common/actions.js';
-import { Color, RGBA } from '../../../../../base/common/color.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { defaultMenuStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+} from '@vswork/core/browser/ui/contextview/contextview.js';
+import { Menu } from '@vswork/core/browser/ui/menu/menu.js';
+import { Action, SubmenuAction } from '@vswork/core/common/actions.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { defaultMenuStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { append, createFrostedGlassOverlays, readColor, supportsGlass } from './frostedGlassTestUtils.js';
 
 suite('Frosted glass styles', () => {

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { Disposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { IOpenEditorOptions } from '../../../../../../platform/editor/browser/editor.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IOpenEditorOptions } from '@vswork/platform/editor/browser/editor.js';
 import { IEditorService, SIDE_GROUP } from '../../../../../services/editor/common/editorService.js';
 import { IChatExternalEdit } from '../../../common/chatService/chatService.js';
 import { IChatTextEditGroup } from '../../../common/model/chatModel.js';

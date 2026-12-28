@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { INewSessionComposer, NewSessionComposerService } from '../../browser/newSessionComposerService.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { autorun, constObservable, observableValue } from '../../../../../base/common/observable.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
 import { IWorkspaceSelectionSnapshot, WorkspaceSelectionOrigin } from '../../../../services/sessions/common/workspaceSelection.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ISessionHost, SessionHostKind } from '../../../../services/sessions/browser/sessionHost.js';
 
 suite('NewSessionComposerService', () => {

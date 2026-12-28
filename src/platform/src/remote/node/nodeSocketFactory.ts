@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as net from 'net';
-import { ISocket } from '../../../base/parts/ipc/common/ipc.net.js';
-import { NodeSocket } from '../../../base/parts/ipc/node/ipc.net.js';
+import { ISocket } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { NodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import { makeRawSocketHeaders } from '../common/managedSocket.js';
 import { RemoteConnectionType, WebSocketRemoteConnection } from '../common/remoteAuthorityResolver.js';
 import { ISocketFactory } from '../common/remoteSocketFactoryService.js';

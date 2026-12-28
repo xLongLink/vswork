@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ILocalExtension } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ILocalExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	ExtensionIdentifier,
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
 	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
 	IExtensionContributions,
 	IExtensionManifest
-} from '../../../../../platform/extensions/common/extensions.js';
-import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { ILanguageModelToolsService, IToolData, IToolInvokedEvent } from '../../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../../../../workbench/contrib/extensions/common/extensions.js';
-import { EnablementState } from '../../../../../workbench/services/extensionManagement/common/extensionManagement.js';
-import { IExtensionManifestPropertiesService } from '../../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
-import { ActivationTimes, IExtensionService, IExtensionsStatus } from '../../../../../workbench/services/extensions/common/extensions.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ILanguageModelToolsService, IToolData, IToolInvokedEvent } from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { EnablementState } from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
+import { IExtensionManifestPropertiesService } from '@vswork/workbench/services/extensions/common/extensionManifestPropertiesService.js';
+import { ActivationTimes, IExtensionService, IExtensionsStatus } from '@vswork/workbench/services/extensions/common/extensions.js';
 import { AgentsWindowExtensionAutoEnablementTelemetry } from '../../browser/agentsWindowExtensionAutoEnablementTelemetry.js';
 
 class RecordingTelemetryService extends NullTelemetryServiceShape {

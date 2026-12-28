@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { getPullRequestUrlKey } from '../../../../../platform/github/common/githubUrls.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getPullRequestUrlKey } from '@vswork/platform/github/common/githubUrls.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { computePullRequestIcon, getPullRequestDisplayState, GitHubPullRequestState, IGitHubPullRequest } from '../../common/github/types.js';
 
 export const IPullRequestIconCache = createDecorator<IPullRequestIconCache>('pullRequestIconCache');

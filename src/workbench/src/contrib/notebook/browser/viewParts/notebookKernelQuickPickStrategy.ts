@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction } from '../../../../../base/common/actions.js';
-import { groupBy } from '../../../../../base/common/arrays.js';
-import { createCancelablePromise } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
-import { uppercaseFirstLetter } from '../../../../../base/common/strings.js';
-import { Command } from '../../../../../editor/common/languages.js';
-import { localize } from '../../../../../nls.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { ProgressLocation } from '../../../../../platform/progress/common/progress.js';
-import { IQuickInputButton, IQuickInputService, IQuickPick, IQuickPickItem, QuickPickInput } from '../../../../../platform/quickinput/common/quickInput.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { groupBy } from '@vswork/core/common/arrays.js';
+import { createCancelablePromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { uppercaseFirstLetter } from '@vswork/core/common/strings.js';
+import { Command } from '@vswork/editor/common/languages.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { IQuickInputButton, IQuickInputService, IQuickPick, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IExtension, IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 import { IActiveNotebookEditor, INotebookExtensionRecommendation, JUPYTER_EXTENSION_ID, KERNEL_RECOMMENDATIONS } from '../notebookBrowser.js';
 import { NotebookEditorWidget } from '../notebookEditorWidget.js';
@@ -35,12 +35,12 @@ import {
 	ISourceAction
 } from '../../common/notebookKernelService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { INotebookTextModel } from '../../common/notebookCommon.js';
 import { SELECT_KERNEL_ID } from '../controller/coreActions.js';
 import { EnablementState, IExtensionManagementServerService } from '../../../../services/extensionManagement/common/extensionManagement.js';
-import { areSameExtensions } from '../../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 
 type KernelPick = IQuickPickItem & { kernel: INotebookKernel };
 function isKernelPick(item: QuickPickInput<IQuickPickItem>): item is KernelPick {

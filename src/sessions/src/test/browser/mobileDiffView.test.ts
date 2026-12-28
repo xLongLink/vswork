@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../base/browser/dom.js';
-import { DeferredPromise, timeout } from '../../../base/common/async.js';
-import { URI } from '../../../base/common/uri.js';
-import { upcastPartial } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { ILanguageService } from '../../../editor/common/languages/language.js';
-import { ITextFileService } from '../../../workbench/services/textfile/common/textfiles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextFileService } from '@vswork/workbench/services/textfile/common/textfiles.js';
 import { IFileDiffViewData, MobileDiffView } from '../../browser/parts/mobile/contributions/mobileDiffView.js';
 
 suite('MobileDiffView resource presentation', () => {

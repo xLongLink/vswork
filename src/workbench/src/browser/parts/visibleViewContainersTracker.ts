@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../base/common/event.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../common/views.js';
 
 /**

@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { Handler } from '../../../../../editor/common/editorCommon.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IUserInteractionService, MockUserInteractionService } from '../../../../../platform/userInteraction/browser/userInteractionService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Handler } from '@vswork/editor/common/editorCommon.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IUserInteractionService, MockUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 import { TextResourceEditor } from '../../../../browser/parts/editor/textResourceEditor.js';
 import { UntitledTextEditorInput } from '../../../../services/untitled/common/untitledTextEditorInput.js';
 import { TestEditorGroupView, TestServiceAccessor, workbenchInstantiationService } from '../../workbenchTestServices.js';

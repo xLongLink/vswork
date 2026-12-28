@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IOpenerService, OpenExternalOptions, OpenInternalOptions } from '../../../../../../platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IOpenerService, OpenExternalOptions, OpenInternalOptions } from '@vswork/platform/opener/common/opener.js';
 import { openTranscriptContextAttachment } from '../../../browser/attachments/chatAttachmentWidgets.js';
 import { IChatRequestTranscriptContextVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 

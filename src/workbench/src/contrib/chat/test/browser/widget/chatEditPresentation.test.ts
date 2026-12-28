@@ -5,15 +5,15 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { DeferredPromise } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { SIDE_GROUP } from '../../../../../services/editor/common/editorService.js';
 import { TestEditorService } from '../../../../../test/browser/workbenchTestServices.js';
 import { IChatContentPartRenderContext } from '../../../browser/widget/chatContentParts/chatContentParts.js';

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { AnnotatedDocument, IAnnotatedDocuments } from './helpers/annotatedDocuments.js';
 import { createDocWithJustReason } from './helpers/documentWithAnnotatedEdits.js';
 import { DocumentEditSourceTracker } from './telemetry/editTracker.js';

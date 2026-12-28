@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatPetJumpGame.css';
-import * as dom from '../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { ButtonBar } from '../../../../../base/browser/ui/button/button.js';
-import { createInstantHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { KeybindingLabel } from '../../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { KeyCodeChord } from '../../../../../base/common/keybindings.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { clamp } from '../../../../../base/common/numbers.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { localize } from '../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { defaultButtonStyles, defaultKeybindingLabelStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { ButtonBar } from '@vswork/core/browser/ui/button/button.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { KeyCodeChord } from '@vswork/core/common/keybindings.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { defaultButtonStyles, defaultKeybindingLabelStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { ChatPetJumpDirection, ChatPetJumpGameModel } from '../../common/chatPetJumpGame.js';
 

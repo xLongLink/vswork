@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import * as pfs from '../../../base/node/pfs.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as pfs from '@vswork/core/node/pfs.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IExtHostConfiguration } from '../common/extHostConfiguration.js';
 import { IExtHostInitDataService } from '../common/extHostInitDataService.js';
 import { IExtHostRpcService } from '../common/extHostRpcService.js';

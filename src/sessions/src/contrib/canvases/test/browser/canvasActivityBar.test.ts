@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ContextKeyValue, IContext } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ActiveEditorContext, MainEditorAreaVisibleContext } from '../../../../../workbench/common/contextkeys.js';
-import { CanvasInput } from '../../../../../workbench/contrib/canvases/common/canvas.js';
-import { SessionActiveChatCanvasReferenceKeysContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ContextKeyValue, IContext } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ActiveEditorContext, MainEditorAreaVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { CanvasInput } from '@vswork/workbench/contrib/canvases/common/canvas.js';
+import { SessionActiveChatCanvasReferenceKeysContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { ActiveSessionCanvasReferenceContext } from '../../../../common/agentsWindowContextKeys.js';
-import { WindowCanvasInput } from '../../../../../workbench/contrib/sessions/browser/windowCanvas.js';
+import { WindowCanvasInput } from '@vswork/workbench/contrib/sessions/browser/windowCanvas.js';
 import { CanvasActivityBarToggledContext } from '../../browser/canvasActivityBar.js';
 
 suite('Canvas Activity Bar', () => {

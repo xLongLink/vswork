@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableFromEvent, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { logSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { AgentsWindowUsage } from '../../../../workbench/contrib/chat/common/agentsWindowUsage.js';
-import { IAutomationService } from '../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { ChatAutomationsEnabledContext } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableFromEvent, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { AgentsWindowUsage } from '@vswork/workbench/contrib/chat/common/agentsWindowUsage.js';
+import { IAutomationService } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { ChatAutomationsEnabledContext } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
 import {
 	IOnboardingScenarioService,
 	isOnboardingDeveloperModeEnabled,
 	ONBOARDING_DEVELOPER_MODE_CONFIG
-} from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { ChatEntitlement, IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { SessionChangesetOperationStatus, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
+} from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { SessionChangesetOperationStatus, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
 import {
 	GET_STARTED_CHECKLIST_SETTING,
 	GET_STARTED_DEVELOPER_MODE_ID,

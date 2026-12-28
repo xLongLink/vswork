@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { INativeHostService } from '../../../../../platform/native/common/native.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { BrowserAuxiliaryWindowService, IAuxiliaryWindow } from '../../browser/auxiliaryWindowService.js';
 import { NativeAuxiliaryWindowService } from '../../electron-browser/auxiliaryWindowService.js';

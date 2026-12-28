@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { IAction, toAction } from '../../../../../base/common/actions.js';
-import { coalesce, distinct } from '../../../../../base/common/arrays.js';
-import { groupBy } from '../../../../../base/common/collections.js';
-import { Event } from '../../../../../base/common/event.js';
-import { structuralEquals } from '../../../../../base/common/equals.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { coalesce, distinct } from '@vswork/core/common/arrays.js';
+import { groupBy } from '@vswork/core/common/collections.js';
+import { Event } from '@vswork/core/common/event.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import {
 	autorun,
 	constObservable,
@@ -24,24 +24,24 @@ import {
 	observableFromEvent,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+} from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { WebviewInput } from '../../../webviewPanel/browser/webviewEditorInput.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { IExternalUriOpenerService } from '../../../externalUriOpener/common/externalUriOpenerService.js';
 import { externalUriOpenersSettingId } from '../../../externalUriOpener/common/configuration.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { AgentHostAutoAttachPullRequestsConfigKey } from '../../../../../platform/agentHost/common/agentHostSchema.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { AgentHostAutoAttachPullRequestsConfigKey } from '@vswork/agents/common/agentHostSchema.js';
 import { ChatInputPills, StandardChatInputPillSources } from '../../../chat/browser/chatInputPills.js';
 import type { IChatBackgroundActivityPillSections } from '../../../chat/browser/chat.js';
 import {
@@ -52,7 +52,7 @@ import {
 import { diffStatsEqual, EMPTY_DIFF_STATS, IDiffStats } from '../../../chat/browser/widget/chatTurnPills.js';
 import { CopyFeedbackActionCache, createOpenPullRequestChangesAction, SessionArtifacts, sessionArtifactLocation } from './sessionArtifacts.js';
 import { SessionCustomizations } from '../../../chat/browser/sessionCustomizations.js';
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	CHAT_INPUT_PILLS_ROW_HEIGHT,
 	chatPillCopyUrlHoverLabel,
@@ -109,7 +109,7 @@ import { IChatWindowService } from '../../../chatWindow/browser/chatWindow.js';
 import { getEditorTarget, getEditorTargetGroup, revealEditorTarget } from '../chatWindowEditorTarget.js';
 import { ISessionChangesService } from '../../../../services/sessions/common/sessionChangesService.js';
 import { Parts, IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { SessionCanvasesControl } from '../sessionCanvasesControl.js';
 import { createIssueHover, getIssueStatus } from '../github/issueHover.js';
 import { createPullRequestHover, getPullRequestChecksStatusLabel } from '../github/pullRequestHover.js';

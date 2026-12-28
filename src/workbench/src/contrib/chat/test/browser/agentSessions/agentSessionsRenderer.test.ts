@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { FuzzyScore } from '../../../../../../base/common/filters.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { HoverPosition } from '../../../../../../base/browser/ui/hover/hoverWidget.js';
-import { ITreeNode } from '../../../../../../base/browser/ui/tree/tree.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
 import { IChatSessionsService } from '../../../common/chatSessionsService.js';
 import { IVoicePlaybackService } from '../../../common/voicePlaybackService.js';
 import { AgentSessionChatRenderer, AgentSessionRenderer, AgentSessionSectionRenderer } from '../../../browser/agentSessions/agentSessionsViewer.js';
@@ -26,10 +26,10 @@ import { MarkAgentSessionDoneAction, RestoreAgentSessionAction } from '../../../
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 import { IChatSessionAttentionService } from '../../../common/sessionObserver/chatSessionObserver.js';
 import { ChatSessionAttentionService } from '../../../browser/sessionObserver/chatSessionAttentionService.js';
-import { IMenuService, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../../platform/actions/common/menuService.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { IMenuService, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 
 suite('AgentSessionsRenderer', () => {

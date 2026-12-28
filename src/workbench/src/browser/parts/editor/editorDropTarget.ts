@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/editordroptarget.css';
-import { DataTransfers } from '../../../../base/browser/dnd.js';
-import { $, addDisposableListener, DragAndDropObserver, EventHelper, EventType, getWindow, isAncestor, isHTMLElement } from '../../../../base/browser/dom.js';
-import { renderFormattedText } from '../../../../base/browser/formattedTextRenderer.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
-import { assertReturnsAllDefined, assertReturnsDefined } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { activeContrastBorder } from '../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
-import { isTemporaryWorkspace, IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { DataTransfers } from '@vswork/core/browser/dnd.js';
+import { $, addDisposableListener, DragAndDropObserver, EventHelper, EventType, getWindow, isAncestor, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { renderFormattedText } from '@vswork/core/browser/formattedTextRenderer.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh, isWeb } from '@vswork/core/common/platform.js';
+import { assertReturnsAllDefined, assertReturnsDefined } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { activeContrastBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+import { isTemporaryWorkspace, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	CodeDataTransfers,
 	containsDragType,
 	Extensions as DragAndDropExtensions,
 	IDragAndDropContributionRegistry,
 	LocalSelectionTransfer
-} from '../../../../platform/dnd/browser/dnd.js';
+} from '@vswork/platform/dnd/browser/dnd.js';
 import {
 	DraggedEditorGroupIdentifier,
 	DraggedEditorIdentifier,
@@ -50,11 +50,11 @@ import {
 	MergeGroupMode
 } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { ITreeViewsDnDService } from '../../../../editor/common/services/treeViewsDndService.js';
-import { DraggedTreeItemsIdentifier } from '../../../../editor/common/services/treeViewsDnd.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
+import { ITreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDndService.js';
+import { DraggedTreeItemsIdentifier } from '@vswork/editor/common/services/treeViewsDnd.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
 import { getPartName } from './editorPartActions.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { getEditorsTransferVeto, showEditorTransferVeto } from './editorTransferVeto.js';
 
 interface IDropOperation {

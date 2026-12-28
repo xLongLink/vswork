@@ -5,16 +5,16 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { $, addDisposableListener, append, EventType } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { getBaseLayerHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { DeferredPromise, raceCancellationError, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { CancellationError, errorHandler } from '../../../../../base/common/errors.js';
-import { createErrorWithActions, isErrorWithActions } from '../../../../../base/common/errorMessage.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
+import { $, addDisposableListener, append, EventType } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { getBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { DeferredPromise, raceCancellationError, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, errorHandler } from '@vswork/core/common/errors.js';
+import { createErrorWithActions, isErrorWithActions } from '@vswork/core/common/errorMessage.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import {
 	combinedDisposable,
 	Disposable,
@@ -23,7 +23,7 @@ import {
 	IDisposable,
 	MutableDisposable,
 	toDisposable
-} from '../../../../../base/common/lifecycle.js';
+} from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -35,14 +35,14 @@ import {
 	observableValue,
 	transaction,
 	waitForState
-} from '../../../../../base/common/observable.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { NullAgentsModeService } from '../../../../../workbench/services/agentsMode/common/agentsMode.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
+} from '@vswork/core/common/observable.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { NullAgentsModeService } from '@vswork/workbench/services/agentsMode/common/agentsMode.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import {
 	ChatModelSource,
 	GITHUB_REMOTE_FILE_SCHEME,
@@ -57,7 +57,7 @@ import {
 	SESSION_WORKSPACE_GROUP_LOCAL,
 	SessionStatus,
 	SessionTypeAuthRequirement
-} from '../../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	ICreateNewSessionOptions,
 	INewSessionDraftSlot,
@@ -70,40 +70,40 @@ import {
 	ISessionsManagementService,
 	trackNewSessionRequestEnd,
 	WorkspaceNotTrustedError
-} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { INewSessionBackgroundSend, INewSessionDraftHost, INewSessionTarget } from '../../../../../workbench/contrib/sessions/browser/parts/chatView.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { INewSessionBackgroundSend, INewSessionDraftHost, INewSessionTarget } from '@vswork/workbench/contrib/sessions/browser/parts/chatView.js';
 import {
 	ISessionModelsSnapshot,
 	ISessionsProvider,
 	ISessionsProviderCreateSessionOptions,
 	ISessionWorktreeConfiguration
-} from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { IOpenNewSessionOptions, IOpenNewSessionResult, IOpenSessionOptions } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { SessionsManagementService } from '../../../../../workbench/contrib/sessions/browser/sessionsManagementService.js';
-import { ISessionsProvidersService, SessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { IPickedSessionType, IPreferredSessionType } from '../../../../../workbench/contrib/sessions/browser/chat/sessionTypePicker.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { IOpenNewSessionOptions, IOpenNewSessionResult, IOpenSessionOptions } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { SessionsManagementService } from '@vswork/workbench/contrib/sessions/browser/sessionsManagementService.js';
+import { ISessionsProvidersService, SessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { IPickedSessionType, IPreferredSessionType } from '@vswork/workbench/contrib/sessions/browser/chat/sessionTypePicker.js';
 import {
 	BackgroundSendStatus,
 	composesForAllSessions,
 	getNewWorktreeFolders,
 	NewChatWidget,
 	shouldShowNewSessionChatTip
-} from '../../../../../workbench/contrib/sessions/browser/chat/newChatWidget.js';
-import { SessionFolderPills } from '../../../../../workbench/contrib/sessions/browser/chat/sessionFolderPills.js';
-import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { WelcomeName } from '../../../../../workbench/contrib/sessions/browser/chat/welcomeName.js';
-import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IGitHubAccountClient } from '../../../../../platform/github/common/account/account.js';
-import { IUsersClient, User } from '../../../../../platform/github/common/core/users.js';
-import { GitHubRequestError } from '../../../../../platform/github/common/githubTypes.js';
-import { AuthenticationSession, IAuthenticationService } from '../../../../../workbench/services/authentication/common/authentication.js';
-import { IWorkbenchGitHubService } from '../../../../../workbench/services/github/common/githubService.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/newChatWidget.js';
+import { SessionFolderPills } from '@vswork/workbench/contrib/sessions/browser/chat/sessionFolderPills.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { WelcomeName } from '@vswork/workbench/contrib/sessions/browser/chat/welcomeName.js';
+import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { IUsersClient, User } from '@vswork/platform/github/common/core/users.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { AuthenticationSession, IAuthenticationService } from '@vswork/workbench/services/authentication/common/authentication.js';
+import { IWorkbenchGitHubService } from '@vswork/workbench/services/github/common/githubService.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import {
 	COLLAPSED_SESSION_OPTIONS_SHOW_ICONS_SETTING,
 	COMPARE_AGENTS_OPEN_IN_GRID_SETTING,
@@ -111,84 +111,84 @@ import {
 	NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING,
 	NEW_SESSION_WELCOME_NAME_SETTING,
 	WORKSPACE_OPT_OUT_SETTING
-} from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { DefaultNewSessionPresentation } from '../../../../../workbench/contrib/sessions/browser/chat/defaultNewSessionPresentation.js';
-import { INewSessionPresentationController } from '../../../../../workbench/contrib/sessions/browser/newSessionPresentation.js';
-import { getNewSessionWelcomePhrases } from '../../../../../workbench/contrib/sessions/common/welcomePhrases.js';
-import { SessionInputPickerVisibility } from '../../../../../workbench/contrib/sessions/common/sessionPickerVisibility.js';
+} from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
+import { DefaultNewSessionPresentation } from '@vswork/workbench/contrib/sessions/browser/chat/defaultNewSessionPresentation.js';
+import { INewSessionPresentationController } from '@vswork/workbench/contrib/sessions/browser/newSessionPresentation.js';
+import { getNewSessionWelcomePhrases } from '@vswork/workbench/contrib/sessions/common/welcomePhrases.js';
+import { SessionInputPickerVisibility } from '@vswork/workbench/contrib/sessions/common/sessionPickerVisibility.js';
 import {
 	IChatRequestVariableEntry,
 	toFileVariableEntry,
 	toPasteVariableEntry
-} from '../../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { getAdditionalFolderContextId, getAdditionalRepositoryContextId } from '../../../../../workbench/contrib/sessions/common/newChatContextIds.js';
+} from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getAdditionalFolderContextId, getAdditionalRepositoryContextId } from '@vswork/workbench/contrib/sessions/common/newChatContextIds.js';
 import {
 	IAgentHostPredecessor,
 	IAgentHostSessionsProvider,
 	IAgentHostSuccessor,
 	LOCAL_AGENT_HOST_PROVIDER_ID,
 	REMOTE_AGENT_HOST_PROVIDER_PREFIX
-} from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { AgentCustomization } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { INewSessionTargetLabels, NewSessionComposerService } from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { ComposerInputSnapshot } from '../../../../../workbench/contrib/sessions/common/newChatDraftState.js';
-import { IWorkspacePickerNoWorkspaceOption, WorkspacePicker } from '../../../../../workbench/contrib/sessions/browser/chat/sessionWorkspacePicker.js';
+} from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { AgentCustomization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { INewSessionTargetLabels, NewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { ComposerInputSnapshot } from '@vswork/workbench/contrib/sessions/common/newChatDraftState.js';
+import { IWorkspacePickerNoWorkspaceOption, WorkspacePicker } from '@vswork/workbench/contrib/sessions/browser/chat/sessionWorkspacePicker.js';
 import {
 	IWorkspaceSelectionSnapshot,
 	WorkspaceSelectionOrigin,
 	ISelectNoWorkspaceOptions,
 	ISelectWorkspaceOptions,
 	WorkspaceSelectionResult
-} from '../../../../../workbench/services/sessions/common/workspaceSelection.js';
+} from '@vswork/workbench/services/sessions/common/workspaceSelection.js';
 import { TOTAL_SESSIONS_KEY } from '../../../sessions/browser/sessionsLifecycleTracker.js';
-import { SharedChatInputComposer } from '../../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
+import { SharedChatInputComposer } from '@vswork/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
 import {
 	ISessionComparisonAttemptConfiguration,
 	IStartSessionComparisonOptions,
 	SessionComparisonParticipantRole
-} from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { IChatDraft, serializeChatDraft } from '../../../../../workbench/contrib/chat/common/attachments/chatDraft.js';
-import { AccessibilityVerbositySettingId } from '../../../../../workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
-import { AgentsWindowUsage } from '../../../../../workbench/contrib/chat/common/agentsWindowUsage.js';
-import { SessionComparisonModelSelection } from '../../../../../workbench/contrib/sessions/browser/chat/sessionComparisonModelSelection.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { IChatDraft, serializeChatDraft } from '@vswork/workbench/contrib/chat/common/attachments/chatDraft.js';
+import { AccessibilityVerbositySettingId } from '@vswork/workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
+import { AgentsWindowUsage } from '@vswork/workbench/contrib/chat/common/agentsWindowUsage.js';
+import { SessionComparisonModelSelection } from '@vswork/workbench/contrib/sessions/browser/chat/sessionComparisonModelSelection.js';
 import {
 	ILanguageModelChatMetadata,
 	ILanguageModelChatMetadataAndIdentifier,
 	IModelConfigurationAccess
-} from '../../../../../workbench/contrib/chat/common/languageModels.js';
-import { SessionView } from '../../../../../workbench/contrib/sessions/browser/parts/sessionView.js';
+} from '@vswork/workbench/contrib/chat/common/languageModels.js';
+import { SessionView } from '@vswork/workbench/contrib/sessions/browser/parts/sessionView.js';
 import { createSessionViewTestServices, createTestActiveSession, testPaneOf } from '../../../../test/browser/sessionViewTestUtils.js';
 import {
 	getDefaultSessionCreationEnvironment,
 	getSessionCreationEnvironments,
 	ISessionCreationEnvironment
-} from '../../../../../workbench/contrib/sessions/browser/chat/sessionEnvironmentPicker.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { RemoteAgentHostConnectionStatus } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { SessionsView } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
-import { SessionsGrouping } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { SessionConfigSchema } from '../../../../../platform/agentHost/common/state/protocol/commands.js';
-import { ISessionHost, ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/sessionEnvironmentPicker.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { RemoteAgentHostConnectionStatus } from '@vswork/agents/common/remoteAgentHostService.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { SessionsView } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
+import { SessionsGrouping } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { SessionConfigSchema } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { ISessionHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { stubSessionsHostLayout } from '../../../../test/browser/sessionsHostLayoutTestUtils.js';
-import { ITestSessionWithChat, withCreatedStatus } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ISavedSessionDraft, ISavedSessionDraftTarget } from '../../../../../workbench/contrib/sessions/common/savedSessionDrafts.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import '../../../../../base/browser/ui/codicons/codiconStyles.js';
-import '../../../../../workbench/browser/media/style.css';
-import '../../../../../workbench/contrib/chat/browser/widget/media/chat.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
+import { ITestSessionWithChat, withCreatedStatus } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ISavedSessionDraft, ISavedSessionDraftTarget } from '@vswork/workbench/contrib/sessions/common/savedSessionDrafts.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
+import '@vswork/workbench/browser/media/style.css';
+import '@vswork/workbench/contrib/chat/browser/widget/media/chat.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
 
 /** The part of the active session `_recreateOnProviderChange` actually reads. */
 interface IActiveDraft {

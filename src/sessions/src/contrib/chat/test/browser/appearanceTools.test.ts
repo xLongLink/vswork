@@ -4,72 +4,72 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ResourceSet } from '../../../../../base/common/map.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { basename, dirname, joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ChatAIDisabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
-import { RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { basename, dirname, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { RemoteAgentHostsEnabledSettingId } from '@vswork/agents/common/remoteAgentHostService.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IAllowedMcpServersService } from '../../../../../platform/mcp/common/mcpManagement.js';
-import { IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../../platform/quickinput/common/quickInput.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IsSessionsWindowContext } from '../../../../../workbench/common/contextkeys.js';
-import { AgentHostClientCustomizationsService } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostClientCustomizationsService.js';
-import { IMcpService } from '../../../../../workbench/contrib/mcp/common/mcpTypes.js';
-import { IConfigurationResolverService } from '../../../../../workbench/services/configurationResolver/common/configurationResolver.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '../../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { ChatConfiguration } from '../../../../../workbench/contrib/chat/common/constants.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IAllowedMcpServersService } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { AgentHostClientCustomizationsService } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostClientCustomizationsService.js';
+import { IMcpService } from '@vswork/workbench/contrib/mcp/common/mcpTypes.js';
+import { IConfigurationResolverService } from '@vswork/workbench/services/configurationResolver/common/configurationResolver.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { ChatConfiguration } from '@vswork/workbench/contrib/chat/common/constants.js';
 import {
 	IChatNativeComponentsRenderer,
 	registerChatNativeComponentsRenderer
-} from '../../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponents.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponents.js';
 import {
 	IChatWorkPresentationRenderer,
 	registerChatWorkPresentationRenderer
-} from '../../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatWorkPresentation.js';
-import { WorkPresentationSettingId } from '../../../../../platform/agentHost/common/workPresentationConfiguration.js';
-import { ICustomizationSyncProvider } from '../../../../../workbench/contrib/chat/common/customizationHarnessService.js';
-import { IAgentPluginService } from '../../../../../workbench/contrib/chat/common/plugins/agentPluginService.js';
-import { PromptsConfig } from '../../../../../workbench/contrib/chat/common/promptSyntax/config/config.js';
-import { PromptFileSource, PromptsType } from '../../../../../workbench/contrib/chat/common/promptSyntax/promptTypes.js';
-import { IPromptPath, IPromptsService, PromptsStorage } from '../../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
-import { PromptFilesLocator } from '../../../../../workbench/contrib/chat/common/promptSyntax/utils/promptFilesLocator.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { ISessionsChatBackgroundService } from '../../../../../workbench/contrib/sessions/browser/chatBackgroundService.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatWorkPresentation.js';
+import { WorkPresentationSettingId } from '@vswork/agents/common/workPresentationConfiguration.js';
+import { ICustomizationSyncProvider } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
+import { IAgentPluginService } from '@vswork/workbench/contrib/chat/common/plugins/agentPluginService.js';
+import { PromptsConfig } from '@vswork/workbench/contrib/chat/common/promptSyntax/config/config.js';
+import { PromptFileSource, PromptsType } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptTypes.js';
+import { IPromptPath, IPromptsService, PromptsStorage } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { PromptFilesLocator } from '@vswork/workbench/contrib/chat/common/promptSyntax/utils/promptFilesLocator.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { ISessionsChatBackgroundService } from '@vswork/workbench/contrib/sessions/browser/chatBackgroundService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { SetChatBackgroundTool } from '../../browser/chatBackgroundTool.js';
 import { GetThemeColorsTool } from '../../browser/getThemeColorsTool.js';
 import { ScreenshotWindowTool } from '../../browser/screenshotWindowTool.js';
 import { AgenticSkillsService, BUILTIN_SKILLS_URI } from '../../browser/agenticSkillsService.js';
-import { PromptsService } from '../../../../../workbench/contrib/chat/common/promptSyntax/service/promptsServiceImpl.js';
-import { IAgenticSkillsService } from '../../../../../workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.js';
-import { IChatExtensionCustomizationsService } from '../../../../../workbench/contrib/chat/common/promptSyntax/service/chatExtensionCustomizationsService.js';
-import { ChatExtensionCustomizationsService } from '../../../../../workbench/contrib/chat/common/promptSyntax/service/chatExtensionCustomizationsServiceImpl.js';
-import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING, NEW_SESSION_ACTION_ID } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+import { PromptsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsServiceImpl.js';
+import { IAgenticSkillsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.js';
+import { IChatExtensionCustomizationsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/chatExtensionCustomizationsService.js';
+import { ChatExtensionCustomizationsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/chatExtensionCustomizationsServiceImpl.js';
+import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING, NEW_SESSION_ACTION_ID } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import {
 	DevContainerAgentHostEnabledSettingId,
 	DevContainerEnvironmentsEnabledSettingId,
 	DevContainerHandoffEnabledSettingId
-} from '../../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
+} from '@vswork/workbench/contrib/sessions/common/devContainerAgentHostService.js';
 import '../../browser/chatBackground.contribution.js';
 
 const appearanceToolsProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Duplex } from 'stream';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { ISocket, SocketCloseEventType } from '../../../base/parts/ipc/common/ipc.net.js';
-import { NodeSocket } from '../../../base/parts/ipc/node/ipc.net.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ISocket, SocketCloseEventType } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { NodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
 
 /**
  * A connected tunnel to a destination, as consumed by the tunnel proxy:

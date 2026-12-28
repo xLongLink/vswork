@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Barrier, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Barrier, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Range } from '../../../../common/core/range.js';
 import { DocumentRangeSemanticTokensProvider, SemanticTokens, SemanticTokensLegend } from '../../../../common/languages.js';
 import { ILanguageService } from '../../../../common/languages/language.js';
@@ -22,17 +22,17 @@ import { LanguageService } from '../../../../common/services/languageService.js'
 import { ISemanticTokensStylingService } from '../../../../common/services/semanticTokensStyling.js';
 import { SemanticTokensStylingService } from '../../../../common/services/semanticTokensStylingService.js';
 import { ViewportSemanticTokensContribution } from '../../browser/viewportSemanticTokens.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { ColorScheme } from '../../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestColorTheme, TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { createTextModel } from '../../../../test/common/testTextModel.js';
 import { createTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 
 suite('ViewportSemanticTokens', () => {
 	const disposables = new DisposableStore();

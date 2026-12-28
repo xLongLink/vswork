@@ -5,8 +5,8 @@
 
 import { extHostCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostContext, ExtHostExtensionServiceShape } from '../common/extHost.protocol.js';
-import { IRemoteAuthorityResolverService } from '../../../platform/remote/common/remoteAuthorityResolver.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
 
 @extHostCustomer

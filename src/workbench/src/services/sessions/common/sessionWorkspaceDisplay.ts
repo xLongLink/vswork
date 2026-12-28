@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IReader } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { getSessionWorkspaceKind, IChat, ISession, SessionWorkspaceKind } from './session.js';
 import { getSessionWorkspaceFileName, ISessionWorkspacesService } from './sessionWorkspaces.js';
 

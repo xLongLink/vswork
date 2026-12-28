@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfirmation, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfirmation, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
 import { AgentSessionProviders } from '../../browser/agentSessions/agentSessions.js';
 import { AgentSessionStatus } from '../../browser/agentSessions/agentSessionsModel.js';

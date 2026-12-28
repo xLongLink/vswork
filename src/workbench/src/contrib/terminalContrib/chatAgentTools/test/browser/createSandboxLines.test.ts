@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { assertSnapshot } from '../../../../../../base/test/common/snapshot.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { assertSnapshot } from '@vswork/core/test/common/snapshot.js';
 import { createSandboxLines, createSandboxProperties, type ISandboxingOnOptions } from '../../browser/tools/runInTerminalTool.js';
 
 suite('createSandboxLines', () => {

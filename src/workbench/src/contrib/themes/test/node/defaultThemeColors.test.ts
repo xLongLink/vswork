@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import * as fs from 'fs';
-import { Color, RGBA } from '../../../../../base/common/color.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { editorRuler, ghostTextForeground } from '../../../../../editor/common/core/editorColorRegistry.js';
-import { IExtensionResourceLoaderService } from '../../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { editorRuler, ghostTextForeground } from '@vswork/editor/common/core/editorColorRegistry.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
 import {
 	editorBackground,
 	editorFindMatch,
@@ -27,7 +27,7 @@ import {
 	quickInputListFocusForeground,
 	quickInputListFocusHighlightForeground,
 	quickInputListFocusIconForeground
-} from '../../../../../platform/theme/common/colorRegistry.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
 import {
 	ACTIVITY_BAR_BADGE_BACKGROUND,
 	BANNER_BACKGROUND,

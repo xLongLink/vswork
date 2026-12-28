@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { DynamicSpeechAccessibilityConfiguration, registerAccessibilityConfiguration } from './accessibilityConfiguration.js';
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { UnfocusedViewDimmingContribution } from './unfocusedViewDimmingContribution.js';
@@ -16,7 +16,7 @@ import {
 	AccessibleViewInformationService,
 	IAccessibleViewInformationService
 } from '../../../services/accessibility/common/accessibleViewInformationService.js';
-import { IAccessibleViewService } from '../../../../platform/accessibility/browser/accessibleView.js';
+import { IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
 import { AccessibleViewService } from './accessibleView.js';
 import { AccesibleViewHelpContribution, AccesibleViewContributions } from './accessibleViewContributions.js';
 import { ExtensionAccessibilityHelpDialogContribution } from './extensionAccesibilityHelp.contribution.js';

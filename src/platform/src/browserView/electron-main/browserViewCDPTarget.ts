@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
 import { CDPServerError, CDPTargetInfo, ICDPConnection, ICDPSessionCreatedEvent, ICDPTarget } from '../common/cdp/types.js';
 import type { BrowserView } from './browserView.js';
 

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { UnsupportedProtocolVersionErrorData } from './protocol/errors.js';
-import type { Mutable } from '../../../../base/common/types.js';
+import type { UnsupportedProtocolVersionErrorData } from '@vswork/platform/agentHost/common/state/protocol/errors.js';
+import type { Mutable } from '@vswork/core/common/types.js';
 
 /**
  * Name of the JSON-RPC method that, when invoked on an agent host spawned

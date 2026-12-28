@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, Separator, SubmenuAction, toAction } from '../../../../base/common/actions.js';
-import { extname } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { IAction, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { extname } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	DEFAULT_EDITOR_ASSOCIATION,
 	EditorInputCapabilities,
@@ -18,7 +18,7 @@ import {
 } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { canSwitchUntitledEditor } from '../../../common/contextkeys.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import {
 	EditorMatches,
 	IEditorResolverService,

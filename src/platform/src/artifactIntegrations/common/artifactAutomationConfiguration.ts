@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { structuralEquals } from '../../../base/common/equals.js';
-import { localize } from '../../../nls.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactAction,
 	ArtifactActor,

@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escapeMarkdownSyntaxTokens } from '../../../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../../../base/common/network.js';
-import { escape } from '../../../../../../../base/common/strings.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { OffsetRange } from '../../../../../../../editor/common/core/ranges/offsetRange.js';
-import { PositionOffsetTransformer } from '../../../../../../../editor/common/core/text/positionToOffset.js';
-import { ILinksList, LinkProvider } from '../../../../../../../editor/common/languages.js';
-import { Edge, ILinkComputerTarget, LinkComputer, State, StateMachine } from '../../../../../../../editor/common/languages/linkComputer.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../../../editor/common/services/languageFeatures.js';
-import { localize2 } from '../../../../../../../nls.js';
-import { MenuId, MenuRegistry } from '../../../../../../../platform/actions/common/actions.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { PositionOffsetTransformer } from '@vswork/editor/common/core/text/positionToOffset.js';
+import { ILinksList, LinkProvider } from '@vswork/editor/common/languages.js';
+import { Edge, ILinkComputerTarget, LinkComputer, State, StateMachine } from '@vswork/editor/common/languages/linkComputer.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import {
 	AGENT_HOST_SESSION_LINK_SCHEME,
 	parseExternalOpenSessionLinkUri,
 	parseOpenSessionLinkUri
-} from '../../../../../../../platform/agentHost/common/openSessionLink.js';
-import { ILogService } from '../../../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../../../platform/product/common/productService.js';
+} from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
 import { getMarkdownTokenRanges } from '../../../../common/attachments/chatInlineAttachments.js';
 import { chatInputSchemes } from '../../../../common/constants.js';

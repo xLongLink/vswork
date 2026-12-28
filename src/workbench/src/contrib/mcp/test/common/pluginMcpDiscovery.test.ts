@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { McpServerType } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { ContributionEnablementState } from '../../../chat/common/enablement.js';
 import { IAgentPlugin, IAgentPluginMcpServerDefinition, IAgentPluginService } from '../../../chat/common/plugins/agentPluginService.js';
-import { PluginFormat } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
+import { PluginFormat } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import { PluginMcpDiscovery } from '../../common/discovery/pluginMcpDiscovery.js';
 import { IMcpRegistry } from '../../common/mcpRegistryTypes.js';
 import { McpCollectionDefinition } from '../../common/mcpTypes.js';

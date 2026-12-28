@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse } from '../../../base/common/json.js';
+import { parse } from '@vswork/core/common/json.js';
 import type { ToolInput } from './state/protocol/state.js';
 
 const MAX_PARTIAL_TOOL_INPUT_PARSE_LENGTH = 4 * 1024;

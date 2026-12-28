@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { ByteSize } from '../../../../platform/files/common/files.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { ByteSize } from '@vswork/platform/files/common/files.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IEditorPane } from '../../../common/editor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';

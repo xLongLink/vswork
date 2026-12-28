@@ -4,35 +4,35 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getWindow, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
-import { OverlayLayoutElement } from '../../../../../base/browser/overlayLayoutElement.js';
-import { ActionBar, ActionsOrientation } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { CenteredViewLayout } from '../../../../../base/browser/ui/centered/centeredViewLayout.js';
-import { HorizontalDirection, Menu, unthemedMenuStyles, VerticalDirection } from '../../../../../base/browser/ui/menu/menu.js';
-import { MenuBar } from '../../../../../base/browser/ui/menu/menubar.js';
-import { Orientation } from '../../../../../base/browser/ui/sash/sash.js';
-import { DEFAULT_PANE_HEADER_SIZE, Pane, setGlobalPaneHeaderSize } from '../../../../../base/browser/ui/splitview/paneview.js';
-import { DEFAULT_SCROLLBAR_SIZE, ScrollableElement, setGlobalDefaultScrollbarSize } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Action, Separator } from '../../../../../base/common/actions.js';
-import { Color } from '../../../../../base/common/color.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { combinedDisposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
+import { getWindow, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { OverlayLayoutElement } from '@vswork/core/browser/overlayLayoutElement.js';
+import { ActionBar, ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { CenteredViewLayout } from '@vswork/core/browser/ui/centered/centeredViewLayout.js';
+import { HorizontalDirection, Menu, unthemedMenuStyles, VerticalDirection } from '@vswork/core/browser/ui/menu/menu.js';
+import { MenuBar } from '@vswork/core/browser/ui/menu/menubar.js';
+import { Orientation } from '@vswork/core/browser/ui/sash/sash.js';
+import { DEFAULT_PANE_HEADER_SIZE, Pane, setGlobalPaneHeaderSize } from '@vswork/core/browser/ui/splitview/paneview.js';
+import { DEFAULT_SCROLLBAR_SIZE, ScrollableElement, setGlobalDefaultScrollbarSize } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Action, Separator } from '@vswork/core/common/actions.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { combinedDisposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import {
 	ConfigurationTarget,
 	IConfigurationOverrides,
 	IConfigurationService,
 	IConfigurationUpdateOverrides
-} from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpression, ContextKeyValue } from '../../../../../platform/contextkey/common/contextkey.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpression, ContextKeyValue } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	activeContrastBorder,
 	editorBackground,
@@ -45,9 +45,9 @@ import {
 	oneOf,
 	opaque,
 	transparent
-} from '../../../../../platform/theme/common/colorRegistry.js';
-import { foreground } from '../../../../../platform/theme/common/colors/baseColors.js';
-import { Extensions as ThemeServiceExtensions, IThemingRegistry } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { foreground } from '@vswork/platform/theme/common/colors/baseColors.js';
+import { Extensions as ThemeServiceExtensions, IThemingRegistry } from '@vswork/platform/theme/common/themeService.js';
 import {
 	EDITOR_BORDER,
 	EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND,
@@ -119,15 +119,15 @@ import {
 	PRESERVE_WORKSPACE_NAME_CASE_CLASS,
 	shouldPreserveWorkspaceNameCase
 } from '../../../files/browser/views/explorerView.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { WorkbenchState } from '../../../../../platform/workspace/common/workspace.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { ColorThemeData } from '../../../../services/themes/common/colorThemeData.js';
 import { generateColorThemeCSS } from '../../../../services/themes/browser/colorThemeCss.js';
 import '../../../../browser/media/style.css';
 import '../../../../browser/media/part.css';
 import '../../../../browser/media/floatingPanels.css';
-import '../../../../../base/browser/ui/menu/menubar.css';
+import '@vswork/core/browser/ui/menu/menubar.css';
 import '../../../../browser/parts/activitybar/media/activityaction.css';
 import '../../../../browser/parts/editor/media/multieditortabscontrol.css';
 import '../../../../browser/parts/editor/media/modalEditorPart.css';
@@ -151,7 +151,7 @@ import {
 	onDidChangeNotificationRowHeight,
 	setNotificationRowHeight
 } from '../../../../browser/parts/notifications/notificationsViewer.js';
-import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 class ModernUITestPane extends Pane {
 	constructor() {

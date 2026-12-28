@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import type * as vscode from 'vscode';
 import { ExtHostSearchShape, MainThreadSearchShape, MainContext } from './extHost.protocol.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { FileSearchManager } from '../../services/search/common/fileSearchManager.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import { IURITransformerService } from './extHostUriTransformerService.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IRawFileQuery,
 	ISearchCompleteStats,
@@ -22,10 +22,10 @@ import {
 	IRawAITextQuery,
 	IAITextQuery
 } from '../../services/search/common/search.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { TextSearchManager } from '../../services/search/common/textSearchManager.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { revive } from '../../../base/common/marshalling.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { revive } from '@vswork/core/common/marshalling.js';
 import { OldFileSearchProviderConverter, OldTextSearchProviderConverter } from '../../services/search/common/searchExtConversionTypes.js';
 
 export interface IExtHostSearch extends ExtHostSearchShape {

@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
-import { Event } from '../../../../../base/common/event.js';
-import { IMouseWheelEvent } from '../../../../../base/browser/mouseEvent.js';
-import { MouseWheelClassifier } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../../../base/common/platform.js';
-import { TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { MouseWheelClassifier } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 import { IDetachedTerminalInstance, ITerminalContribution, ITerminalInstance, IXtermTerminal } from '../../../terminal/browser/terminal.js';
 import {
 	registerTerminalContribution,
 	type IDetachedCompatibleTerminalContributionContext,
 	type ITerminalContributionContext
 } from '../../../terminal/browser/terminalExtensions.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { registerTerminalAction } from '../../../terminal/browser/terminalActions.js';
-import { localize2 } from '../../../../../nls.js';
-import { isNumber } from '../../../../../base/common/types.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { isNumber } from '@vswork/core/common/types.js';
 import { defaultTerminalFontSize } from '../../../terminal/common/terminalConfiguration.js';
 import { TerminalZoomCommandId, TerminalZoomSettingId } from '../common/terminal.zoom.js';
-import * as dom from '../../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 
 class TerminalMouseWheelZoomContribution extends Disposable implements ITerminalContribution {
 	static readonly ID = 'terminal.mouseWheelZoom';

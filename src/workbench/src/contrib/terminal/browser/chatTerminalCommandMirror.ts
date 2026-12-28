@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../base/browser/dom.js';
-import { Sequencer } from '../../../../base/common/async.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import type { IBuffer as IXtermBuffer, IMarker as IXtermMarker, Terminal as RawXtermTerminal } from '@xterm/xterm';
-import type { ITerminalCommand } from '../../../../platform/terminal/common/capabilities/capabilities.js';
+import type { ITerminalCommand } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { ITerminalService, type IChatTerminalOutputPosition, type IDetachedTerminalInstance, type IDetachedXtermTerminal } from './terminal.js';
 import { DetachedProcessInfo } from './detachedTerminal.js';
 import { XtermTerminal } from './xterm/xtermTerminal.js';
 import { TERMINAL_BACKGROUND_COLOR } from '../common/terminalColorRegistry.js';
 import { PANEL_BACKGROUND } from '../../../common/theme.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
-import { editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
-import { Color } from '../../../../base/common/color.js';
+import { editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { Color } from '@vswork/core/common/color.js';
 import type { IChatTerminalToolInvocationData } from '../../chat/common/chatService/chatService.js';
-import type { IColorTheme } from '../../../../platform/theme/common/themeService.js';
-import { ICurrentPartialCommand } from '../../../../platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
+import type { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { ICurrentPartialCommand } from '@vswork/platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
 import type { ITerminalFont } from '../common/terminal.js';
 
 function getChatTerminalBackgroundColor(theme: IColorTheme, contextKeyService: IContextKeyService, storedBackground?: string): Color | undefined {

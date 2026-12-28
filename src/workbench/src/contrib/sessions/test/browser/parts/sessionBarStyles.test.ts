@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Color } from '../../../../../../base/common/color.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
-import { TestColorTheme } from '../../../../../../platform/theme/test/common/testThemeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
 import {
 	MODERN_EDITOR_TAB_ACTIVE_ACTION_BACKGROUND,
 	MODERN_EDITOR_TAB_ACTIVE_BACKGROUND,

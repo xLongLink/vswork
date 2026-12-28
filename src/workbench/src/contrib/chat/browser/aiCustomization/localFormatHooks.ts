@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse as parseJSONC } from '../../../../../base/common/json.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { untildify } from '../../../../../base/common/labels.js';
-import { isAbsolute } from '../../../../../base/common/path.js';
-import { dirname, extUriBiasedIgnorePathCase, joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { hasReadableCustomizationContent } from '../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { PluginFormat } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { parse as parseJSONC } from '@vswork/core/common/json.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { untildify } from '@vswork/core/common/labels.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { dirname, extUriBiasedIgnorePathCase, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { hasReadableCustomizationContent } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { PluginFormat } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { AICustomizationSource, AICustomizationSources } from '../../common/aiCustomizationWorkspaceService.js';
 import { IAgentPlugin } from '../../common/plugins/agentPluginService.js';
 import { getLocalFormatHookEvents } from '../../common/promptSyntax/hookCompatibility.js';

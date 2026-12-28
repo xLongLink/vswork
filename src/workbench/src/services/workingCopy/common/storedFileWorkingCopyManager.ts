@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { DisposableStore, dispose, IDisposable } from '../../../../base/common/lifecycle.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { DisposableStore, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import {
 	StoredFileWorkingCopy,
 	StoredFileWorkingCopyState,
@@ -15,8 +15,8 @@ import {
 	IStoredFileWorkingCopyResolveOptions,
 	IStoredFileWorkingCopySaveEvent as IBaseStoredFileWorkingCopySaveEvent
 } from './storedFileWorkingCopy.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { Promises, ResourceQueue } from '../../../../base/common/async.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { Promises, ResourceQueue } from '@vswork/core/common/async.js';
 import {
 	FileChangesEvent,
 	FileChangeType,
@@ -24,28 +24,28 @@ import {
 	IFileService,
 	IFileSystemProviderCapabilitiesChangeEvent,
 	IFileSystemProviderRegistrationEvent
-} from '../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { VSBufferReadableStream } from '../../../../base/common/buffer.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { joinPath } from '../../../../base/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { joinPath } from '@vswork/core/common/resources.js';
 import { IWorkingCopyFileService, WorkingCopyFileEvent } from './workingCopyFileService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IWorkingCopyBackupService } from './workingCopyBackup.js';
 import { BaseFileWorkingCopyManager, IBaseFileWorkingCopyManager } from './abstractFileWorkingCopyManager.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IElevatedFileService } from '../../files/common/elevatedFileService.js';
 import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
 import { IWorkingCopyEditorService } from './workingCopyEditorService.js';
 import { IWorkingCopyService } from './workingCopyService.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { SnapshotContext } from './fileWorkingCopy.js';
-import { IProgressService } from '../../../../platform/progress/common/progress.js';
+import { IProgressService } from '@vswork/platform/progress/common/progress.js';
 
 /**
  * The only one that should be dealing with `IStoredFileWorkingCopy` and handle all

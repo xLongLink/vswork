@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { IDisposable, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableValue } from '../../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { Schemas } from '../../../../../../../base/common/network.js';
-import type { AgentChatInputState } from '../../../../../../../platform/agentHost/common/meta/agentHostChatInputState.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { IAccessibilityService } from '../../../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { ICommandEvent, ICommandService } from '../../../../../../../platform/commands/common/commands.js';
-import { SyncDescriptor } from '../../../../../../../platform/instantiation/common/descriptors.js';
-import { getSingletonServiceDescriptors } from '../../../../../../../platform/instantiation/common/extensions.js';
-import { ServiceCollection } from '../../../../../../../platform/instantiation/common/serviceCollection.js';
-import { ILogService, NullLogService } from '../../../../../../../platform/log/common/log.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IOpenerService, OpenOptions } from '../../../../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { TestTelemetryService as RecordingTelemetryService } from '../../../../../../../platform/telemetry/test/common/testTelemetryService.js';
-import { defaultButtonStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import type { AgentChatInputState } from '@vswork/agents/common/meta/agentHostChatInputState.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { ICommandEvent, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TestTelemetryService as RecordingTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import {
 	ChatInputNotificationActionKind,

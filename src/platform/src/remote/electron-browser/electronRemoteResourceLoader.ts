@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer, encodeBase64 } from '../../../base/common/buffer.js';
-import { Event } from '../../../base/common/event.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { getMediaOrTextMime } from '../../../base/common/mime.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
+import { VSBuffer, encodeBase64 } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { getMediaOrTextMime } from '@vswork/core/common/mime.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { AGENT_HOST_SCHEME, toAgentHostUri } from '../../agentHost/common/agentHostUri.js';
-import { IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { FileOperationError, FileOperationResult, IFileContent, IFileService } from '../../files/common/files.js';
 import { IBrowserResourceService } from '../../files/common/browserResourceService.js';
 import { IMainProcessService } from '../../ipc/common/mainProcessService.js';

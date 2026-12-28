@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import {
 	ITunnelService,
 	AbstractTunnelService,
@@ -15,16 +15,16 @@ import {
 	isPortPrivileged,
 	ITunnelProvider,
 	isTunnelProvider
-} from '../../../../platform/tunnel/common/tunnel.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IAddressProvider } from '../../../../platform/remote/common/remoteAgentConnection.js';
-import { ISharedProcessTunnelService } from '../../../../platform/remote/common/sharedProcessTunnelService.js';
+} from '@vswork/platform/tunnel/common/tunnel.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IAddressProvider } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { ISharedProcessTunnelService } from '@vswork/platform/remote/common/sharedProcessTunnelService.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
-import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { OS } from '../../../../base/common/platform.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 
 class SharedProcessTunnel extends Disposable implements RemoteTunnel {
 	public readonly privacy = TunnelPrivacyId.Private;

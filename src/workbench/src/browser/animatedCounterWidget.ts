@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/animatedCounterWidget.css';
-import * as dom from '../../base/browser/dom.js';
-import { Throttler } from '../../base/common/async.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../base/common/observable.js';
-import { IAccessibilityService } from '../../platform/accessibility/common/accessibility.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Throttler } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 export interface IAnimatedCounterWidgetOptions {
 	readonly prefix?: string;

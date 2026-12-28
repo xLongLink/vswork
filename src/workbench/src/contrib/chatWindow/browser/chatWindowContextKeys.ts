@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../../base/common/observable.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { LayoutModeContext, SplitLayoutContext, TerminalsPositionContext, TerminalsVisibleContext } from '../../../common/contextkeys.js';
 import { ChatWindowLayoutMode, ChatWindowSplitLayout, ChatWindowTerminalPosition } from '../common/chatWindowLayout.js';
 

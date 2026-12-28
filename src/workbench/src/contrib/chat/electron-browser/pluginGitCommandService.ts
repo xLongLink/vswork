@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IGitAuthentication, ILocalGitService } from '../../../../platform/git/common/localGitService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IGitAuthentication, ILocalGitService } from '@vswork/platform/git/common/localGitService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IAuthenticationService } from '../../../services/authentication/common/authentication.js';
 import { parseGitHubCloneUrl } from '../browser/githubRepoFetcher.js';
 import { getExistingGitHubAuthenticationToken } from '../browser/pluginGitHubAuthentication.js';

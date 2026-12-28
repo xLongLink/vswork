@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { SnippetController2 } from '../../../../../../editor/contrib/snippet/browser/snippetController2.js';
-import { createTestCodeEditor } from '../../../../../../editor/test/browser/testCodeEditor.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { createInMemoryFileService } from '../../../../../../platform/files/test/common/inMemoryFileService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { INotificationService, NotificationMessage } from '../../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { IInputOptions, IQuickInputService } from '../../../../../../platform/quickinput/common/quickInput.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
+import { createTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { INotificationService, NotificationMessage } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IInputOptions, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { INewPromptOptions, NEW_SKILL_COMMAND_ID, registerNewPromptFileActions } from '../../../browser/promptSyntax/newPromptFileActions.js';
 

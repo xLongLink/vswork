@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, fail, ok, strictEqual } from 'assert';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { ITerminalProfile, ProfileSource } from '../../../../../platform/terminal/common/terminal.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { ITerminalProfile, ProfileSource } from '@vswork/platform/terminal/common/terminal.js';
 import { ITerminalConfiguration, ITerminalProfiles } from '../../common/terminal.js';
-import { detectAvailableProfiles, IFsProvider } from '../../../../../platform/terminal/node/terminalProfiles.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { detectAvailableProfiles, IFsProvider } from '@vswork/platform/terminal/node/terminalProfiles.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 /**
  * Assets that two profiles objects are equal, this will treat explicit undefined and unset

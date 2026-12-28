@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../base/browser/dom.js';
-import * as domStylesheetsJs from '../../../base/browser/domStylesheets.js';
-import { addMatchMediaChangeListener } from '../../../base/browser/browser.js';
-import { Color } from '../../../base/common/color.js';
-import { Emitter } from '../../../base/common/event.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as domStylesheetsJs from '@vswork/core/browser/domStylesheets.js';
+import { addMatchMediaChangeListener } from '@vswork/core/browser/browser.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { TokenizationRegistry } from '../../common/languages.js';
 import { FontStyle, TokenMetadata } from '../../common/encodedTokenAttributes.js';
 import { ITokenThemeRule, TokenTheme, generateTokensCSSForColorMap } from '../../common/languages/supports/tokenization.js';
 import { BuiltinTheme, IStandaloneTheme, IStandaloneThemeData, IStandaloneThemeService } from '../common/standaloneTheme.js';
 import { hc_black, hc_light, vs, vs_dark } from '../common/themes.js';
-import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { asCssVariableName, ColorIdentifier, Extensions, IColorRegistry } from '../../../platform/theme/common/colorRegistry.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { asCssVariableName, ColorIdentifier, Extensions, IColorRegistry } from '@vswork/platform/theme/common/colorRegistry.js';
 import {
 	Extensions as ThemingExtensions,
 	ICssStyleCollector,
@@ -24,11 +24,11 @@ import {
 	IThemingRegistry,
 	ITokenStyle,
 	IFontTokenOptions
-} from '../../../platform/theme/common/themeService.js';
-import { IDisposable, Disposable } from '../../../base/common/lifecycle.js';
-import { ColorScheme, isDark, isHighContrast } from '../../../platform/theme/common/theme.js';
-import { getIconsStyleSheet, UnthemedProductIconTheme } from '../../../platform/theme/browser/iconsStyleSheet.js';
-import { mainWindow } from '../../../base/browser/window.js';
+} from '@vswork/platform/theme/common/themeService.js';
+import { IDisposable, Disposable } from '@vswork/core/common/lifecycle.js';
+import { ColorScheme, isDark, isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { getIconsStyleSheet, UnthemedProductIconTheme } from '@vswork/platform/theme/browser/iconsStyleSheet.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 export const VS_LIGHT_THEME_NAME = 'vs';
 export const VS_DARK_THEME_NAME = 'vs-dark';

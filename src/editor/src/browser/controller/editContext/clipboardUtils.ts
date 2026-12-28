@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 import { IViewModel } from '../../../common/viewModel.js';
 import { Range } from '../../../common/core/range.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { Mimes } from '../../../../base/common/mime.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { Mimes } from '@vswork/core/common/mime.js';
 import { ViewContext } from '../../../common/viewModel/viewContext.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { VSDataTransfer } from '../../../../base/common/dataTransfer.js';
-import { getPathForFile } from '../../../../platform/dnd/browser/dnd.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
+import { getPathForFile } from '@vswork/platform/dnd/browser/dnd.js';
 import { toExternalVSDataTransfer } from '../../dataTransfer.js';
 
 export function generateDataToCopyAndStoreInMemory(

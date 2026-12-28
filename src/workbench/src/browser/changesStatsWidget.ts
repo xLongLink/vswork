@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/changesStatsWidget.css';
-import { $, append } from '../../base/browser/dom.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { autorun, derived, IObservable } from '../../base/common/observable.js';
-import { localize } from '../../nls.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { AnimatedCounterWidget } from './animatedCounterWidget.js';
 
 export interface IChangesStats {

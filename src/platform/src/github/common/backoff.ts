@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { Disposable, DisposableStore } from '../../../base/common/lifecycle.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { ILogService } from '../../log/common/log.js';
 import { IRequestScheduler, schedulerDelay } from './scheduler.js';
 

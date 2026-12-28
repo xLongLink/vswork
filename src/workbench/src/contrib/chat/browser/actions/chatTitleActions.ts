@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { marked } from '../../../../../base/common/marked/marked.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { IBulkEditService } from '../../../../../editor/browser/services/bulkEditService.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { marked } from '@vswork/core/common/marked/marked.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { IBulkEditService } from '@vswork/editor/browser/services/bulkEditService.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ResourceNotebookCellEdit } from '../../../bulkEdit/browser/bulkCellEdits.js';
 import { MENU_INLINE_CHAT_WIDGET_SECONDARY } from '../../../inlineChat/common/inlineChat.js';

@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isFalsyOrEmpty } from '../../../../../base/common/arrays.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { IJSONSchema } from '../../../../../base/common/jsonSchema.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { runOnChange, transaction } from '../../../../../base/common/observable.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { isFalsyOrWhitespace } from '../../../../../base/common/strings.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ExtensionIdentifier, IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { isFalsyOrEmpty } from '@vswork/core/common/arrays.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { runOnChange, transaction } from '@vswork/core/common/observable.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ExtensionIdentifier, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import {
 	Extensions,

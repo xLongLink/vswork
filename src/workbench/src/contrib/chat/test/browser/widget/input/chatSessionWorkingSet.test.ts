@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { IAction } from '../../../../../../../base/common/actions.js';
-import { DeferredPromise, timeout } from '../../../../../../../base/common/async.js';
-import { CancellationError } from '../../../../../../../base/common/errors.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, IObservable, observableValue } from '../../../../../../../base/common/observable.js';
-import { basename } from '../../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IAccessibilitySignalService } from '../../../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IMenuService } from '../../../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../../../platform/actions/common/menuService.js';
-import { CommandsRegistry, ICommandService } from '../../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../../../platform/contextview/browser/contextView.js';
-import { INotificationService } from '../../../../../../../platform/notification/common/notification.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	ITextDiffEditorPane,
 	IUntypedEditorInput,

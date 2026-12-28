@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { FileType, IFileService, IStat } from '../../../../../platform/files/common/files.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { Progress } from '../../../../../platform/progress/common/progress.js';
-import { UndoRedoGroup } from '../../../../../platform/undoRedo/common/undoRedo.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { FileType, IFileService, IStat } from '@vswork/platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
+import { UndoRedoGroup } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { BulkFileEdits } from '../../../bulkEdit/browser/bulkFileEdits.js';
 import { canMergeFolders, getMergeFileEdits } from '../../browser/fileImportExport.js';

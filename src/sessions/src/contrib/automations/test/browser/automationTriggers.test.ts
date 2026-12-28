@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	automationTriggerChoices,
 	automationTriggerFamily,
@@ -16,7 +16,7 @@ import {
 	normalizeAutomationTriggerField,
 	selectAutomationTriggerEvents,
 	validateAutomationTriggerFields
-} from '../../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
 
 suite('Automation triggers', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

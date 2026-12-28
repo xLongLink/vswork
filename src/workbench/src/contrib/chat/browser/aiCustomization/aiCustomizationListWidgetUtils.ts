@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { HighlightedLabel, IHighlight } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { HighlightedLabel, IHighlight } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';
 
 /**

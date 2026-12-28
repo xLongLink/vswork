@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction } from '../../../../base/common/actions.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Color } from '../../../../base/common/color.js';
-import { Event } from '../../../../base/common/event.js';
-import { IJSONSchema, IJSONSchemaSnippet } from '../../../../base/common/jsonSchema.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import severity from '../../../../base/common/severity.js';
-import { URI, UriComponents, URI as uri } from '../../../../base/common/uri.js';
-import { IPosition, Position } from '../../../../editor/common/core/position.js';
-import { IRange } from '../../../../editor/common/core/range.js';
-import * as editorCommon from '../../../../editor/common/editorCommon.js';
-import { ITextModel as EditorIModel } from '../../../../editor/common/model.js';
-import * as nls from '../../../../nls.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryEndpoint } from '../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IJSONSchema, IJSONSchemaSnippet } from '@vswork/core/common/jsonSchema.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import severity from '@vswork/core/common/severity.js';
+import { URI, UriComponents, URI as uri } from '@vswork/core/common/uri.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import * as editorCommon from '@vswork/editor/common/editorCommon.js';
+import { ITextModel as EditorIModel } from '@vswork/editor/common/model.js';
+import * as nls from '@vswork/core/nls.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryEndpoint } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { IEditorPane } from '../../../common/editor.js';
 import { DebugCompoundRoot } from './debugCompoundRoot.js';
 import { IDataBreakpointOptions, IFunctionBreakpointOptions, IInstructionBreakpointOptions } from './debugModel.js';

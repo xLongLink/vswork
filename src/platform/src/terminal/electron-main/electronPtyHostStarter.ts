@@ -11,15 +11,15 @@ import { NullTelemetryService } from '../../telemetry/common/telemetryUtils.js';
 import { IReconnectConstants, TerminalSettingId } from '../common/terminal.js';
 import { IPtyHostConnection, IPtyHostStarter } from '../node/ptyHost.js';
 import { UtilityProcess } from '../../utilityProcess/electron-main/utilityProcess.js';
-import { Client as MessagePortClient } from '../../../base/parts/ipc/electron-main/ipc.mp.js';
+import { Client as MessagePortClient } from '@vswork/core/parts/ipc/electron-main/ipc.mp.js';
 import { IpcMainEvent } from 'electron';
-import { validatedIpcMain } from '../../../base/parts/ipc/electron-main/ipcMain.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { Emitter } from '../../../base/common/event.js';
-import { deepClone } from '../../../base/common/objects.js';
-import { isNumber } from '../../../base/common/types.js';
+import { validatedIpcMain } from '@vswork/core/parts/ipc/electron-main/ipcMain.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { isNumber } from '@vswork/core/common/types.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { Schemas } from '../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarter {
 	private utilityProcess: UtilityProcess | undefined = undefined;

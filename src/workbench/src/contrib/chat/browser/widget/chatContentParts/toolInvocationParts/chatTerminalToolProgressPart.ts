@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { h } from '../../../../../../../base/browser/dom.js';
-import { createPixelSpinner } from '../../../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { isMarkdownString, MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
+import { h } from '@vswork/core/browser/dom.js';
+import { createPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { isMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChatConfiguration } from '../../../../common/constants.js';
 import { migrateLegacyTerminalToolSpecificData } from '../../../../common/chat.js';
 import {
@@ -32,9 +32,9 @@ import { ChatCollapsibleContentPart } from '../chatCollapsibleContentPart.js';
 import { IChatRendererContent, isResponseVM } from '../../../../common/model/chatViewModel.js';
 import '../media/chatTerminalToolProgressPart.css';
 import type { ICodeBlockRenderOptions } from '../codeBlockPart.js';
-import { Action, IAction } from '../../../../../../../base/common/actions.js';
-import { ActionBar } from '../../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { timeout } from '../../../../../../../base/common/async.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { timeout } from '@vswork/core/common/async.js';
 import {
 	IAhpTerminalCommandSource,
 	IChatTerminalOutputPosition,
@@ -47,34 +47,34 @@ import {
 	ITerminalInstance,
 	ITerminalService
 } from '../../../../../terminal/browser/terminal.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable, type IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { onUnexpectedError } from '../../../../../../../base/common/errors.js';
-import { autorun } from '../../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable, type IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	DecorationSelector,
 	getTerminalCommandDecorationState,
 	getTerminalCommandDecorationTooltip
 } from '../../../../../terminal/browser/xterm/decorationStyles.js';
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../../../../base/common/keyCodes.js';
-import { DomScrollableElement } from '../../../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ScrollbarVisibility } from '../../../../../../../base/common/scrollable.js';
-import { localize } from '../../../../../../../nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ITerminalCommand,
 	TerminalCapability,
 	type ICommandDetectionCapability
-} from '../../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { IMarkdownRenderer } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { stripIcons } from '../../../../../../../base/common/iconLabels.js';
-import { IAccessibleViewService } from '../../../../../../../platform/accessibility/browser/accessibleView.js';
-import { AGENT_HOST_TERMINAL_MAX_CONTENT_LENGTH } from '../../../../../../../platform/agentHost/common/terminalConstants.js';
-import { IContextKey, IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { AGENT_HOST_TERMINAL_MAX_CONTENT_LENGTH } from '@vswork/agents/common/terminalConstants.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { AccessibilityVerbositySettingId } from '../../../../../accessibility/browser/accessibilityConfiguration.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
 import { EditorPool } from '../chatContentCodePools.js';
@@ -83,17 +83,17 @@ import {
 	DetachedTerminalSnapshotMirror,
 	type IDetachedTerminalCommandMirrorRenderResult
 } from '../../../../../terminal/browser/chatTerminalCommandMirror.js';
-import { TerminalLocation } from '../../../../../../../platform/terminal/common/terminal.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
+import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { TerminalContribCommandId } from '../../../../../terminal/terminalContribExports.js';
-import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
-import { isNumber } from '../../../../../../../base/common/types.js';
-import { removeAnsiEscapeCodes } from '../../../../../../../base/common/strings.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { isNumber } from '@vswork/core/common/types.js';
+import { removeAnsiEscapeCodes } from '@vswork/core/common/strings.js';
 import { PANEL_BACKGROUND } from '../../../../../../common/theme.js';
-import { editorBackground } from '../../../../../../../platform/theme/common/colorRegistry.js';
-import { asCssVariable } from '../../../../../../../platform/theme/common/colorUtils.js';
-import { CommandsRegistry } from '../../../../../../../platform/commands/common/commands.js';
-import { Link } from '../../../../../../../platform/opener/browser/link.js';
+import { editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
 
 /**
  * Minimum number of rows to display in the terminal output view.

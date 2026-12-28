@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as resources from '../../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { CancellationTokenSource, CancellationToken } from '../../../../base/common/cancellation.js';
-import * as errors from '../../../../base/common/errors.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { CancellationTokenSource, CancellationToken } from '@vswork/core/common/cancellation.js';
+import * as errors from '@vswork/core/common/errors.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { QueryBuilder } from '../../search/common/queryBuilder.js';
 import { ISearchService } from '../../search/common/search.js';
-import { toWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { toWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 const WORKSPACE_CONTAINS_TIMEOUT = 7000;
 

@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
-import { InlineCompletionContextKeys } from '../../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionContextKeys.js';
-import { Context as SuggestContext } from '../../../../../editor/contrib/suggest/browser/suggest.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { InlineCompletionContextKeys } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionContextKeys.js';
+import { Context as SuggestContext } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { ChatRequestQueueKind, IChatService } from '../../common/chatService/chatService.js';
 import { IChatSideChatService } from '../../common/chatSideChatService.js';
@@ -23,7 +23,7 @@ import { ChatConfiguration } from '../../common/constants.js';
 import { isSuggestedRequestVM, isRequestVM } from '../../common/model/chatViewModel.js';
 import { ChatSuggestedRequestMenu, IChatWidget, IChatWidgetService, unwrapChatContextMenuActionContext } from '../chat.js';
 import { IChatSuggestedRequestService } from '../../common/sessionObserver/chatSessionObserver.js';
-import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { captureSideChatSelection } from '../chatSideChat.js';
 import { CHAT_CATEGORY } from './chatActions.js';
 

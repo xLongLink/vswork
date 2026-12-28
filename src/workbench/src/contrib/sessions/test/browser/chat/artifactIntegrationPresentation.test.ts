@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, getActiveElement, isHTMLElement } from '../../../../../../base/browser/dom.js';
-import { BaseActionViewItem } from '../../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { HoverStyle, IDelayedHoverOptions, IHoverLifecycleOptions, IHoverOptions } from '../../../../../../base/browser/ui/hover/hover.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { Action } from '../../../../../../base/common/actions.js';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { CancellationError } from '../../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Keybinding, KeyCodeChord, ResolvedKeybinding } from '../../../../../../base/common/keybindings.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { constObservable, derived, observableValue, transaction } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { AccessibleViewType } from '../../../../../../platform/accessibility/browser/accessibleView.js';
+import { $, append, getActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { BaseActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { HoverStyle, IDelayedHoverOptions, IHoverLifecycleOptions, IHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Keybinding, KeyCodeChord, ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { constObservable, derived, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
 import {
 	ArtifactDetails,
 	ArtifactJsonValue,
@@ -30,26 +30,26 @@ import {
 	artifactBindingId,
 	IArtifactDetailsModel,
 	IArtifactModel
-} from '../../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKey, IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IContextViewService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { ContextViewService } from '../../../../../../platform/contextview/browser/contextViewService.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { HoverService } from '../../../../../../platform/hover/browser/hoverService.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { MockKeybindingService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILayoutService } from '../../../../../../platform/layout/browser/layoutService.js';
-import { IListService, ListService, WorkbenchListWidget } from '../../../../../../platform/list/browser/listService.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { IQuickInputService } from '../../../../../../platform/quickinput/common/quickInput.js';
-import { QuickInputService } from '../../../../../../platform/quickinput/browser/quickInputService.js';
-import { IConfirmationResult, IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { chartsGreen, chartsPurple } from '../../../../../../platform/theme/common/colors/chartsColors.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IListService, ListService, WorkbenchListWidget } from '@vswork/platform/list/browser/listService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { QuickInputService } from '@vswork/platform/quickinput/browser/quickInputService.js';
+import { IConfirmationResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { chartsGreen, chartsPurple } from '@vswork/platform/theme/common/colors/chartsColors.js';
 import { IChatPillEntry, withChatPillHoverLabel } from '../../../../../browser/chatPills.js';
 import { IChatEntitlementService, IChatSentiment } from '../../../../../services/chat/common/chatEntitlementService.js';
 import { IChatWidget, IChatWidgetService } from '../../../../chat/browser/chat.js';

@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IManagedHover, IManagedHoverContentOrFactory } from '../../../../../../../base/browser/ui/hover/hover.js';
-import { DeferredPromise } from '../../../../../../../base/common/async.js';
-import { DisposableStore } from '../../../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
+import { IManagedHover, IManagedHoverContentOrFactory } from '@vswork/core/browser/ui/hover/hover.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { IChatWidgetService } from '../../../../browser/chat.js';
 import { ChatRequestOriginPart } from '../../../../browser/widget/chatContentParts/chatRequestOriginPart.js';

@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationError, errorHandler, setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
-import { Emitter, Event, ValueWithChangeEvent } from '../../../../../base/common/event.js';
-import { IReference, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationError, errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { Emitter, Event, ValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	observableFromValueWithChangeEvent,
 	observableValue,
 	ValueWithChangeEventFromObservable,
 	waitForState
-} from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IDiffProviderFactoryService } from '../../../../../editor/browser/widget/diffEditor/diffProviderFactoryService.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { TestDiffProviderFactoryService } from '../../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
-import { createCodeEditorServices } from '../../../../../editor/test/browser/testCodeEditor.js';
-import { instantiateTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
+} from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDiffProviderFactoryService } from '@vswork/editor/browser/widget/diffEditor/diffProviderFactoryService.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { TestDiffProviderFactoryService } from '@vswork/editor/test/browser/diff/testDiffProviderFactoryService.js';
+import { createCodeEditorServices } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { instantiateTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import {
 	ITextFileEditorModelManager,
 	ITextFileService,

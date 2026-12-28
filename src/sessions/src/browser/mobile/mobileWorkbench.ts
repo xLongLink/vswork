@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { SessionsLayoutPolicy } from '../layoutPolicy.js';
 import { IWorkbenchOptions, Workbench } from '../workbench.js';
 import { MobileWorkbench as BaseMobileWorkbench } from '../mobileWorkbench.js';

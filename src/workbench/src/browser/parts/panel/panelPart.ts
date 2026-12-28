@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/panelpart.css';
-import { localize } from '../../../../nls.js';
-import { IAction, Separator, SubmenuAction, toAction } from '../../../../base/common/actions.js';
-import { ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAction, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import { ActivePanelContext, PanelFocusContext } from '../../../common/contextkeys.js';
 import { IWorkbenchLayoutService, Parts, Position } from '../../../services/layout/browser/layoutService.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TogglePanelAction } from './panelActions.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
 	PANEL_BACKGROUND,
 	PANEL_BORDER,
@@ -26,21 +26,21 @@ import {
 	PANEL_TITLE_BADGE_BACKGROUND,
 	PANEL_TITLE_BADGE_FOREGROUND
 } from '../../../common/theme.js';
-import { contrastBorder } from '../../../../platform/theme/common/colorRegistry.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { Dimension } from '../../../../base/browser/dom.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { contrastBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../common/views.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
 import { AbstractPaneCompositePart, CompositeBarPosition } from '../paneCompositePart.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { getContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { getContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import { IPaneCompositeBarOptions } from '../paneCompositeBar.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { Extensions } from '../../panecomposite.js';
 
 export class PanelPart extends AbstractPaneCompositePart {

@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ISessionGridPane, SessionGridPaneKind } from '../../../../services/sessions/browser/sessionGridPane.js';
 import { ISessionHost, ISessionHostService } from '../../../../services/sessions/browser/sessionHost.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { InstantiationService } from '../../../../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { ISessionsPartService, ISessionView } from '../../../../services/sessions/browser/sessionsPartService.js';
 import { IChat, ISession, ISessionFolder, ISessionWorkspace } from '../../../../services/sessions/common/session.js';
 import { SessionsServiceNavigationService } from '../../browser/sessionsServiceNavigationService.js';
 import { ISessionsService } from '../../browser/sessionsService.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { INewSessionComposerService } from '../../browser/newSessionComposerService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ISessionsNavigationService } from '../../browser/sessionsNavigationService.js';
 import { SessionHostService } from '../../browser/sessionHostService.js';
 

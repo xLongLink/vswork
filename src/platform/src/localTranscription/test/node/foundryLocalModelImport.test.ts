@@ -7,10 +7,10 @@ import * as assert from 'assert';
 import * as fs from 'fs';
 import { createHash } from 'crypto';
 import { tmpdir } from 'os';
-import { join } from '../../../../base/common/path.js';
-import { zip } from '../../../../base/node/zip.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { getRandomTestPath } from '../../../../base/test/node/testUtils.js';
+import { join } from '@vswork/core/common/path.js';
+import { zip } from '@vswork/core/node/zip.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
 import { DEFAULT_LOCAL_TRANSCRIPTION_MODEL } from '../../common/localTranscription.js';
 import { importFoundryLocalModel } from '../../node/foundryLocalModelImport.js';
 

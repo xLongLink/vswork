@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { ExtensionsRegistry } from '../../services/extensions/common/extensionsRegistry.js';
-import * as resources from '../../../base/common/resources.js';
-import { isString } from '../../../base/common/types.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { isString } from '@vswork/core/common/types.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	Extensions,
 	IExtensionFeatureTableRenderer,
@@ -16,10 +16,10 @@ import {
 	IRowData,
 	ITableData
 } from '../../services/extensionManagement/common/extensionFeatures.js';
-import { IExtensionManifest } from '../../../platform/extensions/common/extensions.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
-import { MarkdownString } from '../../../base/common/htmlContent.js';
+import { IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 
 interface IJSONValidationExtensionPoint {
 	fileMatch: string | string[];

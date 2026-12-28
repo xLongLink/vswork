@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { HoverCopyButton } from '../../browser/hoverCopyButton.js';
-import { TestClipboardService } from '../../../../../platform/clipboard/test/common/testClipboardService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
+import { TestClipboardService } from '@vswork/platform/clipboard/test/common/testClipboardService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 suite('Hover Copy Button', () => {
 	const disposables = new DisposableStore();

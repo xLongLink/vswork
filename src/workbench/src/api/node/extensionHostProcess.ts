@@ -7,22 +7,22 @@ import minimist from 'minimist';
 import type * as nativeWatchdog from '@vscode/native-watchdog';
 import { Worker } from 'worker_threads';
 import * as net from 'net';
-import { ProcessTimeRunOnceScheduler } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { PendingMigrationError, isCancellationError, isSigPipeError, onUnexpectedError, onUnexpectedExternalError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import * as performance from '../../../base/common/performance.js';
-import { IURITransformer } from '../../../base/common/uriIpc.js';
-import { Promises } from '../../../base/node/pfs.js';
-import { IMessagePassingProtocol } from '../../../base/parts/ipc/common/ipc.js';
-import { BufferedEmitter, PersistentProtocol, ProtocolConstants } from '../../../base/parts/ipc/common/ipc.net.js';
-import { NodeSocket, WebSocketNodeSocket } from '../../../base/parts/ipc/node/ipc.net.js';
-import type { MessagePortMain, MessageEvent as UtilityMessageEvent } from '../../../base/parts/sandbox/node/electronTypes.js';
-import { boolean } from '../../../editor/common/config/editorOptions.js';
-import product from '../../../platform/product/common/product.js';
+import { ProcessTimeRunOnceScheduler } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { PendingMigrationError, isCancellationError, isSigPipeError, onUnexpectedError, onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import * as performance from '@vswork/core/common/performance.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { IMessagePassingProtocol } from '@vswork/core/parts/ipc/common/ipc.js';
+import { BufferedEmitter, PersistentProtocol, ProtocolConstants } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { NodeSocket, WebSocketNodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import type { MessagePortMain, MessageEvent as UtilityMessageEvent } from '@vswork/core/parts/sandbox/node/electronTypes.js';
+import { boolean } from '@vswork/editor/common/config/editorOptions.js';
+import product from '@vswork/platform/product/common/product.js';
 import { ExtensionHostMain, IExitFn } from '../common/extensionHostMain.js';
 import { IHostUtils } from '../common/extHostExtensionService.js';
-import { createURITransformer } from '../../../base/common/uriTransformer.js';
+import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
 import { ExtHostConnectionType, readExtHostConnection } from '../../services/extensions/common/extensionHostEnv.js';
 import {
 	ExtensionHostExitCode,
@@ -34,7 +34,7 @@ import {
 	createMessageOfType,
 	isMessageOfType
 } from '../../services/extensions/common/extensionHostProtocol.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import '../common/extHost.common.services.js';
 import './extHost.node.services.js';
 import { createRequire } from 'node:module';

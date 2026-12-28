@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { isIMenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import { registerSessionsListActions } from '../../browser/views/sessionsListActions.js';
 import { Menus } from '../../browser/menus.js';
 import { SessionsGrouping } from '../../browser/views/sessionsListCommon.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { ChatEntitlementContextKeys } from '../../../../services/chat/common/chatEntitlementService.js';
 import {
@@ -22,17 +22,17 @@ import {
 } from '../../browser/views/sessionsView.js';
 import { IsPhoneLayoutContext, SessionWorkspacesEnabledContext } from '../../common/contextkeys.js';
 import { IsSessionsWindowContext } from '../../../../common/contextkeys.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { EDITOR_WINDOW_SESSIONS_GROUPINGS } from '../../browser/agentsView/editorWindowSessionsList.js';
 import { SESSIONS_LIST_INBOX_ENABLED_SETTING } from '../../common/sessionConfig.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { NullCommandService } from '../../../../../platform/commands/test/common/nullCommandService.js';
-import { MockKeybindingService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { NullCommandService } from '@vswork/platform/commands/test/common/nullCommandService.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 
 suite('Chat view sessions list title actions', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

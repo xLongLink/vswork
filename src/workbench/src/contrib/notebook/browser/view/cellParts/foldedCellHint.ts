@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { localize } from '../../../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 import { FoldingController } from '../../controller/foldingController.js';
 import { CellEditState, CellFoldingState, INotebookEditor } from '../../notebookBrowser.js';
 import { CellContentPart } from '../cellPart.js';
@@ -15,7 +15,7 @@ import { ICellRange } from '../../../common/notebookRange.js';
 import { executingStateIcon } from '../../notebookIcons.js';
 import { INotebookExecutionStateService } from '../../../common/notebookExecutionStateService.js';
 import { CellKind, NotebookCellExecutionState } from '../../../common/notebookCommon.js';
-import { MutableDisposable } from '../../../../../../base/common/lifecycle.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
 
 export class FoldedCellHint extends CellContentPart {
 	private readonly _runButtonListener = this._register(new MutableDisposable());

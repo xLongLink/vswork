@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SequencerByKey } from '../../../base/common/async.js';
+import { SequencerByKey } from '@vswork/core/common/async.js';
 import { IEncryptionService } from '../../encryption/common/encryptionService.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { IStorageService, IStorageValueChangeEvent, InMemoryStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
-import { Emitter, Event } from '../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { ILogService } from '../../log/common/log.js';
-import { Disposable, DisposableStore } from '../../../base/common/lifecycle.js';
-import { Lazy } from '../../../base/common/lazy.js';
-import { isWindows } from '../../../base/common/platform.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { isWindows } from '@vswork/core/common/platform.js';
 
 /**
  * The storage key prefix used for all secrets.

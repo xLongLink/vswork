@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IResolvedFolderLocation } from '../../../../../platform/workspace/common/folderLocations.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IResolvedFolderLocation } from '@vswork/platform/workspace/common/folderLocations.js';
 import { CommandCenterLabel } from '../../../../browser/parts/titlebar/commandCenterLabel.js';
 
 suite('CommandCenterLabel', () => {

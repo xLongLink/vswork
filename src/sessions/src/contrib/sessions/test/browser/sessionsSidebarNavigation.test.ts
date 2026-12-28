@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { autorun } from '../../../../../base/common/observable.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { Configuration, ConfigurationModel } from '../../../../../platform/configuration/common/configurationModels.js';
-import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { getCustomizationsPresentation } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { Configuration, ConfigurationModel } from '@vswork/platform/configuration/common/configurationModels.js';
+import { ConfigurationScope, Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { getCustomizationsPresentation } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
 import { sessionsConfiguration } from '../../browser/sessions.contribution.js';
 
 suite('Sessions sidebar separate navigation', () => {

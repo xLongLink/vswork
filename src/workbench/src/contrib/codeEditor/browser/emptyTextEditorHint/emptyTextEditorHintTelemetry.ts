@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IUntitledDocumentTelemetryService } from '../../../../services/untitled/common/untitledDocumentTelemetry.js';
 
 /**

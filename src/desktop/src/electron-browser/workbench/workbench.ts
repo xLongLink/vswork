@@ -5,15 +5,15 @@
 
 /* eslint-disable no-restricted-globals */
 
-import { bootstrapWindow, preloadGlobals } from '../../../platform/window/electron-browser/bootstrapWindow.js';
+import { bootstrapWindow, preloadGlobals } from '@vswork/platform/window/electron-browser/bootstrapWindow.js';
 import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRadius } from './partsSplash.js';
 
 (async function () {
 	// Add a perf entry right from the top
 	performance.mark('code/didStartRenderer');
 
-	type INativeWindowConfiguration = import('../../../platform/window/common/window.ts').INativeWindowConfiguration;
-	type IPartsSplashPartBounds = import('../../../platform/theme/common/themeService.js').IPartsSplashPartBounds;
+	type INativeWindowConfiguration = import('@vswork/platform/window/common/window.ts').INativeWindowConfiguration;
+	type IPartsSplashPartBounds = import('@vswork/platform/theme/common/themeService.js').IPartsSplashPartBounds;
 
 	//#region Splash Screen Helpers
 

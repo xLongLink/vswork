@@ -5,42 +5,42 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { errorHandler } from '../../../../../base/common/errors.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { constObservable, ISettableObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ArtifactIntegrationsSettingId } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { ContextKeyValue, IContext } from '../../../../../platform/contextkey/common/contextkey.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { errorHandler } from '@vswork/core/common/errors.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { constObservable, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ArtifactIntegrationsSettingId } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { ContextKeyValue, IContext } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	ActiveEditorContext,
 	IsAuxiliaryWindowContext,
 	IsSessionsWindowContext,
 	IsTopRightEditorGroupContext,
 	MainEditorAreaVisibleContext
-} from '../../../../../workbench/common/contextkeys.js';
-import { StorageScope } from '../../../../../platform/storage/common/storage.js';
-import { ViewContainerLocation } from '../../../../../workbench/common/views.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { ISession, ISessionFileChange, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { SESSIONS_FLOATING_DETAILS_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { DesktopChangesEditorTransitionContext, DesktopLayoutContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { ISession, ISessionFileChange, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { SESSIONS_FLOATING_DETAILS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { DesktopChangesEditorTransitionContext, DesktopLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	DesktopChangesTabAvailableContext,
 	DesktopChangesTabMissingContext,
@@ -48,40 +48,40 @@ import {
 	DesktopFilesTabAvailableContext,
 	DesktopFilesTabMissingContext
 } from '../../../../common/agentsWindowContextKeys.js';
-import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
-import { BrowserEditorInput } from '../../../../../workbench/contrib/browserView/common/browserEditorInput.js';
-import { CanvasInput } from '../../../../../workbench/contrib/canvases/common/canvas.js';
-import { ChatEditorInput } from '../../../../../workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
-import { CustomEditorInput } from '../../../../../workbench/contrib/customEditor/browser/customEditorInput.js';
-import { FileEditorInput } from '../../../../../workbench/contrib/files/browser/editors/fileEditorInput.js';
-import { WebviewInput } from '../../../../../workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
-import { MultiDiffEditor } from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffEditor.js';
+import { SessionChangesEditorInput } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
+import { BrowserEditorInput } from '@vswork/workbench/contrib/browserView/common/browserEditorInput.js';
+import { CanvasInput } from '@vswork/workbench/contrib/canvases/common/canvas.js';
+import { ChatEditorInput } from '@vswork/workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
+import { CustomEditorInput } from '@vswork/workbench/contrib/customEditor/browser/customEditorInput.js';
+import { FileEditorInput } from '@vswork/workbench/contrib/files/browser/editors/fileEditorInput.js';
+import { WebviewInput } from '@vswork/workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
+import { MultiDiffEditor } from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffEditor.js';
 import {
 	MultiDiffEditorFileListAvailableContext,
 	observableMultiDiffEditorFileListVisible
-} from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
-import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { DiffEditorInput } from '../../../../../workbench/common/editor/diffEditorInput.js';
-import { IEditorWillOpenEvent, isResourceEditorInput } from '../../../../../workbench/common/editor.js';
+} from '@vswork/workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { DiffEditorInput } from '@vswork/workbench/common/editor/diffEditorInput.js';
+import { IEditorWillOpenEvent, isResourceEditorInput } from '@vswork/workbench/common/editor.js';
 import { DesktopLayoutController, TOGGLE_DETAILS_COMMAND_ID } from '../../browser/desktopLayoutController.js';
-import { CHANGES_VIEW_CONTAINER_ID, CHANGES_VIEW_ID } from '../../../../../workbench/contrib/sessions/common/changes.js';
-import { ChangesViewPane } from '../../../../../workbench/contrib/sessionChanges/browser/changesView.js';
-import { REVEAL_CI_CHECKS_COMMAND_ID } from '../../../../../workbench/contrib/sessions/browser/fixCIChecks.js';
-import { GitHubCheckConclusion, GitHubCheckStatus } from '../../../../../workbench/contrib/sessions/common/github/types.js';
+import { CHANGES_VIEW_CONTAINER_ID, CHANGES_VIEW_ID } from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { ChangesViewPane } from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
+import { REVEAL_CI_CHECKS_COMMAND_ID } from '@vswork/workbench/contrib/sessions/browser/fixCIChecks.js';
+import { GitHubCheckConclusion, GitHubCheckStatus } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 import '../../../changes/browser/changesActions.js';
 import '../../../changes/browser/changesView.contribution.js';
-import { SESSIONS_FILES_CONTAINER_ID, TEXT_FILE_EDITOR_ID } from '../../../../../workbench/contrib/files/common/files.js';
+import { SESSIONS_FILES_CONTAINER_ID, TEXT_FILE_EDITOR_ID } from '@vswork/workbench/contrib/files/common/files.js';
 import { NewChangesTabAction, NewFileTabAction } from '../../../editor/browser/addTabActions.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IFocusedSessionHostService, ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IFocusedSessionHostService, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import {
 	focusedSessionHostServiceOf,
 	ITestSessionWithChat,
 	sessionHostServiceOf,
 	testGridPanes
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import {
 	addPeerChat,
 	createTestHarness,

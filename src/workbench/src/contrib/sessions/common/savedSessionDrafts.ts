@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { parse, stringify } from '../../../../base/common/marshalling.js';
-import { equals } from '../../../../base/common/objects.js';
-import { observableValue } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { parse, stringify } from '@vswork/core/common/marshalling.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IChatDraft } from '../../chat/common/attachments/chatDraft.js';
 import { fromStoredChatDraft, toStoredChatDraft } from './newChatDraftState.js';
 import { ISessionDraftConfiguration } from './sessionsProvider.js';

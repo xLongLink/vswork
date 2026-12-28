@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as path from '../../../../base/common/path.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { EditorContributionInstantiation, registerEditorContribution } from '../../../../editor/browser/editorExtensions.js';
-import { IEditorContribution } from '../../../../editor/common/editorCommon.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import * as nls from '@vswork/core/nls.js';
+import * as path from '@vswork/core/common/path.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorContributionInstantiation, registerEditorContribution } from '@vswork/editor/browser/editorExtensions.js';
+import { IEditorContribution } from '@vswork/editor/common/editorCommon.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 
 /**
  * Shows a message when opening a large file which has been memory optimized (and features disabled).

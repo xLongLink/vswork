@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { Event } from '../../../../../../../base/common/event.js';
-import { ICodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { IModelDecoration } from '../../../../../../../editor/common/model.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IModelDecoration } from '@vswork/editor/common/model.js';
 import {
 	HoverAnchor,
 	HoverAnchorType,
@@ -18,27 +18,27 @@ import {
 	IRenderedHoverPart,
 	IRenderedHoverParts,
 	RenderedHoverParts
-} from '../../../../../../../editor/contrib/hover/browser/hoverTypes.js';
-import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/editor/contrib/hover/browser/hoverTypes.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatWidgetService } from '../../../chat.js';
 import { ChatAgentHover, getChatAgentHoverOptions } from '../../chatAgentHover.js';
 import { ChatEditorHoverWrapper } from './editorHoverWrapper.js';
 import { IChatAgentData } from '../../../../common/participants/chatAgents.js';
 import { ChatRequestDynamicVariablePart, extractAgentAndCommand } from '../../../../common/requestParser/chatParserTypes.js';
-import * as nls from '../../../../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { isImageVariableEntry, type IImageVariableEntry } from '../../../../common/attachments/chatVariableEntries.js';
 import { coerceImageBuffer } from '../../../../common/chatImageExtraction.js';
 import { createChatImageHoverContent } from '../../../../../../browser/chatImagePreview.js';
-import { URI } from '../../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ChatInlineAttachments } from './chatInlineAttachments.js';
-import { HoverStartSource } from '../../../../../../../editor/contrib/hover/browser/hoverOperation.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../../../../base/common/keyCodes.js';
-import { SHOW_OR_FOCUS_HOVER_ACTION_ID } from '../../../../../../../editor/contrib/hover/browser/hoverActionIds.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { HoverStartSource } from '@vswork/editor/contrib/hover/browser/hoverOperation.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { SHOW_OR_FOCUS_HOVER_ACTION_ID } from '@vswork/editor/contrib/hover/browser/hoverActionIds.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
-import { ContextKeyExpr } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { EditorContextKeys } from '../../../../../../../editor/common/editorContextKeys.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 
 KeybindingsRegistry.registerKeybindingRule({
 	id: SHOW_OR_FOCUS_HOVER_ACTION_ID,

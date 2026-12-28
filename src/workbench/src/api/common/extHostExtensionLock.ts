@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { DeferredPromise } from '../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { Event } from '../../../base/common/event.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { MainThreadExtensionServiceShape } from './extHost.protocol.js';
 
 export const IExtHostExtensionLocks = createDecorator<IExtHostExtensionLocks>('IExtHostExtensionLocks');

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { throttle } from '../../../../../../base/common/decorators.js';
-import { Disposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
+import { throttle } from '@vswork/core/common/decorators.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { INotebookEditor, INotebookEditorContribution } from '../../notebookBrowser.js';
 import { registerNotebookContribution } from '../../notebookEditorExtensions.js';
 import { NotebookCellExecutionState } from '../../../common/notebookCommon.js';

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { groupBy } from '../../../../base/common/arrays.js';
-import { URI } from '../../../../base/common/uri.js';
-import { CommentThread } from '../../../../editor/common/languages.js';
-import { localize } from '../../../../nls.js';
+import { groupBy } from '@vswork/core/common/arrays.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CommentThread } from '@vswork/editor/common/languages.js';
+import { localize } from '@vswork/core/nls.js';
 import { ResourceWithCommentThreads, ICommentThreadChangedEvent } from '../common/commentModel.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isMarkdownString } from '../../../../base/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
 
 export function threadHasMeaningfulComments(thread: CommentThread): boolean {
 	return (

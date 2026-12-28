@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/agentFeedbackEditorInput.css';
-import { getErrorMessage } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { ICodeEditor, IEditorMouseEvent, IOverlayWidget, IOverlayWidgetPosition } from '../../../../../editor/browser/editorBrowser.js';
-import { IEditorContribution, IEditorDecorationsCollection } from '../../../../../editor/common/editorCommon.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { EditorOption } from '../../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { Selection, SelectionDirection } from '../../../../../editor/common/core/selection.js';
-import { addStandardDisposableListener, getWindow, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { IAnchor } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { isIOS } from '../../../../../base/common/platform.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { Keybinding, KeyCodeChord, ResolvedKeybinding } from '../../../../../base/common/keybindings.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ICodeEditor, IEditorMouseEvent, IOverlayWidget, IOverlayWidgetPosition } from '@vswork/editor/browser/editorBrowser.js';
+import { IEditorContribution, IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection, SelectionDirection } from '@vswork/editor/common/core/selection.js';
+import { addStandardDisposableListener, getWindow, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { isIOS } from '@vswork/core/common/platform.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Keybinding, KeyCodeChord, ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
 import { IAgentFeedbackService } from '../agentFeedback.js';
 import {
 	createAgentFeedbackContext,
@@ -31,16 +31,16 @@ import {
 	getPRCommentPullRequests,
 	getSelectionOverlayWidgetPosition
 } from './agentFeedbackEditorUtils.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { CHAT_CATEGORY } from '../../../chat/browser/actions/chatActions.js';
 import { CONTEXT_AI_CUSTOMIZATION_MANAGEMENT_EDITOR } from '../../../chat/browser/aiCustomization/aiCustomizationManagement.js';

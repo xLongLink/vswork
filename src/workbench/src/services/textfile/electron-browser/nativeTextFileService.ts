@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { AbstractTextFileService } from '../browser/textFileService.js';
 import {
 	ITextFileService,
@@ -13,25 +13,25 @@ import {
 	TextFileEditorModelState,
 	ITextFileEditorModel
 } from '../common/textfiles.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IFileService, IFileReadLimits } from '../../../../platform/files/common/files.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService, IFileReadLimits } from '@vswork/platform/files/common/files.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
 import { IUntitledTextEditorModelManager, IUntitledTextEditorService } from '../../untitled/common/untitledTextEditorService.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { IPathService } from '../../path/common/pathService.js';
 import { IWorkingCopyFileService } from '../../workingCopy/common/workingCopyFileService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { IElevatedFileService } from '../../files/common/elevatedFileService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Promises } from '../../../../base/common/async.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Promises } from '@vswork/core/common/async.js';
 import { IDecorationsService } from '../../decorations/common/decorations.js';
 
 export class NativeTextFileService extends AbstractTextFileService {

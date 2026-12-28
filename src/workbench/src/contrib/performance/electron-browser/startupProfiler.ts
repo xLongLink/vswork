@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { localize } from '../../../../nls.js';
-import { dirname, basename } from '../../../../base/common/resources.js';
-import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { localize } from '@vswork/core/nls.js';
+import { dirname, basename } from '@vswork/core/common/resources.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
 import { PerfviewContrib } from '../browser/perfviewEditor.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 
 export class StartupProfiler implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.startupProfiler';

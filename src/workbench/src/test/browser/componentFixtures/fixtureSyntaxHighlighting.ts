@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createStyleSheet } from '../../../../base/browser/domStylesheets.js';
-import { Color } from '../../../../base/common/color.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ColorId, StandardTokenType } from '../../../../editor/common/encodedTokenAttributes.js';
-import { TokenizationRegistry } from '../../../../editor/common/languages.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { generateTokensCSSForColorMap, generateTokensCSSForFontMap } from '../../../../editor/common/languages/supports/tokenization.js';
-import { LanguageService } from '../../../../editor/common/services/languageService.js';
-import { ColorScheme } from '../../../../platform/theme/common/theme.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
+import { createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { Color } from '@vswork/core/common/color.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ColorId, StandardTokenType } from '@vswork/editor/common/encodedTokenAttributes.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { generateTokensCSSForColorMap, generateTokensCSSForFontMap } from '@vswork/editor/common/languages/supports/tokenization.js';
+import { LanguageService } from '@vswork/editor/common/services/languageService.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { TMGrammarFactory } from '../../../services/textMate/common/TMGrammarFactory.js';
 import { IValidEmbeddedLanguagesMap, IValidGrammarDefinition, IValidTokenTypeMap } from '../../../services/textMate/common/TMScopeRegistry.js';
 import { TextMateTokenizationSupport } from '../../../services/textMate/browser/tokenizationSupport/textMateTokenizationSupport.js';

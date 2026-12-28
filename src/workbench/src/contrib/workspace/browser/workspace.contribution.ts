@@ -4,31 +4,31 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/workspaceTrustEditor.css';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Severity } from '../../../../platform/notification/common/notification.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { AGENT_HOST_SCHEME } from '../../../../platform/agentHost/common/agentHostUri.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Severity } from '@vswork/platform/notification/common/notification.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { AGENT_HOST_SCHEME } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import {
 	IWorkspaceTrustEnablementService,
 	IWorkspaceTrustManagementService,
 	IWorkspaceTrustRequestService,
 	WorkspaceTrustUriResponse
-} from '../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
 import { IEditorPaneRegistry, EditorPaneDescriptor } from '../../../browser/editor.js';
 import { shieldIcon, WorkspaceTrustEditor } from './workspaceTrustEditor.js';
@@ -42,7 +42,7 @@ import {
 } from '../../../services/workspaces/common/workspaceTrust.js';
 import { IEditorSerializer, IEditorFactoryRegistry, EditorExtensions } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	isEmptyWorkspaceIdentifier,
 	ISingleFolderWorkspaceIdentifier,
@@ -51,28 +51,28 @@ import {
 	IWorkspaceFoldersWillChangeEvent,
 	toWorkspaceIdentifier,
 	WorkbenchState
-} from '../../../../platform/workspace/common/workspace.js';
-import { dirname, resolve } from '../../../../base/common/path.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { dirname, resolve } from '@vswork/core/common/path.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IBannerItem, IBannerService } from '../../../services/banner/browser/bannerService.js';
-import { isVirtualWorkspace } from '../../../../platform/workspace/common/virtualWorkspace.js';
+import { isVirtualWorkspace } from '@vswork/platform/workspace/common/virtualWorkspace.js';
 import { LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID } from '../../extensions/common/extensions.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { WORKSPACE_TRUST_SETTING_TAG } from '../../preferences/common/preferences.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
-import { ILabelService, Verbosity } from '../../../../platform/label/common/label.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { ILabelService, Verbosity } from '@vswork/platform/label/common/label.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { MANAGE_TRUST_COMMAND_ID, WorkspaceTrustContext } from '../common/workspace.js';
-import { isWeb } from '../../../../base/common/platform.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { securityConfigurationNodeBase } from '../../../common/configuration.js';
-import { basename, dirname as uriDirname } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { matchesSomeScheme, Schemas } from '../../../../base/common/network.js';
+import { basename, dirname as uriDirname } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
 
 const BANNER_RESTRICTED_MODE = 'workbench.banner.restrictedMode';
 const STARTUP_PROMPT_SHOWN_KEY = 'workspace.trust.startupPrompt.shown';

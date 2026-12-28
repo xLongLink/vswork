@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ChatSetupDialog, getChatSetupDialogButtons, getChatSetupDialogFooter } from '../../../../contrib/chat/browser/chatSetup/chatSetupRunner.js';
 import { ChatEntitlement } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
-import { createSessionsSignInDialogOptions, SessionsSigningInDialog } from '../../../../../sessions/browser/sessionsSignInDialog.js';
+import { createSessionsSignInDialogOptions, SessionsSigningInDialog } from '@vswork/sessions/browser/sessionsSignInDialog.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 
 const providers = {

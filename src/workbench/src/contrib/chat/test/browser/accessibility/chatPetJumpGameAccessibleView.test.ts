@@ -5,17 +5,17 @@
 
 import assert from 'assert';
 import { spy } from 'sinon';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { retry, timeout } from '../../../../../../base/common/async.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import { AccessibleContentProvider, AccessibleViewType } from '../../../../../../platform/accessibility/browser/accessibleView.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IContextViewDelegate, IContextViewService, IOpenContextView } from '../../../../../../platform/contextview/browser/contextView.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { retry, timeout } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { AccessibleContentProvider, AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextViewDelegate, IContextViewService, IOpenContextView } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	IQuickInputHideEvent,
 	IQuickInputService,
@@ -23,8 +23,8 @@ import {
 	IQuickPickDidAcceptEvent,
 	IQuickPickItem,
 	QuickInputHideReason
-} from '../../../../../../platform/quickinput/common/quickInput.js';
-import { IUserInteractionService, MockUserInteractionService } from '../../../../../../platform/userInteraction/browser/userInteractionService.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IUserInteractionService, MockUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { AccessibleView } from '../../../../accessibility/browser/accessibleView.js';
 import { ChatPetJumpGameAccessibleView } from '../../../browser/accessibility/chatPetJumpGameAccessibleView.js';

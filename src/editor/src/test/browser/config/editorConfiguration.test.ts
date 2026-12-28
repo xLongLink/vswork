@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { EditorConfiguration, IEnvConfiguration } from '../../../browser/config/editorConfiguration.js';
 import { migrateOptions } from '../../../browser/config/migrateOptions.js';
 import { TabFocus } from '../../../browser/config/tabFocus.js';
@@ -18,9 +18,9 @@ import {
 import { BareFontInfo, FontInfo } from '../../../common/config/fontInfo.js';
 import { EditorZoom } from '../../../common/config/editorZoom.js';
 import { TestConfiguration } from './testConfiguration.js';
-import { AccessibilitySupport, IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
+import { AccessibilitySupport, IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
 
 suite('Common Editor Config', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

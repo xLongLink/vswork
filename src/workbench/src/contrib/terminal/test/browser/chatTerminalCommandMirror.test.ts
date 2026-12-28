@@ -5,15 +5,15 @@
 
 import type { Terminal } from '@xterm/xterm';
 import { deepStrictEqual, strictEqual } from 'assert';
-import { importAMDNodeModule } from '../../../../../amdX.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import type { IEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import type { ITerminalCommand } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalCapabilityStore } from '../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import type { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import type { ITerminalCommand } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 import type { ITerminalFont } from '../../common/terminal.js';
 import { ITerminalService, type IDetachedXTermOptions } from '../../browser/terminal.js';
 import { XtermTerminal } from '../../browser/xterm/xtermTerminal.js';

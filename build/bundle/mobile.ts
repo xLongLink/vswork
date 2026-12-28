@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { stageSources } from "../client/transpile.ts";
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs/promises';
@@ -146,7 +147,7 @@ const mobilePolicyHelp = 'The mobile web package only takes reviewed workbench c
  */
 export async function checkMobileBoundary(root: string, entryPoint = mobileEntryPoint): Promise<string[]> {
 	const inputs = new Set<string>();
-	await compileWorkbench(entryPoint, path.join(root, 'src'), path.join(root, mobileDirectory, 'out'), false, false, [mobilePlugin(root, inputs)]);
+	await compileWorkbench(entryPoint, root === path.resolve(import.meta.dirname, '../..') ? stageSources('mobile-check') : path.join(root, 'src'), path.join(root, mobileDirectory, 'out'), false, false, [mobilePlugin(root, inputs)]);
 	return checkMobileDependencies(inputs);
 }
 
@@ -166,7 +167,7 @@ export function mobilePlugin(root: string, inputs: Set<string>): Bun.BunPlugin {
 					return;
 				}
 				for (const file of Object.keys(result.metafile!.inputs)) {
-					inputs.add(path.relative(root, file).replaceAll('\\', '/'));
+					inputs.add(path.relative(root, file).split(path.sep).join('/').replace(/^out-src-mobile(-check)?\//, 'src/'));
 				}
 				checkMobileDependencies(inputs);
 				// Bun's output metafile omits external imports. Inspect the emitted JavaScript.

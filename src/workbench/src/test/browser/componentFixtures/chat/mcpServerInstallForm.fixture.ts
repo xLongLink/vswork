@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { Event } from '../../../../../base/common/event.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IAgentCustomizationInstallationChoice, IAgentCustomizationInstallationConfigurationRequest } from '../../../../../platform/agentHost/common/agent.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IAgentCustomizationInstallationChoice, IAgentCustomizationInstallationConfigurationRequest } from '@vswork/platform/agentHost/common/agent.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { McpServerInstallForm } from '../../../../contrib/chat/browser/agentSessions/agentHost/mcpServerInstallForm.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 

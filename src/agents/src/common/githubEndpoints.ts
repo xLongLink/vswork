@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IGitHubEndpoints } from '../../github/common/githubEndpoints.js';
-import { ProtectedResourceMetadata } from './state/protocol/state.js';
+import { IGitHubEndpoints } from '@vswork/platform/github/common/githubEndpoints.js';
+import { ProtectedResourceMetadata } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * The GitHub Copilot protected resource for the given endpoints. Shared by the

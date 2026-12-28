@@ -9,11 +9,11 @@
 import '../agents.web.mobile.main.js';
 import { create as createTestSessionsWorkbench } from './web.test.factory.js';
 import { createMobileSessionsWorkbench } from '../browser/mobile/mobileWorkbench.js';
-import { IWorkbenchConstructionOptions } from '../../workbench/browser/web.api.js';
-import { Disposable, IDisposable } from '../../base/common/lifecycle.js';
-import { URI } from '../../base/common/uri.js';
-import { Event, Emitter } from '../../base/common/event.js';
-import { LogLevel } from '../../platform/log/common/log.js';
+import { IWorkbenchConstructionOptions } from '@vswork/workbench/browser/web.api.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { LogLevel } from '@vswork/platform/log/common/log.js';
 
 /**
  * Creates the mobile Sessions workbench with mock services for E2E testing.

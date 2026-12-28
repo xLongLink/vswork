@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EventHelper, getDomNodePagePosition } from '../../../../base/browser/dom.js';
-import { IAction, SubmenuAction } from '../../../../base/common/actions.js';
-import { Delayer } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { ICodeEditor, IEditorMouseEvent, MouseTargetType } from '../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { ICursorPositionChangedEvent } from '../../../../editor/common/cursorEvents.js';
-import * as editorCommon from '../../../../editor/common/editorCommon.js';
-import * as languages from '../../../../editor/common/languages.js';
-import { IModelDeltaDecoration, ITextModel, TrackedRangeStickiness } from '../../../../editor/common/model.js';
-import { ModelDecorationOptions } from '../../../../editor/common/model/textModel.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
-import { CodeActionKind } from '../../../../editor/contrib/codeAction/common/types.js';
-import * as nls from '../../../../nls.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { EventHelper, getDomNodePagePosition } from '@vswork/core/browser/dom.js';
+import { IAction, SubmenuAction } from '@vswork/core/common/actions.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { ICodeEditor, IEditorMouseEvent, MouseTargetType } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { ICursorPositionChangedEvent } from '@vswork/editor/common/cursorEvents.js';
+import * as editorCommon from '@vswork/editor/common/editorCommon.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { IModelDeltaDecoration, ITextModel, TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { CodeActionKind } from '@vswork/editor/contrib/codeAction/common/types.js';
+import * as nls from '@vswork/core/nls.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope,
@@ -36,16 +36,16 @@ import {
 	IRegisteredConfigurationPropertySchema,
 	OVERRIDE_PROPERTY_REGEX,
 	overrideIdentifiersFromKey
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IMarkerData, IMarkerService, MarkerSeverity, MarkerTag } from '../../../../platform/markers/common/markers.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMarkerData, IMarkerService, MarkerSeverity, MarkerTag } from '@vswork/platform/markers/common/markers.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { RangeHighlightDecorations } from '../../../browser/codeeditor.js';
 import { settingsEditIcon } from './preferencesIcons.js';
 import { EditPreferenceWidget } from './preferencesWidgets.js';

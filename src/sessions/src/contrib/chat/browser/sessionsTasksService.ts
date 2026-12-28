@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { constObservable, derived, IObservable, ISettableObservable, observableValue, transaction } from '../../../../base/common/observable.js';
-import { joinPath, dirname } from '../../../../base/common/resources.js';
-import { parse } from '../../../../base/common/jsonc.js';
-import { URI } from '../../../../base/common/uri.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IChat, ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { IJSONEditingService } from '../../../../workbench/services/configuration/common/jsonEditing.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IPreferencesService } from '../../../../workbench/services/preferences/common/preferences.js';
-import { IUserDataProfileService } from '../../../../workbench/services/userDataProfile/common/userDataProfile.js';
-import { CommandString } from '../../../../workbench/contrib/tasks/common/taskConfiguration.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived, IObservable, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { joinPath, dirname } from '@vswork/core/common/resources.js';
+import { parse } from '@vswork/core/common/jsonc.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { IJSONEditingService } from '@vswork/workbench/services/configuration/common/jsonEditing.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IPreferencesService } from '@vswork/workbench/services/preferences/common/preferences.js';
+import { IUserDataProfileService } from '@vswork/workbench/services/userDataProfile/common/userDataProfile.js';
+import { CommandString } from '@vswork/workbench/contrib/tasks/common/taskConfiguration.js';
 import { ISessionTaskRunnerRegistry } from './sessionTaskRunner.js';
 
 export type TaskStorageTarget = 'user' | 'workspace';

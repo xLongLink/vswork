@@ -18,26 +18,26 @@ import '../common/voiceTranscriptStore.js';
 // Register the Voice Transcripts view + show-command + chat-menu entry
 import './transcriptsView/voiceTranscripts.contribution.js';
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { PolicyCategory } from '../../../../base/common/policy.js';
-import * as nls from '../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import * as nls from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { SegmentedVoiceInputModePillInactive } from '../../chat/browser/voiceInputMode/voiceInputModeContextKeys.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { ConfigurationKeyValuePairs, IConfigurationMigrationRegistry, Extensions as WorkbenchConfigurationExtensions } from '../../../common/configuration.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 import {
 	AgentsVoiceSettingId,
@@ -52,22 +52,22 @@ import {
 	AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID,
 	getAgentsVoicePolicyValue
 } from '../common/agentsVoice.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	VoiceEnabledClassification,
 	VoiceEnabledEvent,
 	VoiceDisabledClassification,
 	VoiceDisabledEvent
 } from '../../chat/browser/voiceClient/voiceTelemetry.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { getActiveWindow } from '../../../../base/browser/dom.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
 import { ChatAgentLocation } from '../../chat/common/constants.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { CONFIGURE_VOICE_INSTRUCTIONS_ACTION_ID } from '../../chat/browser/actions/configureVoiceInstructionsAction.js';
 import { IVoiceModeOnboardingService } from './voiceModeOnboarding.js';
 import { SHOW_VOICE_MODE_ONBOARDING_COMMAND } from '../../chat/browser/speechToText/micButtonMenuActions.js';

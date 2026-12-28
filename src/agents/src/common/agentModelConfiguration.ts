@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { formatTokenCount } from '../../../base/common/numbers.js';
-import { localize } from '../../../nls.js';
+import { formatTokenCount } from '@vswork/core/common/numbers.js';
+import { localize } from '@vswork/core/nls.js';
 import { hasLongContextSurcharge, type ICAPIModelBilling } from './meta/agentModelMeta.js';
 import { ReasoningEffortConfigKey } from './reasoningEffort.js';
-import type { ConfigPropertySchema, JsonPrimitive, ModelSelection } from './state/protocol/state.js';
-import { isObject } from '../../../base/common/types.js';
+import type { ConfigPropertySchema, JsonPrimitive, ModelSelection } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { isObject } from '@vswork/core/common/types.js';
 
 /** Model-configuration key for the selected context-window size, in tokens. */
 export const ContextSizeConfigKey = 'contextSize';

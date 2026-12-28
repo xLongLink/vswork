@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/newChatMigrationNotice.css';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	ChatCustomizationMigrationNotice,
 	IChatCustomizationMigrationNoticeContext

@@ -5,30 +5,30 @@
 
 import assert from 'assert';
 import { stub } from 'sinon';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { IPath, normalize } from '../../../../../base/common/path.js';
-import * as platform from '../../../../../base/common/platform.js';
-import { isLinux, isMacintosh, isWindows } from '../../../../../base/common/platform.js';
-import { isObject } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { EditorType } from '../../../../../editor/common/editorCommon.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IPath, normalize } from '@vswork/core/common/path.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { EditorType } from '@vswork/editor/common/editorCommon.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import {
 	IFormatterChangeEvent,
 	ILabelService,
 	IWorkspaceLabelDecorator,
 	ResourceLabelFormatter,
 	Verbosity
-} from '../../../../../platform/label/common/label.js';
-import { IWorkspace, IWorkspaceFolder, IWorkspaceIdentifier, Workspace } from '../../../../../platform/workspace/common/workspace.js';
-import { testWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/label/common/label.js';
+import { IWorkspace, IWorkspaceFolder, IWorkspaceIdentifier, Workspace } from '@vswork/platform/workspace/common/workspace.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { TestEditorService, TestQuickInputService } from '../../../../test/browser/workbenchTestServices.js';
 import { TestContextService, TestExtensionService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { IExtensionService } from '../../../extensions/common/extensions.js';

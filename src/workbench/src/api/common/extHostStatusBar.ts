@@ -6,13 +6,13 @@
 import { StatusBarAlignment as ExtHostStatusBarAlignment, Disposable, ThemeColor, asStatusBarItemIdentifier } from './extHostTypes.js';
 import type * as vscode from 'vscode';
 import { MainContext, MainThreadStatusBarShape, IMainContext, ICommandDto, ExtHostStatusBarShape, StatusBarItemDto } from './extHost.protocol.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { CommandsConverter } from './extHostCommands.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { MarkdownString } from './extHostTypeConverters.js';
-import { isNumber } from '../../../base/common/types.js';
-import * as htmlContent from '../../../base/common/htmlContent.js';
+import { isNumber } from '@vswork/core/common/types.js';
+import * as htmlContent from '@vswork/core/common/htmlContent.js';
 import { checkProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 
 export class ExtHostStatusBarEntry implements vscode.StatusBarItem {

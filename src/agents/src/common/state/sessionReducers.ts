@@ -17,11 +17,11 @@ export {
 	automationRunReducer,
 	softAssertNever,
 	isClientDispatchable
-} from './protocol/reducers.js';
+} from '@vswork/platform/agentHost/common/state/protocol/reducers.js';
 
 import { AgentPermissionRequestKind, readAgentPermissionRequestMeta } from '../meta/agentPermissionRequestMeta.js';
-import { readToolCallMeta, type ToolKind } from '../meta/agentToolCallMeta.js';
-import type { ICompletedToolCall, ToolCallState } from './sessionState.js';
+import { readToolCallMeta, type ToolKind } from '@vswork/platform/agentHost/common/meta/agentToolCallMeta.js';
+import type { ICompletedToolCall, ToolCallState } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /** Rendering kinds implied by a remote host's permission request. */
 const PERMISSION_REQUEST_TOOL_KINDS: Readonly<Partial<Record<AgentPermissionRequestKind, ToolKind>>> = {

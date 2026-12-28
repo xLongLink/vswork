@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
-import { ICompressedTreeElement, ICompressedTreeNode } from '../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
-import { ICompressibleTreeRenderer } from '../../../../base/browser/ui/tree/objectTree.js';
-import { ITreeNode } from '../../../../base/browser/ui/tree/tree.js';
-import { ActionRunner } from '../../../../base/common/actions.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { basename, dirname, extUriBiasedIgnorePathCase, isEqual, relativePath } from '../../../../base/common/resources.js';
-import { IResourceNode, ResourceTree } from '../../../../base/common/resourceTree.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { FileKind } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { bindContextKey } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { defaultCountBadgeStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { ICompressedTreeElement, ICompressedTreeNode } from '@vswork/core/browser/ui/tree/compressedObjectTreeModel.js';
+import { ICompressibleTreeRenderer } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { ActionRunner } from '@vswork/core/common/actions.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { basename, dirname, extUriBiasedIgnorePathCase, isEqual, relativePath } from '@vswork/core/common/resources.js';
+import { IResourceNode, ResourceTree } from '@vswork/core/common/resourceTree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { bindContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { defaultCountBadgeStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IResourceLabel, ResourceLabels } from '../../../browser/labels.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { ModifiedFileEntryState } from '../../chat/common/editing/chatEditingService.js';

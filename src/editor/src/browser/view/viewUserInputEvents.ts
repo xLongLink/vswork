@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IKeyboardEvent } from '../../../base/browser/keyboardEvent.js';
+import { IKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import { IEditorMouseEvent, IMouseTarget, IMouseTargetViewZoneData, IPartialEditorMouseEvent, MouseTargetType } from '../editorBrowser.js';
-import { IMouseWheelEvent } from '../../../base/browser/mouseEvent.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
 import { Position } from '../../common/core/position.js';
 import { ICoordinatesConverter } from '../../common/coordinatesConverter.js';
 

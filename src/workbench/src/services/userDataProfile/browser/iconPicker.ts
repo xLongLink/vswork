@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Dimension, DisposableResizeObserver, getWindow } from '../../../../base/browser/dom.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { defaultInputBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { getIconRegistry, IconContribution, IconDefinition } from '../../../../platform/theme/common/iconRegistry.js';
-import { IProductIconTheme } from '../../../../platform/theme/common/themeService.js';
+import { Dimension, DisposableResizeObserver, getWindow } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { getIconRegistry, IconContribution, IconDefinition } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IProductIconTheme } from '@vswork/platform/theme/common/themeService.js';
 import { WorkbenchIconSelectBox } from './iconSelectBox.js';
 import './iconPicker.css';
 

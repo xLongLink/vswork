@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { FileChangesEvent, FileChangeType, IFileContent, IFileService } from '../../../../../platform/files/common/files.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IJSONEditingService, IJSONValue } from '../../../../../workbench/services/configuration/common/jsonEditing.js';
-import { IPreferencesService } from '../../../../../workbench/services/preferences/common/preferences.js';
-import { DidChangeUserDataProfileEvent, IUserDataProfileService } from '../../../../../workbench/services/userDataProfile/common/userDataProfile.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { FileChangesEvent, FileChangeType, IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IJSONEditingService, IJSONValue } from '@vswork/workbench/services/configuration/common/jsonEditing.js';
+import { IPreferencesService } from '@vswork/workbench/services/preferences/common/preferences.js';
+import { DidChangeUserDataProfileEvent, IUserDataProfileService } from '@vswork/workbench/services/userDataProfile/common/userDataProfile.js';
 import { INonSessionTaskEntry, SessionsTasksService, ITaskEntry } from '../../browser/sessionsTasksService.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
 import {
 	ChatInteractivity,
 	IChat,
@@ -25,8 +25,8 @@ import {
 	ISessionFolder,
 	ISessionWorkspace,
 	SessionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ISessionTaskRunner, ISessionTaskRunnerRegistry, SessionTaskRunnerRegistry } from '../../browser/sessionTaskRunner.js';
 
 function makeSession(opts: { repository?: URI; worktree?: URI } = {}): ISession {

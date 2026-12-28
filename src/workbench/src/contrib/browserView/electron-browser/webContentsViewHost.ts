@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/browser.css';
-import { $, addDisposableListener, EventType, registerExternalFocusChecker } from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { registerOverlayAnchor } from '../../../../base/browser/overlayLayoutElement.js';
-import type { CodeWindow } from '../../../../base/browser/window.js';
-import { encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { equalSets } from '../../../../base/common/collections.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { IBrowserViewKeyDownEvent } from '../../../../platform/browserView/common/browserView.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { $, addDisposableListener, EventType, registerExternalFocusChecker } from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { registerOverlayAnchor } from '@vswork/core/browser/overlayLayoutElement.js';
+import type { CodeWindow } from '@vswork/core/browser/window.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { equalSets } from '@vswork/core/common/collections.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IBrowserViewKeyDownEvent } from '@vswork/platform/browserView/common/browserView.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { BrowserDimOverlaySettingId, IBrowserViewModel } from '../common/browserView.js';
 import { BrowserOverlayManager, BrowserOverlayType } from './overlayManager.js';
 import { BrowserDialogs } from './browserDialogs.js';

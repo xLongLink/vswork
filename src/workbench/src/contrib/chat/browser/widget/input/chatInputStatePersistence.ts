@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse, stringify } from '../../../../../../base/common/marshalling.js';
+import { parse, stringify } from '@vswork/core/common/marshalling.js';
 import { IChatRequestVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 import { IChatModelInputState } from '../../../common/model/chatModel.js';
 

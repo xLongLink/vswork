@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ActiveChatSessionService } from '../../../browser/activeChatSessionService.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { CustomizationHarnessServiceBase, ICustomizationHarnessService } from '../../../common/customizationHarnessService.js';
 import { Target } from '../../../common/promptSyntax/promptTypes.js';
 import { SessionType } from '../../../common/chatSessionsService.js';
 import { MockPromptsService } from '../../common/promptSyntax/service/mockPromptsService.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
-import { testWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
-import { autorun } from '../../../../../../base/common/observable.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { autorun } from '@vswork/core/common/observable.js';
 import { IAgentHostCustomizationService } from '../../../browser/agentSessions/agentHost/agentHostCustomizationService.js';
 
 suite('CustomizationHarnessService', () => {

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout, RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Color, RGBA } from '../../../../../base/common/color.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { escapeRegExpCharacters } from '../../../../../base/common/strings.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { disposableTimeout, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { XtermAttributes, IXtermCore } from '../../../terminal/browser/xterm-private.js';
 import { IBeforeProcessDataEvent, ITerminalProcessManager, TERMINAL_CONFIG_SECTION } from '../../../terminal/common/terminal.js';
 import type { IBuffer, IDisposable, IMarker, ITerminalAddon, Terminal } from '@xterm/xterm';
 import { DEFAULT_LOCAL_ECHO_EXCLUDE, type ITerminalTypeAheadConfiguration } from '../common/terminalTypeAheadConfiguration.js';
-import { isNumber, type SingleOrMany } from '../../../../../base/common/types.js';
+import { isNumber, type SingleOrMany } from '@vswork/core/common/types.js';
 
 const enum VT {
 	Esc = '\x1b',

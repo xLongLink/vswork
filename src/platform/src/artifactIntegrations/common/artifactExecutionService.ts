@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler, SequencerByKey } from '../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { structuralEquals } from '../../../base/common/equals.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../base/common/observable.js';
-import { deepClone } from '../../../base/common/objects.js';
-import { getComparisonKey } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { localize } from '../../../nls.js';
+import { RunOnceScheduler, SequencerByKey } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { getComparisonKey } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILogService } from '../../log/common/log.js';
 import {
 	ArtifactAction,

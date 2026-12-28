@@ -5,7 +5,7 @@
 
 import type * as vscode from 'vscode';
 import * as extHostProtocol from './extHost.protocol.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 
 export class ExtHostChatInputNotification {
 	private readonly _proxy: extHostProtocol.MainThreadChatInputNotificationShape;

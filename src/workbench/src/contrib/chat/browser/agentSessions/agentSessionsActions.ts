@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isAncestorOfActiveElement } from '../../../../../base/browser/dom.js';
-import { localize, localize2 } from '../../../../../nls.js';
+import { isAncestorOfActiveElement } from '@vswork/core/browser/dom.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import {
 	AgentSessionSection,
 	IAgentSession,
@@ -17,9 +17,9 @@ import {
 	isMarshalledAgentSessionContext,
 	toAgentSessionContext
 } from './agentSessionsModel.js';
-import { Action2, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
+import { Action2, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
 import {
 	AGENT_SESSION_DELETE_ACTION_ID,
 	AGENT_SESSION_RENAME_ACTION_ID,
@@ -31,7 +31,7 @@ import {
 } from './agentSessions.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { IChatSessionsService } from '../../common/chatSessionsService.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ChatContextKeyExprs, ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { getChatSessionType, LocalChatSessionUri } from '../../common/model/chatUri.js';
 import { IChatEditorOptions } from '../widgetHosts/editor/chatEditor.js';
@@ -40,26 +40,26 @@ import { ACTIVE_GROUP, AUX_WINDOW_GROUP, PreferredGroup, SIDE_GROUP } from '../.
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../common/views.js';
 import { IWorkbenchLayoutService, Position } from '../../../../services/layout/browser/layoutService.js';
 import { IAgentSessionsService } from './agentSessionsService.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { showClearEditingSessionConfirmation } from '../widgetHosts/editor/chatEditorInput.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { ACTION_ID_NEW_CHAT } from '../actions/chatActions.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { ChatViewPane } from '../widgetHosts/viewPane/chatViewPane.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IsSessionsWindowContext } from '../../../../common/contextkeys.js';
-import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { coalesce } from '../../../../../base/common/arrays.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IPaneCompositePartService } from '../../../../services/panecomposite/browser/panecomposite.js';
-import { ChatSessionArchiveActionWording, getChatSessionArchiveActionPresentation } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { WorkbenchListFocusContextKey } from '../../../../../platform/list/browser/listService.js';
+import { ChatSessionArchiveActionWording, getChatSessionArchiveActionPresentation } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { WorkbenchListFocusContextKey } from '@vswork/platform/list/browser/listService.js';
 import { AGENT_SESSION_MARK_READ_ACTION_ID, AGENT_SESSION_MARK_UNREAD_ACTION_ID } from '../../../../common/chatSessionCommands.js';
 import { AICustomizationManagementCommands } from '../../common/aiCustomizationWorkspaceService.js';
 import { AgentsModeActive } from './agentsModeActions.js';

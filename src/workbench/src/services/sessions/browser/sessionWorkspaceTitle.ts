@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionWorkspaceTitle.css';
-import { $ } from '../../../../base/browser/dom.js';
-import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 
 /** What a title bar shows of a session's workspace, as the Agents window's command center shows it. */
 export interface ISessionWorkspaceTitle {

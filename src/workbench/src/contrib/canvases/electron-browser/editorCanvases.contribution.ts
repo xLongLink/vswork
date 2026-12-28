@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './canvases.contribution.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IMenuService } from '../../../../platform/actions/common/actions.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IProgressService } from '../../../../platform/progress/common/progress.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IProgressService } from '@vswork/platform/progress/common/progress.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IChatWidgetService } from '../../chat/browser/chat.js';
 import { IChatContextPickService } from '../../chat/browser/attachments/chatContextPickService.js';

@@ -5,9 +5,9 @@
 
 import { createHash, randomUUID } from 'crypto';
 import { createReadStream, promises as fs } from 'fs';
-import { basename, dirname, join } from '../../../base/common/path.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { extract } from '../../../base/node/zip.js';
+import { basename, dirname, join } from '@vswork/core/common/path.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { extract } from '@vswork/core/node/zip.js';
 import { DEFAULT_LOCAL_TRANSCRIPTION_MODEL, ILocalTranscriptionModelImportResult } from '../common/localTranscription.js';
 
 const MODEL_PUBLISHER = 'Microsoft';

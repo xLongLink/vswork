@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, reset } from '../../base/browser/dom.js';
-import { IActionViewItemOptions } from '../../base/browser/ui/actionbar/actionViewItems.js';
-import { Button } from '../../base/browser/ui/button/button.js';
-import { IAction } from '../../base/common/actions.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { autorun, IObservable } from '../../base/common/observable.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { localize } from '../../nls.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
+import { $, reset } from '@vswork/core/browser/dom.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChangesStatsWidget, getChangesStatsFilesLabel, IChangesStats } from './changesStatsWidget.js';
 import { ChatPillActionViewItemBase } from './chatPills.js';
 

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IHostService, IToastOptions, IToastResult } from '../browser/host.js';
-import { FocusMode, INativeHostService } from '../../../../platform/native/common/native.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILabelService, Verbosity } from '../../../../platform/label/common/label.js';
+import { FocusMode, INativeHostService } from '@vswork/platform/native/common/native.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILabelService, Verbosity } from '@vswork/platform/label/common/label.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import {
 	IWindowOpenable,
@@ -19,18 +19,18 @@ import {
 	IRectangle,
 	IOpenedAuxiliaryWindow,
 	IOpenedMainWindow
-} from '../../../../platform/window/common/window.js';
-import { Disposable, DisposableSet, IDisposable } from '../../../../base/common/lifecycle.js';
-import { NativeHostService } from '../../../../platform/native/common/nativeHostService.js';
+} from '@vswork/platform/window/common/window.js';
+import { Disposable, DisposableSet, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { NativeHostService } from '@vswork/platform/native/common/nativeHostService.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { disposableWindowInterval, getActiveDocument, getWindowId, getWindowsCount, hasWindow, onDidRegisterWindow } from '../../../../base/browser/dom.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { isAuxiliaryWindow } from '../../../../base/browser/window.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { disposableWindowInterval, getActiveDocument, getWindowId, getWindowsCount, hasWindow, onDidRegisterWindow } from '@vswork/core/browser/dom.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { isAuxiliaryWindow } from '@vswork/core/browser/window.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { showBrowserToast } from '../browser/toasts.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 
 class WorkbenchNativeHostService extends NativeHostService {
 	constructor(

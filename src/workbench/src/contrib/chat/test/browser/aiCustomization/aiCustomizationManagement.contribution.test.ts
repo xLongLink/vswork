@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { autorun, constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { isIMenuItem, MenuRegistry } from '../../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
-import { testWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { isIMenuItem, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplaceResource
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { toAgentHostUri } from '../../../../../../platform/agentHost/common/agentHostUri.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import {
 	AICustomizationManagementActionsContribution,
 	AICustomizationManagementEditorInputSerializer
@@ -34,7 +34,7 @@ import {
 	DELETE_AI_CUSTOMIZATION_ID,
 	getAICustomizationManagementItemMenuId
 } from '../../../browser/aiCustomization/aiCustomizationManagement.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { aiCustomizationManagementSectionRegistry } from '../../../browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
 import {
@@ -51,7 +51,7 @@ import {
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { IPromptsService, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { IAgentPlugin, IAgentPluginService } from '../../../common/plugins/agentPluginService.js';
-import { IConfirmationResult, IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
+import { IConfirmationResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { CustomizationHarnessServiceBase, ICustomizationHarnessService } from '../../../common/customizationHarnessService.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
@@ -61,7 +61,7 @@ import { IAgentHostCustomizationService } from '../../../browser/agentSessions/a
 import { resolveWorkspaceTargetDirectory } from '../../../browser/aiCustomization/customizationCreatorService.js';
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';
 import { IWorkbenchLayoutService } from '../../../../../services/layout/browser/layoutService.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { IWorkbenchExtensionManagementService } from '../../../../../services/extensionManagement/common/extensionManagement.js';
 import { IChatSessionContext, IActiveChatSessionService } from '../../../common/activeChatSessionService.js';
 import { MockPromptsService } from '../../common/promptSyntax/service/mockPromptsService.js';

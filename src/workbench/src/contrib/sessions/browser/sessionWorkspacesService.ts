@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Limiter, RunOnceScheduler, Sequencer } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Disposable, DisposableMap, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedOpts, IObservable, observableValue } from '../../../../base/common/observable.js';
-import { arrayEqualsC } from '../../../../base/common/equals.js';
-import { basename, dirname, joinPath } from '../../../../base/common/resources.js';
-import { isObject } from '../../../../base/common/types.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { isUriComponents, URI, UriComponents } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
+import { Limiter, RunOnceScheduler, Sequencer } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, derivedOpts, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { arrayEqualsC } from '@vswork/core/common/equals.js';
+import { basename, dirname, joinPath } from '@vswork/core/common/resources.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { isUriComponents, URI, UriComponents } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import {
 	FileOperationError,
 	FileOperationResult,
@@ -26,14 +26,14 @@ import {
 	IFileContent,
 	IFileService,
 	toFileSystemProviderErrorCode
-} from '../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { hasWorkspaceFileExtension } from '../../../../platform/workspace/common/workspace.js';
-import { isRecentWorkspace, IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
+} from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { hasWorkspaceFileExtension } from '@vswork/platform/workspace/common/workspace.js';
+import { isRecentWorkspace, IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
 import { observableSessionWorkspacesEnabled } from '../common/sessionConfig.js';
 import { ISessionWorkspaceFileContent, ISessionWorkspaceFileEdit, SessionWorkspaceFile } from '../common/sessionWorkspaceFile.js';
 import {

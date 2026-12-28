@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../nls.js';
-import { Action } from '../../../../base/common/actions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action } from '@vswork/core/common/actions.js';
 import {
 	IEditorIdentifier,
 	IEditorCommandsContext,
@@ -19,8 +19,8 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 import { GoFilter, IHistoryService } from '../../../services/history/common/history.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	CLOSE_EDITOR_COMMAND_ID,
 	MOVE_ACTIVE_EDITOR_COMMAND_ID,
@@ -60,27 +60,27 @@ import {
 	MergeGroupMode
 } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
-import { IFileDialogService, ConfirmResult, IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ItemActivation, IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { IFileDialogService, ConfirmResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ItemActivation, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	AllEditorsByMostRecentlyUsedQuickAccess,
 	ActiveGroupEditorsByMostRecentlyUsedQuickAccess,
 	AllEditorsByAppearanceQuickAccess
 } from './editorQuickAccess.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IFilesConfigurationService, AutoSaveMode } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { IEditorResolverService } from '../../../services/editor/common/editorResolverService.js';
-import { isLinux, isNative, isWindows } from '../../../../base/common/platform.js';
-import { Action2, IAction2Options, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { IKeybindingRule, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+import { isLinux, isNative, isWindows } from '@vswork/core/common/platform.js';
+import { Action2, IAction2Options, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { IKeybindingRule, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import {
 	ActiveEditorAvailableEditorIdsContext,
 	ActiveEditorCannotCloseContext,
@@ -95,11 +95,11 @@ import {
 	MultipleEditorGroupsContext,
 	SideBarVisibleContext
 } from '../../../common/contextkeys.js';
-import { getActiveDocument } from '../../../../base/browser/dom.js';
-import { ICommandActionTitle } from '../../../../platform/action/common/action.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+import { getActiveDocument } from '@vswork/core/browser/dom.js';
+import { ICommandActionTitle } from '@vswork/platform/action/common/action.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import { resolveCommandsContext } from './editorCommandsContext.js';
-import { IListService } from '../../../../platform/list/browser/listService.js';
+import { IListService } from '@vswork/platform/list/browser/listService.js';
 import { prepareMoveCopyEditors } from './editor.js';
 import { getEditorsTransferVeto, getGroupTransferVeto, showEditorTransferVeto, transferToNewWindow } from './editorTransferVeto.js';
 

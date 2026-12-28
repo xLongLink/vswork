@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { promises as fs } from 'fs';
-import { dirname } from '../../../base/common/path.js';
-import { isWindows } from '../../../base/common/platform.js';
-import { Schemas } from '../../../base/common/network.js';
-import { hasKey } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { dirname } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { ArtifactStorageCommitError, IArtifactIntegrationStorage } from '../common/artifactRuntime.js';
 
 export class FileArtifactIntegrationStorage implements IArtifactIntegrationStorage {

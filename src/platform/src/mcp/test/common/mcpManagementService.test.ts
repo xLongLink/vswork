@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { upcastPartial } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import {
 	AbstractCommonMcpManagementService,
 	AbstractMcpResourceManagementService,
@@ -28,9 +28,9 @@ import {
 	UninstallOptions
 } from '../../common/mcpManagement.js';
 import { IMcpSandboxConfiguration, McpServerType, McpServerVariableType, IMcpServerConfiguration, IMcpServerVariable } from '../../common/mcpPlatformTypes.js';
-import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Event } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ConfigurationTarget } from '../../../configuration/common/configuration.js';
 import { FileService } from '../../../files/common/fileService.js';
 import { createInMemoryFileService } from '../../../files/test/common/inMemoryFileService.js';

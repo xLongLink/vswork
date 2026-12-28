@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IKeyboardEvent } from '../../base/browser/keyboardEvent.js';
-import { IMouseEvent, IMouseWheelEvent } from '../../base/browser/mouseEvent.js';
-import { IBoundarySashes } from '../../base/browser/ui/sash/sash.js';
-import { Event } from '../../base/common/event.js';
-import { MenuId } from '../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
+import { IKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IMouseEvent, IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
+import { Event } from '@vswork/core/common/event.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	ConfigurationChangedEvent,
 	EditorLayoutInfo,

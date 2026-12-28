@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { join } from '../../../../base/common/path.js';
-import { Promises } from '../../../../base/node/pfs.js';
-import { INativeEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { StorageClient } from '../../../../platform/storage/common/storageIpc.js';
-import { EXTENSION_DEVELOPMENT_EMPTY_WINDOW_WORKSPACE } from '../../../../platform/workspace/common/workspace.js';
-import { getWorkspaceIdentifier } from '../../../../platform/workspaces/common/workspaceIdentifier.js';
-import { NON_EMPTY_WORKSPACE_ID_LENGTH } from '../../../../platform/workspaces/node/workspaces.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { join } from '@vswork/core/common/path.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { StorageClient } from '@vswork/platform/storage/common/storageIpc.js';
+import { EXTENSION_DEVELOPMENT_EMPTY_WINDOW_WORKSPACE } from '@vswork/platform/workspace/common/workspace.js';
+import { getWorkspaceIdentifier } from '@vswork/platform/workspaces/common/workspaceIdentifier.js';
+import { NON_EMPTY_WORKSPACE_ID_LENGTH } from '@vswork/platform/workspaces/node/workspaces.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 export class UnusedWorkspaceStorageDataCleaner extends Disposable {
 	constructor(

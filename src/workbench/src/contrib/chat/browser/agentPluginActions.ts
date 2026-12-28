@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action, IAction, IActionChangeEvent } from '../../../../base/common/actions.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
-import { ActionViewItem, IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { ActionWithDropdownActionViewItem, IActionWithDropdownActionViewItemOptions } from '../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { IContextMenuProvider } from '../../../../base/browser/contextmenu.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { Action, IAction, IActionChangeEvent } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { ActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { ActionWithDropdownActionViewItem, IActionWithDropdownActionViewItemOptions } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { IContextMenuProvider } from '@vswork/core/browser/contextmenu.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ICustomizationMarketplaceInstallService } from '../common/customizationMarketplaceInstallService.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { dirname, isEqual, isEqualOrParent, joinPath } from '../../../../base/common/resources.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { dirname, isEqual, isEqualOrParent, joinPath } from '@vswork/core/common/resources.js';
 import { ContributionEnablementState, IEnablementModel, isContributionDisabled, isContributionEnabled } from '../common/enablement.js';
 import { IAgentPlugin, IAgentPluginService, setAgentPluginEnablement } from '../common/plugins/agentPluginService.js';
 import { IPluginInstallService } from '../common/plugins/pluginInstallService.js';
 import { IMarketplacePluginItem } from './agentPluginEditor/agentPluginItems.js';
 import { buildEnablementContextMenuGroup } from './enablementActions.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { getCustomizationScopeEnablement } from '../../../../platform/agentHost/common/customizationEnablement.js';
-import { CustomizationEnablementKind, type PluginCustomization } from '../../../../platform/agentHost/common/state/protocol/state.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getCustomizationScopeEnablement } from '@vswork/agents/common/customizationEnablement.js';
+import { CustomizationEnablementKind, type PluginCustomization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { type ICustomizationItemAction } from '../common/customizationHarnessService.js';
 import { IAgentHostCustomizationService } from './agentSessions/agentHost/agentHostCustomizationService.js';
-import { IReader } from '../../../../base/common/observable.js';
-import { readRuntimePluginEnablement } from '../../../../platform/agentHost/common/meta/pluginEnablementMeta.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { readRuntimePluginEnablement } from '@vswork/agents/common/meta/pluginEnablementMeta.js';
 
 //#region Simple actions
 
@@ -164,7 +164,7 @@ export class OpenPluginFolderAction extends Action {
 }
 
 export class OpenPluginReadmeAction extends Action {
-	constructor(readmeUri: import('../../../../base/common/uri.js').URI, @IOpenerService openerService: IOpenerService) {
+	constructor(readmeUri: import('@vswork/core/common/uri.js').URI, @IOpenerService openerService: IOpenerService) {
 		super('agentPlugin.openReadme', localize('openReadme', 'Open README'), undefined, true, () => openerService.open(readmeUri));
 	}
 }

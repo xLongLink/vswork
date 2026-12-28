@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Selection } from '../../../../common/core/selection.js';
 import { ICommand } from '../../../../common/editorCommon.js';
 import { ILanguageService } from '../../../../common/languages/language.js';
 import { ILanguageConfigurationService } from '../../../../common/languages/languageConfigurationRegistry.js';
 import { BlockCommentCommand } from '../../browser/blockCommentCommand.js';
 import { testCommand } from '../../../../test/browser/testCommand.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 
 function _testCommentCommand(
 	lines: string[],

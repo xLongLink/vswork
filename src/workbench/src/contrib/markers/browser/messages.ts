@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { basename } from '../../../../base/common/resources.js';
-import { MarkerSeverity, IRelatedInformation } from '../../../../platform/markers/common/markers.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
+import * as nls from '@vswork/core/nls.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { MarkerSeverity, IRelatedInformation } from '@vswork/platform/markers/common/markers.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
 import { Marker } from './markersModel.js';
 
 export default class Messages {

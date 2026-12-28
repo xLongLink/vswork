@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	CellUri,
 	IResolvedNotebookEditorModel,
@@ -13,21 +13,21 @@ import {
 	NotebookWorkingCopyTypeIdentifier
 } from './notebookCommon.js';
 import { NotebookFileWorkingCopyModel, NotebookFileWorkingCopyModelFactory, SimpleNotebookEditorModel } from './notebookEditorModel.js';
-import { combinedDisposable, DisposableStore, dispose, IDisposable, IReference, ReferenceCollection, toDisposable } from '../../../../base/common/lifecycle.js';
+import { combinedDisposable, DisposableStore, dispose, IDisposable, IReference, ReferenceCollection, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { INotebookService } from './notebookService.js';
-import { AsyncEmitter, Emitter, Event } from '../../../../base/common/event.js';
+import { AsyncEmitter, Emitter, Event } from '@vswork/core/common/event.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { INotebookConflictEvent, INotebookEditorModelResolverService, IUntitledNotebookResource } from './notebookEditorModelResolverService.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import { FileWorkingCopyManager, IFileWorkingCopyManager } from '../../../services/workingCopy/common/fileWorkingCopyManager.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { NotebookProviderInfo } from './notebookProvider.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IFileReadLimits } from '../../../../platform/files/common/files.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileReadLimits } from '@vswork/platform/files/common/files.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { INotebookLoggingService } from './notebookLoggingService.js';
 import { parse } from '../../../services/notebook/common/notebookDocumentService.js';
 

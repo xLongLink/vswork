@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	derived,
 	IObservable,
@@ -13,13 +13,13 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { StringText } from '../../../../../editor/common/core/text/abstractText.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { offsetEditFromContentChanges } from '../../../../../editor/common/model/textModelStringEdit.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
+} from '@vswork/core/common/observable.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { StringText } from '@vswork/editor/common/core/text/abstractText.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { offsetEditFromContentChanges } from '@vswork/editor/common/model/textModelStringEdit.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { IObservableDocument, ObservableWorkspace, StringEditWithReason } from './observableWorkspace.js';
 
 export class VSCodeWorkspace extends ObservableWorkspace implements IDisposable {

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, ITransaction, observableValue } from '../../../../base/common/observable.js';
-import { getComparisonKey } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, ITransaction, observableValue } from '@vswork/core/common/observable.js';
+import { getComparisonKey } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 export type SessionRecencyEntry =
 	| {

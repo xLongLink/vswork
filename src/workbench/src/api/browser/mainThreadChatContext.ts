@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IChatContextItem } from '../../contrib/chat/common/contextContrib/chatContext.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import {
@@ -16,7 +16,7 @@ import {
 	MainThreadChatContextShape
 } from '../common/extHost.protocol.js';
 import { IChatContextService } from '../../contrib/chat/browser/contextContrib/chatContextService.js';
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IconPath } from '../common/extHostTypeConverters.js';
 import { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
 

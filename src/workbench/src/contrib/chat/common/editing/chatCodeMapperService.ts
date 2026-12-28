@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { TextEdit } from '../../../../../editor/common/languages.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 
 export interface ICodeMapperResponse {

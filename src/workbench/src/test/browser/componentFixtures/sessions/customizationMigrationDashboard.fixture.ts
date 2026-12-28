@@ -12,13 +12,13 @@ import {
 	ICustomizationMigrationDashboardOverview
 } from '../../../../contrib/chat/browser/aiCustomization/customizationMigrationDashboard.js';
 import { PromptsStorage } from '../../../../contrib/chat/common/promptSyntax/service/promptsService.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { HoverService } from '../../../../../platform/hover/browser/hoverService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,

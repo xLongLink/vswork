@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { Disposable, DisposableResourceMap, IDisposable } from '../../../../../base/common/lifecycle.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { Disposable, DisposableResourceMap, IDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	autorunIterableDelta,
@@ -13,13 +13,13 @@ import {
 	observableFromEvent,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
+} from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { migrateLegacyTerminalToolSpecificData } from '../../common/chat.js';
 import { IChatModel, IChatResponseModel } from '../../common/model/chatModel.js';
 import { ConfirmedReason, IChatService, IChatTerminalToolInvocationData, IChatToolInvocation, ToolConfirmKind } from '../../common/chatService/chatService.js';
-import { ConfirmationOptionKind } from '../../../../../platform/agentHost/common/state/protocol/channels-chat/state.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
+import { ConfirmationOptionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 
 /**
  * The kind of attention a pending approval needs. Lets consumers tailor UI

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import type { IDictationRuntimeProductConfig } from '../../../base/common/product.js';
+import { Event } from '@vswork/core/common/event.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import type { IDictationRuntimeProductConfig } from '@vswork/core/common/product.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 
 export const ILocalTranscriptionService = createDecorator<ILocalTranscriptionService>('localTranscriptionService');

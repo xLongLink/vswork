@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { DidChangeProfileEvent, IProfileAwareExtensionManagementService } from './extensionManagement.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IRemoteUserDataProfilesService } from '../../userDataProfile/common/remoteUserDataProfiles.js';
 import { ProfileAwareExtensionManagementChannelClient } from './extensionManagementChannelClient.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IAllowedExtensionsService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IAllowedExtensionsService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 
 export class RemoteExtensionManagementService extends ProfileAwareExtensionManagementChannelClient implements IProfileAwareExtensionManagementService {
 	constructor(

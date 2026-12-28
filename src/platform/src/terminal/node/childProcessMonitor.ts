@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { parse } from '../../../base/common/path.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { ProcessItem } from '../../../base/common/processes.js';
-import { listProcesses } from '../../../base/node/ps.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { parse } from '@vswork/core/common/path.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ProcessItem } from '@vswork/core/common/processes.js';
+import { listProcesses } from '@vswork/core/node/ps.js';
 import { ILogService } from '../../log/common/log.js';
 
 const enum Constants {

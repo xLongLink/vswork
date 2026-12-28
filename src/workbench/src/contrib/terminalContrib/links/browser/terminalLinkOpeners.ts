@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../../base/common/network.js';
-import { isWindows, OperatingSystem } from '../../../../../base/common/platform.js';
-import { toLocalResource } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ITextEditorSelection } from '../../../../../platform/editor/common/editor.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { extractSelection, IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
-import { getRemoteName } from '../../../../../platform/remote/common/remoteHosts.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWindows, OperatingSystem } from '@vswork/core/common/platform.js';
+import { toLocalResource } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ITextEditorSelection } from '@vswork/platform/editor/common/editor.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { extractSelection, IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { getRemoteName } from '@vswork/platform/remote/common/remoteHosts.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { ITerminalLinkOpener, ITerminalSimpleLink, TerminalBuiltinLinkType } from './links.js';
 import { osPathModule, updateLinkWithRelativeCwd } from './terminalLinkHelpers.js';
 import { getTerminalLinkType } from './terminalLocalLinkDetector.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ITerminalCapabilityStore, TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ITerminalCapabilityStore, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { getWindowMainPart, IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { QueryBuilder } from '../../../../services/search/common/queryBuilder.js';
 import { ISearchService } from '../../../../services/search/common/search.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { detectLinks, getLinkSuffix, ILinkSuffix } from './terminalLinkParsing.js';
-import { IShellLaunchConfig, ITerminalLogService } from '../../../../../platform/terminal/common/terminal.js';
+import { IShellLaunchConfig, ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
 
 function getSuffixSelection(suffix: ILinkSuffix | null | undefined): ITextEditorSelection | undefined {
 	return suffix?.row === undefined

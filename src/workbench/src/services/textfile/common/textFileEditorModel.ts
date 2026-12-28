@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mark } from '../../../../base/common/performance.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import {
 	EncodingMode,
 	ITextFileService,
@@ -33,35 +33,35 @@ import {
 	IFileStatWithMetadata,
 	ETAG_DISABLED,
 	NotModifiedSinceFileOperationError
-} from '../../../../platform/files/common/files.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { timeout, TaskSequentializer } from '../../../../base/common/async.js';
-import { ITextBufferFactory, ITextModel } from '../../../../editor/common/model.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { basename } from '../../../../base/common/path.js';
+} from '@vswork/platform/files/common/files.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { timeout, TaskSequentializer } from '@vswork/core/common/async.js';
+import { ITextBufferFactory, ITextModel } from '@vswork/editor/common/model.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { basename } from '@vswork/core/common/path.js';
 import { IWorkingCopyService } from '../../workingCopy/common/workingCopyService.js';
 import { IWorkingCopyBackup, WorkingCopyCapabilities, NO_TYPE_ID, IWorkingCopyBackupMeta } from '../../workingCopy/common/workingCopy.js';
 import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { UTF16be, UTF16le, UTF8, UTF8_with_bom } from './encoding.js';
-import { createTextBufferFactoryFromStream } from '../../../../editor/common/model/textModel.js';
+import { createTextBufferFactoryFromStream } from '@vswork/editor/common/model/textModel.js';
 import { ILanguageDetectionService } from '../../languageDetection/common/languageDetectionWorkerService.js';
 import { IPathService } from '../../path/common/pathService.js';
-import { extUri } from '../../../../base/common/resources.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../editor/common/languages/modesRegistry.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { IProgress, IProgressService, IProgressStep, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { TextModelEditSource, EditSources } from '../../../../editor/common/textModelEditSource.js';
-import { IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
-import { offsetEditToEditOperations } from '../../../../editor/common/model/textModelStringEdit.js';
-import { StringEdit } from '../../../../editor/common/core/edits/stringEdit.js';
-import { stripUTF8BOM } from '../../../../base/common/strings.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IProgress, IProgressService, IProgressStep, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { TextModelEditSource, EditSources } from '@vswork/editor/common/textModelEditSource.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { offsetEditToEditOperations } from '@vswork/editor/common/model/textModelStringEdit.js';
+import { StringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { stripUTF8BOM } from '@vswork/core/common/strings.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 interface IBackupMetaData extends IWorkingCopyBackupMeta {
 	mtime: number;

@@ -13,28 +13,28 @@ import {
 	NotificationsPosition,
 	NotificationsSettings
 } from '../../common/notifications.js';
-import { Severity, NotificationsFilter } from '../../../platform/notification/common/notification.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { MockKeybindingService } from '../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { Severity, NotificationsFilter } from '@vswork/platform/notification/common/notification.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	DEFAULT_NOTIFICATION_ROW_HEIGHT,
 	NotificationRenderer,
 	onDidChangeNotificationRowHeight,
 	setNotificationRowHeight
 } from '../../browser/parts/notifications/notificationsViewer.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { workbenchInstantiationService } from './workbenchTestServices.js';
 import { NotificationsCenter } from '../../browser/parts/notifications/notificationsCenter.js';
-import { Action, ActionRunner } from '../../../base/common/actions.js';
-import { NotificationText } from '../../../platform/notification/common/notificationMessage.js';
-import { legacyExtensionLinkParsing } from '../../../platform/notification/common/notificationLegacy.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { IOpenerService } from '../../../platform/opener/common/opener.js';
-import { URI } from '../../../base/common/uri.js';
-import { Dimension, getWindow } from '../../../base/browser/dom.js';
+import { Action, ActionRunner } from '@vswork/core/common/actions.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
+import { legacyExtensionLinkParsing } from '@vswork/platform/notification/common/notificationLegacy.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Dimension, getWindow } from '@vswork/core/browser/dom.js';
 import { ConfigureNotificationsPositionAction } from '../../browser/parts/notifications/notificationsActions.js';
 
 suite('NotificationsList row height', () => {

@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { decodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { toAttachmentSourceUriMeta } from '../../../../../platform/agentHost/common/meta/agentSnapshotAttachmentMeta.js';
-import { MessageAttachmentKind } from '../../../../../platform/agentHost/common/state/protocol/state.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { toAttachmentSourceUriMeta } from '@vswork/agents/common/meta/agentSnapshotAttachmentMeta.js';
+import { MessageAttachmentKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { captureScheduledChatRequest, parseScheduledChatTime } from '../../common/scheduledChatRequest.js';
 
 suite('Scheduled chat request', () => {

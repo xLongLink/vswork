@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { app, JumpListCategory, JumpListItem } from 'electron';
-import { coalesce } from '../../../base/common/arrays.js';
-import { ThrottledDelayer } from '../../../base/common/async.js';
-import { Emitter, Event as CommonEvent } from '../../../base/common/event.js';
-import { normalizeDriveLetter, splitRecentLabel } from '../../../base/common/labels.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { basename, dirname, extUriBiasedIgnorePathCase, isEqual, originalFSPath } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { Promises } from '../../../base/node/pfs.js';
-import { localize } from '../../../nls.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import { Emitter, Event as CommonEvent } from '@vswork/core/common/event.js';
+import { normalizeDriveLetter, splitRecentLabel } from '@vswork/core/common/labels.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { basename, dirname, extUriBiasedIgnorePathCase, isEqual, originalFSPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { localize } from '@vswork/core/nls.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILifecycleMainService, LifecycleMainPhase } from '../../lifecycle/electron-main/lifecycleMainService.js';
 import { ILogService } from '../../log/common/log.js';
@@ -34,7 +34,7 @@ import {
 } from '../common/workspaces.js';
 import { IWorkspaceIdentifier, WORKSPACE_EXTENSION } from '../../workspace/common/workspace.js';
 import { IWorkspacesManagementMainService } from './workspacesManagementMainService.js';
-import { ResourceMap } from '../../../base/common/map.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import { IDialogMainService } from '../../dialogs/electron-main/dialogMainService.js';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
 

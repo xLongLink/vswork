@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICodeWindow } from '../../window/electron-main/window.js';
 import {
 	IResolvedWorkspace,

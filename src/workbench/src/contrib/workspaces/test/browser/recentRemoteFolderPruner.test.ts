@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { FileOperationError, FileOperationResult, IFileStatWithPartialMetadata } from '../../../../../platform/files/common/files.js';
-import { testWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { IWorkspacesService } from '../../../../../platform/workspaces/common/workspaces.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileOperationError, FileOperationResult, IFileStatWithPartialMetadata } from '@vswork/platform/files/common/files.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
 import { TestContextService, TestFileService } from '../../../../test/common/workbenchTestServices.js';
 import { pruneRecentRemoteFolderIfMissing } from '../../browser/recentRemoteFolderPruner.js';
 

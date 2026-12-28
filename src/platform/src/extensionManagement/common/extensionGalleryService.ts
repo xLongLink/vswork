@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../base/common/arrays.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import * as semver from '../../../base/common/semver/semver.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { CancellationError, getErrorMessage, isCancellationError } from '../../../base/common/errors.js';
-import { IPager } from '../../../base/common/paging.js';
-import { isWeb, platform } from '../../../base/common/platform.js';
-import { arch } from '../../../base/common/process.js';
-import { isBoolean, isNumber, isString } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { IHeaders, IRequestContext, IRequestOptions, isOfflineError } from '../../../base/parts/request/common/request.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import * as semver from '@vswork/core/common/semver/semver.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { CancellationError, getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { IPager } from '@vswork/core/common/paging.js';
+import { isWeb, platform } from '@vswork/core/common/platform.js';
+import { arch } from '@vswork/core/common/process.js';
+import { isBoolean, isNumber, isString } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IHeaders, IRequestContext, IRequestOptions, isOfflineError } from '@vswork/core/parts/request/common/request.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import {
@@ -61,8 +61,8 @@ import { asJson, asTextOrError, IRequestService, isClientError, isServerError, i
 import { resolveMarketplaceHeaders } from '../../externalServices/common/marketplace.js';
 import { IStorageService } from '../../storage/common/storage.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
-import { format2 } from '../../../base/common/strings.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { format2 } from '@vswork/core/common/strings.js';
 import {
 	ExtensionGalleryResourceType,
 	Flag,

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+import { localize } from '@vswork/core/nls.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 
 /** Whether a chat window holds a new-session composer that has not sent its session, which cannot leave the window. */
 export const ChatWindowHasUnsentComposerContext = new RawContextKey<boolean>(

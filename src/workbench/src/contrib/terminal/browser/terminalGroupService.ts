@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
-import { timeout } from '../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IShellLaunchConfig } from '../../../../platform/terminal/common/terminal.js';
+import { Orientation } from '@vswork/core/browser/ui/sash/sash.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IShellLaunchConfig } from '@vswork/platform/terminal/common/terminal.js';
 import { IViewDescriptorService } from '../../../common/views.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { ITerminalGroup, ITerminalGroupService, ITerminalInstance } from './terminal.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { TerminalGroup } from './terminalGroup.js';
 import { getInstanceFromResource } from './terminalUri.js';
 import { TerminalViewPane } from './terminalView.js';
 import { TERMINAL_VIEW_ID } from '../common/terminal.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
-import { asArray } from '../../../../base/common/arrays.js';
-import type { SingleOrMany } from '../../../../base/common/types.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import type { SingleOrMany } from '@vswork/core/common/types.js';
 
 export class TerminalGroupService extends Disposable implements ITerminalGroupService {
 	declare _serviceBrand: undefined;

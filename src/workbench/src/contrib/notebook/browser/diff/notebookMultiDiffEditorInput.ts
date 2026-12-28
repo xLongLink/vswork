@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { MultiDiffEditorInput } from '../../../multiDiffEditor/browser/multiDiffEditorInput.js';
 import {
 	IMultiDiffSourceResolverService,

@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../../nls.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { BrowserEditor, BrowserEditorContribution, BrowserActionCategory, BrowserActionGroup } from '../browserEditor.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
 import { IBrowserViewModel, IBrowserViewWorkbenchService } from '../../common/browserView.js';
-import { BrowserViewCommandId, BrowserViewStorageScope } from '../../../../../platform/browserView/common/browserView.js';
-import { IContextKey, IContextKeyService, ContextKeyExpr, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { Action2, registerAction2, MenuId } from '../../../../../platform/actions/common/actions.js';
+import { BrowserViewCommandId, BrowserViewStorageScope } from '@vswork/platform/browserView/common/browserView.js';
+import { IContextKey, IContextKeyService, ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Action2, registerAction2, MenuId } from '@vswork/platform/actions/common/actions.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import type { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import type { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 export const CONTEXT_BROWSER_STORAGE_SCOPE = new RawContextKey<string>(
 	'browserStorageScope',

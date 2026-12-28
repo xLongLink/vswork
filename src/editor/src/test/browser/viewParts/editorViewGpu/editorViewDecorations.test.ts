@@ -9,7 +9,7 @@ import { ModelDecorationOptions } from '../../../../common/model/textModel.js';
 import { ViewModelDecoration } from '../../../../common/viewModel/viewModelDecoration.js';
 import { EditorViewDecorationResolver, parseContentStrings } from '../../../../browser/viewParts/editorViewGpu/editorViewDecorations.js';
 import { createBareFontInfoFromRawSettings } from '../../../../common/config/fontInfoFromSettings.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('EditorViewDecorationResolver', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

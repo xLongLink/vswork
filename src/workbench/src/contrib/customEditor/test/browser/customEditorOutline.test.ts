@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { TreeVisibility } from '../../../../../base/browser/ui/tree/tree.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { SymbolKind } from '../../../../../editor/common/languages.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
+import { TreeVisibility } from '@vswork/core/browser/ui/tree/tree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { SymbolKind } from '@vswork/editor/common/languages.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { OutlineChangeEvent, OutlineTarget } from '../../../../services/outline/browser/outline.js';
 import { CustomEditorOutline, CustomEditorOutlineModel } from '../../browser/customEditorOutline.js';
 

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { booleanComparator, compareBy, compareUndefinedSmallest, numberComparator } from '../../../../../base/common/arrays.js';
-import { findLastMax } from '../../../../../base/common/arraysFind.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { equalsIfDefined, thisEqualsC } from '../../../../../base/common/equals.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { cloneAndChange } from '../../../../../base/common/objects.js';
+import { booleanComparator, compareBy, compareUndefinedSmallest, numberComparator } from '@vswork/core/common/arrays.js';
+import { findLastMax } from '@vswork/core/common/arraysFind.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { equalsIfDefined, thisEqualsC } from '@vswork/core/common/equals.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { cloneAndChange } from '@vswork/core/common/objects.js';
 import {
 	derived,
 	IObservable,
@@ -19,20 +19,20 @@ import {
 	recordChangesLazy,
 	runOnChange,
 	transaction
-} from '../../../../../base/common/observable.js';
+} from '@vswork/core/common/observable.js';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
-import { observableReducerSettable } from '../../../../../base/common/observableInternal/experimental/reducer.js';
-import { isDefined, isObject } from '../../../../../base/common/types.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { observableReducerSettable } from '@vswork/core/common/observableInternal/experimental/reducer.js';
+import { isDefined, isObject } from '@vswork/core/common/types.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	DataChannelForwardingTelemetryService,
 	forwardToChannelIf,
 	isCopilotLikeExtension
-} from '../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
+} from '@vswork/platform/dataChannel/browser/forwardingTelemetryService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { StringEdit } from '../../../../common/core/edits/stringEdit.js';
 import { Position } from '../../../../common/core/position.js';
 import { Range } from '../../../../common/core/range.js';

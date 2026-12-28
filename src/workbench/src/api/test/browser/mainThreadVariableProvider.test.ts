@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestMainThreadNotebookKernels } from './TestMainThreadNotebookKernels.js';
 import { ExtHostNotebookKernelsShape } from '../../common/extHost.protocol.js';
 import { mock } from '../../../test/common/workbenchTestServices.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
-import { AsyncIterableProducer } from '../../../../base/common/async.js';
+import { AsyncIterableProducer } from '@vswork/core/common/async.js';
 import { VariablesResult } from '../../../contrib/notebook/common/notebookKernelService.js';
 
 type variableGetter = () => Promise<VariablesResult>;

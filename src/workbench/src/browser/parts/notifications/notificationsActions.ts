@@ -5,8 +5,8 @@
 
 import './media/notificationsActions.css';
 import { INotificationViewItem, NotificationsPosition } from '../../../common/notifications.js';
-import { localize } from '../../../../nls.js';
-import { Action } from '../../../../base/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
+import { Action } from '@vswork/core/common/actions.js';
 import {
 	CLEAR_NOTIFICATION,
 	EXPAND_NOTIFICATION,
@@ -16,12 +16,12 @@ import {
 	TOGGLE_DO_NOT_DISTURB_MODE,
 	TOGGLE_DO_NOT_DISTURB_MODE_BY_SOURCE
 } from './notificationsCommands.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { NotificationActionTelemetryId, withNotificationActionTelemetry } from '../../../../platform/notification/common/notificationTelemetry.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { NotificationActionTelemetryId, withNotificationActionTelemetry } from '@vswork/platform/notification/common/notificationTelemetry.js';
 
 const clearIcon = registerIcon('notifications-clear', Codicon.close, localize('clearIcon', 'Icon for the clear action in notifications.'));
 const clearAllIcon = registerIcon('notifications-clear-all', Codicon.clearAll, localize('clearAllIcon', 'Icon for the clear all action in notifications.'));

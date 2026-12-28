@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { _testing, budgetBucketPrompts, MAX_TICKS, type PromptItem } from '../../../browser/promptTimeline/promptBucketing.js';
 
 suite('PromptBucketing', () => {

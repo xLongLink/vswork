@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './minimap.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { FastDomNode, createFastDomNode } from '../../../../base/browser/fastDomNode.js';
-import { GlobalPointerMoveMonitor } from '../../../../base/browser/globalPointerMoveMonitor.js';
-import { CharCode } from '../../../../base/common/charCode.js';
-import { IDisposable, Disposable } from '../../../../base/common/lifecycle.js';
-import * as platform from '../../../../base/common/platform.js';
-import * as strings from '../../../../base/common/strings.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { FastDomNode, createFastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { GlobalPointerMoveMonitor } from '@vswork/core/browser/globalPointerMoveMonitor.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { IDisposable, Disposable } from '@vswork/core/common/lifecycle.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { ILine, RenderedLinesCollection } from '../../view/viewLayer.js';
 import { PartFingerprint, PartFingerprints, ViewPart } from '../../view/viewPart.js';
 import { RenderMinimap, EditorOption, MINIMAP_GUTTER_WIDTH, EditorLayoutInfoComputer } from '../../../common/config/editorOptions.js';
@@ -27,20 +27,20 @@ import { ViewContext } from '../../../common/viewModel/viewContext.js';
 import { EditorTheme } from '../../../common/editorTheme.js';
 import * as viewEvents from '../../../common/viewEvents.js';
 import { IViewLayout, ViewLineData } from '../../../common/viewModel.js';
-import { minimapSelection, minimapBackground, minimapForegroundOpacity, editorForeground } from '../../../../platform/theme/common/colorRegistry.js';
+import { minimapSelection, minimapBackground, minimapForegroundOpacity, editorForeground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { ModelDecorationMinimapOptions } from '../../../common/model/textModel.js';
 import { Selection } from '../../../common/core/selection.js';
-import { Color } from '../../../../base/common/color.js';
-import { GestureEvent, EventType, Gesture } from '../../../../base/browser/touch.js';
+import { Color } from '@vswork/core/common/color.js';
+import { GestureEvent, EventType, Gesture } from '@vswork/core/browser/touch.js';
 import { MinimapCharRendererFactory } from './minimapCharRendererFactory.js';
 import { RecordedFrame, RowSignatures } from './minimapDirtyRows.js';
 import { MinimapPosition, MinimapSectionHeaderStyle, TextModelResolvedOptions } from '../../../common/model.js';
-import { createSingleCallFunction } from '../../../../base/common/functional.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { DEFAULT_FONT_FAMILY } from '../../../../base/browser/fonts.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { DEFAULT_FONT_FAMILY } from '@vswork/core/browser/fonts.js';
 import { ViewModelDecoration } from '../../../common/viewModel/viewModelDecoration.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import type { Event } from '../../../../base/common/event.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import type { Event } from '@vswork/core/common/event.js';
 
 /**
  * The orthogonal distance to the slider at which dragging "resets". This implements "snapping"

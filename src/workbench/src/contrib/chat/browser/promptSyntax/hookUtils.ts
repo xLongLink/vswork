@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findNodeAtLocation, Node, parseTree } from '../../../../../base/common/json.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ITextEditorSelection } from '../../../../../platform/editor/common/editor.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { findNodeAtLocation, Node, parseTree } from '@vswork/core/common/json.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextEditorSelection } from '@vswork/platform/editor/common/editor.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 
 /**
  * Lists the `.json` hook files directly in `folder`, or none when it doesn't exist or can't be read.

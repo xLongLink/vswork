@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { HoverStyle } from '../../../../../base/browser/ui/hover/hover.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	CustomizationMarketplaceIcon,
 	getCustomizationMarketplaceIconUri
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { type ColorScheme } from '../../../../../platform/theme/common/theme.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { type ColorScheme } from '@vswork/platform/theme/common/theme.js';
 import { ContributionEnablementState } from '../../common/enablement.js';
 import { IAgentPlugin } from '../../common/plugins/agentPluginService.js';
 

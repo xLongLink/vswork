@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './experiments/agentSessionsExperiments.contribution.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { localize2 } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { AgentSessionsViewerOrientation, AgentSessionsViewerPosition } from './agentSessions.js';
 import { LocalAgentsSessionsController } from './localAgentSessionsController.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
-import { ISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
+import { ISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	OpenAgentSessionInEditorGroupAction,
 	OpenAgentSessionInNewEditorGroupAction,
@@ -42,7 +42,7 @@ import {
 	getAgentSessionArchiveActionConstructors
 } from './agentSessionsActions.js';
 import { registerExternalSessionsFilterMenu } from './externalSessionsFilterMenu.js';
-import { ChatSessionArchiveActionWordingSettingId, getChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
+import { ChatSessionArchiveActionWordingSettingId, getChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 
 //#region Actions and Menus

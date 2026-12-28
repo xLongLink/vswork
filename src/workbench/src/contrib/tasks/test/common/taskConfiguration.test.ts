@@ -2,16 +2,16 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import assert from 'assert';
-import Severity from '../../../../../base/common/severity.js';
-import * as UUID from '../../../../../base/common/uuid.js';
+import Severity from '@vswork/core/common/severity.js';
+import * as UUID from '@vswork/core/common/uuid.js';
 
-import * as Types from '../../../../../base/common/types.js';
-import * as Platform from '../../../../../base/common/platform.js';
-import { ValidationStatus } from '../../../../../base/common/parsers.js';
+import * as Types from '@vswork/core/common/types.js';
+import * as Platform from '@vswork/core/common/platform.js';
+import { ValidationStatus } from '@vswork/core/common/parsers.js';
 import { ProblemMatcher, FileLocationKind, IProblemPattern, ApplyToKind, INamedProblemMatcher } from '../../common/problemMatcher.js';
-import { WorkspaceFolder, IWorkspace } from '../../../../../platform/workspace/common/workspace.js';
+import { WorkspaceFolder, IWorkspace } from '@vswork/platform/workspace/common/workspace.js';
 
 import * as Tasks from '../../common/tasks.js';
 import {
@@ -28,12 +28,12 @@ import {
 	UUIDMap,
 	TaskParser
 } from '../../common/taskConfiguration.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IContext } from '../../../../../platform/contextkey/common/contextkey.js';
-import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IContext } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { ITaskDefinitionRegistry } from '../../common/taskDefinitionRegistry.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 const workspaceFolder: WorkspaceFolder = new WorkspaceFolder({
 	uri: URI.file('/workspace/folderOne'),

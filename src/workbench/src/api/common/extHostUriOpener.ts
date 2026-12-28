@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import * as languages from '../../../editor/common/languages.js';
-import { ViewColumn } from '../../../platform/editor/common/editor.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { ViewColumn } from '@vswork/platform/editor/common/editor.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import type * as vscode from 'vscode';
 import { ExtHostUriOpenersShape, IExternalUriOpenerCanOpenResultDto, IMainContext, MainContext, MainThreadUriOpenersShape } from './extHost.protocol.js';
 

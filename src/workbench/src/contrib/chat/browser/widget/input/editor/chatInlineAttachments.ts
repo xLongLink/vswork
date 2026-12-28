@@ -3,48 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { createStyleSheet } from '../../../../../../../base/browser/domStylesheets.js';
-import { status } from '../../../../../../../base/browser/ui/aria/aria.js';
-import { StandardKeyboardEvent } from '../../../../../../../base/browser/keyboardEvent.js';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { Lazy } from '../../../../../../../base/common/lazy.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { IMarkdownString, MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { KeyCode, KeyMod } from '../../../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	ContentWidgetPositionPreference,
 	ICodeEditor,
 	IContentWidget,
 	IContentWidgetPosition,
 	MouseTargetType
-} from '../../../../../../../editor/browser/editorBrowser.js';
-import { EditorContextKeys } from '../../../../../../../editor/common/editorContextKeys.js';
-import { IClipboardCopyEvent } from '../../../../../../../editor/browser/controller/editContext/clipboardUtils.js';
-import { ICodeEditorService } from '../../../../../../../editor/browser/services/codeEditorService.js';
-import { EditorOption } from '../../../../../../../editor/common/config/editorOptions.js';
-import { IPosition, Position } from '../../../../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../../../../editor/common/core/range.js';
-import { OffsetRange } from '../../../../../../../editor/common/core/ranges/offsetRange.js';
-import { ISelection, Selection } from '../../../../../../../editor/common/core/selection.js';
-import { PositionOffsetTransformer } from '../../../../../../../editor/common/core/text/positionToOffset.js';
-import { CursorChangeReason } from '../../../../../../../editor/common/cursorEvents.js';
-import { IEditorDecorationsCollection, ScrollType } from '../../../../../../../editor/common/editorCommon.js';
-import { IIdentifiedSingleEditOperation, IModelDecorationOptions, ITextModel, TrackedRangeStickiness } from '../../../../../../../editor/common/model.js';
-import { ILinkComputerTarget } from '../../../../../../../editor/common/languages/linkComputer.js';
-import { IModelContentChange } from '../../../../../../../editor/common/model/mirrorTextModel.js';
-import { localize, localize2 } from '../../../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../../../platform/accessibility/common/accessibility.js';
-import { Action2, registerAction2 } from '../../../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILabelService } from '../../../../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../../../platform/product/common/productService.js';
+} from '@vswork/editor/browser/editorBrowser.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { IClipboardCopyEvent } from '@vswork/editor/browser/controller/editContext/clipboardUtils.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { ISelection, Selection } from '@vswork/editor/common/core/selection.js';
+import { PositionOffsetTransformer } from '@vswork/editor/common/core/text/positionToOffset.js';
+import { CursorChangeReason } from '@vswork/editor/common/cursorEvents.js';
+import { IEditorDecorationsCollection, ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { IIdentifiedSingleEditOperation, IModelDecorationOptions, ITextModel, TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { ILinkComputerTarget } from '@vswork/editor/common/languages/linkComputer.js';
+import { IModelContentChange } from '@vswork/editor/common/model/mirrorTextModel.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { AccessibilityVerbositySettingId } from '../../../../../accessibility/browser/accessibilityConfiguration.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
 import {

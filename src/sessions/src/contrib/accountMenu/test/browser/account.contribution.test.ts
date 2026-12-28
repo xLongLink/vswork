@@ -4,48 +4,48 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { IMenu, IMenuService, isIMenuItem, MenuItemAction, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { HoverService } from '../../../../../platform/hover/browser/hoverService.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { MockKeybindingService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { CHAT_SETUP_ACTION_ID } from '../../../../../workbench/contrib/chat/browser/actions/chatActions.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { IMenu, IMenuService, isIMenuItem, MenuItemAction, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { CHAT_SETUP_ACTION_ID } from '@vswork/workbench/contrib/chat/browser/actions/chatActions.js';
 import {
 	ChatPetAccessoryId,
 	ChatPetAccessoryIds,
 	ChatPetAchievementId,
 	ChatPetAchievementIds
-} from '../../../../../workbench/contrib/chat/browser/chatPetAchievements.js';
-import { ChatPetAppearanceTarget, ChatPetVariant, IChatPetService } from '../../../../../workbench/contrib/chat/browser/chatPetService.js';
-import { ChatPetCustomizationTab } from '../../../../../workbench/contrib/chat/browser/chatPetAchievementsEditorInput.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IAuthenticationService } from '../../../../../workbench/services/authentication/common/authentication.js';
-import { ChatEntitlement, IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
+} from '@vswork/workbench/contrib/chat/browser/chatPetAchievements.js';
+import { ChatPetAppearanceTarget, ChatPetVariant, IChatPetService } from '@vswork/workbench/contrib/chat/browser/chatPetService.js';
+import { ChatPetCustomizationTab } from '@vswork/workbench/contrib/chat/browser/chatPetAchievementsEditorInput.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IAuthenticationService } from '@vswork/workbench/services/authentication/common/authentication.js';
+import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { shouldShowAccountPanelSummary, TitleBarAccountWidget } from '../../browser/account.contribution.js';
 import { getSessionsChatPetAchievementBadges, SessionsChatPetAchievementBadges } from '../../browser/chatPetAchievementBadges.js';

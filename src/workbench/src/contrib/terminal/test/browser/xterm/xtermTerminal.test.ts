@@ -5,25 +5,25 @@
 
 import type { IDecoration, IDecorationOptions, Terminal } from '@xterm/xterm';
 import { deepStrictEqual, ok, strictEqual } from 'assert';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { Color, RGBA } from '../../../../../../base/common/color.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { ImmortalReference, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../../../../base/common/platform.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IEditorOptions } from '../../../../../../editor/common/config/editorOptions.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationChangeEvent } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ITerminalCommand, TerminalCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { CommandDetectionCapability } from '../../../../../../platform/terminal/common/capabilities/commandDetectionCapability.js';
-import { PartialCommandDetectionCapability } from '../../../../../../platform/terminal/common/capabilities/partialCommandDetectionCapability.js';
-import { TerminalLocation } from '../../../../../../platform/terminal/common/terminal.js';
-import { TerminalCapabilityStore } from '../../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { TestColorTheme, TestThemeService } from '../../../../../../platform/theme/test/common/testThemeService.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ImmortalReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ITerminalCommand, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { CommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/commandDetectionCapability.js';
+import { PartialCommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/partialCommandDetectionCapability.js';
+import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { MODERN_SIDE_BAR_BACKGROUND, PANEL_BACKGROUND, SIDE_BAR_BACKGROUND } from '../../../../../common/theme.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../../common/views.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
@@ -47,7 +47,7 @@ import { TestLifecycleService } from '../../../../../test/common/workbenchTestSe
 import { TestViewDescriptorService, TestWebglAddon, TestXtermAddonImporter } from './xtermTestUtils.js';
 import { registerEdgeScrollbar } from '../../../../modernUI/browser/edgeScrollbar.js';
 import { stub } from 'sinon';
-import { registerTestIframe } from '../../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 registerColors();
 

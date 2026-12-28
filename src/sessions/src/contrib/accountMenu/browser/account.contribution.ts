@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../../workbench/contrib/sessions/browser/media/sidebarActionButton.css';
+import '@vswork/workbench/contrib/sessions/browser/media/sidebarActionButton.css';
 import './media/accountWidget.css';
 import './media/accountTitleBarWidget.css';
-import '../../../../workbench/contrib/chat/browser/chatStatus/media/chatStatus.css';
-import Severity from '../../../../base/common/severity.js';
-import { asGitHubAccount, IDefaultAccount } from '../../../../base/common/defaultAccount.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuRegistry, registerAction2, IMenuService } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { appendUpdateMenuItems as registerUpdateMenuItems } from '../../../../workbench/contrib/update/browser/update.js';
+import '@vswork/workbench/contrib/chat/browser/chatStatus/media/chatStatus.css';
+import Severity from '@vswork/core/common/severity.js';
+import { asGitHubAccount, IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuRegistry, registerAction2, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { appendUpdateMenuItems as registerUpdateMenuItems } from '@vswork/workbench/contrib/update/browser/update.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
-import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
-import { fillInActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { fillInActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import {
 	$,
 	addDisposableListener,
@@ -31,17 +31,17 @@ import {
 	findParentWithClass,
 	getDomNodePagePosition,
 	isHTMLElement
-} from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { ActionBar, ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { BaseActionViewItem, IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { Action, IAction, Separator, toAction } from '../../../../base/common/actions.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { HoverStyle, IHoverWidget } from '../../../../base/browser/ui/hover/hover.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { registerUpdateTitleBarMenuPlacement } from '../../../../workbench/contrib/update/browser/updateTitleBarEntry.js';
+} from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ActionBar, ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { BaseActionViewItem, IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { Action, IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverStyle, IHoverWidget } from '@vswork/core/browser/ui/hover/hover.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { registerUpdateTitleBarMenuPlacement } from '@vswork/workbench/contrib/update/browser/updateTitleBarEntry.js';
 import {
 	ChatEntitlement,
 	ChatEntitlementService,
@@ -51,10 +51,10 @@ import {
 	IChatEntitlementService,
 	IQuotaSnapshot,
 	QuotaUsageKind
-} from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { ChatStatusDashboard, IChatStatusDashboardOptions } from '../../../../workbench/contrib/chat/browser/chatStatus/chatStatusDashboard.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+} from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { ChatStatusDashboard, IChatStatusDashboardOptions } from '@vswork/workbench/contrib/chat/browser/chatStatus/chatStatusDashboard.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	getAccountProfileImageUrl,
 	getAccountTitleBarBadgeKey,
@@ -63,22 +63,22 @@ import {
 	resolveAccountInfo,
 	showsGitHubCopilotDetails
 } from '../../../browser/accountTitleBarState.js';
-import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { IsAuxiliaryWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { ACCOUNTS_AVATAR_SETTING, IAuthenticationService } from '../../../../workbench/services/authentication/common/authentication.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { IsAuxiliaryWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { ACCOUNTS_AVATAR_SETTING, IAuthenticationService } from '@vswork/workbench/services/authentication/common/authentication.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChatDashboardService } from '../../../browser/chatDashboardService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { MANAGE_CHAT_COMMAND_ID } from '../../../../workbench/contrib/chat/common/constants.js';
-import { safeIntl } from '../../../../base/common/date.js';
-import { language } from '../../../../base/common/platform.js';
-import { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';
-import { CHAT_SETUP_ACTION_ID } from '../../../../workbench/contrib/chat/browser/actions/chatActions.js';
-import { AGENTIC_SIGN_IN_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { MANAGE_CHAT_COMMAND_ID } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { language } from '@vswork/core/common/platform.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { CHAT_SETUP_ACTION_ID } from '@vswork/workbench/contrib/chat/browser/actions/chatActions.js';
+import { AGENTIC_SIGN_IN_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import { SessionsChatPetAchievementBadges } from './chatPetAchievementBadges.js';
-import { CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID } from '../../../../workbench/contrib/chat/browser/chatPetAchievements.js';
-import { CHAT_PET_CHANGE_COLOR_COMMAND_ID } from '../../../../workbench/contrib/chat/browser/chatPetColors.js';
+import { CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID } from '@vswork/workbench/contrib/chat/browser/chatPetAchievements.js';
+import { CHAT_PET_CHANGE_COLOR_COMMAND_ID } from '@vswork/workbench/contrib/chat/browser/chatPetColors.js';
 
 // --- Account Menu Items --- //
 const AccountMenu = AgentsWindowMenus.AccountMenu;

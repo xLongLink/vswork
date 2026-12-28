@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ITerminalSimpleLink, TerminalBuiltinLinkType } from '../../browser/links.js';
 import { TerminalWordLinkDetector } from '../../browser/terminalWordLinkDetector.js';
 import { assertLinkHelper } from './linkTestUtils.js';
 import { TestProductService } from '../../../../../test/common/workbenchTestServices.js';
 import type { Terminal } from '@xterm/xterm';
-import { TestXtermLogger } from '../../../../../../platform/terminal/test/common/terminalTestHelpers.js';
+import { TestXtermLogger } from '@vswork/platform/terminal/test/common/terminalTestHelpers.js';
 
 suite('Workbench - TerminalWordLinkDetector', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

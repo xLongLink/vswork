@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { untildify } from '../../../../base/common/labels.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { FileAccess, Schemas } from '../../../../base/common/network.js';
-import { dirname, posix, win32 } from '../../../../base/common/path.js';
-import { OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { arch } from '../../../../base/common/process.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IMcpResourceScannerService, McpResourceTarget } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IRemoteAgentEnvironment } from '../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { getSandboxTempDir } from '../../../../platform/sandbox/common/terminalSandboxService.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { untildify } from '@vswork/core/common/labels.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { dirname, posix, win32 } from '@vswork/core/common/path.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { arch } from '@vswork/core/common/process.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IMcpResourceScannerService, McpResourceTarget } from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { getSandboxTempDir } from '@vswork/platform/sandbox/common/terminalSandboxService.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import { IMcpSandboxConfiguration, McpServerType } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { IMcpSandboxConfiguration, McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { IMcpPotentialSandboxBlock, McpServerDefinition, McpServerLaunch, McpServerTransportStdio, McpServerTransportType } from './mcpTypes.js';
 
 export const IMcpSandboxService = createDecorator<IMcpSandboxService>('mcpSandboxService');

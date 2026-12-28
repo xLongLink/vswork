@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IURLHandler, IURLService } from '../../../../../platform/url/common/url.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IURLHandler, IURLService } from '@vswork/platform/url/common/url.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { AICustomizationManagementSection } from '../../common/aiCustomizationWorkspaceService.js';
 import { AICustomizationManagementCommands, AICustomizationManagementOpenEditorTarget } from './aiCustomizationManagement.js';

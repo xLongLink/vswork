@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IDisposable, Disposable, dispose, toDisposable } from '../../../../base/common/lifecycle.js';
-import { posix, sep, win32 } from '../../../../base/common/path.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IDisposable, Disposable, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { posix, sep, win32 } from '@vswork/core/common/path.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import {
@@ -23,9 +23,9 @@ import {
 	isUntitledWorkspace,
 	isTemporaryWorkspace,
 	WorkbenchMode
-} from '../../../../platform/workspace/common/workspace.js';
-import { basenameOrAuthority, basename, dirname, joinPath } from '../../../../base/common/resources.js';
-import { tildify, getPathLabel } from '../../../../base/common/labels.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { basenameOrAuthority, basename, dirname, joinPath } from '@vswork/core/common/resources.js';
+import { tildify, getPathLabel } from '@vswork/core/common/labels.js';
 import {
 	ILabelService,
 	ResourceLabelFormatter,
@@ -34,19 +34,19 @@ import {
 	Verbosity,
 	ResourceLabelTemplateFormatter,
 	IWorkspaceLabelDecorator
-} from '../../../../platform/label/common/label.js';
+} from '@vswork/platform/label/common/label.js';
 import { ExtensionsRegistry } from '../../extensions/common/extensionsRegistry.js';
-import { match } from '../../../../base/common/glob.js';
+import { match } from '@vswork/core/common/glob.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IPathService } from '../../path/common/pathService.js';
 import { isProposedApiEnabled } from '../../extensions/common/extensions.js';
-import { OperatingSystem, OS } from '../../../../base/common/platform.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { Memento } from '../../../common/memento.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ResourceLabelTemplate } from './resourceLabelTemplate.js';
 
 const resourceLabelFormattersExtPoint = ExtensionsRegistry.registerExtensionPoint<ResourceLabelFormatter[]>({

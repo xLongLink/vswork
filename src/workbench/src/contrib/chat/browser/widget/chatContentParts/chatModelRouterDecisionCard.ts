@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../../nls.js';
-import { IClipboardService } from '../../../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IMarkdownRenderer } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { IChatModelRouterDecision, IChatModelRouterDecisionRoute } from '../../../common/chatService/chatService.js';
 import { renderChatCommandButton } from './chatCommandContentPart.js';
 import { renderChatModelRouterDecisionRequest } from './chatModelRouterDecisionRequest.js';

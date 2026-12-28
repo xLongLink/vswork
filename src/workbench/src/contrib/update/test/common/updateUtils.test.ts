@@ -5,8 +5,8 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Downloading, StateType } from '../../../../../platform/update/common/update.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Downloading, StateType } from '@vswork/platform/update/common/update.js';
 import {
 	computeDownloadSpeed,
 	computeDownloadTimeRemaining,

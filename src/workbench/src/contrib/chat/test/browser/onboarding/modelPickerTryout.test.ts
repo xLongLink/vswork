@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { GUIDED_TRYOUT_PRESENTATION_KIND, SPOTLIGHT_PRESENTATION_KIND } from '../../../../onboarding/browser/onboarding.js';
 import { createModelPickerTryout } from '../../../browser/onboarding/modelPickerTryout.contribution.js';
 import { ChatOnboardingTarget, MODEL_PICKER_TRYOUT_ID } from '../../../common/onboarding/modelPickerTryout.js';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 /** Placeholder users put in custom welcome phrases to position the welcome name. */
 export const NEW_SESSION_WELCOME_NAME_PLACEHOLDER = '${name}';

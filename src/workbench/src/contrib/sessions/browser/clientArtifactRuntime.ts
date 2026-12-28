@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { structuralEquals } from '../../../../base/common/equals.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { constObservable, derived, IObservable, observableFromEvent, observableFromEventOpts } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
-import { AgentHostArtifactIntegrationsConfigKey } from '../../../../platform/agentHost/common/agentHostSchema.js';
-import { AgentMergeConfigKey } from '../../../../platform/agentHost/common/agentMerge.js';
-import { ArtifactProtocolChatAccess } from '../../../../platform/agentHost/common/artifactIntegrationChat.js';
-import { supportsArtifactIntegrationNotices } from '../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
-import { readSessionArtifacts } from '../../../../platform/agentHost/common/sessionArtifacts.js';
-import { isSessionStatusArchived, StateComponents } from '../../../../platform/agentHost/common/state/sessionState.js';
-import { IAgentSubscription } from '../../../../platform/agentHost/common/state/agentSubscription.js';
-import { ActionType, NotificationType } from '../../../../platform/agentHost/common/state/sessionActions.js';
-import { IArtifactIntegrationRegistry } from '../../../../platform/artifactIntegrations/common/artifactIntegrationRegistry.js';
-import { ArtifactIntegrationService } from '../../../../platform/artifactIntegrations/common/artifactIntegrationService.js';
-import { ArtifactSessionState, IArtifactIntegrationStorage, IArtifactRuntime } from '../../../../platform/artifactIntegrations/common/artifactRuntime.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived, IObservable, observableFromEvent, observableFromEventOpts } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { AgentHostArtifactIntegrationsConfigKey } from '@vswork/agents/common/agentHostSchema.js';
+import { AgentMergeConfigKey } from '@vswork/agents/common/agentMerge.js';
+import { ArtifactProtocolChatAccess } from '@vswork/agents/common/artifactIntegrationChat.js';
+import { supportsArtifactIntegrationNotices } from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
+import { readSessionArtifacts } from '@vswork/agents/common/sessionArtifacts.js';
+import { isSessionStatusArchived, StateComponents } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { IAgentSubscription } from '@vswork/agents/common/state/agentSubscription.js';
+import { ActionType, NotificationType } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import { IArtifactIntegrationRegistry } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationRegistry.js';
+import { ArtifactIntegrationService } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationService.js';
+import { ArtifactSessionState, IArtifactIntegrationStorage, IArtifactRuntime } from '@vswork/platform/artifactIntegrations/common/artifactRuntime.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export function createClientArtifactRuntime(
 	authority: string,

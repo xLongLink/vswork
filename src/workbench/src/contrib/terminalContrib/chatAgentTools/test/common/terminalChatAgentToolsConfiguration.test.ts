@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import { stub } from 'sinon';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ConfigurationModelParser } from '../../../../../../platform/configuration/common/configurationModels.js';
-import { DefaultConfiguration } from '../../../../../../platform/configuration/common/configurations.js';
-import { AgentSandboxSettingId } from '../../../../../../platform/sandbox/common/settings.js';
-import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../../../../platform/configuration/common/configurationRegistry.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationModelParser } from '@vswork/platform/configuration/common/configurationModels.js';
+import { DefaultConfiguration } from '@vswork/platform/configuration/common/configurations.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
+import { Extensions, IConfigurationNode, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	COPILOT_SANDBOX_ALLOW_BYPASS_KEY,
 	COPILOT_SANDBOX_ALLOW_OUTBOUND_KEY,
@@ -21,8 +21,8 @@ import {
 	COPILOT_SANDBOX_ENABLED_KEY,
 	COPILOT_SANDBOX_READONLY_PATHS_KEY,
 	COPILOT_SANDBOX_READWRITE_PATHS_KEY
-} from '../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { Registry } from '../../../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { WorkspaceConfigurationModelParser } from '../../../../../services/configuration/common/configurationModels.js';
 import {
 	sandboxAllowNetworkMigration,

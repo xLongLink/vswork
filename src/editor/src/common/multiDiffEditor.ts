@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../base/common/uri.js';
-import type { ITextEditorOptions } from '../../platform/editor/common/editor.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import type { IRange } from './core/range.js';
 
 export const multiDiffEditorVariants = ['cards', 'noCards', 'noCardsNonCompact'] as const;

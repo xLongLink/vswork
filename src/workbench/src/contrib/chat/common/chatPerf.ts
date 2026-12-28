@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mark, clearMarks } from '../../../../base/common/performance.js';
-import { URI } from '../../../../base/common/uri.js';
+import { mark, clearMarks } from '@vswork/core/common/performance.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { chatSessionResourceToId } from './model/chatUri.js';
 
 const chatPerfPrefix = 'code/chat/';

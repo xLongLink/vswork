@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct, isNonEmptyArray } from '../../../base/common/arrays.js';
-import { Barrier, CancelablePromise, createCancelablePromise } from '../../../base/common/async.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { CancellationError, getErrorMessage, isCancellationError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { isWeb } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import * as nls from '../../../nls.js';
+import { distinct, isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { Barrier, CancelablePromise, createCancelablePromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError, getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
 import {
 	ExtensionManagementError,
 	IExtensionGalleryService,
@@ -60,7 +60,7 @@ import { IProductService } from '../../product/common/productService.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 import { IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
-import { escapeUntrustedMarkdown, IMarkdownString, MarkdownString } from '../../../base/common/htmlContent.js';
+import { escapeUntrustedMarkdown, IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
 
 export type InstallableExtension = { readonly manifest: IExtensionManifest; extension: IGalleryExtension | URI; options: InstallOptions };
 

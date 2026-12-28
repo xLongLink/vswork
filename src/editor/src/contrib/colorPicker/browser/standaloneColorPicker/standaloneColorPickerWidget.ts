@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../colorPicker.css';
-import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { IEditorHoverRenderContext } from '../../../hover/browser/hoverTypes.js';
 import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition } from '../../../../browser/editorBrowser.js';
 import { PositionAffinity } from '../../../../common/model.js';
 import { Position } from '../../../../common/core/position.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { EditorHoverStatusBar } from '../../../hover/browser/contentHoverStatusBar.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { Emitter } from '../../../../../base/common/event.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { EditorOption } from '../../../../common/config/editorOptions.js';
 import { IColorInformation } from '../../../../common/languages.js';
 import { ILanguageFeaturesService } from '../../../../common/services/languageFeatures.js';
-import { IContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IRange } from '../../../../common/core/range.js';
 import { DefaultDocumentColorProvider } from '../defaultDocumentColorProvider.js';
 import { IEditorWorkerService } from '../../../../common/services/editorWorker.js';
 import { StandaloneColorPickerHover, StandaloneColorPickerParticipant, StandaloneColorPickerRenderedParts } from './standaloneColorPickerParticipant.js';
-import * as dom from '../../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 import { InsertButton } from '../colorPickerParts/colorPickerInsertButton.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 
 class StandaloneColorPickerResult {
 	// The color picker result consists of: an array of color results and a boolean indicating if the color was found in the editor

@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/mobileQuickInput.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { raceCancellation } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import Severity from '../../../../base/common/severity.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { QuickInputController } from '../../../../platform/quickinput/browser/quickInputController.js';
-import { IInputOptions, IPickOptions, IQuickPickItem, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { QuickInputService } from '../../../../workbench/services/quickinput/browser/quickInputService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { raceCancellation } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { QuickInputController } from '@vswork/platform/quickinput/browser/quickInputController.js';
+import { IInputOptions, IPickOptions, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { QuickInputService } from '@vswork/workbench/services/quickinput/browser/quickInputService.js';
 import {
 	IMobilePickerSheetItem,
 	showMobileContentSheet,
 	showMobilePickerSheet
-} from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+} from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 
 const $ = dom.$;
 

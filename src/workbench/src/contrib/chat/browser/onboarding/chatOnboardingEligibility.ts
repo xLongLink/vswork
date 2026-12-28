@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableSignal, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableSignal, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { SessionType } from '../../common/chatSessionsService.js';
 import { ChatAgentLocation } from '../../common/constants.js';

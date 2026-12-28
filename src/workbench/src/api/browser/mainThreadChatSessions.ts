@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellationError } from '../../../base/common/async.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { IMarkdownString, MarkdownString, markdownStringEqual } from '../../../base/common/htmlContent.js';
-import { Disposable, DisposableMap, DisposableResourceMap, DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { revive } from '../../../base/common/marshalling.js';
-import { equals } from '../../../base/common/objects.js';
-import { autorun, IObservable, observableSignalFromEvent, observableValue } from '../../../base/common/observable.js';
-import { isEqual } from '../../../base/common/resources.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IMarkdownString, MarkdownString, markdownStringEqual } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableMap, DisposableResourceMap, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { autorun, IObservable, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { hasValidDiff, IAgentSession } from '../../contrib/chat/browser/agentSessions/agentSessionsModel.js';
 import { IAgentSessionsService } from '../../contrib/chat/browser/agentSessions/agentSessionsService.js';
 import { commitChatSession } from '../../contrib/chat/browser/chatSessions/chatSessionCommit.js';

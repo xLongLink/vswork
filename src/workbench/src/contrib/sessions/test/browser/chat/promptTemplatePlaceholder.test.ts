@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { Position } from '../../../../../../editor/common/core/position.js';
-import { withTestCodeEditor } from '../../../../../../editor/test/browser/testCodeEditor.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { withTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import {
 	PromptTemplatePlaceholderController,
 	registerReplacePromptTemplatePlaceholderCommand,

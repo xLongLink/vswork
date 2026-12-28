@@ -8,27 +8,27 @@ import {
 	isMessageRequestHiddenFromTranscript,
 	readMessageSystemInitiatedLabel,
 	readAgentMessageRoundTripMetadata
-} from '../../../../../../platform/agentHost/common/meta/agentMessageMeta.js';
+} from '@vswork/platform/agentHost/common/meta/agentMessageMeta.js';
 import {
 	readUsageInfoMeta,
 	type UsageInfoMeta,
 	type IAgentContextUsage,
 	type IAgentChatUsage
-} from '../../../../../../platform/agentHost/common/meta/agentUsageMeta.js';
-import { readAgentModelCallDiagnostics } from '../../../../../../platform/agentHost/common/meta/agentModelCallMeta.js';
-import { decodeBase64 } from '../../../../../../base/common/buffer.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { escapeMarkdownLinkLabel, escapeMarkdownSyntaxTokens, IMarkdownString, MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { escapeIcons } from '../../../../../../base/common/iconLabels.js';
-import { type Tokens } from '../../../../../../base/common/marked/marked.js';
-import { rewriteMarkdownLinks as rewriteMarkdownSource } from '../../../../../../base/common/markdownLinks.js';
-import { readSlashCommandResource } from '../../../../../../platform/agentHost/common/meta/agentSlashCommandOutputMeta.js';
-import { Mimes } from '../../../../../../base/common/mime.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { posix, win32 } from '../../../../../../base/common/path.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
+} from '@vswork/platform/agentHost/common/meta/agentUsageMeta.js';
+import { readAgentModelCallDiagnostics } from '@vswork/agents/common/meta/agentModelCallMeta.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { escapeMarkdownLinkLabel, escapeMarkdownSyntaxTokens, IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { escapeIcons } from '@vswork/core/common/iconLabels.js';
+import { type Tokens } from '@vswork/core/common/marked/marked.js';
+import { rewriteMarkdownLinks as rewriteMarkdownSource } from '@vswork/core/common/markdownLinks.js';
+import { readSlashCommandResource } from '@vswork/agents/common/meta/agentSlashCommandOutputMeta.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { posix, win32 } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import {
 	getTurnError,
 	MessageKind,
@@ -65,20 +65,20 @@ import {
 	type UsageInfo,
 	AHP_CHAT_SCHEME,
 	type IModelRoutedInfo
-} from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { readAgentPlanReview, type IAgentPlanReview } from '../../../../../../platform/agentHost/common/meta/agentPlanReview.js';
-import { ChatInputRequestPurpose, readChatInputRequestPurpose } from '../../../../../../platform/agentHost/common/meta/agentChatInputRequestMeta.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { readAgentPlanReview, type IAgentPlanReview } from '@vswork/agents/common/meta/agentPlanReview.js';
+import { ChatInputRequestPurpose, readChatInputRequestPurpose } from '@vswork/agents/common/meta/agentChatInputRequestMeta.js';
 import {
 	getShellAuthenticationTitle,
 	readShellAuthentication,
 	type IShellAuthenticationPrompt
-} from '../../../../../../platform/agentHost/common/meta/agentShellAuthenticationMeta.js';
+} from '@vswork/agents/common/meta/agentShellAuthenticationMeta.js';
 import {
 	isComputerUseActivationAccepted,
 	readComputerUseActivationCard,
 	readComputerUseSetupCard
-} from '../../../../../../platform/agentHost/common/meta/computerUse.js';
-import { getToolKind as getProtocolToolKind } from '../../../../../../platform/agentHost/common/state/sessionReducers.js';
+} from '@vswork/agents/common/meta/computerUse.js';
+import { getToolKind as getProtocolToolKind } from '@vswork/agents/common/state/sessionReducers.js';
 import {
 	copilotCliToolInputContract,
 	readToolCallMeta,
@@ -86,16 +86,16 @@ import {
 	readToolCallResponseMarkdown,
 	type IAgentToolOutputChunk,
 	type IToolCallHookDenialMeta
-} from '../../../../../../platform/agentHost/common/meta/agentToolCallMeta.js';
-import { readImageGenerationToolMetadata } from '../../../../../../platform/agentHost/common/meta/agentImageGenerationMeta.js';
-import { readAttachmentDetail } from '../../../../../../platform/agentHost/common/meta/attachmentMeta.js';
+} from '@vswork/platform/agentHost/common/meta/agentToolCallMeta.js';
+import { readImageGenerationToolMetadata } from '@vswork/agents/common/meta/agentImageGenerationMeta.js';
+import { readAttachmentDetail } from '@vswork/agents/common/meta/attachmentMeta.js';
 import {
 	getCompletionDescription,
 	readCompletionAttachmentMeta,
 	restoreLegacySkillAttachment
-} from '../../../../../../platform/agentHost/common/meta/agentCompletionAttachmentMeta.js';
-import { COPILOT_HYDRA_FUSION_MODEL_ID } from '../../../../../../platform/agentHost/common/copilotCliConfig.js';
-import { modelRouterNameFromModelId } from '../../../../../../platform/agentHost/common/modelRouter.js';
+} from '@vswork/agents/common/meta/agentCompletionAttachmentMeta.js';
+import { COPILOT_HYDRA_FUSION_MODEL_ID } from '@vswork/agents/common/copilotCliConfig.js';
+import { modelRouterNameFromModelId } from '@vswork/agents/common/modelRouter.js';
 import { getChatErrorDetailsFromMeta, IChatErrorContext } from '../../../common/chatErrorMessages.js';
 import { AICustomizationManagementCommands, AICustomizationManagementSection } from '../../../common/aiCustomizationWorkspaceService.js';
 import {
@@ -104,20 +104,20 @@ import {
 	type IAgentHostResourceUriMapper,
 	toAgentHostContentUri,
 	toAgentHostUri
-} from '../../../../../../platform/agentHost/common/agentHostUri.js';
+} from '@vswork/platform/agentHost/common/agentHostUri.js';
 import {
 	AgentHostElementAttachmentDisplayKind,
 	getElementAttachmentCorrelationId
-} from '../../../../../../platform/agentHost/common/meta/agentElementAttachments.js';
-import { AgentHostAutoReplyAnswer } from '../../../../../../platform/agentHost/common/agentHostSchema.js';
-import { isPresentWorkTool, SessionServerToolName } from '../../../../../../platform/agentHost/common/serverToolNames.js';
-import { mapWorkPresentationMediaPaths, toWorkPresentationMarkdown } from '../../../../../../platform/agentHost/common/workPresentation.js';
+} from '@vswork/agents/common/meta/agentElementAttachments.js';
+import { AgentHostAutoReplyAnswer } from '@vswork/agents/common/agentHostSchema.js';
+import { isPresentWorkTool, SessionServerToolName } from '@vswork/platform/agentHost/common/serverToolNames.js';
+import { mapWorkPresentationMediaPaths, toWorkPresentationMarkdown } from '@vswork/agents/common/workPresentation.js';
 import {
 	getAgentFeedbackAttachmentMetadata,
 	isAgentFeedbackAnnotationsAttachment,
 	isAgentFeedbackAttachment
-} from '../../../../../../platform/agentHost/common/meta/agentFeedbackAttachments.js';
-import { getBrowserViewAttachmentMetadata, isBrowserViewAttachment } from '../../../../../../platform/agentHost/common/meta/browserViewAttachments.js';
+} from '@vswork/agents/common/meta/agentFeedbackAttachments.js';
+import { getBrowserViewAttachmentMetadata, isBrowserViewAttachment } from '@vswork/agents/common/meta/browserViewAttachments.js';
 import {
 	getDebugSessionAttachmentMetadata,
 	getDebugVariableAttachmentMetadata,
@@ -125,19 +125,19 @@ import {
 	isDebugSessionAttachment,
 	isDebugSessionConsoleAttachment,
 	isDebugVariableAttachment
-} from '../../../../../../platform/agentHost/common/meta/debugAttachments.js';
+} from '@vswork/agents/common/meta/debugAttachments.js';
 import {
 	getTestResultAttachmentMetadata,
 	isTestResultAttachment,
 	isTestResultOutputAttachment
-} from '../../../../../../platform/agentHost/common/meta/testingAttachments.js';
-import { readAgentMessageDelegationMeta } from '../../../../../../platform/agentHost/common/meta/agentMessageDelegationMeta.js';
-import { isAgentMergeMessage } from '../../../../../../platform/agentHost/common/meta/agentMergeMessageMeta.js';
+} from '@vswork/agents/common/meta/testingAttachments.js';
+import { readAgentMessageDelegationMeta } from '@vswork/agents/common/meta/agentMessageDelegationMeta.js';
+import { isAgentMergeMessage } from '@vswork/agents/common/meta/agentMergeMessageMeta.js';
 import {
 	readArtifactIntegrationNotice,
 	readArtifactIntegrationRequest
-} from '../../../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
-import { getReasoningEffortLabel } from '../../../../../../platform/agentHost/common/reasoningEffort.js';
+} from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
+import { getReasoningEffortLabel } from '@vswork/agents/common/reasoningEffort.js';
 import {
 	AgentHookOutcome,
 	AgentSystemNotificationKind,
@@ -145,8 +145,8 @@ import {
 	AgentSystemNotificationWorkspaceKind,
 	readAgentSystemNotificationMeta,
 	type IAgentSystemNotificationHookMeta
-} from '../../../../../../platform/agentHost/common/meta/agentSystemNotificationMeta.js';
-import { isViewUnreviewedCommentsTool, isAddCommentTool } from '../../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
+} from '@vswork/agents/common/meta/agentSystemNotificationMeta.js';
+import { isViewUnreviewedCommentsTool, isAddCommentTool } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
 import {
 	AGENT_HOST_SESSION_LINK_SCHEME,
 	buildOpenSessionLinkUri,
@@ -155,10 +155,10 @@ import {
 	isSendMessageTool,
 	parseOpenSessionLinkChatId,
 	parseOpenSessionLinkUri
-} from '../../../../../../platform/agentHost/common/openSessionLink.js';
-import { getAgentHostChatId } from '../../../../../../platform/agentHost/common/agentHostChatIdentity.js';
-import { parsePartialToolInputForDisplay } from '../../../../../../platform/agentHost/common/partialToolInput.js';
-import { AuthenticateTargetKind } from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
+} from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { getAgentHostChatId } from '@vswork/agents/common/agentHostChatIdentity.js';
+import { parsePartialToolInputForDisplay } from '@vswork/platform/agentHost/common/partialToolInput.js';
+import { AuthenticateTargetKind } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
 import {
 	MessageAttachmentKind,
 	type FileEdit,
@@ -167,10 +167,10 @@ import {
 	type ResponsePart,
 	type StringOrMarkdown,
 	type TextRange
-} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { normalizeFileEdit } from '../../../../../../platform/agentHost/common/fileEditDiff.js';
-import { AgentSession } from '../../../../../../platform/agentHost/common/agent.js';
-import product from '../../../../../../platform/product/common/product.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { normalizeFileEdit } from '@vswork/agents/common/fileEditDiff.js';
+import { AgentSession } from '@vswork/platform/agentHost/common/agent.js';
+import product from '@vswork/platform/product/common/product.js';
 import { ConfigureAutomationToolReferenceName } from '../../../common/automations/automationService.js';
 import { OPEN_SESSION_COMPARISON_COMMAND_ID } from '../../../../../common/sessionComparisonConstants.js';
 import { resolveCopilotCliHookType } from '../../../common/promptSyntax/hookCopilotCliCompat.js';
@@ -242,13 +242,13 @@ import {
 } from '../../../common/tools/languageModelToolsService.js';
 import { ChatToolInvocationSummary, getToolInvocationSummaryFromInput } from '../../../common/tools/toolInvocationSummary.js';
 import { MCP } from '../../../../mcp/common/modelContextProtocol.js';
-import { basename, isEqual } from '../../../../../../base/common/resources.js';
-import { escapeRegExpCharacters } from '../../../../../../base/common/strings.js';
-import { hasKey, type Mutable } from '../../../../../../base/common/types.js';
-import { localize } from '../../../../../../nls.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { hasKey, type Mutable } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import { stripSystemNotificationWrapper } from '../../chatRequestText.js';
-import { IRange, Range } from '../../../../../../editor/common/core/range.js';
-import { PositionOffsetTransformer } from '../../../../../../editor/common/core/text/positionToOffset.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { PositionOffsetTransformer } from '@vswork/editor/common/core/text/positionToOffset.js';
 import { isSessionReferenceTrajectoryAttachment, restoreSessionReferenceVariableEntryFromAttachment } from './agentHostSessionReferenceAttachment.js';
 import { restoreChatReferenceVariableEntryFromAttachment } from './agentHostChatReferenceAttachment.js';
 import { AGENT_HOST_DISABLE_HOOK_WARNINGS_COMMAND_ID } from './agentHostHookWarnings.js';

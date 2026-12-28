@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../../../../base/browser/markdownRenderer.js';
-import { StandardKeyboardEvent } from '../../../../../../base/browser/keyboardEvent.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { IMarkdownString, MarkdownString, isMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { Lazy } from '../../../../../../base/common/lazy.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { localize } from '../../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultInputBoxStyles } from '../../../../../../platform/theme/browser/defaultStyles.js';
-import { Button } from '../../../../../../base/browser/ui/button/button.js';
-import { InputBox } from '../../../../../../base/browser/ui/inputbox/inputBox.js';
-import { DomScrollableElement } from '../../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Checkbox } from '../../../../../../base/browser/ui/toggle/toggle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString, MarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { defaultButtonStyles, defaultCheckboxStyles, defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
 import {
 	IChatQuestion,
 	IChatQuestionCarousel,
@@ -47,19 +47,19 @@ import { CHAT_QUESTION_PASSWORD_MASK, ChatQuestionCarouselData } from '../../../
 import { IChatContentPart, IChatContentPartRenderContext } from './chatContentParts.js';
 import { IChatRendererContent, isResponseVM } from '../../../common/model/chatViewModel.js';
 import { ChatTreeItem } from '../../chat.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { HoverPosition } from '../../../../../../base/browser/ui/hover/hoverWidget.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IContextKey, IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 import { AccessibilityVerbositySettingId } from '../../../../accessibility/browser/accessibilityConfiguration.js';
-import { ScrollbarVisibility } from '../../../../../../base/common/scrollable.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ITerminalChatService } from '../../../../terminal/browser/terminal.js';
-import { AgentHostAutoReplyAnswer } from '../../../../../../platform/agentHost/common/agentHostSchema.js';
+import { AgentHostAutoReplyAnswer } from '@vswork/agents/common/agentHostSchema.js';
 import { ChatCollapsibleContentPart } from './chatCollapsibleContentPart.js';
 import { ChatContentMarkdownRenderer } from '../chatContentMarkdownRenderer.js';
 import { wrapTablesWithScrollable } from './chatMarkdownTableScrolling.js';

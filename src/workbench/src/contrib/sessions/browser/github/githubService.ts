@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore, IDisposable, IReference } from '../../../../../base/common/lifecycle.js';
-import { createDecorator, IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IGitHubChangedFile,
 	IGitHubPullRequestChanges,
@@ -33,17 +33,17 @@ import { GitHubPullRequestContextFetcher } from './fetchers/githubPullRequestCon
 import { GitHubRepositoryFetcher } from './fetchers/githubRepositoryFetcher.js';
 import { PullRequestChecksSource } from './fetchers/githubPRChecksSource.js';
 import { getPullRequestKey } from '../../common/github/utils.js';
-import { autorun, derived, derivedOpts, IObservable } from '../../../../../base/common/observable.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { structuralEquals } from '../../../../../base/common/equals.js';
-import { decodeBase64 } from '../../../../../base/common/buffer.js';
+import { autorun, derived, derivedOpts, IObservable } from '@vswork/core/common/observable.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
 import { ISessionHostService } from '../../../../services/sessions/browser/sessionHost.js';
 import { ISession } from '../../../../services/sessions/common/session.js';
 import type { IChangesRepository } from '../../common/changesRepositories.js';
-import { GitHubCommit } from '../../../../../platform/github/common/githubQueryService.js';
-import { GitHubRequestError } from '../../../../../platform/github/common/githubTypes.js';
-import { ApiRequestOptions } from '../../../../../platform/github/common/client/request.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { GitHubCommit } from '@vswork/platform/github/common/githubQueryService.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 /**
  * Shared trace prefix for the pull-request polling/fetching pipeline that feeds

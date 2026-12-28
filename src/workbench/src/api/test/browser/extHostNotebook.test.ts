@@ -7,8 +7,8 @@ import assert from 'assert';
 import * as vscode from 'vscode';
 import { ExtHostDocumentsAndEditors } from '../../common/extHostDocumentsAndEditors.js';
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { mock } from '../../../../base/test/common/mock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import {
 	IModelAddedData,
 	MainContext,
@@ -20,19 +20,19 @@ import {
 import { ExtHostNotebookController } from '../../common/extHostNotebook.js';
 import { ExtHostNotebookDocument } from '../../common/extHostNotebookDocument.js';
 import { CellKind, CellUri, NotebookCellsChangeType } from '../../../contrib/notebook/common/notebookCommon.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ExtHostDocuments } from '../../common/extHostDocuments.js';
 import { ExtHostCommands } from '../../common/extHostCommands.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { Event } from '../../../../base/common/event.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { Event } from '@vswork/core/common/event.js';
 import { ExtHostNotebookDocuments } from '../../common/extHostNotebookDocuments.js';
 import { SerializableObjectWithBuffers } from '../../../services/extensions/common/proxyIdentifier.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { IExtHostTelemetry } from '../../common/extHostTelemetry.js';
 import { ExtHostConsumerFileSystem } from '../../common/extHostFileSystemConsumer.js';
 import { ExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ExtHostSearch } from '../../common/extHostSearch.js';
 import { URITransformerService } from '../../common/extHostUriTransformerService.js';
 

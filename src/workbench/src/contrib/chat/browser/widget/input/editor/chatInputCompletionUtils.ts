@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fuzzyScore, FuzzyScoreOptions, fuzzyScoreGracefulAggressive } from '../../../../../../../base/common/filters.js';
-import { InternalSuggestOptions } from '../../../../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { IWordAtPosition, getWordAtText } from '../../../../../../../editor/common/core/wordHelper.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
+import { fuzzyScore, FuzzyScoreOptions, fuzzyScoreGracefulAggressive } from '@vswork/core/common/filters.js';
+import { InternalSuggestOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IWordAtPosition, getWordAtText } from '@vswork/editor/common/core/wordHelper.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 
 export const attachedContextCompletionSortText = '\u0000';
 export const attachedContextCompletionAdditionalTriggerCharacters = [':', '-'] as const;

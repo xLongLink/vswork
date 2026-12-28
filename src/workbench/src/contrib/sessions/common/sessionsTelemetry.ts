@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StringSHA1 } from '../../../../base/common/hash.js';
-import { isRemoteAgentHostSessionType, parseRemoteAgentHostHarness } from '../../../../platform/agentHost/common/agentHostSessionType.js';
-import { ITelemetryService, normalizeModelRouterTelemetryId } from '../../../../platform/telemetry/common/telemetry.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { isRemoteAgentHostSessionType, parseRemoteAgentHostHarness } from '@vswork/agents/common/agentHostSessionType.js';
+import { ITelemetryService, normalizeModelRouterTelemetryId } from '@vswork/platform/telemetry/common/telemetry.js';
 import { reportSessionArtifactOpen, SessionArtifactOpenSource } from '../../../common/sessionArtifactOpenTelemetry.js';
 import { LOCAL_AGENT_HOST_PROVIDER_ID, REMOTE_AGENT_HOST_PROVIDER_PREFIX } from './agentHostSessionsProvider.js';
 import { getWellKnownChangesetId, ISession, ISessionWorkspace, SessionArtifactKind } from '../../../services/sessions/common/session.js';

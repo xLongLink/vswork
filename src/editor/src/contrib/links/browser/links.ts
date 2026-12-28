@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createCancelablePromise, CancelablePromise, RunOnceScheduler } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { escapeMarkdownLinkText, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import * as platform from '../../../../base/common/platform.js';
-import * as resources from '../../../../base/common/resources.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { URI } from '../../../../base/common/uri.js';
+import { createCancelablePromise, CancelablePromise, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { escapeMarkdownLinkText, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { URI } from '@vswork/core/common/uri.js';
 import './links.css';
 import { ICodeEditor, MouseTargetType } from '../../../browser/editorBrowser.js';
 import {
@@ -33,9 +33,9 @@ import { IFeatureDebounceInformation, ILanguageFeatureDebounceService } from '..
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 import { ClickLinkGesture, ClickLinkKeyboardEvent, ClickLinkMouseEvent } from '../../gotoSymbol/browser/link/clickLinkGesture.js';
 import { getLinks, Link, LinksList } from './getLinks.js';
-import * as nls from '../../../../nls.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import * as nls from '@vswork/core/nls.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 
 export class LinkDetector extends Disposable implements IEditorContribution {
 	public static readonly ID: string = 'editor.linkDetector';

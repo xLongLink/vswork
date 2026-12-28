@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../../../base/browser/ui/aria/aria.js';
-import { toErrorMessage } from '../../../../../../base/common/errorMessage.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { equals } from '../../../../../../base/common/objects.js';
-import { autorun, derived, observableValue, type IObservable } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import type { AgentChatInputState } from '../../../../../../platform/agentHost/common/meta/agentHostChatInputState.js';
-import type { ErrorInfo } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { autorun, derived, observableValue, type IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import type { AgentChatInputState } from '@vswork/agents/common/meta/agentHostChatInputState.js';
+import type { ErrorInfo } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { IChatSessionsService } from '../../../common/chatSessionsService.js';
 import {
 	ChatInputNotificationActionKind,

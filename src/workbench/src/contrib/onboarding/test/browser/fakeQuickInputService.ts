@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../base/common/event.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IQuickInput, IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IQuickInput, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 
 /** Shows and hides a Quick Input the way the service reports it, without rendering one. */
 export class FakeQuickInputService extends mock<IQuickInputService>() implements IDisposable {

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { IExtensionRemoteAgentHostsService } from '../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { parseRemoteAgentHostAddress } from '../../../platform/agentHost/common/remoteAgentHostAddress.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { IExtensionRemoteAgentHostsService } from '@vswork/agents/common/extensionRemoteAgentHosts.js';
+import { parseRemoteAgentHostAddress } from '@vswork/agents/common/remoteAgentHostAddress.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { MainContext, MainThreadRemoteAgentHostsShape, RemoteAgentHostDto } from '../common/extHost.protocol.js';
 

@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../base/browser/dom.js';
-import * as domStylesheetsJs from '../../../base/browser/domStylesheets.js';
-import * as cssJs from '../../../base/browser/cssValue.js';
-import { DomEmitter } from '../../../base/browser/event.js';
-import { Event } from '../../../base/common/event.js';
-import { StandardKeyboardEvent } from '../../../base/browser/keyboardEvent.js';
-import { Gesture, EventType as GestureEventType } from '../../../base/browser/touch.js';
-import { renderLabelWithIcons } from '../../../base/browser/ui/iconLabel/iconLabels.js';
-import { IdGenerator } from '../../../base/common/idGenerator.js';
-import { KeyCode } from '../../../base/common/keyCodes.js';
-import { parseLinkedText } from '../../../base/common/linkedText.js';
-import { URI } from '../../../base/common/uri.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as domStylesheetsJs from '@vswork/core/browser/domStylesheets.js';
+import * as cssJs from '@vswork/core/browser/cssValue.js';
+import { DomEmitter } from '@vswork/core/browser/event.js';
+import { Event } from '@vswork/core/common/event.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { Gesture, EventType as GestureEventType } from '@vswork/core/browser/touch.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { IdGenerator } from '@vswork/core/common/idGenerator.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { parseLinkedText } from '@vswork/core/common/linkedText.js';
+import { URI } from '@vswork/core/common/uri.js';
 import './media/quickInput.css';
-import { localize } from '../../../nls.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IQuickInputButton } from '../common/quickInput.js';
-import { IAction } from '../../../base/common/actions.js';
+import { IAction } from '@vswork/core/common/actions.js';
 
 const iconPathToClass: Record<string, string> = {};
 const iconClassGenerator = new IdGenerator('quick-input-button-icon-');

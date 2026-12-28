@@ -6,9 +6,9 @@
 import { IChatResponseModel } from '../../common/model/chatModel.js';
 import { IChatWidget } from '../chat.js';
 import { ChatRequestQueueKind } from '../../common/chatService/chatService.js';
-import { isAncestorOfActiveElement } from '../../../../../base/browser/dom.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { isAncestorOfActiveElement } from '@vswork/core/browser/dom.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IVoiceSessionController } from './voiceSessionController.js';
 
 /**

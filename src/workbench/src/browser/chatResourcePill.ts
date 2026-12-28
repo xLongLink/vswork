@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../base/browser/dom.js';
-import { IActionViewItemOptions } from '../../base/browser/ui/actionbar/actionViewItems.js';
-import { Button } from '../../base/browser/ui/button/button.js';
-import type { IManagedHoverContent, IManagedHoverOptions } from '../../base/browser/ui/hover/hover.js';
-import { IAction } from '../../base/common/actions.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { onUnexpectedError } from '../../base/common/errors.js';
-import { IObservable, autorun } from '../../base/common/observable.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { localize } from '../../nls.js';
-import { IAccessibilityService } from '../../platform/accessibility/common/accessibility.js';
-import { FileKind, IFileService } from '../../platform/files/common/files.js';
-import { IHoverService } from '../../platform/hover/browser/hover.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import type { IManagedHoverContent, IManagedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IObservable, autorun } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { FileKind, IFileService } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { ChatPillActionViewItemBase, getChatPillEntryHoverContents, getChatPillEntryHoverOptions, type IChatPillEntry } from './chatPills.js';
 import { ResourceLabels } from './labels.js';
 

@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { AgentFeedbackReviewCommandId } from '../../../../chat/common/chatService/chatService.js';
 import { IChat, ISession } from '../../../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../common/sessionsManagement.js';
@@ -18,7 +18,7 @@ import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';
 import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../../../browser/agentFeedbackModel.js';
 import { registerAgentFeedbackReviewCommands } from '../../../browser/agentFeedback/agentFeedbackReviewCommands.js';
 import { IFocusedSessionHostService, ISessionHost } from '../../../../../services/sessions/browser/sessionHost.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
+import { constObservable } from '@vswork/core/common/observable.js';
 
 suite('AgentFeedbackReviewCommands', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

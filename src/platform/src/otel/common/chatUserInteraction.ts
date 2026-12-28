@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { vBoolean, vEnum, vNumber, vObj, vOptionalProp, vString, type ValidatorType } from '../../../base/common/validation.js';
+import { vBoolean, vEnum, vNumber, vObj, vOptionalProp, vString, type ValidatorType } from '@vswork/core/common/validation.js';
 
 export const ChatUserInteractionSpanName = 'vscode.chat.user_perceived_time_to_first_progress';
 export const ChatUserInteractionAttributePrefix = 'vscode.chat.user_interaction.';

@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IReference } from '../../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { IReference } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { DiffEditorHeightCalculatorService } from '../../../browser/diff/editorHeightCalculator.js';
-import { FontInfo } from '../../../../../../editor/common/config/fontInfo.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { createTextModel as createTextModelWithText } from '../../../../../../editor/test/common/testTextModel.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { DefaultLinesDiffComputer } from '../../../../../../editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.js';
-import { DiffAlgorithmName, IEditorWorkerService } from '../../../../../../editor/common/services/editorWorker.js';
-import { IDocumentDiffProviderOptions, IDocumentDiff } from '../../../../../../editor/common/diff/documentDiffProvider.js';
+import { FontInfo } from '@vswork/editor/common/config/fontInfo.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createTextModel as createTextModelWithText } from '@vswork/editor/test/common/testTextModel.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { DefaultLinesDiffComputer } from '@vswork/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.js';
+import { DiffAlgorithmName, IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { IDocumentDiffProviderOptions, IDocumentDiff } from '@vswork/editor/common/diff/documentDiffProvider.js';
 import { getEditorPadding } from '../../../browser/diff/diffCellEditorOptions.js';
 import { HeightOfHiddenLinesRegionInDiffEditor } from '../../../browser/diff/diffElementViewModel.js';
 

@@ -4,32 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { Barrier, DeferredPromise } from '../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../../../base/common/errors.js';
-import { autorun } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
+import { Barrier, DeferredPromise } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	ConfigurationTarget,
 	IConfigurationChangeEvent,
 	IConfigurationOverrides,
 	IConfigurationValue
-} from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { ContextKeyEqualsExpr, ContextKeyExpr, IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IConfirmation, IConfirmationResult, IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { TestDialogService } from '../../../../../../platform/dialogs/test/common/testDialogService.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
-import { mcpAccessConfig, McpAccessValue } from '../../../../../../platform/mcp/common/mcpManagement.js';
-import { ConfirmationOptionKind } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { ContextKeyEqualsExpr, ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IConfirmation, IConfirmationResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { mcpAccessConfig, McpAccessValue } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { ConfirmationOptionKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { IExtensionService } from '../../../../../services/extensions/common/extensions.js';
 import { LanguageModelToolsService } from '../../../browser/tools/languageModelToolsService.js';
@@ -68,11 +68,11 @@ import { ChatToolInvocation } from '../../../common/model/chatProgressTypes/chat
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';
 import { CopilotChatSettingId, CopilotToolId } from '../../../common/tools/copilotToolIds.js';
 import { CopilotConnectorToolId } from '../../../common/tools/copilotConnectorToolIds.js';
-import { CopilotConnectorToolName } from '../../../../../../platform/agentHost/common/copilotConnectorToolNames.js';
+import { CopilotConnectorToolName } from '@vswork/agents/common/copilotConnectorToolNames.js';
 import { ILanguageModelToolsConfirmationService } from '../../../common/tools/languageModelToolsConfirmationService.js';
 import { MockLanguageModelToolsConfirmationService } from '../../common/tools/mockLanguageModelToolsConfirmationService.js';
 import { IToolResultCompressor } from '../../../common/tools/toolResultCompressor.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { ILanguageModelChatMetadata } from '../../../common/languageModels.js';
 import { TerminalToolId } from '../../../common/tools/terminalToolIds.js';
 import { ChatUrlFetchingConfirmationContribution } from '../../../common/tools/builtinTools/chatUrlFetchingConfirmation.js';

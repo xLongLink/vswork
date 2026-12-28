@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addStandardDisposableListener, getDomNodePagePosition } from '../../../../../../base/browser/dom.js';
-import { Action } from '../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { isIOS } from '../../../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
+import { addStandardDisposableListener, getDomNodePagePosition } from '@vswork/core/browser/dom.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isIOS } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IEditorMouseEvent, MouseTargetType } from '../../../../editorBrowser.js';
 import { CodeEditorWidget } from '../../../codeEditor/codeEditorWidget.js';
 import { DiffEditorWidget } from '../../diffEditorWidget.js';
 import { EditorOption } from '../../../../../common/config/editorOptions.js';
 import { DetailedLineRangeMapping } from '../../../../../common/diff/rangeMapping.js';
 import { EndOfLineSequence, ITextModel } from '../../../../../common/model.js';
-import { localize } from '../../../../../../nls.js';
-import { IClipboardService } from '../../../../../../platform/clipboard/common/clipboardService.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
+import { localize } from '@vswork/core/nls.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { enableCopySelection } from './copySelection.js';
 import { RenderLinesResult } from './renderLines.js';
 

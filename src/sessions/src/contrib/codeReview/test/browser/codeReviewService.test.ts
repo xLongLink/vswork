@@ -4,62 +4,62 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IObservable, constObservable, derived, observableValue, runOnChange } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { isIMenuItem, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { Context } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { DisposableStore, ImmortalReference, IReference } from '../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { ApiRequestOptions } from '../../../../../platform/github/common/client/request.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IObservable, constObservable, derived, observableValue, runOnChange } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { isIMenuItem, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { Context } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { DisposableStore, ImmortalReference, IReference } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
 import {
 	ActiveEditorContext,
 	IsAuxiliaryWindowContext,
 	IsSessionsWindowContext,
 	IsTopRightEditorGroupContext,
 	MainEditorAreaVisibleContext
-} from '../../../../../workbench/common/contextkeys.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { SessionHasChangesContext, SessionIsCreatedContext, DesktopLayoutContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPRFetcher } from '../../../../../workbench/contrib/sessions/browser/github/fetchers/githubPRFetcher.js';
-import { GitHubPullRequestReviewThreadsModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestReviewThreadsModel.js';
-import { GitHubPullRequestModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
-import { GitHubPullRequestState, IGitHubPRComment, IGitHubPullRequestReviewThread } from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { toPRContentUri } from '../../../../../workbench/contrib/sessions/common/github/utils.js';
-import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
-import { IChat, IGitHubInfo, SessionStatus, ISession, ISessionWorkspace } from '../../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { SessionHasChangesContext, SessionIsCreatedContext, DesktopLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPRFetcher } from '@vswork/workbench/contrib/sessions/browser/github/fetchers/githubPRFetcher.js';
+import { GitHubPullRequestReviewThreadsModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestReviewThreadsModel.js';
+import { GitHubPullRequestModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
+import { GitHubPullRequestState, IGitHubPRComment, IGitHubPullRequestReviewThread } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { toPRContentUri } from '@vswork/workbench/contrib/sessions/common/github/utils.js';
+import { SessionChangesEditorInput } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
+import { IChat, IGitHubInfo, SessionStatus, ISession, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	commentableRightLines,
 	mapCurrentLineToPullRequestLine,
 	mapCurrentRangeToPullRequestRange,
 	CodeReviewService
 } from '../../browser/codeReviewService.js';
-import { ICodeReviewService, PRReviewStateKind } from '../../../../../workbench/contrib/sessions/browser/codeReviewService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+import { ICodeReviewService, PRReviewStateKind } from '@vswork/workbench/contrib/sessions/browser/codeReviewService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	ICreateNewChatInSessionOptions,
 	ISendRequestOptions,
 	ISessionsChangeEvent,
 	ISessionsManagementService
-} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IChatWidgetService } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
 import '../../browser/codeReview.contributions.js';
 import {
 	ITestSessionWithChat,
 	stubFocusedSessionHostFromSessionsService
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { IChatSessionFileChange, IChatSessionFileChange2 } from '../../../../../workbench/common/chatSessionFileChange.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { IChatSessionFileChange, IChatSessionFileChange2 } from '@vswork/workbench/common/chatSessionFileChange.js';
 
 suite('CodeReviewService', () => {
 	const store = new DisposableStore();

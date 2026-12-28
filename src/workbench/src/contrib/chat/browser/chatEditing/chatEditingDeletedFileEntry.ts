@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { constObservable, IObservable, ITransaction, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { LineRange } from '../../../../../editor/common/core/ranges/lineRange.js';
-import { IDocumentDiff } from '../../../../../editor/common/diff/documentDiffProvider.js';
-import { DetailedLineRangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
-import { TextEdit } from '../../../../../editor/common/languages.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { createTextBufferFactoryFromSnapshot } from '../../../../../editor/common/model/textModel.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IUndoRedoElement, IUndoRedoService, UndoRedoElementType } from '../../../../../platform/undoRedo/common/undoRedo.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { constObservable, IObservable, ITransaction, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { LineRange } from '@vswork/editor/common/core/ranges/lineRange.js';
+import { IDocumentDiff } from '@vswork/editor/common/diff/documentDiffProvider.js';
+import { DetailedLineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { createTextBufferFactoryFromSnapshot } from '@vswork/editor/common/model/textModel.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IUndoRedoElement, IUndoRedoService, UndoRedoElementType } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { IEditorPane } from '../../../../common/editor.js';
 import { IFilesConfigurationService } from '../../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { stringToSnapshot } from '../../../../services/textfile/common/textfiles.js';

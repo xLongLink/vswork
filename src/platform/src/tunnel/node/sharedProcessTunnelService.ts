@@ -7,9 +7,9 @@ import { ILogService } from '../../log/common/log.js';
 import { ISharedProcessTunnel, ISharedProcessTunnelService } from '../../remote/common/sharedProcessTunnelService.js';
 import { ISharedTunnelsService, RemoteTunnel } from '../common/tunnel.js';
 import { IAddress, IAddressProvider } from '../../remote/common/remoteAgentConnection.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { canceled } from '../../../base/common/errors.js';
-import { DeferredPromise } from '../../../base/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { canceled } from '@vswork/core/common/errors.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 
 class TunnelData extends Disposable implements IAddressProvider {
 	private _address: IAddress | null;

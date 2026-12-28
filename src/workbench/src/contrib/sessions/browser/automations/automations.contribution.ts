@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { observableFromPromise } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { automationBackgroundConfigurationProperties } from '../../../../../platform/agentHost/common/automationConfig.js';
+import { observableFromPromise } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { automationBackgroundConfigurationProperties } from '@vswork/agents/common/automationConfig.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { Extensions as WorkbenchExtensions, IWorkbenchContributionsRegistry } from '../../../../common/contributions.js';
 import { IAutomationRunner } from '../../../chat/common/automations/automationRunner.js';
 import { IAutomationService } from '../../../chat/common/automations/automationService.js';

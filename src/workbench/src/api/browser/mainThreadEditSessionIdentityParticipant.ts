@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { localize } from '../../../nls.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { extHostCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { raceCancellationError } from '../../../base/common/async.js';
-import { IEditSessionIdentityCreateParticipant, IEditSessionIdentityService } from '../../../platform/workspace/common/editSessions.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { IEditSessionIdentityCreateParticipant, IEditSessionIdentityService } from '@vswork/platform/workspace/common/editSessions.js';
 import { ExtHostContext, ExtHostWorkspaceShape } from '../common/extHost.protocol.js';
-import { WorkspaceFolder } from '../../../platform/workspace/common/workspace.js';
+import { WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 
 class ExtHostEditSessionIdentityCreateParticipant implements IEditSessionIdentityCreateParticipant {
 	private readonly _proxy: ExtHostWorkspaceShape;

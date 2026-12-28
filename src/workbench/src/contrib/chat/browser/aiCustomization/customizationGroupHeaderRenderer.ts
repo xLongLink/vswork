@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IListRenderer } from '../../../../../base/browser/ui/list/list.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { localize } from '../../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IListRenderer } from '@vswork/core/browser/ui/list/list.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { localize } from '@vswork/core/nls.js';
 
 const $ = DOM.$;
 

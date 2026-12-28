@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { AnchorPosition } from '../../../../../base/common/layout.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { ActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { ActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { createPullRequestResourceHover } from '../../../../contrib/github/browser/githubResourceHover.js';
 import { createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 

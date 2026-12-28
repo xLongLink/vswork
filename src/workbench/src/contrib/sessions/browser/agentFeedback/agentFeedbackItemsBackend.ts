@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { getComparisonKey, isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { IAgentConnection } from '../../../../../platform/agentHost/common/agentService.js';
-import { IAgentSubscription } from '../../../../../platform/agentHost/common/state/agentSubscription.js';
-import { ActionType } from '../../../../../platform/agentHost/common/state/protocol/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { IAgentSubscription } from '@vswork/agents/common/state/agentSubscription.js';
+import { ActionType } from '@vswork/platform/agentHost/common/state/protocol/common/actions.js';
 import {
 	Annotation,
 	AnnotationEntry,
 	AnnotationsState,
 	StateComponents,
 	StringOrMarkdown
-} from '../../../../../platform/agentHost/common/state/sessionState.js';
-import { TextRange } from '../../../../../platform/agentHost/common/state/protocol/common/state.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { TextRange } from '@vswork/platform/agentHost/common/state/protocol/common/state.js';
 import {
 	authorForFeedbackKind,
 	feedbackAnnotationEntryMeta,
@@ -31,7 +31,7 @@ import {
 	type AgentFeedbackStateValue,
 	type IFeedbackAnnotationMeta,
 	type IFeedbackPullRequest
-} from '../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
+} from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
 import { ICodeReviewSuggestion } from '../codeReviewService.js';
 import { IAgentHostSessionsProvider, isAgentHostProviderId } from '../../common/agentHostSessionsProvider.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';

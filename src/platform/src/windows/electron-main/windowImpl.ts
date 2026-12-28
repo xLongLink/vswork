@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import electron, { BrowserWindowConstructorOptions, Display } from 'electron';
-import { DeferredPromise, RunOnceScheduler, timeout, Delayer } from '../../../base/common/async.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { FileAccess, Schemas } from '../../../base/common/network.js';
-import { getMarks, mark } from '../../../base/common/performance.js';
-import { isTahoeOrNewer, isLinux, isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { DeferredPromise, RunOnceScheduler, timeout, Delayer } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { getMarks, mark } from '@vswork/core/common/performance.js';
+import { isTahoeOrNewer, isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { release } from 'os';
 import { ISerializableCommandAction } from '../../action/common/action.js';
 import { IBackupMainService } from '../../backup/electron-main/backup.js';
@@ -31,7 +31,7 @@ import { resolveMarketplaceHeaders } from '../../externalServices/common/marketp
 import { IApplicationStorageMainService, IStorageMainService } from '../../storage/electron-main/storageMainService.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { toAssignmentContextTelemetry } from '../../telemetry/common/assignmentContext.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IThemeMainService } from '../../theme/electron-main/themeMainService.js';
 import {
 	getMenuBarVisibility,
@@ -80,10 +80,10 @@ import { IStateService } from '../../state/node/state.js';
 import { IUserDataProfilesMainService } from '../../userDataProfile/electron-main/userDataProfile.js';
 import { ILoggerMainService } from '../../log/electron-main/loggerService.js';
 import { IInstantiationService } from '../../instantiation/common/instantiation.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { errorHandler } from '../../../base/common/errors.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { errorHandler } from '@vswork/core/common/errors.js';
 import { FocusMode, IApplicationBadge } from '../../native/common/native.js';
-import { Color } from '../../../base/common/color.js';
+import { Color } from '@vswork/core/common/color.js';
 
 export interface IWindowCreationOptions {
 	readonly state: IWindowState;

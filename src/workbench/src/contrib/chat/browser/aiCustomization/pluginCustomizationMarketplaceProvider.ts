@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	createLazyCustomizationMarketplaceProvider,
 	CustomizationMarketplaceMediaType,
@@ -15,12 +15,12 @@ import {
 	ICustomizationMarketplaceSourceInfo,
 	ICustomizationMarketplaceSourcePage,
 	ICustomizationMarketplaceSourceQuery
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import {
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import {
 	DEFAULT_PLUGIN_MARKETPLACE,

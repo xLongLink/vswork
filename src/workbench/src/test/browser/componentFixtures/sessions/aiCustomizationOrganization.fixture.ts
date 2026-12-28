@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ResourceSet } from '../../../../../base/common/map.js';
-import { constObservable, derived, observableValue } from '../../../../../base/common/observable.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { createAgentHostResourceUriMapper } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { withCustomizationDiscoveryMeta } from '../../../../../platform/agentHost/common/meta/customizationDiscoveryMeta.js';
-import { CustomizationEnablementKind } from '../../../../../platform/agentHost/common/state/protocol/state.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { constObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { createAgentHostResourceUriMapper } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { withCustomizationDiscoveryMeta } from '@vswork/agents/common/meta/customizationDiscoveryMeta.js';
+import { CustomizationEnablementKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import {
 	CustomizationLoadStatus,
 	CustomizationType,
@@ -21,16 +21,16 @@ import {
 	type Customization,
 	type DirectoryCustomization,
 	type PluginCustomization
-} from '../../../../../platform/agentHost/common/state/sessionState.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ICustomizationMarketplaceService } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ICustomizationMarketplaceService } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { AgentCustomizationItemProvider } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentCustomizationItemProvider.js';
 import { NullAgentHostCustomizationService } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { AICustomizationItemsModel, IAICustomizationItemsModel } from '../../../../contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.js';
@@ -67,9 +67,9 @@ import { IPathService } from '../../../../services/path/common/pathService.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../fixtureUtils.js';
 
 // Ensure color registrations are loaded
-import '../../../../../platform/theme/common/colors/inputColors.js';
-import '../../../../../platform/theme/common/colors/listColors.js';
-import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import '@vswork/platform/theme/common/colors/inputColors.js';
+import '@vswork/platform/theme/common/colors/listColors.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 // Fixtures for how customizations are organized into groups. Each variant
 // feeds the real items model and list widget through the same provider

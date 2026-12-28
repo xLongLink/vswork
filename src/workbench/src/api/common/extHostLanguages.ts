@@ -8,14 +8,14 @@ import type * as vscode from 'vscode';
 import { ExtHostDocuments } from './extHostDocuments.js';
 import * as typeConvert from './extHostTypeConverters.js';
 import { StandardTokenType, Range, Position, LanguageStatusSeverity } from './extHostTypes.js';
-import Severity from '../../../base/common/severity.js';
-import { disposableTimeout } from '../../../base/common/async.js';
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import Severity from '@vswork/core/common/severity.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { CommandsConverter } from './extHostCommands.js';
-import { IURITransformer } from '../../../base/common/uriIpc.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
 import { checkProposedApiEnabled } from '../../services/extensions/common/extensions.js';
-import { Emitter } from '../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 
 export class ExtHostLanguages implements ExtHostLanguagesShape {
 	private readonly _proxy: MainThreadLanguagesShape;

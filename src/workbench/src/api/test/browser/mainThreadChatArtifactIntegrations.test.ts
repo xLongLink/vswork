@@ -5,25 +5,25 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, ImmortalReference, toDisposable } from '../../../../base/common/lifecycle.js';
-import { constObservable, observableValue, waitForState } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ArtifactIntegrationRegistry } from '../../../../platform/artifactIntegrations/common/artifactIntegrationRegistry.js';
-import { ArtifactIntegrationService } from '../../../../platform/artifactIntegrations/common/artifactIntegrationService.js';
-import { isArtifactRunSettled } from '../../../../platform/artifactIntegrations/common/artifactIntegration.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, ImmortalReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue, waitForState } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ArtifactIntegrationRegistry } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationRegistry.js';
+import { ArtifactIntegrationService } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationService.js';
+import { isArtifactRunSettled } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 import {
 	ArtifactAutomationNotice,
 	ArtifactPromptRequest,
 	IArtifactIntegrationStorage,
 	IArtifactRuntime
-} from '../../../../platform/artifactIntegrations/common/artifactRuntime.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactRuntime.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { MainThreadChatArtifactIntegrations } from '../../browser/mainThreadChatArtifactIntegrations.js';
 import { ExtHostChatArtifactIntegrations } from '../../common/extHostChatArtifactIntegrations.js';

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ShutdownReason, WillShutdownJoinerOrder } from '../../common/lifecycle.js';
 import { NativeLifecycleService } from '../../electron-browser/lifecycleService.js';
 import { workbenchInstantiationService } from '../../../../test/electron-browser/workbenchTestServices.js';

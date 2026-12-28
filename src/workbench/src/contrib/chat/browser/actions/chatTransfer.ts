@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IChatTransferService } from '../../common/model/chatTransferService.js';
 
 export class ChatTransferContribution extends Disposable implements IWorkbenchContribution {

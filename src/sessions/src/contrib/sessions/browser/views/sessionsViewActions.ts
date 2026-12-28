@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { isMobile, isWeb } from '../../../../../base/common/platform.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { isMobile, isWeb } from '@vswork/core/common/platform.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
 import { CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID } from '../../../../browser/workbench.js';
-import { EditorsVisibleContext, EditorAreaFocusContext, IsSessionsWindowContext } from '../../../../../workbench/common/contextkeys.js';
-import { SessionsCategories } from '../../../../../workbench/contrib/sessions/common/categories.js';
+import { EditorsVisibleContext, EditorAreaFocusContext, IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { SessionsCategories } from '@vswork/workbench/contrib/sessions/common/categories.js';
 import {
 	IsNewChatSessionContext,
 	IsPhoneLayoutContext,
 	SessionItemIsMultiSelectionContext
-} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	SessionGroupToolbarMenuId,
 	SessionGroupIsComparisonContext,
@@ -28,36 +28,36 @@ import {
 	NEW_SESSION_IN_GROUP_ACTION_ID,
 	NEW_SESSION_IN_FOCUSED_GROUP_COMMAND_ID,
 	SessionsListFocusedGroupContext
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
 import {
 	SessionsViewId,
 	SessionsView,
 	getActiveSessionsView,
 	SessionsViewFocusedContext
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { NEW_QUICK_CHAT_COMMAND_ID, QuickChatEnabledContext } from '../../../../../workbench/contrib/sessions/browser/chat/newQuickChatAction.js';
-import { NEW_SESSION_PICK_FOLDER_COMMAND_ID } from '../../../../../workbench/contrib/sessions/browser/chat/newSessionFolderQuickPickAction.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { getMainWindowHost, ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../../workbench/common/contributions.js';
-import { IAutomationService } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { INewSessionComposerService } from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { AICustomizationManagementCommands } from '../../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { WorkbenchListFocusContextKey } from '../../../../../platform/list/browser/listService.js';
-import { AppearanceCustomizationEnabledContext } from '../../../../../workbench/browser/appearanceCustomization/appearanceCustomizationModel.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { NEW_QUICK_CHAT_COMMAND_ID, QuickChatEnabledContext } from '@vswork/workbench/contrib/sessions/browser/chat/newQuickChatAction.js';
+import { NEW_SESSION_PICK_FOLDER_COMMAND_ID } from '@vswork/workbench/contrib/sessions/browser/chat/newSessionFolderQuickPickAction.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { getMainWindowHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IAutomationService } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { INewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { AICustomizationManagementCommands } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { WorkbenchListFocusContextKey } from '@vswork/platform/list/browser/listService.js';
+import { AppearanceCustomizationEnabledContext } from '@vswork/workbench/browser/appearanceCustomization/appearanceCustomizationModel.js';
 
 import {
 	SessionsArchiveActionsContribution,
 	openNewSessionLikeLatest,
 	registerSessionsListActions,
 	registerSessionsListReadStateActions
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListActions.js';
 
 registerSessionsListActions();
 registerSessionsListReadStateActions();

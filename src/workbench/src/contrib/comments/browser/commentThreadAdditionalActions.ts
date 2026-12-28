@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 
-import { IAction } from '../../../../base/common/actions.js';
-import { IMenu, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { MarshalledId } from '../../../../base/common/marshallingIds.js';
-import { IRange } from '../../../../editor/common/core/range.js';
-import * as languages from '../../../../editor/common/languages.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { IMenu, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { CommentFormActions } from './commentFormActions.js';
 import { CommentMenus } from './commentMenus.js';
 import { ICellRange } from '../../notebook/common/notebookRange.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { ICommentService } from './commentService.js';
 
 export class CommentThreadAdditionalActions<T extends IRange | ICellRange> extends Disposable {

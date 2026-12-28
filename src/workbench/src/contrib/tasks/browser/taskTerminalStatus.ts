@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import Severity from '../../../../base/common/severity.js';
+import * as nls from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
 import { AbstractProblemCollector, StartStopProblemCollector } from '../common/problemCollectors.js';
 import { ITaskGeneralEvent, ITaskProcessEndedEvent, ITaskProcessStartedEvent, TaskEventKind, TaskRunType } from '../common/tasks.js';
 import { ITaskService, Task } from '../common/taskService.js';
 import { ITerminalInstance } from '../../terminal/browser/terminal.js';
-import { MarkerSeverity } from '../../../../platform/markers/common/markers.js';
-import { spinningLoading } from '../../../../platform/theme/common/iconRegistry.js';
+import { MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { spinningLoading } from '@vswork/platform/theme/common/iconRegistry.js';
 import type { IMarker } from '@xterm/xterm';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
 import { ITerminalStatus } from '../../terminal/common/terminal.js';
 
 interface ITerminalData extends IDisposable {

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { URI } from '../../../../base/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IResolvedNotebookEditorModel, NotebookEditorModelCreationOptions } from './notebookCommon.js';
-import { IReference } from '../../../../base/common/lifecycle.js';
-import { Event, IWaitUntil } from '../../../../base/common/event.js';
+import { IReference } from '@vswork/core/common/lifecycle.js';
+import { Event, IWaitUntil } from '@vswork/core/common/event.js';
 import { NotebookTextModel } from './model/notebookTextModel.js';
 
 export const INotebookEditorModelResolverService = createDecorator<INotebookEditorModelResolverService>('INotebookModelResolverService');

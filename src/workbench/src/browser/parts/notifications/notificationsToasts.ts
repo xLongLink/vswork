@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/notificationsToasts.css';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	INotificationsModel,
 	NotificationChangeType,
@@ -15,7 +15,7 @@ import {
 	NotificationsPosition,
 	getNotificationsPosition
 } from '../../../common/notifications.js';
-import { IDisposable, dispose, toDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
+import { IDisposable, dispose, toDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
 	addDisposableListener,
 	EventType,
@@ -29,28 +29,28 @@ import {
 	getActiveElement,
 	getDomNodePagePosition,
 	getClientArea
-} from '../../../../base/browser/dom.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/core/browser/dom.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { NotificationsList } from './notificationsList.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 import { NOTIFICATIONS_TOAST_BORDER, NOTIFICATIONS_BACKGROUND } from '../../../common/theme.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
-import { asCssVariable } from '../../../../platform/theme/common/colorRegistry.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorRegistry.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { INotificationsToastController } from './notificationsCommands.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { Severity, NotificationsFilter, NotificationPriority, withSeverityPrefix } from '../../../../platform/notification/common/notification.js';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Severity, NotificationsFilter, NotificationPriority, withSeverityPrefix } from '@vswork/platform/notification/common/notification.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IntervalCounter } from '../../../../base/common/async.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { IntervalCounter } from '@vswork/core/common/async.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { NotificationsToastsVisibleContext } from '../../../common/contextkeys.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { DEFAULT_CUSTOM_TITLEBAR_HEIGHT } from '../../../../platform/window/common/window.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { DEFAULT_CUSTOM_TITLEBAR_HEIGHT } from '@vswork/platform/window/common/window.js';
 import { PendingNotificationToasts } from './pendingNotificationToasts.js';
 import { onDidChangeNotificationRowHeight } from './notificationsViewer.js';
 import { getNotificationActivityBarColumnWidth, observeNotificationActivityBarColumn } from './notificationsLayout.js';

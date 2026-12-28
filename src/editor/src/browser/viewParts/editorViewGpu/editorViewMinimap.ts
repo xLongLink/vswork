@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../../base/common/arrays.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import type { Event } from '../../../../base/common/event.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import type { Event } from '@vswork/core/common/event.js';
 import type { RGBA8 } from '../../../common/core/misc/rgba.js';
 import { MinimapPosition } from '../../../common/model.js';
 import type { IMinimapPainter, IMinimapPainterFrame } from '../minimap/minimap.js';

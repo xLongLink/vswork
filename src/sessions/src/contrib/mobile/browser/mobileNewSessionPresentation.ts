@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/mobileNewSessionPresentation.css';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import {
 	INewSessionPresentation,
 	INewSessionPresentationController,
 	INewSessionWorkspacePresentation
-} from '../../../../workbench/contrib/sessions/browser/newSessionPresentation.js';
+} from '@vswork/workbench/contrib/sessions/browser/newSessionPresentation.js';
 import {
 	FOCUS_NEW_SESSION_HARNESS_PICKER_COMMAND_ID,
 	FOCUS_NEW_SESSION_WORKSPACE_PICKER_COMMAND_ID
-} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import { renderMobileSessionToolbar } from './mobileSessionToolbar.js';
 
 export const mobileNewSessionPresentation: INewSessionPresentation = {

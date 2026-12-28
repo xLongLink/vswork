@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Schemas, matchesScheme } from '../../../../base/common/network.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { extname, isEqual } from '../../../../base/common/resources.js';
-import { isNumber, isObject, isString, isUndefined } from '../../../../base/common/types.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandHandler, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { canMoveModalEditorToEditorArea, IEditorOptions, IResourceEditorInput, ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight, KeybindingsRegistry } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Schemas, matchesScheme } from '@vswork/core/common/network.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { extname, isEqual } from '@vswork/core/common/resources.js';
+import { isNumber, isObject, isString, isUndefined } from '@vswork/core/common/types.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandHandler, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { canMoveModalEditorToEditorArea, IEditorOptions, IResourceEditorInput, ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight, KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import {
 	IListService,
 	IOpenEvent,
 	RawWorkbenchListFocusContextKey,
 	WorkbenchTreeFindOpen,
 	WorkbenchTreeStickyScrollFocused
-} from '../../../../platform/list/browser/listService.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { inQuickInputContext } from '../../../../platform/quickinput/browser/quickInput.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/list/browser/listService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { inQuickInputContext } from '@vswork/platform/quickinput/browser/quickInput.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ActiveGroupEditorsByMostRecentlyUsedQuickAccess } from './editorQuickAccess.js';
 import { SideBySideEditor } from './sideBySideEditor.js';
 import { TextDiffEditor } from './textDiffEditor.js';
@@ -60,7 +60,7 @@ import {
 	isDiffEditorInput,
 	isEditorInputWithOptionsAndGroup
 } from '../../../common/editor.js';
-import { IMultiDiffEditorOptions } from '../../../../editor/common/multiDiffEditor.js';
+import { IMultiDiffEditorOptions } from '@vswork/editor/common/multiDiffEditor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import { EditorGroupColumn, columnToEditorGroup } from '../../../services/editor/common/editorGroupColumn.js';
@@ -75,7 +75,7 @@ import {
 	IModalEditorPart,
 	preferredSideBySideGroupDirection
 } from '../../../services/editor/common/editorGroupsService.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { IEditorResolverService } from '../../../services/editor/common/editorResolverService.js';
 import { OpenWithEditorPicker } from '../../../services/editor/browser/openWithEditorPicker.js';
 import { IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
@@ -88,7 +88,7 @@ import { IWorkingCopyService } from '../../../services/workingCopy/common/workin
 import { DIFF_FOCUS_OTHER_SIDE, DIFF_FOCUS_PRIMARY_SIDE, DIFF_FOCUS_SECONDARY_SIDE, registerDiffEditorCommands } from './diffEditorCommands.js';
 import { IResolvedEditorCommandsContext, resolveCommandsContext } from './editorCommandsContext.js';
 import { fillActiveEditorSelection, prepareMoveCopyEditors } from './editor.js';
-import { IRange } from '../../../../editor/common/core/range.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
 import { getGroupTransferVeto, getModalToMainTransferVeto, showEditorTransferVeto, transferToNewWindow } from './editorTransferVeto.js';
 import { getEditorTelemetryId } from './editorTelemetry.js';
 

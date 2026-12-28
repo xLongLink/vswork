@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import { dirname } from '../../../../../base/common/path.js';
-import { OperatingSystem, OS } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { SANDBOX_HELPER_CHANNEL_NAME, SandboxHelperChannelClient } from '../../../../../platform/sandbox/common/sandboxHelperIpc.js';
-import { ISandboxDependencyStatus, ISandboxHelperService } from '../../../../../platform/sandbox/common/sandboxHelperService.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { dirname } from '@vswork/core/common/path.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { SANDBOX_HELPER_CHANNEL_NAME, SandboxHelperChannelClient } from '@vswork/platform/sandbox/common/sandboxHelperIpc.js';
+import { ISandboxDependencyStatus, ISandboxHelperService } from '@vswork/platform/sandbox/common/sandboxHelperService.js';
 import {
 	ITerminalSandboxEngineHost,
 	ITerminalSandboxRuntimeInfo,
 	TerminalSandboxEngine
-} from '../../../../../platform/sandbox/common/terminalSandboxEngine.js';
+} from '@vswork/platform/sandbox/common/terminalSandboxEngine.js';
 import { readSandboxSetting, SANDBOX_SETTING_KEYS } from './sandboxSettingsReader.js';
 import {
 	getSandboxTempDir,
@@ -41,10 +41,10 @@ import {
 	type ITerminalSandboxResolvedNetworkDomains,
 	type ITerminalSandboxWrapResult,
 	type TerminalSandboxFileAccessPermission
-} from '../../../../../platform/sandbox/common/terminalSandboxService.js';
-import { TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { getVSCodeSandboxReadRoots } from '../../../../../platform/agentHost/common/vscodeSandboxPaths.js';
+} from '@vswork/platform/sandbox/common/terminalSandboxService.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { getVSCodeSandboxReadRoots } from '@vswork/agents/common/vscodeSandboxPaths.js';
 import { ChatModel } from '../../../chat/common/model/chatModel.js';
 import { ChatElicitationRequestPart } from '../../../chat/common/model/chatProgressTypes/chatElicitationRequestPart.js';
 import { ElicitationState, IChatService } from '../../../chat/common/chatService/chatService.js';
@@ -56,7 +56,7 @@ export {
 	ITerminalSandboxService,
 	TerminalSandboxPrerequisiteCheck,
 	TerminalSandboxPreCheckRemediation
-} from '../../../../../platform/sandbox/common/terminalSandboxService.js';
+} from '@vswork/platform/sandbox/common/terminalSandboxService.js';
 export type {
 	ISandboxDependencyInstallOptions,
 	ISandboxDependencyInstallResult,
@@ -68,7 +68,7 @@ export type {
 	ITerminalSandboxResolvedNetworkDomains,
 	ITerminalSandboxWrapResult,
 	TerminalSandboxFileAccessPermission
-} from '../../../../../platform/sandbox/common/terminalSandboxService.js';
+} from '@vswork/platform/sandbox/common/terminalSandboxService.js';
 
 /**
  * Context passed to the password prompt during dependency installation.

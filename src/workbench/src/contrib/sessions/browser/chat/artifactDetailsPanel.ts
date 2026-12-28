@@ -13,20 +13,20 @@ import {
 	getWindow,
 	isHTMLElement,
 	reset
-} from '../../../../../base/browser/dom.js';
-import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { CodeWindow } from '../../../../../base/browser/window.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../../../base/common/observable.js';
-import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
-import { ArtifactDetailsItemRenderer, renderArtifactIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { Link } from '../../../../../platform/opener/browser/link.js';
+} from '@vswork/core/browser/dom.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { ArtifactDetailsItemRenderer, renderArtifactIcon } from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
 import { ArtifactActivities } from './artifactActivities.js';
 import { ArtifactAutopilot } from './artifactAutopilot.js';
 import { ArtifactButtons, IArtifactButton } from './artifactButtons.js';

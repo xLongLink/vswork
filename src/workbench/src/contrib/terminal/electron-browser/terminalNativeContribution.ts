@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ipcRenderer } from '../../../../base/parts/sandbox/electron-browser/globals.js';
-import { INativeOpenFileRequest } from '../../../../platform/window/common/window.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { ipcRenderer } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
+import { INativeOpenFileRequest } from '@vswork/platform/window/common/window.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { registerRemoteContributions } from './terminalRemote.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ITerminalService } from '../browser/terminal.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { disposableWindowInterval, getActiveWindow } from '../../../../base/browser/dom.js';
+import { disposableWindowInterval, getActiveWindow } from '@vswork/core/browser/dom.js';
 
 export class TerminalNativeContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.terminalNative';

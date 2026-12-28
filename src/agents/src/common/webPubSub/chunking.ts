@@ -11,8 +11,8 @@
 // sole chunking layer on this transport — every publish is wrapped in one (the
 // unchunked `kind: "message"` shape is the happy case for small payloads).
 
-import { VSBuffer, decodeBase64, encodeBase64 } from '../../../../base/common/buffer.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { VSBuffer, decodeBase64, encodeBase64 } from '@vswork/core/common/buffer.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 
 /**
  * `ChunkEnvelope` wire shape (snake_case field names per spec).

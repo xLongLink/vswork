@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode } from '../../../../base/common/keyCodes.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { EditorCommand, registerEditorCommand } from '../../../browser/editorExtensions.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
-import { IContextKeyService, RawContextKey, IContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { CancellationTokenSource, CancellationToken } from '../../../../base/common/cancellation.js';
-import { LinkedList } from '../../../../base/common/linkedList.js';
-import { createDecorator, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { localize } from '../../../../nls.js';
+import { IContextKeyService, RawContextKey, IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { CancellationTokenSource, CancellationToken } from '@vswork/core/common/cancellation.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { createDecorator, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { localize } from '@vswork/core/nls.js';
 
 const IEditorCancellationTokens = createDecorator<IEditorCancellationTokens>('IEditorCancelService');
 

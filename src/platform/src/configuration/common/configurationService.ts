@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct, equals as arrayEquals } from '../../../base/common/arrays.js';
-import { Queue, RunOnceScheduler } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { JSONPath, ParseError, parse } from '../../../base/common/json.js';
-import { applyEdits, setProperty } from '../../../base/common/jsonEdit.js';
-import { Edit, FormattingOptions } from '../../../base/common/jsonFormatter.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { equals } from '../../../base/common/objects.js';
-import { OS, OperatingSystem } from '../../../base/common/platform.js';
-import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { distinct, equals as arrayEquals } from '@vswork/core/common/arrays.js';
+import { Queue, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { JSONPath, ParseError, parse } from '@vswork/core/common/json.js';
+import { applyEdits, setProperty } from '@vswork/core/common/jsonEdit.js';
+import { Edit, FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { OS, OperatingSystem } from '@vswork/core/common/platform.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	ConfigurationTarget,
 	IConfigurationChange,

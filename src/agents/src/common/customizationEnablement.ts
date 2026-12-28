@@ -11,7 +11,7 @@ import {
 	type Customization,
 	type CustomizationEnablement,
 	type SkillCustomization
-} from './state/protocol/state.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * Effective enablement when no explicit decision exists at any scope. It is

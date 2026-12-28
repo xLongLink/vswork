@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatPullRequestContent.css';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IChatPullRequestContent } from '../../../common/chatService/chatService.js';
 import { IChatRendererContent, isResponseVM } from '../../../common/model/chatViewModel.js';
 import { ChatTreeItem } from '../../chat.js';
 import { IChatContentPart, IChatContentPartRenderContext } from './chatContentParts.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { addDisposableListener } from '../../../../../../base/browser/dom.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 
 export class ChatPullRequestContentPart extends Disposable implements IChatContentPart {
 	public readonly domNode: HTMLElement;

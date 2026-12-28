@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IUnattendedRestartService } from '../../../../workbench/services/lifecycle/common/unattendedRestart.js';
-import { isActiveSessionStatus, ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IUnattendedRestartService } from '@vswork/workbench/services/lifecycle/common/unattendedRestart.js';
+import { isActiveSessionStatus, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 
 /**
  * Returns why agent sessions block an unattended restart: a restart interrupts sessions that

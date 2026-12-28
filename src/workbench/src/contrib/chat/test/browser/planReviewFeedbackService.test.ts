@@ -9,11 +9,11 @@ import {
 	IPlanReviewFeedbackService,
 	PlanReviewFeedbackService
 } from '../../browser/planReviewFeedback/planReviewFeedbackService.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { AgentEditorCommentsBridge, IAgentEditorComment } from '../../../../services/agentEditorComments/common/agentEditorComments.js';
-import { Event } from '../../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 
 function createService(store: DisposableStore): PlanReviewFeedbackService {
 	return store.add(new PlanReviewFeedbackService(store.add(new AgentEditorCommentsBridge())));

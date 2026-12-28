@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/tunnelView.css';
-import * as nls from '../../../../nls.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { ITableRenderer } from '../../../../base/browser/ui/table/table.js';
-import { ActionRunner, IAction } from '../../../../base/common/actions.js';
-import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { createActionViewItem, getFlatActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import * as nls from '@vswork/core/nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { ITableRenderer } from '@vswork/core/browser/ui/table/table.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { createActionViewItem, getFlatActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
 /** The height of a row, and of the header row, of a Ports table. */
 export const PORTS_TABLE_ROW_HEIGHT = 22;

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { basename, dirname, IExtUri } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { getRepositoryRootFromWorktree } from '../../../../platform/agentHost/common/worktreePaths.js';
+import { basename, dirname, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { getRepositoryRootFromWorktree } from '@vswork/agents/common/worktreePaths.js';
 
 /**
  * Where a session works, as the sessions lists' Worktrees filter sees it: `folder` is a worktree of the git repository at

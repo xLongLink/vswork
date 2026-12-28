@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { ActionListItemKind, ActionListWidget, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetDropdownAction } from '../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionListItemKind, ActionListWidget, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetDropdownAction } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
 import {
 	AgentSessionProviders,
 	getAgentSessionProviderDescription,
@@ -16,7 +16,7 @@ import { SessionTypeAvailability } from '../../../../contrib/chat/browser/agentS
 import { createSessionTypePickerAction } from '../../../../contrib/chat/browser/widget/input/sessionTargetPickerActionItem.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 
-import '../../../../../platform/actionWidget/browser/actionWidget.css';
+import '@vswork/platform/actionWidget/browser/actionWidget.css';
 
 function renderPicker(context: ComponentFixtureContext, localDisabled: boolean): void {
 	const { container, disposableStore, theme } = context;

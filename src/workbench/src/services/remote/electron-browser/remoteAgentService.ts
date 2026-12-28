@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { IRemoteAgentService } from '../common/remoteAgentService.js';
 import {
 	IRemoteAuthorityResolverService,
 	RemoteConnectionType,
 	RemoteAuthorityResolverError
-} from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+} from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { AbstractRemoteAgentService } from '../common/abstractRemoteAgentService.js';
-import { ISignService } from '../../../../platform/sign/common/sign.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { INotificationService, IPromptChoice, Severity } from '../../../../platform/notification/common/notification.js';
+import { INotificationService, IPromptChoice, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { IRemoteSocketFactoryService } from '../../../../platform/remote/common/remoteSocketFactoryService.js';
+import { IRemoteSocketFactoryService } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
 
 export class RemoteAgentService extends AbstractRemoteAgentService implements IRemoteAgentService {
 	constructor(

@@ -4,50 +4,50 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getZoomFactor, isFullscreen, setFullscreen, setZoomFactor } from '../../../base/browser/browser.js';
-import { $, addDisposableListener, AnimationFrameScheduler, append, EventType, registerWindow } from '../../../base/browser/dom.js';
-import { ButtonBar } from '../../../base/browser/ui/button/button.js';
-import { Direction, Grid, IView, Sizing } from '../../../base/browser/ui/grid/grid.js';
-import { CodeWindow, ensureCodeWindow, mainWindow } from '../../../base/browser/window.js';
-import { DeferredPromise, timeout } from '../../../base/common/async.js';
-import { runWithFakedTimers } from '../../../base/test/common/timeTravelScheduler.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IHostService } from '../../../workbench/services/host/browser/host.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { isMacintosh, isNative } from '../../../base/common/platform.js';
-import { mock, upcastPartial } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { ConfigurationTarget } from '../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { IEditorGroupsContainer } from '../../../workbench/services/editor/common/editorGroupsService.js';
-import { IWorkbenchLayoutService, LayoutSettings, ModernUIDensity, Parts } from '../../../workbench/services/layout/browser/layoutService.js';
+import { getZoomFactor, isFullscreen, setFullscreen, setZoomFactor } from '@vswork/core/browser/browser.js';
+import { $, addDisposableListener, AnimationFrameScheduler, append, EventType, registerWindow } from '@vswork/core/browser/dom.js';
+import { ButtonBar } from '@vswork/core/browser/ui/button/button.js';
+import { Direction, Grid, IView, Sizing } from '@vswork/core/browser/ui/grid/grid.js';
+import { CodeWindow, ensureCodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh, isNative } from '@vswork/core/common/platform.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IEditorGroupsContainer } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IWorkbenchLayoutService, LayoutSettings, ModernUIDensity, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import {
 	TestLayoutService,
 	TestMenuService,
 	TestWorkspacesService,
 	workbenchInstantiationService
-} from '../../../workbench/test/browser/workbenchTestServices.js';
-import { IWorkspacesService } from '../../../platform/workspaces/common/workspaces.js';
-import { IMenu, IMenuChangeEvent, IMenuService, MenuId, MenuItemAction } from '../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { IMenu, IMenuChangeEvent, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { AgentsWindowMenus } from '../../browser/agentsWindowMenus.js';
 import { TitlebarPart, TitleService } from '../../browser/parts/titlebarPart.js';
 import { canShowApplicationMenu, SESSIONS_SHOW_APPLICATION_MENU_SETTING } from '../../browser/parts/applicationMenu.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { TestExperimentTriggerTelemetryService } from '../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { IUpdateService, StateType } from '../../../platform/update/common/update.js';
-import { CustomMenubarControl } from '../../../workbench/browser/parts/titlebar/menubarControl.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
+import { CustomMenubarControl } from '@vswork/workbench/browser/parts/titlebar/menubarControl.js';
 // eslint-disable-next-line local/code-import-patterns -- Test the title-bar styling supplied by the Modern UI contribution.
-import '../../../workbench/contrib/modernUI/browser/media/titlebar.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/titlebar.css';
 // eslint-disable-next-line local/code-import-patterns -- Use the rendered command center's sizing and border.
 import '../../contrib/sessions/browser/media/sessionsTitleBarWidget.css';
 import '../../browser/media/workbench.css';
 // eslint-disable-next-line local/code-import-patterns -- Include the production styles of the right-hand title-bar controls.
-import '../../../workbench/contrib/sessionChanges/browser/media/sessionChangesEditor.css';
+import '@vswork/workbench/contrib/sessionChanges/browser/media/sessionChangesEditor.css';
 // eslint-disable-next-line local/code-import-patterns, local/code-layering -- Include the shared remote-connections control's CSS without its Electron implementation.
-import '../../../workbench/contrib/chat/electron-browser/media/tunnelHost.css';
+import '@vswork/workbench/contrib/chat/electron-browser/media/tunnelHost.css';
 // eslint-disable-next-line local/code-import-patterns -- Include the production account control's styling.
 import '../../contrib/accountMenu/browser/media/accountTitleBarWidget.css';
 

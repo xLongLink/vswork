@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { isPhoneLayout } from '../../../../browser/parts/sessions/mobileLayout.js';
 

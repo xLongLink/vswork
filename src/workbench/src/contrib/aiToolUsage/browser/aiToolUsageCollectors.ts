@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { isDefined } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { ISCMService } from '../../scm/common/scm.js';
 import { ISCMHistoryProvider } from '../../scm/common/history.js';

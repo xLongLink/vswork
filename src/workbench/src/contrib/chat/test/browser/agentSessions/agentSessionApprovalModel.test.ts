@@ -5,14 +5,14 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { timeout } from '../../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { ISettableObservable, autorun, derived, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ISettableObservable, autorun, derived, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { agentSessionApprovalId, AgentSessionApprovalModel, IAgentSessionApprovalInfo } from '../../../browser/agentSessions/agentSessionApprovalModel.js';
 import { MockChatModel } from '../../common/model/mockChatModel.js';
 import { MockChatService } from '../../common/chatService/mockChatService.js';
@@ -32,13 +32,13 @@ import {
 	IResponse,
 	IChatProgressResponseContent
 } from '../../../common/model/chatModel.js';
-import { ILanguageService } from '../../../../../../editor/common/languages/language.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { ChatAgentLocation } from '../../../common/constants.js';
 import { ChatToolInvocation } from '../../../common/model/chatProgressTypes/chatToolInvocation.js';
 import { ChatAgentService, IChatAgentService } from '../../../common/participants/chatAgents.js';
 import { ToolDataSource, ToolInvocationPresentation } from '../../../common/tools/languageModelToolsService.js';
-import { ConfirmationOptionKind } from '../../../../../../platform/agentHost/common/state/protocol/channels-chat/state.js';
+import { ConfirmationOptionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
 
 function makeToolInvocationPart(options: {
 	state: IChatToolInvocation.State;

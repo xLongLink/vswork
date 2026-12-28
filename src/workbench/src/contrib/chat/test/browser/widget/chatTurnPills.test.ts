@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Action } from '../../../../../../base/common/actions.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IOpenerService, OpenExternalOptions, OpenInternalOptions } from '../../../../../../platform/opener/common/opener.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IOpenerService, OpenExternalOptions, OpenInternalOptions } from '@vswork/platform/opener/common/opener.js';
 import { BrowserViewEditorId } from '../../../../browserView/common/browserView.js';
 import { chatArtifactPillOptions, openChatTurnFile, previewKind } from '../../../browser/widget/chatTurnPills.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ChatPillActionViewItem, ChatPillsWidget, IChatPill, type IChatPillEntry, type IChatPillSection } from '../../../../../browser/chatPills.js';
 import { ChatChangesPillActionViewItem, EMPTY_CHAT_CHANGES_STATS } from '../../../../../browser/chatChangesPill.js';
 import { ChatDropdownPillActionViewItem, createChatSectionPill } from '../../../../../browser/chatDropdownPill.js';
 import { ChatResourcePillActionViewItem } from '../../../../../browser/chatResourcePill.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../../browser/labels.js';
-import type { IActionViewItem } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
+import type { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 

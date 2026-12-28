@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, observableValue, transaction } from '../../../../base/common/observable.js';
-import { getComparisonKey, isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, IReader, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { CanGoBackContext, CanGoForwardContext } from '../common/contextkeys.js';
 import { IWindowCanvasService } from './windowCanvas.js';
 import { ICustomViewOpenRequest, ICustomViewService } from './customView.js';

@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { Extensions as JSONExtensions, IJSONContributionRegistry } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { getColorRegistry, workbenchColorsSchemaId } from '../../../../platform/theme/common/colorUtils.js';
-import { getIconRegistry, iconsSchemaId } from '../../../../platform/theme/common/iconRegistry.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { Extensions as JSONExtensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { getColorRegistry, workbenchColorsSchemaId } from '@vswork/platform/theme/common/colorUtils.js';
+import { getIconRegistry, iconsSchemaId } from '@vswork/platform/theme/common/iconRegistry.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { ExtensionMessageCollector, ExtensionsRegistry } from '../../../services/extensions/common/extensionsRegistry.js';
 import { workspaceConfigSchemaId } from '../../common/configurationExtensionPoint.js';

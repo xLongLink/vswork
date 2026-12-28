@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import product from '../../../../../platform/product/common/product.js';
-import { ITelemetryData, ITelemetryService, TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TelemetryService } from '../../../../../platform/telemetry/common/telemetryService.js';
-import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { ChatEntitlement, IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import product from '@vswork/platform/product/common/product.js';
+import { ITelemetryData, ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TelemetryService } from '@vswork/platform/telemetry/common/telemetryService.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 import { SessionsAccountTelemetryContribution } from '../../browser/sessionsAccountTelemetry.js';
 
 suite('SessionsAccountTelemetryContribution', () => {

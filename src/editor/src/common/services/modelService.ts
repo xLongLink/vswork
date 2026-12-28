@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { StringSHA1 } from '../../../base/common/hash.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { equals } from '../../../base/common/objects.js';
-import * as platform from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IUndoRedoService, ResourceEditStackSnapshot } from '../../../platform/undoRedo/common/undoRedo.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { equals } from '@vswork/core/common/objects.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IUndoRedoService, ResourceEditStackSnapshot } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { clampedInt } from '../config/editorOptions.js';
 import { EditOperation, ISingleEditOperation } from '../core/editOperation.js';
 import { EDITOR_MODEL_DEFAULTS } from '../core/misc/textModelDefaults.js';

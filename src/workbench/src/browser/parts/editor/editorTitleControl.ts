@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/editortitlecontrol.css';
-import { Dimension, clearNode } from '../../../../base/browser/dom.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
+import { Dimension, clearNode } from '@vswork/core/browser/dom.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
 import {
 	IEditorGroupMenuIds,
 	IEditorGroupsView,
@@ -21,7 +21,7 @@ import { MultiEditorTabsControl } from './multiEditorTabsControl.js';
 import { SingleEditorTabsControl } from './singleEditorTabsControl.js';
 import { IEditorPartOptions } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { MultiRowEditorControl } from './multiRowEditorTabsControl.js';
 import { IReadonlyEditorGroupModel } from '../../../common/editor/editorGroupModel.js';
 import { NoEditorTabsControl } from './noEditorTabsControl.js';

@@ -8,27 +8,27 @@ import type * as http from 'http';
 import * as net from 'net';
 import { createRequire } from 'node:module';
 import { performance } from 'perf_hooks';
-import { VSBuffer } from '../../base/common/buffer.js';
-import { CharCode } from '../../base/common/charCode.js';
-import { isSigPipeError, onUnexpectedError, setUnexpectedErrorHandler } from '../../base/common/errors.js';
-import { isEqualOrParent } from '../../base/common/extpath.js';
-import { Disposable, DisposableMap, DisposableStore } from '../../base/common/lifecycle.js';
-import { connectionTokenQueryName, FileAccess, getServerProductSegment, Schemas } from '../../base/common/network.js';
-import { dirname, join } from '../../base/common/path.js';
-import * as perf from '../../base/common/performance.js';
-import * as platform from '../../base/common/platform.js';
-import { createRegExp, escapeRegExpCharacters } from '../../base/common/strings.js';
-import { URI } from '../../base/common/uri.js';
-import { generateUuid } from '../../base/common/uuid.js';
-import { getOSReleaseInfo } from '../../base/node/osReleaseInfo.js';
-import { findFreePort } from '../../base/node/ports.js';
-import { addUNCHostToAllowlist, disableUNCAccessRestrictions } from '../../base/node/unc.js';
-import { PersistentProtocol } from '../../base/parts/ipc/common/ipc.net.js';
-import { NodeSocket, upgradeToISocket, WebSocketNodeSocket } from '../../base/parts/ipc/node/ipc.net.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IProductService } from '../../platform/product/common/productService.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { isSigPipeError, onUnexpectedError, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { isEqualOrParent } from '@vswork/core/common/extpath.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { connectionTokenQueryName, FileAccess, getServerProductSegment, Schemas } from '@vswork/core/common/network.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import * as perf from '@vswork/core/common/performance.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { createRegExp, escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { getOSReleaseInfo } from '@vswork/core/node/osReleaseInfo.js';
+import { findFreePort } from '@vswork/core/node/ports.js';
+import { addUNCHostToAllowlist, disableUNCAccessRestrictions } from '@vswork/core/node/unc.js';
+import { PersistentProtocol } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { NodeSocket, upgradeToISocket, WebSocketNodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	ConnectionType,
 	ConnectionTypeRequest,
@@ -38,9 +38,9 @@ import {
 	ITunnelConnectionStartParams,
 	OKMessage,
 	SignRequest
-} from '../../platform/remote/common/remoteAgentConnection.js';
-import { RemoteAgentConnectionContext } from '../../platform/remote/common/remoteAgentEnvironment.js';
-import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ExtensionHostConnection } from './extensionHostConnection.js';
 import { ManagementConnection } from './remoteExtensionManagement.js';
 import {

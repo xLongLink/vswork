@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IActiveCodeEditor } from '../../../../browser/editorBrowser.js';
 import { IPosition, Position } from '../../../../common/core/position.js';
 import { Range } from '../../../../common/core/range.js';
@@ -16,10 +16,10 @@ import { SnippetSession } from '../../browser/snippetSession.js';
 import { createTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
 import { TestLanguageConfigurationService } from '../../../../test/common/modes/testLanguageConfigurationService.js';
 import { createTextModel } from '../../../../test/common/testTextModel.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 suite('SnippetSession', function () {
 	let languageConfigurationService: ILanguageConfigurationService;

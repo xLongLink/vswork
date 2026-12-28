@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IsAuxiliaryWindowContext, LayoutModeContext } from '../../../workbench/common/contextkeys.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../editor/browser/editorExtensions.js';
-import { localize2 } from '../../../nls.js';
-import { Action2 } from '../../../platform/actions/common/actions.js';
-import { AGENT_HOST_SCHEME, fromAgentHostUri } from '../../../platform/agentHost/common/agentHostUri.js';
-import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
-import { IOpenerService } from '../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '../../../workbench/contrib/sessions/common/contextkeys.js';
-import { logSessionsInteraction } from '../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
+import { IsAuxiliaryWindowContext, LayoutModeContext } from '@vswork/workbench/common/contextkeys.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { AGENT_HOST_SCHEME, fromAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { logSessionsInteraction } from '@vswork/workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { AgentsWindowMenus } from '../agentsWindowMenus.js';
-import { resolveSessionCommandTarget } from '../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { IActionViewItemService } from '../../../platform/actions/browser/actionViewItemService.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchContribution } from '../../../workbench/common/contributions.js';
-import { resolveRemoteFolderUri } from '../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
+import { resolveSessionCommandTarget } from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { resolveRemoteFolderUri } from '@vswork/workbench/contrib/sessions/browser/openInVSCodeUtils.js';
 import { OpenInVSCodeTitleBarWidget } from '../widget/openInVSCodeWidget.js';
-import { IChat, ISession } from '../../../workbench/services/sessions/common/session.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 export class OpenInVSCodeAction extends Action2 {
 	static readonly ID = 'sessions.openInVSCode';

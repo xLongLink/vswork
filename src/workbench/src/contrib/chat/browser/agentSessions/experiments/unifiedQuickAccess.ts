@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/unifiedQuickAccess.css';
-import { $, addDisposableListener, EventType } from '../../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore, isDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IQuickInputService, IQuickPick, IQuickPickItem } from '../../../../../../platform/quickinput/common/quickInput.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { localize } from '../../../../../../nls.js';
-import { Radio, IRadioOptionItem } from '../../../../../../base/browser/ui/radio/radio.js';
-import { CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
+import { $, addDisposableListener, EventType } from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore, isDisposable } from '@vswork/core/common/lifecycle.js';
+import { IQuickInputService, IQuickPick, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { localize } from '@vswork/core/nls.js';
+import { Radio, IRadioOptionItem } from '@vswork/core/browser/ui/radio/radio.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import {
 	Extensions,
 	IQuickAccessProvider,
 	IQuickAccessProviderDescriptor,
 	IQuickAccessRegistry
-} from '../../../../../../platform/quickinput/common/quickAccess.js';
-import { Registry } from '../../../../../../platform/registry/common/platform.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { createInstantHoverDelegate, getDefaultHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { renderIcon } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { ILayoutService } from '../../../../../../platform/layout/browser/layoutService.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
+} from '@vswork/platform/quickinput/common/quickAccess.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { createInstantHoverDelegate, getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { ACTION_ID_NEW_CHAT, CHAT_OPEN_ACTION_ID, IChatViewOpenOptions } from '../../actions/chatActions.js';
 
 /** Marker ID for the "send to agent" quick pick item */

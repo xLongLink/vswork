@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { CancellationError, errorHandler, setUnexpectedErrorHandler } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { InMemoryStorageService, IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../platform/theme/test/common/testThemeService.js';
-import { IUndoRedoService } from '../../../../platform/undoRedo/common/undoRedo.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { createTextModel } from '../../../../editor/test/common/testTextModel.js';
-import { SymbolKind } from '../../../../editor/common/languages.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError, errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { SymbolKind } from '@vswork/editor/common/languages.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { CustomEditorDiffInput } from '../../../contrib/customEditor/browser/customEditorDiffInput.js';
 import { CustomEditorInput } from '../../../contrib/customEditor/browser/customEditorInput.js';
 import { ICustomEditorService } from '../../../contrib/customEditor/common/customEditor.js';
@@ -53,8 +53,8 @@ import { CustomEditorProviderCapabilities, ExtHostCustomEditorsShape } from '../
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 import { WebviewEditor } from '../../../contrib/webviewPanel/browser/webviewEditor.js';
 import { workbenchInstantiationService } from '../../../test/browser/workbenchTestServices.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { TextEditorSelectionRevealType } from '../../../../platform/editor/common/editor.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { TextEditorSelectionRevealType } from '@vswork/platform/editor/common/editor.js';
 
 type WebviewResolver = Parameters<IWebviewWorkbenchService['registerResolver']>[0];
 

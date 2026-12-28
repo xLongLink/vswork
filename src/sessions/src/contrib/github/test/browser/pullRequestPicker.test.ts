@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ISession, ISessionWorkspace } from '../../../../../workbench/services/sessions/common/session.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ISession, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	createPullRequestBootstrapPrompt,
 	createPullRequestContextAttachment,
@@ -25,7 +25,7 @@ import {
 	pullRequestMatchesQuery,
 	resolvePullRequestSessionRepository
 } from '../../browser/pullRequestPicker.js';
-import { IGitHubPullRequestSummary } from '../../../../../workbench/contrib/sessions/common/github/types.js';
+import { IGitHubPullRequestSummary } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 import { createAndOpenPullRequestSession } from '../../browser/pullRequestSessionCreation.js';
 
 suite('Create Session from Pull Request', () => {

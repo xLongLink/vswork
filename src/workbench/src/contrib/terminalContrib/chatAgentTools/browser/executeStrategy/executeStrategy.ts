@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise, RunOnceScheduler } from '../../../../../../base/common/async.js';
-import type { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import type { Event } from '../../../../../../base/common/event.js';
-import { DisposableStore, type IDisposable } from '../../../../../../base/common/lifecycle.js';
-import type { ITerminalLogService } from '../../../../../../platform/terminal/common/terminal.js';
+import { DeferredPromise, RunOnceScheduler } from '@vswork/core/common/async.js';
+import type { CancellationToken } from '@vswork/core/common/cancellation.js';
+import type { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, type IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
 import type { ITerminalInstance } from '../../../../terminal/browser/terminal.js';
 import type { IMarker as IXtermMarker } from '@xterm/xterm';
 

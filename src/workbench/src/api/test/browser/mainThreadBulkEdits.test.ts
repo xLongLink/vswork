@@ -5,14 +5,14 @@
 
 import assert from 'assert';
 import { IWorkspaceTextEditDto } from '../../common/extHost.protocol.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { Event } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
-import { FileSystemProviderCapabilities, IFileService } from '../../../../platform/files/common/files.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FileSystemProviderCapabilities, IFileService } from '@vswork/platform/files/common/files.js';
 import { reviveWorkspaceEditDto } from '../../browser/mainThreadBulkEdits.js';
-import { UriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { IWorkspaceTextEdit } from '../../../../editor/common/languages.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { IWorkspaceTextEdit } from '@vswork/editor/common/languages.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('MainThreadBulkEdits', function () {
 	ensureNoDisposablesAreLeakedInTestSuite();

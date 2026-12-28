@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export interface IGitHubUploadResult {
 	readonly fileName: string;

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { FoldingController } from '../../../../editor/contrib/folding/browser/folding.js';
-import * as nls from '../../../../nls.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { FoldingController } from '@vswork/editor/contrib/folding/browser/folding.js';
+import * as nls from '@vswork/core/nls.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { editorConfigurationBaseNode } from '../../../../editor/common/config/editorConfigurationSchema.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { editorConfigurationBaseNode } from '@vswork/editor/common/config/editorConfigurationSchema.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { FoldingRangeProvider } from '../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
+import { FoldingRangeProvider } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 
 class DefaultFoldingRangeProvider extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.defaultFoldingRangeProvider';

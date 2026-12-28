@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../nls.js';
-import { onUnexpectedError } from '../../../../../../base/common/errors.js';
-import { IActionWidgetService } from '../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { localize } from '@vswork/core/nls.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IWorkbenchLayoutService } from '../../../../../services/layout/browser/layoutService.js';
 import { IChatSessionsService } from '../../../../chat/common/chatSessionsService.js';
 import { ILanguageModelsService } from '../../../../chat/common/languageModels.js';
@@ -16,17 +16,17 @@ import { IChatEntitlementService } from '../../../../../services/chat/common/cha
 import { IProviderSessionType, ISessionsManagementService } from '../../../common/sessionsManagement.js';
 import { ISessionsProvidersService } from '../../sessionsProvidersService.js';
 import { ISession } from '../../../../../services/sessions/common/session.js';
-import { IObservable } from '../../../../../../base/common/observable.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 import { SessionTypePicker, ISessionTypePickerOptions } from '../sessionTypePicker.js';
 import { isPhoneLayout } from '../../../../../browser/parts/sessions/mobileLayout.js';
 import { IMobilePickerSheetItem, showMobilePickerSheet } from '../../mobile/mobilePickerSheet.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegate.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
 
 /**
  * Phone variant of {@link SessionTypePicker} that renders the picker as

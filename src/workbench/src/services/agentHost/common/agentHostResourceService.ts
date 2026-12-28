@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { VSBuffer, decodeBase64 } from '../../../../base/common/buffer.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../base/common/map.js';
-import { IObservable, derived, observableValue } from '../../../../base/common/observable.js';
-import { extUri } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { VSBuffer, decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { IObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import {
 	AgentHostAccessMode,
 	AgentHostLocalFilePermissionsSettingId,
@@ -26,9 +26,9 @@ import {
 	IResourceListResult,
 	IResourceReadResult,
 	LOCAL_AGENT_HOST_RESOURCE_IDENTITY
-} from '../../../../platform/agentHost/common/agentHostResourceService.js';
-import { getGlobalConfigurationValue } from '../../../../platform/configuration/common/globalConfigurationValue.js';
-import { normalizeRemoteAgentHostAddress } from '../../../../platform/agentHost/common/agentHostUri.js';
+} from '@vswork/agents/common/agentHostResourceService.js';
+import { getGlobalConfigurationValue } from '@vswork/platform/configuration/common/globalConfigurationValue.js';
+import { normalizeRemoteAgentHostAddress } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import {
 	ContentEncoding,
 	DirectoryEntry,
@@ -41,12 +41,12 @@ import {
 	ResourceResolveResult,
 	ResourceType,
 	ResourceWriteParams
-} from '../../../../platform/agentHost/common/state/protocol/commands.js';
-import { ROOT_STATE_URI } from '../../../../platform/agentHost/common/state/sessionState.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+} from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { ROOT_STATE_URI } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 interface IInternalPendingRequest extends IPendingResourceRequest {
 	readonly deferred: DeferredPromise<void>;

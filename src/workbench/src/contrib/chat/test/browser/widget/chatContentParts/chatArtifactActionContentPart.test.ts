@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { timeout } from '../../../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { ArtifactRequestPresentation } from '../../../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { createTestArtifactRequestPresentation } from '../../../../../../../platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
-import { CommandsRegistry } from '../../../../../../../platform/commands/common/commands.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IListService, WorkbenchListWidget } from '../../../../../../../platform/list/browser/listService.js';
-import { INotificationService } from '../../../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { chartsGreen } from '../../../../../../../platform/theme/common/colors/chartsColors.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { createTestArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IListService, WorkbenchListWidget } from '@vswork/platform/list/browser/listService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { chartsGreen } from '@vswork/platform/theme/common/colors/chartsColors.js';
 import '../../../../../../browser/actions/listCommands.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { ChatArtifactActionContentPart, getArtifactRequestAccessibleText } from '../../../../browser/widget/chatContentParts/chatArtifactActionContentPart.js';

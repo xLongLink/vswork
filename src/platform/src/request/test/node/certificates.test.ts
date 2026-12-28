@@ -9,8 +9,8 @@ import { createHash, X509Certificate } from 'crypto';
 import { mkdtemp, readFile, readdir, rm } from 'fs/promises';
 import { tmpdir } from 'os';
 import { rootCertificates } from 'tls';
-import { basename, dirname, join } from '../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { basename, dirname, join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { normalizeCertificates, writeCertificatesFile, writeUserDataCertificatesFile } from '../../node/certificates.js';
 import { TestWarningLogService } from '../../../log/test/common/testWarningLogService.js';
 

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource, CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationTokenSource, CancellationToken } from '@vswork/core/common/cancellation.js';
 import { OutputChannel } from './ripgrepSearchUtils.js';
 import { RipgrepTextSearchEngine } from './ripgrepTextSearchEngine.js';
 import { TextSearchProvider2, TextSearchComplete2, TextSearchResult2, TextSearchQuery2, TextSearchProviderOptions } from '../common/searchExtTypes.js';
-import { Progress } from '../../../../platform/progress/common/progress.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import type { RipgrepTextSearchOptions } from '../common/searchExtTypesInternal.js';
 
 export class RipgrepSearchProvider implements TextSearchProvider2 {

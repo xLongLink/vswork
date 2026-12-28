@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { PolicyName } from '../../../../../base/common/policy.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AbstractPolicyService, PolicyValue, PolicyValueSource } from '../../../../../platform/policy/common/policy.js';
+import { PolicyName } from '@vswork/core/common/policy.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AbstractPolicyService, PolicyValue, PolicyValueSource } from '@vswork/platform/policy/common/policy.js';
 import { PolicyTelemetryContribution } from '../../browser/policyTelemetry.contribution.js';
 
 class TestPolicyService extends AbstractPolicyService {

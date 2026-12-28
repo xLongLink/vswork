@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Color, HSLA } from '../../../../../../base/common/color.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
-import { IColorTheme } from '../../../../../../platform/theme/common/themeService.js';
+import { Color, HSLA } from '@vswork/core/common/color.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { chatDictationActiveMicGlow, chatVoiceGlowBaseColor, chatVoiceListeningGlow, chatVoiceSpeakingGlow } from '../../../common/widget/chatColors.js';
 import { resolveDictationMicAccent } from '../../../browser/speechToText/dictationMicGlow.js';
 import {
@@ -19,7 +19,7 @@ import {
 	shouldRenderVoiceInputGlow
 } from '../../../browser/voiceClient/voiceGlow.js';
 import { createVoiceGlowController, createVoiceRimLight } from '../../../browser/voiceClient/voiceGlowController.js';
-import { registerTestIframe } from '../../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('VoiceGlow', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

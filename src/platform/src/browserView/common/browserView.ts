@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { matchesSomeScheme, Schemas } from '../../../base/common/network.js';
-import { extUri, extUriBiasedIgnorePathCase, extUriIgnorePathCase, IExtUri } from '../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { Event } from '@vswork/core/common/event.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
+import { extUri, extUriBiasedIgnorePathCase, extUriIgnorePathCase, IExtUri } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { AGENT_HOST_SCHEME, fromAgentHostUri, toAgentHostUri } from '../../agentHost/common/agentHostUri.js';
 import { AGENT_HOST_SESSION_LINK_SCHEME } from '../../agentHost/common/openSessionLink.js';
 import { ISandboxNetworkRestrictions } from '../../sandbox/common/sandboxSettingsResolutionHelper.js';

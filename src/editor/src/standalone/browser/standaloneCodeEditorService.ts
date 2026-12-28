@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { windowOpenNoOpener } from '../../../base/browser/dom.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
+import { windowOpenNoOpener } from '@vswork/core/browser/dom.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICodeEditor } from '../../browser/editorBrowser.js';
 import { AbstractCodeEditorService } from '../../browser/services/abstractCodeEditorService.js';
 import { ICodeEditorService } from '../../browser/services/codeEditorService.js';
 import { IRange } from '../../common/core/range.js';
 import { ScrollType } from '../../common/editorCommon.js';
 import { ITextModel } from '../../common/model.js';
-import { IContextKey, IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { ITextResourceEditorInput } from '../../../platform/editor/common/editor.js';
-import { InstantiationType, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITextResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
 export class StandaloneCodeEditorService extends AbstractCodeEditorService {
 	private readonly _editorIsOpen: IContextKey<boolean>;

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DataTransfers } from '../../../../../base/browser/dnd.js';
-import { $, DragAndDropObserver, getWindow, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { renderFormattedText } from '../../../../../base/browser/formattedTextRenderer.js';
-import { renderLabelWithIcons } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { coalesce } from '../../../../../base/common/arrays.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { UriList } from '../../../../../base/common/dataTransfer.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Mimes } from '../../../../../base/common/mime.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
+import { DataTransfers } from '@vswork/core/browser/dnd.js';
+import { $, DragAndDropObserver, getWindow, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { renderFormattedText } from '@vswork/core/browser/formattedTextRenderer.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { UriList } from '@vswork/core/common/dataTransfer.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	CodeDataTransfers,
 	containsDragType,
@@ -22,10 +22,10 @@ import {
 	extractMarkerDropData,
 	extractNotebookCellOutputDropData,
 	extractSymbolDropData
-} from '../../../../../platform/dnd/browser/dnd.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
-import { ISharedWebContentExtractorService } from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
+} from '@vswork/platform/dnd/browser/dnd.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+import { ISharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { IExtensionService, isProposedApiEnabled } from '../../../../services/extensions/common/extensions.js';
 import { extractSCMHistoryItemDropData } from '../../../scm/browser/scmHistoryChatContext.js';
 import { IChatRequestVariableEntry } from '../../common/attachments/chatVariableEntries.js';

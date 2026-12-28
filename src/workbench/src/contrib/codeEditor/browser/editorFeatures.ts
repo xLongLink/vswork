@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { getEditorFeatures } from '../../../../editor/common/editorFeatures.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { getEditorFeatures } from '@vswork/editor/common/editorFeatures.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 
 class EditorFeaturesInstantiator extends Disposable implements IWorkbenchContribution {

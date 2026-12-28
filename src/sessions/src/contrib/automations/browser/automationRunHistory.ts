@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { Gesture, GestureEvent, EventType as TouchEventType } from '../../../../base/browser/touch.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { Action, IAction, Separator, toAction } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Gesture, GestureEvent, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { Action, IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import {
 	combinedDisposable,
 	Disposable,
@@ -21,56 +21,56 @@ import {
 	IDisposable,
 	MutableDisposable,
 	toDisposable
-} from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, ISettableObservable, observableValue, transaction } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { WorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { Action2, IMenuService, MenuId, MenuItemAction, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
+} from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, IReader, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { Action2, IMenuService, MenuId, MenuItemAction, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	ChatSessionArchiveActionWording,
 	ChatSessionArchiveActionWordingSettingId,
 	getChatSessionArchiveActionPresentation,
 	getChatSessionArchiveActionWording
-} from '../../../../platform/chat/common/sessionArchiveActions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, ContextKeyValue, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { AgentSessionApprovalModel } from '../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import type { IAutomationRun } from '../../../../workbench/contrib/chat/common/automations/automation.js';
-import { type AutomationHistoryState, IAutomationService } from '../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { getShowSharedAutomationsByOthers } from '../../../../workbench/contrib/chat/common/automations/automationViewState.js';
-import { ChatAutomationsEnabledContext } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatModel } from '../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
-import { SessionStatusIcon } from '../../../../workbench/contrib/sessions/browser/sessionStatusIcon.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { SessionsFlatList } from '../../../../workbench/contrib/sessions/browser/views/sessionsFlatList.js';
-import { formatSessionListTime } from '../../../../workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
-import { SessionItemStatusContext } from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { SessionIsArchivedContext, SessionIsReadContext, SessionSupportsRenameContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, ContextKeyValue, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { AgentSessionApprovalModel } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import type { IAutomationRun } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { type AutomationHistoryState, IAutomationService } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { getShowSharedAutomationsByOthers } from '@vswork/workbench/contrib/chat/common/automations/automationViewState.js';
+import { ChatAutomationsEnabledContext } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatModel } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { SessionStatusIcon } from '@vswork/workbench/contrib/sessions/browser/sessionStatusIcon.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { SessionsFlatList } from '@vswork/workbench/contrib/sessions/browser/views/sessionsFlatList.js';
+import { formatSessionListTime } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
+import { SessionItemStatusContext } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { SessionIsArchivedContext, SessionIsReadContext, SessionSupportsRenameContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	ARCHIVE_SESSION_COMMAND_ID,
 	MARK_SESSION_READ_COMMAND_ID,
 	MARK_SESSION_UNREAD_COMMAND_ID,
 	RENAME_SESSION_COMMAND_ID,
 	UNARCHIVE_SESSION_COMMAND_ID
-} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { isActiveSessionStatus, ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { isActiveSessionStatus, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { getAutomationsViewContent } from '../../sessions/browser/views/automationCataloguePresentation.js';
 import { getErrorMessage } from './automationCommands.js';

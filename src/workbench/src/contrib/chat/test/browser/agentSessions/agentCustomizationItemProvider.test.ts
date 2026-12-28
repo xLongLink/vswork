@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { agentHostConnectionKinds } from '../../../../../../platform/agentHost/test/common/testAgentHostResourceUriMappers.js';
-import { DeferredPromise, raceCancellation } from '../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IFileContent, IFileService } from '../../../../../../platform/files/common/files.js';
-import { createInMemoryFileService } from '../../../../../../platform/files/test/common/inMemoryFileService.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../../../platform/extensions/common/extensions.js';
+import { agentHostConnectionKinds } from '@vswork/agents/test/common/testAgentHostResourceUriMappers.js';
+import { DeferredPromise, raceCancellation } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import {
 	CustomizationLoadStatus,
 	CustomizationType,
@@ -33,9 +33,9 @@ import {
 	type McpServerCustomization,
 	type PluginCustomization,
 	type SkillCustomization
-} from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { createAgentHostResourceUriMapper, toAgentHostUri } from '../../../../../../platform/agentHost/common/agentHostUri.js';
-import { CustomizationEnablementKind, McpServerStatus } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { createAgentHostResourceUriMapper, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { CustomizationEnablementKind, McpServerStatus } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { AgentCustomizationItemProvider } from '../../../browser/agentSessions/agentHost/agentCustomizationItemProvider.js';
 import { NullAgentHostCustomizationService } from '../../../browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { AICustomizationScopes, AICustomizationSources, IAICustomizationWorkspaceService } from '../../../common/aiCustomizationWorkspaceService.js';
@@ -44,12 +44,12 @@ import { ChatMode, CustomChatMode } from '../../../common/chatModes.js';
 import { IExtensionPromptPath, IPromptPath, IPromptsService, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { IChatExtensionCustomizationsService } from '../../../common/promptSyntax/service/chatExtensionCustomizationsService.js';
 import { IAgenticSkillsService } from '../../../common/promptSyntax/service/agenticSkillsService.js';
-import { SYNCED_CUSTOMIZATION_SCHEME } from '../../../../../../workbench/services/agentHost/common/agentHostFileSystemService.js';
-import { withCustomizationDiscoveryMeta } from '../../../../../../platform/agentHost/common/meta/customizationDiscoveryMeta.js';
-import { withRuntimePluginEnablement } from '../../../../../../platform/agentHost/common/meta/pluginEnablementMeta.js';
-import { withCustomizationOrganizationMeta } from '../../../../../../platform/agentHost/common/meta/customizationOrganizationMeta.js';
-import { withCustomizationTeamProvided } from '../../../../../../platform/agentHost/common/meta/customizationTeamMeta.js';
-import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME, hasReadableCustomizationContent } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
+import { SYNCED_CUSTOMIZATION_SCHEME } from '../../../../../services/agentHost/common/agentHostFileSystemService.js';
+import { withCustomizationDiscoveryMeta } from '@vswork/agents/common/meta/customizationDiscoveryMeta.js';
+import { withRuntimePluginEnablement } from '@vswork/agents/common/meta/pluginEnablementMeta.js';
+import { withCustomizationOrganizationMeta } from '@vswork/agents/common/meta/customizationOrganizationMeta.js';
+import { withCustomizationTeamProvided } from '@vswork/agents/common/meta/customizationTeamMeta.js';
+import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME, hasReadableCustomizationContent } from '@vswork/agents/common/agentHostCustomizationUri.js';
 import {
 	AICustomizationItemNormalizer,
 	expandHookFileItems,
@@ -57,8 +57,8 @@ import {
 	ICustomizationSkillItem,
 	ItemProviderItemSource
 } from '../../../browser/aiCustomization/aiCustomizationItemSource.js';
-import { buildMcpResourceUri } from '../../../../../../platform/agentHost/common/mcpResourceUri.js';
-import { withMcpServerDisplayNameMeta, withMcpServerSourceMeta } from '../../../../../../platform/agentHost/common/meta/mcpCustomizationMeta.js';
+import { buildMcpResourceUri } from '@vswork/agents/common/mcpResourceUri.js';
+import { withMcpServerDisplayNameMeta, withMcpServerSourceMeta } from '@vswork/agents/common/meta/mcpCustomizationMeta.js';
 import { TestPathService } from '../../../../../test/browser/workbenchTestServices.js';
 
 type CustomizationSources = readonly [IPromptsService, IChatExtensionCustomizationsService, IAgenticSkillsService];

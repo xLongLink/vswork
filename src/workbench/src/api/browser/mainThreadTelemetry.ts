@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
-import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { isValidAssignmentContext } from '../../../platform/telemetry/common/assignmentContext.js';
-import { ClassifiedEvent, IGDPRProperty, OmitMetadata, StrictPropertyCheck } from '../../../platform/telemetry/common/gdprTypings.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { isValidAssignmentContext } from '@vswork/platform/telemetry/common/assignmentContext.js';
+import { ClassifiedEvent, IGDPRProperty, OmitMetadata, StrictPropertyCheck } from '@vswork/platform/telemetry/common/gdprTypings.js';
 import {
 	ITelemetryService,
 	TelemetryLevel,
 	TELEMETRY_OLD_SETTING_ID,
 	TELEMETRY_SETTING_ID,
 	ITelemetryData
-} from '../../../platform/telemetry/common/telemetry.js';
-import { supportsTelemetry } from '../../../platform/telemetry/common/telemetryUtils.js';
+} from '@vswork/platform/telemetry/common/telemetry.js';
+import { supportsTelemetry } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostContext, ExtHostTelemetryShape, MainContext, MainThreadTelemetryShape } from '../common/extHost.protocol.js';
 

@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Event } from '../../../../base/common/event.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { IWorkingCopyHistoryEntry, IWorkingCopyHistoryService } from '../../../services/workingCopy/common/workingCopyHistory.js';
 import { API_OPEN_DIFF_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
 import { LocalHistoryFileSystemProvider } from './localHistoryFileSystemProvider.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { registerAction2, Action2, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { basename, basenameOrAuthority, dirname } from '../../../../base/common/resources.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { registerAction2, Action2, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { basename, basenameOrAuthority, dirname } from '@vswork/core/common/resources.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { EditorResourceAccessor, SaveSourceRegistry, SideBySideEditor } from '../../../common/editor.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ActiveEditorContext, ResourceContextKey } from '../../../common/contextkeys.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { getIconClasses } from '../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { coalesce } from '../../../../base/common/arrays.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
 import {
 	getLocalHistoryDateFormatter,
 	LOCAL_HISTORY_ICON_RESTORE,
@@ -36,10 +36,10 @@ import {
 	LOCAL_HISTORY_SINGLE_ITEM_MENU_CONTEXT_KEY
 } from './localHistory.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
-import { ResourceSet } from '../../../../base/common/map.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
 import { IHistoryService } from '../../../services/history/common/history.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { ITimelineService, TimelinePaneId } from '../../timeline/common/timeline.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 

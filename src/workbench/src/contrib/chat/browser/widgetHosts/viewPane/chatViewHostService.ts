@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { DeferredPromise, raceTimeout } from '../../../../../../base/common/async.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { derived, IObservable, ISettableObservable, observableFromEvent, observableValue, runOnChange } from '../../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DeferredPromise, raceTimeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, ISettableObservable, observableFromEvent, observableValue, runOnChange } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 import { IChatViewSessionsListService } from '../../../common/chatViewSessionsListService.js';
-import { IProgressService } from '../../../../../../platform/progress/common/progress.js';
+import { IProgressService } from '@vswork/platform/progress/common/progress.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../../common/views.js';
 import { IWorkbenchLayoutService, Parts } from '../../../../../services/layout/browser/layoutService.js';
 import { IViewsService } from '../../../../../services/views/common/viewsService.js';

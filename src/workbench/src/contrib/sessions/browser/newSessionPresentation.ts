@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import type { IDisposable } from '../../../../base/common/lifecycle.js';
-import type { IObservable } from '../../../../base/common/observable.js';
-import type { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import type { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { IObservable } from '@vswork/core/common/observable.js';
+import type { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export interface INewSessionWorkspaceOptions {
 	readonly hoverDelegate: IHoverDelegate;

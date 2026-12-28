@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { IPolicyData } from '../../../../base/common/defaultAccount.js';
-import { ManagedSettingsData, ManagedSettingValue } from '../../../../base/common/policy.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { IPolicyData } from '@vswork/core/common/defaultAccount.js';
+import { ManagedSettingsData, ManagedSettingValue } from '@vswork/core/common/policy.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	collectManagedSettingsDefinitions,
 	COPILOT_ALLOWED_HARNESSES_KEY,

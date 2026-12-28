@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 //
-import { DeferredPromise } from '../../../base/common/async.js';
-import * as errors from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { RemoteAuthorities } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import * as errors from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { RemoteAuthorities } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IProductService } from '../../product/common/productService.js';
 import {
 	IRemoteAuthorityResolverService,

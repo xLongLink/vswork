@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { IIterativePager } from '../../../base/common/paging.js';
-import { escapeRegExpCharacters } from '../../../base/common/strings.js';
-import { URI } from '../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IIterativePager } from '@vswork/core/common/paging.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { SortBy, SortOrder } from '../../extensionManagement/common/extensionManagement.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';

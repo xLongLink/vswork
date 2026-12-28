@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getActiveElement, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
-import { type AutomationHistoryState, IAutomationService } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { IChatModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IWorkbenchLayoutService, Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
+import { getActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAutomationDescriptor, IAutomationRun } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { type AutomationHistoryState, IAutomationService } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { IChatModel } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { formatAutomationRunStatus } from './automationCataloguePresentation.js';
 import { automationRunWithLocalProgress, isLocalAutomationRunStarting } from './automationRunProgress.js';
 

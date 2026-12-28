@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { parseLeadingSlashCommand } from '../../../../platform/agentHost/common/agentHostSlashCommand.js';
-import { resolveCopilotConfigSlashCommandOnSend } from '../../../../platform/agentHost/common/copilotConfigSlashCommands.js';
-import { IChatSubmitRequestHandlerService, type IChatSubmitRequest } from '../../../../workbench/contrib/chat/browser/chatSubmitRequestHandlerService.js';
-import { applyAgentHostCompletionAction } from '../../../../workbench/contrib/chat/browser/agentHostCompletionAction.js';
-import { SessionType } from '../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { getChatSessionType } from '../../../../workbench/contrib/chat/common/model/chatUri.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { isAgentHostProvider } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { parseLeadingSlashCommand } from '@vswork/agents/common/agentHostSlashCommand.js';
+import { resolveCopilotConfigSlashCommandOnSend } from '@vswork/agents/common/copilotConfigSlashCommands.js';
+import { IChatSubmitRequestHandlerService, type IChatSubmitRequest } from '@vswork/workbench/contrib/chat/browser/chatSubmitRequestHandlerService.js';
+import { applyAgentHostCompletionAction } from '@vswork/workbench/contrib/chat/browser/agentHostCompletionAction.js';
+import { SessionType } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { getChatSessionType } from '@vswork/workbench/contrib/chat/common/model/chatUri.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { isAgentHostProvider } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 
 export class SessionsCopilotConfigSlashSubmitHandlerContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'sessions.contrib.chat.copilotConfigSlashSubmitHandler';

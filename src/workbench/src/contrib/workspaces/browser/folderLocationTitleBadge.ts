@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { basename } from '../../../../base/common/resources.js';
-import { localize } from '../../../../nls.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IWorkspaceFolderLocationService } from '../../../../platform/workspace/common/folderLocations.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IActivityService, IViewTitleBadge } from '../../../services/activity/common/activity.js';
 import { SESSIONS_FILES_VIEW_ID, VIEW_ID } from '../../files/common/files.js';

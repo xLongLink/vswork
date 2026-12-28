@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { IHistoryService } from '../../../../services/history/common/history.js';
-import { IExternalTerminalService } from '../../../../../platform/externalTerminal/electron-browser/externalTerminalService.js';
-import { IExternalTerminalSettings } from '../../../../../platform/externalTerminal/common/externalTerminal.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IRemoteAuthorityResolverService } from '../../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { IExternalTerminalService } from '@vswork/platform/externalTerminal/electron-browser/externalTerminalService.js';
+import { IExternalTerminalSettings } from '@vswork/platform/externalTerminal/common/externalTerminal.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import '../../electron-browser/externalTerminal.contribution.js';
-import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 suite('ExternalTerminal contribution', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

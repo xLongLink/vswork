@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, clearNode, hide, show } from '../../../../../../base/browser/dom.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import { $, clearNode, hide, show } from '@vswork/core/browser/dom.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChatResourceGroupWidget } from './chatResourceGroupWidget.js';
 import { IChatCollapsibleIODataPart } from './chatToolInputOutputContentPart.js';
 

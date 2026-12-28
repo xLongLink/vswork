@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { joinPath } from '../../../../base/common/resources.js';
-import { localize } from '../../../../nls.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { AbstractLogger, ILogger, ILoggerService } from '../../../../platform/log/common/log.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { AbstractLogger, ILogger, ILoggerService } from '@vswork/platform/log/common/log.js';
 import { windowLogGroup } from '../../../services/log/common/logConstants.js';
 import { IEditSessionsLogService, editSessionsLogId } from './editSessions.js';
 

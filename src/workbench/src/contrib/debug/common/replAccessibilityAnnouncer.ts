@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IDebugService } from './debug.js';
 import { ReplEvaluationResult } from './replModel.js';

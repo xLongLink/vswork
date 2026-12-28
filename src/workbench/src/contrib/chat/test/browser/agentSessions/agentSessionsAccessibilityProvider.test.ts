@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { AgentSessionsAccessibilityProvider } from '../../../browser/agentSessions/agentSessionsViewer.js';
 import { AgentSessionSection, IAgentSession, IAgentSessionSection } from '../../../browser/agentSessions/agentSessionsModel.js';
 import { ChatSessionStatus } from '../../../common/chatSessionsService.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { autorun } from '../../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ChatSessionAttentionService } from '../../../browser/sessionObserver/chatSessionAttentionService.js';
 
 suite('AgentSessionsAccessibilityProvider', () => {

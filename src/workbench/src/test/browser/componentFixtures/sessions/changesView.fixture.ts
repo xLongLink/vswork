@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, derived, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { localize2 } from '../../../../../nls.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileContent, IFileService } from '../../../../../platform/files/common/files.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspace, IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspace, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IViewPaneOptions } from '../../../../browser/parts/views/viewPane.js';
 import {
 	IViewContainerModel,
@@ -59,7 +59,7 @@ import {
 	toggleSessionChangesTestFilesSeparated
 } from '../../../../contrib/sessions/common/changes.js';
 import { DesktopChangesViewPane } from '../../../../contrib/sessionChanges/browser/changesView.js';
-import '../../../../../sessions/contrib/changes/browser/changesView.contribution.js';
+import '@vswork/sessions/contrib/changes/browser/changesView.contribution.js';
 import { ISessionChangesService, SessionChangesService } from '../../../../contrib/sessionChanges/browser/sessionChangesService.js';
 import { GitHubPullRequestCIModel } from '../../../../contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
 import { IGitHubService } from '../../../../contrib/sessions/browser/github/githubService.js';
@@ -95,10 +95,10 @@ import { ChangesViewService } from '../../../../contrib/sessionChanges/browser/c
 import { IAgentFeedbackService } from '../../../../contrib/sessions/browser/agentFeedback.js';
 import { ICodeReviewService, PRReviewStateKind } from '../../../../contrib/sessions/browser/codeReviewService.js';
 import { ISessionsManagementService } from '../../../../contrib/sessions/common/sessionsManagement.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { TestStorageService } from '../../../common/workbenchTestServices.js';
 import { isIChatSessionFileChange2 } from '../../../../common/chatSessionFileChange.js';
-import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 interface IChangesViewFixtureOptions {
 	readonly viewMode: ChangesViewMode;

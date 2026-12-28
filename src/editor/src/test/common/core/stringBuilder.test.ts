@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { writeUInt16LE } from '../../../../base/common/buffer.js';
-import { CharCode } from '../../../../base/common/charCode.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { writeUInt16LE } from '@vswork/core/common/buffer.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { decodeUTF16LE, StringBuilder } from '../../../common/core/stringBuilder.js';
 
 suite('decodeUTF16LE', () => {

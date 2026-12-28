@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
-import { resolveCommonProperties } from '../../../../platform/telemetry/common/commonProperties.js';
-import { ICommonProperties, firstSessionDateStorageKey, lastSessionDateStorageKey } from '../../../../platform/telemetry/common/telemetry.js';
-import { cleanRemoteAuthority } from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { INodeProcess } from '../../../../base/common/platform.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { resolveCommonProperties } from '@vswork/platform/telemetry/common/commonProperties.js';
+import { ICommonProperties, firstSessionDateStorageKey, lastSessionDateStorageKey } from '@vswork/platform/telemetry/common/telemetry.js';
+import { cleanRemoteAuthority } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { INodeProcess } from '@vswork/core/common/platform.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 
 export function resolveWorkbenchCommonProperties(

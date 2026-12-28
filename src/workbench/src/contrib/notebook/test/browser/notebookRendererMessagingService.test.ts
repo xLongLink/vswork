@@ -7,8 +7,8 @@ import { NullExtensionService } from '../../../../services/extensions/common/ext
 import { stub } from 'sinon';
 import { NotebookRendererMessagingService } from '../../browser/services/notebookRendererMessagingServiceImpl.js';
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('NotebookRendererMessaging', () => {
 	let extService: NullExtensionService;

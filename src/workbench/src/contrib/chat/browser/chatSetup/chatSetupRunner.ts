@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatSetup.css';
-import { $, getWindow, releaseReservedWindowForExternalOpen, reserveWindowForExternalOpen } from '../../../../../base/browser/dom.js';
-import { isSafari, isMobileStandalone } from '../../../../../base/browser/browser.js';
-import { IButton } from '../../../../../base/browser/ui/button/button.js';
-import { Dialog, DialogContentsAlignment } from '../../../../../base/browser/ui/dialog/dialog.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { Event } from '../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Lazy } from '../../../../../base/common/lazy.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { localize } from '../../../../../nls.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { $, getWindow, releaseReservedWindowForExternalOpen, reserveWindowForExternalOpen } from '@vswork/core/browser/dom.js';
+import { isSafari, isMobileStandalone } from '@vswork/core/browser/browser.js';
+import { IButton } from '@vswork/core/browser/ui/button/button.js';
+import { Dialog, DialogContentsAlignment } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { createWorkbenchDialogOptions } from '../../../../browser/parts/dialogs/dialog.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import product from '../../../../../platform/product/common/product.js';
-import { ITelemetryService, TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import product from '@vswork/platform/product/common/product.js';
+import { ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import {
 	ChatEntitlement,
@@ -50,13 +50,13 @@ import {
 	ChatSetupResultValue,
 	IChatSetupRunOptions
 } from './chatSetup.js';
-import { GitHubPaths, IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
+import { GitHubPaths, IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { raceTimeout } from '../../../../../base/common/async.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
 import { IChatMicrosoftSignInProbeService } from './chatSetupMicrosoftProbe.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 
 type ChatSetupDialogShownEvent = {
 	source: ChatSetupSource;

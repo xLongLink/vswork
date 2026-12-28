@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, strictEqual, ok } from 'assert';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { join } from '../../../../../../base/common/path.js';
-import { isWindows, OperatingSystem } from '../../../../../../base/common/platform.js';
-import { env } from '../../../../../../base/common/process.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IRemoteAgentEnvironment } from '../../../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import { isWindows, OperatingSystem } from '@vswork/core/common/platform.js';
+import { env } from '@vswork/core/common/process.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IRemoteAgentConnection, IRemoteAgentService } from '../../../../../services/remote/common/remoteAgentService.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import {

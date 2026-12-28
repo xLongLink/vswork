@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { cloneAndChange } from '../../../../../../base/common/objects.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { FileService } from '../../../../../../platform/files/common/fileService.js';
-import { createInMemoryFileService } from '../../../../../../platform/files/test/common/inMemoryFileService.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { cloneAndChange } from '@vswork/core/common/objects.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { TestEnvironmentService } from '../../../../../test/browser/workbenchTestServices.js';
 import { ChatEditingSessionStorage, IChatEditingSessionStop, StoredSessionState } from '../../../browser/chatEditing/chatEditingSessionStorage.js';
 import { ChatEditingSnapshotTextModelContentProvider } from '../../../browser/chatEditing/chatEditingTextModelContentProviders.js';
 import { ISnapshotEntry, ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';
-import { hasKey } from '../../../../../../base/common/types.js';
+import { hasKey } from '@vswork/core/common/types.js';
 
 suite('ChatEditingSessionStorage', () => {
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { IRenderedMarkdown } from '../../../../../../base/browser/markdownRenderer.js';
-import { createPixelSpinner, IPixelSpinner } from '../../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { onUnexpectedError } from '../../../../../../base/common/errors.js';
-import { appendEscapedMarkdownInlineCode, MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../../base/common/observable.js';
-import { localize } from '../../../../../../nls.js';
-import { IMarkdownRendererService } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IRenderedMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { createPixelSpinner, IPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { appendEscapedMarkdownInlineCode, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { IChatMcpServersStartingSlow, IChatMcpStartingServer } from '../../../common/chatService/chatService.js';
 import { ChatTreeItem } from '../../chat.js';
 import { IChatRendererContent } from '../../../common/model/chatViewModel.js';

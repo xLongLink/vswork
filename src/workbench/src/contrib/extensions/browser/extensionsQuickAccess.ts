@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { IPickerQuickAccessItem, PickerQuickAccessProvider } from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { localize } from '../../../../nls.js';
+import { IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IPickerQuickAccessItem, PickerQuickAccessProvider } from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IExtensionGalleryService,
 	IExtensionManagementService,
 	IGalleryExtension
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IExtensionsWorkbenchService } from '../common/extensions.js';
 
 export class InstallExtensionQuickAccessProvider extends PickerQuickAccessProvider<IPickerQuickAccessItem> {

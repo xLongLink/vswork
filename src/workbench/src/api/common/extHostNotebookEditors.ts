@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../base/common/event.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ExtHostNotebookEditorsShape, INotebookEditorPropertiesChangeData, INotebookEditorViewColumnInfo } from './extHost.protocol.js';
 import { ExtHostNotebookController } from './extHostNotebook.js';
 import * as typeConverters from './extHostTypeConverters.js';

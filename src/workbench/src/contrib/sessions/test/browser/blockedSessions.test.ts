@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { type IReference } from '../../../../../base/common/lifecycle.js';
-import { autorun, ISettableObservable, observableValue, type IObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AgentMergeSettingId } from '../../../../../platform/agentHost/common/agentMerge.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { type IReference } from '@vswork/core/common/lifecycle.js';
+import { autorun, ISettableObservable, observableValue, type IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AgentMergeSettingId } from '@vswork/agents/common/agentMerge.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { IAgentHostSessionsProvider, IAgentMergeClientState } from '../../common/agentHostSessionsProvider.js';
 import { ISessionsProvidersService } from '../../browser/sessionsProvidersService.js';
 import { SessionAgentMergeService } from '../../browser/sessionAgentMerge.js';

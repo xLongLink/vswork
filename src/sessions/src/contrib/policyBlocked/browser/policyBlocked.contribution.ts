@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { asShownAccount } from '../../../../base/common/defaultAccount.js';
-import { getActiveElement, isHTMLElement } from '../../../../base/browser/dom.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { ChatConfiguration } from '../../../../workbench/contrib/chat/common/constants.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { asShownAccount } from '@vswork/core/common/defaultAccount.js';
+import { getActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { ChatConfiguration } from '@vswork/workbench/contrib/chat/common/constants.js';
 import { ISessionsBlockedOverlayOptions, SessionsBlockedReason, SessionsPolicyBlockedOverlay } from './sessionsPolicyBlocked.js';
 import {
 	AccountPolicyGateState,
 	AccountPolicyGateUnsatisfiedReason,
 	IAccountPolicyGateService
-} from '../../../../workbench/services/policies/common/accountPolicyService.js';
-import { ManagedSettingsFreshnessState } from '../../../../platform/policy/common/managedSettingsFreshness.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { equals } from '../../../../base/common/objects.js';
-import { IManagedSettingsUpdateService } from '../../../../workbench/services/policies/common/managedSettingsUpdate.js';
-import { getManagedSupportUrl, IManagedSettingsService } from '../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/workbench/services/policies/common/accountPolicyService.js';
+import { ManagedSettingsFreshnessState } from '@vswork/platform/policy/common/managedSettingsFreshness.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { IManagedSettingsUpdateService } from '@vswork/workbench/services/policies/common/managedSettingsUpdate.js';
+import { getManagedSupportUrl, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 
 export class SessionsPolicyBlockedContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.sessionsPolicyBlocked';

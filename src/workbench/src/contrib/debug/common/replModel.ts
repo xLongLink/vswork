@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import severity from '../../../../base/common/severity.js';
-import { isObject, isString } from '../../../../base/common/types.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import * as nls from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import severity from '@vswork/core/common/severity.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IDebugConfiguration, IDebugSession, IExpression, INestingReplElement, IReplElement, IReplElementSource, IStackFrame } from './debug.js';
 import { ExpressionContainer } from './debugModel.js';
 

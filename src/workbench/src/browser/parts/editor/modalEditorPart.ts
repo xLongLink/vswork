@@ -19,31 +19,31 @@ import {
 	isHTMLElement,
 	setVisibility,
 	show
-} from '../../../../base/browser/dom.js';
-import { GlobalPointerMoveMonitor } from '../../../../base/browser/globalPointerMoveMonitor.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { ActionBar, prepareActions } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { createInstantHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { Action, Separator } from '../../../../base/common/actions.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Orientation, Sash, SashState } from '../../../../base/browser/ui/sash/sash.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ResizableHTMLElement } from '../../../../base/browser/ui/resizable/resizable.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar, WorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ResultKind } from '../../../../platform/keybinding/common/keybindingResolver.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/core/browser/dom.js';
+import { GlobalPointerMoveMonitor } from '@vswork/core/browser/globalPointerMoveMonitor.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { ActionBar, prepareActions } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { Action, Separator } from '@vswork/core/common/actions.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Orientation, Sash, SashState } from '@vswork/core/browser/ui/sash/sash.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResizableHTMLElement } from '@vswork/core/browser/ui/resizable/resizable.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar, WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IEditorGroupView, IEditorPartsView } from './editor.js';
 import { EditorPart } from './editorPart.js';
 import { CloseEditorTabAction } from './editorActions.js';
@@ -72,9 +72,9 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { ResourceLabel } from '../../labels.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { localize } from '../../../../nls.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { localize } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import {
 	CLOSE_MODAL_EDITOR_COMMAND_ID,
 	MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID,
@@ -91,7 +91,7 @@ import {
 	IModalEditorSidebar,
 	isModalEditorOptionsProvider,
 	resolveModalEditorOptions
-} from '../../../../platform/editor/common/editor.js';
+} from '@vswork/platform/editor/common/editor.js';
 
 const MODAL_MIN_WIDTH = 400;
 const MODAL_MIN_HEIGHT = 300;

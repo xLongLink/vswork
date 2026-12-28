@@ -3,50 +3,50 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../../../base/common/arrays.js';
-import { disposableTimeout, raceCancellationError, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { asGitHubAccount, IDefaultAccount, IGitHubDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { CancellationError, isCancellationError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { matchesFuzzy2 } from '../../../../../base/common/filters.js';
-import { Disposable, DisposableStore, IReference, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../../base/common/map.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
-import { gitHubCopilotResource } from '../../../../../platform/agentHost/common/githubEndpoints.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { disposableTimeout, raceCancellationError, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { asGitHubAccount, IDefaultAccount, IGitHubDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { matchesFuzzy2 } from '@vswork/core/common/filters.js';
+import { Disposable, DisposableStore, IReference, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { gitHubCopilotResource } from '@vswork/agents/common/githubEndpoints.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplaceEntry,
 	ICustomizationMarketplaceProvider,
 	ICustomizationMarketplaceSourcePage,
 	ICustomizationMarketplaceSourceQuery
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import {
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IGitHubAccountClient } from '../../../../../platform/github/common/account/account.js';
-import { SchemaError } from '../../../../../platform/github/common/client/schema.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { SchemaError } from '@vswork/platform/github/common/client/schema.js';
 import {
 	ConnectorCatalog,
 	ConnectorPlugin,
 	copilotConnectorsScope,
 	copilotCredentialBaselineScopes
-} from '../../../../../platform/github/common/connectors/connectors.js';
-import { deriveGitHubEndpoints } from '../../../../../platform/github/common/githubEndpoints.js';
-import { GitHubRequestError, isEqualAuthorization } from '../../../../../platform/github/common/githubTypes.js';
-import { RequestPriority } from '../../../../../platform/github/common/types.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/github/common/connectors/connectors.js';
+import { deriveGitHubEndpoints } from '@vswork/platform/github/common/githubEndpoints.js';
+import { GitHubRequestError, isEqualAuthorization } from '@vswork/platform/github/common/githubTypes.js';
+import { RequestPriority } from '@vswork/platform/github/common/types.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationService } from '../../../../services/authentication/common/authentication.js';
 import { IWorkbenchGitHubService, toGitHubAuthorizationContext } from '../../../../services/github/common/githubService.js';
 import { splitCustomizationSearchWords } from '../../common/aiCustomizationSearch.js';

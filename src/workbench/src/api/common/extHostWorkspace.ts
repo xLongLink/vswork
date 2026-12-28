@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { delta as arrayDelta, mapArrayOrNot } from '../../../base/common/arrays.js';
-import { AsyncIterableProducer, Barrier } from '../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { AsyncEmitter, Emitter, Event } from '../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
-import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
-import { Schemas } from '../../../base/common/network.js';
-import { Counter } from '../../../base/common/numbers.js';
-import { basename, basenameOrAuthority, dirname, ExtUri, relativePath } from '../../../base/common/resources.js';
-import { compare } from '../../../base/common/strings.js';
-import { isUriComponents, URI, UriComponents } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { FileSystemProviderCapabilities } from '../../../platform/files/common/files.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { Severity } from '../../../platform/notification/common/notification.js';
-import { EditSessionIdentityMatch } from '../../../platform/workspace/common/editSessions.js';
-import { WorkbenchMode, Workspace, WorkspaceFolder } from '../../../platform/workspace/common/workspace.js';
+import { delta as arrayDelta, mapArrayOrNot } from '@vswork/core/common/arrays.js';
+import { AsyncIterableProducer, Barrier } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { AsyncEmitter, Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { Counter } from '@vswork/core/common/numbers.js';
+import { basename, basenameOrAuthority, dirname, ExtUri, relativePath } from '@vswork/core/common/resources.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { isUriComponents, URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { FileSystemProviderCapabilities } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Severity } from '@vswork/platform/notification/common/notification.js';
+import { EditSessionIdentityMatch } from '@vswork/platform/workspace/common/editSessions.js';
+import { WorkbenchMode, Workspace, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { IExtHostFileSystemInfo } from './extHostFileSystemInfo.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
@@ -43,12 +43,12 @@ import {
 	MainThreadTelemetryShape,
 	MainThreadWorkspaceShape
 } from './extHost.protocol.js';
-import { revive } from '../../../base/common/marshalling.js';
-import { AuthInfo, Credentials } from '../../../platform/request/common/request.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { AuthInfo, Credentials } from '@vswork/platform/request/common/request.js';
 import { ExcludeSettingOptions, TextSearchContext2, TextSearchMatch2 } from '../../services/search/common/searchExtTypes.js';
-import { bufferToStream, readableToBuffer, VSBuffer } from '../../../base/common/buffer.js';
+import { bufferToStream, readableToBuffer, VSBuffer } from '@vswork/core/common/buffer.js';
 import { toDecodeStream, toEncodeReadable, UTF8 } from '../../services/textfile/common/encoding.js';
-import { consumeStream } from '../../../base/common/stream.js';
+import { consumeStream } from '@vswork/core/common/stream.js';
 import { stringToSnapshot } from '../../services/textfile/common/textfiles.js';
 // Type-only import to avoid a runtime cycle with extHostConfiguration.ts.
 import type { ExtHostConfigProvider } from './extHostConfiguration.js';

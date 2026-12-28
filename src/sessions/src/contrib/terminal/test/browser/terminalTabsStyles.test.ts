@@ -5,16 +5,16 @@
 
 import '../../../../browser/media/workbench.css';
 import '../../../../browser/parts/media/panelPart.css';
-import '../../../../../base/browser/ui/list/list.css';
-import '../../../../../workbench/contrib/terminal/browser/media/terminal.css';
-import '../../../../../workbench/contrib/modernUI/browser/media/padding.css';
-import '../../../../../workbench/contrib/modernUI/browser/media/roundedCorners.css';
-import '../../../../../workbench/contrib/modernUI/browser/media/tabs.css';
+import '@vswork/core/browser/ui/list/list.css';
+import '@vswork/workbench/contrib/terminal/browser/media/terminal.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/padding.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/roundedCorners.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Sessions - Terminal Tabs Styles', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

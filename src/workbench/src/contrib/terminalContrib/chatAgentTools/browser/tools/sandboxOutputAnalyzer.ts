@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { OperatingSystem } from '../../../../../../base/common/platform.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ITerminalSandboxService } from '../../common/terminalSandboxService.js';
 import type { IOutputAnalyzer, IOutputAnalyzerOptions } from './outputAnalyzer.js';
 import { TerminalChatAgentToolsSettingId } from '../../common/terminalChatAgentToolsConfiguration.js';
-import { AgentNetworkDomainSettingId } from '../../../../../../platform/networkFilter/common/settings.js';
-import { AgentSandboxSettingId } from '../../../../../../platform/sandbox/common/settings.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
 
 export class SandboxOutputAnalyzer extends Disposable implements IOutputAnalyzer {
 	constructor(

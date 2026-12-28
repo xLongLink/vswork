@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { combinedDisposable, Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, observableSignal, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { combinedDisposable, Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, IReader, observableSignal, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatDraft } from '../../chat/common/attachments/chatDraft.js';
 import { IWorkspaceSelectionSnapshot } from '../../../services/sessions/common/workspaceSelection.js';
 import { ISendRequestOptions } from '../common/sessionsManagement.js';

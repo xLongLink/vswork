@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { equals } from '../../../../../base/common/arrays.js';
-import { Disposable, DisposableMap } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { isEqual } from '../../../../../base/common/resources.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { ChatAgentLocation } from '../../common/constants.js';
 import { IActiveChatSession } from '../../common/sessionObserver/chatSessionObserver.js';

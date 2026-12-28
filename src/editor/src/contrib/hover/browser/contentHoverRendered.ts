@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IEditorHoverContext, IEditorHoverParticipant, IEditorHoverRenderContext, IHoverPart, IRenderedHoverParts, RenderedHoverParts } from './hoverTypes.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { EditorHoverStatusBar } from './contentHoverStatusBar.js';
 import { HoverStartSource } from './hoverOperation.js';
 import { HoverCopyButton } from './hoverCopyButton.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { ModelDecorationOptions } from '../../../common/model/textModel.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { Position } from '../../../common/core/position.js';
 import { Range } from '../../../common/core/range.js';
 import { ContentHoverResult } from './contentHoverTypes.js';
-import * as dom from '../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 import { HoverVerbosityAction } from '../../../common/languages.js';
 import { MarkdownHoverParticipant } from './markdownHoverParticipant.js';
 import { ColorHover, HoverColorPickerParticipant } from '../../colorPicker/browser/hoverColorPicker/hoverColorPickerParticipant.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { InlayHintsHover } from '../../inlayHints/browser/inlayHintsHover.js';
-import { BugIndicatingError } from '../../../../base/common/errors.js';
-import { HoverAction } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { HoverAction } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { IOffsetRange } from '../../../common/core/ranges/offsetRange.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 
 export class RenderedContentHover extends Disposable {
 	public closestMouseDistance: number | undefined;

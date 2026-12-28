@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../base/common/event.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { MainContext, MainThreadTimelineShape, ExtHostTimelineShape, ExtHostContext } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import {
@@ -17,7 +17,7 @@ import {
 	Timeline,
 	WorkspaceTimelineProviderDescriptor
 } from '../../contrib/timeline/common/timeline.js';
-import { revive } from '../../../base/common/marshalling.js';
+import { revive } from '@vswork/core/common/marshalling.js';
 
 @extHostNamedCustomer(MainContext.MainThreadTimeline)
 export class MainThreadTimeline extends Disposable implements MainThreadTimelineShape {

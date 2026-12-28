@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { getZoomFactor } from '../../../../base/browser/browser.js';
-import { $, addDisposableListener, append, EventType, getWindow, getWindowId, hide, show } from '../../../../base/browser/dom.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IConfigurationService, IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { Event } from '@vswork/core/common/event.js';
+import { getZoomFactor } from '@vswork/core/browser/browser.js';
+import { $, addDisposableListener, append, EventType, getWindow, getWindowId, hide, show } from '@vswork/core/browser/dom.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IConfigurationService, IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { isMacintosh, isWindows, isLinux, isTahoeOrNewer } from '../../../../base/common/platform.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
+import { isMacintosh, isWindows, isLinux, isTahoeOrNewer } from '@vswork/core/common/platform.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
 import { BrowserTitlebarPart, BrowserTitleService, IAuxiliaryTitlebarPart } from '../../../browser/parts/titlebar/titlebarPart.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { hasNativeTitlebar, useWindowControlsOverlay, DEFAULT_CUSTOM_TITLEBAR_HEIGHT, hasNativeMenu } from '../../../../platform/window/common/window.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { hasNativeTitlebar, useWindowControlsOverlay, DEFAULT_CUSTOM_TITLEBAR_HEIGHT, hasNativeMenu } from '@vswork/platform/window/common/window.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { NativeMenubarControl } from './menubarControl.js';
 import { IEditorGroupsContainer, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { CodeWindow, mainWindow } from '../../../../base/browser/window.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { CodeWindow, mainWindow } from '@vswork/core/browser/window.js';
 import { IsWindowAlwaysOnTopContext } from '../../../common/contextkeys.js';
 
 export class NativeTitlebarPart extends BrowserTitlebarPart {

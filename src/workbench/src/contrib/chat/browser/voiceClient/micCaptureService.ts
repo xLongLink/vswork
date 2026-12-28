@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { addDisposableListener } from '../../../../../base/browser/dom.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { localize } from '../../../../../nls.js';
-import { AgentsVoiceStorageKeys } from '../../../../contrib/agentsVoice/common/agentsVoice.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { localize } from '@vswork/core/nls.js';
+import { AgentsVoiceStorageKeys } from '../../../agentsVoice/common/agentsVoice.js';
 import { createPcmCaptureNode } from '../pcmCaptureWorklet.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 export const IMicCaptureService = createDecorator<IMicCaptureService>('micCaptureService');
 

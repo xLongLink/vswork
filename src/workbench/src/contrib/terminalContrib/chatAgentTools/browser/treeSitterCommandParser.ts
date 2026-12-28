@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Parser, Query, QueryCapture, Tree } from '@vscode/tree-sitter-wasm';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { BugIndicatingError, ErrorNoTelemetry } from '../../../../../base/common/errors.js';
-import { Lazy } from '../../../../../base/common/lazy.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { posix, win32 } from '../../../../../base/common/path.js';
-import { ITreeSitterLibraryService } from '../../../../../editor/common/services/treeSitter/treeSitterLibraryService.js';
-import type { ITerminalSandboxCommand } from '../../../../../platform/sandbox/common/terminalSandboxService.js';
-import { shouldRequireConfirmationForAutoApproveParse } from '../../../../../platform/terminal/common/autoApprove/autoApproveParseSafety.js';
-import { SedFileWriteParser } from '../../../../../platform/terminal/common/autoApprove/sedFileWriteParser.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { BugIndicatingError, ErrorNoTelemetry } from '@vswork/core/common/errors.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { posix, win32 } from '@vswork/core/common/path.js';
+import { ITreeSitterLibraryService } from '@vswork/editor/common/services/treeSitter/treeSitterLibraryService.js';
+import type { ITerminalSandboxCommand } from '@vswork/platform/sandbox/common/terminalSandboxService.js';
+import { shouldRequireConfirmationForAutoApproveParse } from '@vswork/platform/terminal/common/autoApprove/autoApproveParseSafety.js';
+import { SedFileWriteParser } from '@vswork/platform/terminal/common/autoApprove/sedFileWriteParser.js';
 import { ICommandFileWriteParser } from './commandParsers/commandFileWriteParser.js';
 
 export const enum TreeSitterCommandParserLanguage {

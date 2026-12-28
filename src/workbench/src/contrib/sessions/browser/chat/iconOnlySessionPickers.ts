@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IAction, Separator, toAction } from '../../../../../base/common/actions.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable, ISettableObservable, observableFromEvent, observableValue } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { createConfigureKeybindingAction } from '../../../../../platform/actions/common/menuService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, ISettableObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { createConfigureKeybindingAction } from '@vswork/platform/actions/common/menuService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { getSessionPickerId } from './sessionPickerToolbar.js';
 
 /** Which new-session pickers the user collapsed to their icon (`true`) or expanded to show their label (`false`). */

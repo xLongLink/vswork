@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../base/common/event.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { DisposableMap } from '../../../../base/common/lifecycle.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
-import { MockContextKeyService } from '../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { MainThreadTimeline } from '../../browser/mainThreadTimeline.js';
 import { ExtHostTimelineShape } from '../../common/extHost.protocol.js';
 import { TimelineTriggerKind } from '../../../contrib/timeline/common/timeline.js';

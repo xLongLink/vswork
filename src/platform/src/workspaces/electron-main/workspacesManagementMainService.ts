@@ -5,15 +5,15 @@
 
 import * as fs from 'fs';
 import electron from 'electron';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { parse } from '../../../base/common/json.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { dirname, join } from '../../../base/common/path.js';
-import { basename, extUriBiasedIgnorePathCase, joinPath, originalFSPath } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { Promises } from '../../../base/node/pfs.js';
-import { localize } from '../../../nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { parse } from '@vswork/core/common/json.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import { basename, extUriBiasedIgnorePathCase, joinPath, originalFSPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { localize } from '@vswork/core/nls.js';
 import { IBackupMainService } from '../../backup/electron-main/backup.js';
 import { IDialogMainService } from '../../dialogs/electron-main/dialogMainService.js';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';

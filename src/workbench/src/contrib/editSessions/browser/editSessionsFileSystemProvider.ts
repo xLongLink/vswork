@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { Event } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	FilePermission,
 	FileSystemProviderCapabilities,
@@ -16,9 +16,9 @@ import {
 	IFileSystemProviderWithFileReadWriteCapability,
 	IStat,
 	IWatchOptions
-} from '../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { ChangeType, decodeEditSessionFileContent, EDIT_SESSIONS_SCHEME, EditSession, IEditSessionsStorageService } from '../common/editSessions.js';
-import { NotSupportedError } from '../../../../base/common/errors.js';
+import { NotSupportedError } from '@vswork/core/common/errors.js';
 
 export class EditSessionsFileSystemProvider implements IFileSystemProviderWithFileReadWriteCapability {
 	static readonly SCHEMA = EDIT_SESSIONS_SCHEME;

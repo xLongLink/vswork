@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { watch, promises } from 'fs';
-import { RunOnceWorker, ThrottledWorker } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { isEqual, isEqualOrParent } from '../../../../../base/common/extpath.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, thenRegisterOrDispose, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { normalizeNFC } from '../../../../../base/common/normalization.js';
-import { basename, dirname, isAbsolute, join } from '../../../../../base/common/path.js';
-import { isLinux, isMacintosh } from '../../../../../base/common/platform.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Promises } from '../../../../../base/node/pfs.js';
+import { RunOnceWorker, ThrottledWorker } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isEqual, isEqualOrParent } from '@vswork/core/common/extpath.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, thenRegisterOrDispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { normalizeNFC } from '@vswork/core/common/normalization.js';
+import { basename, dirname, isAbsolute, join } from '@vswork/core/common/path.js';
+import { isLinux, isMacintosh } from '@vswork/core/common/platform.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Promises } from '@vswork/core/node/pfs.js';
 import { FileChangeFilter, FileChangeType, IFileChange } from '../../../common/files.js';
 import {
 	ILogMessage,
@@ -24,8 +24,8 @@ import {
 	isFiltered,
 	isWatchRequestWithCorrelation
 } from '../../../common/watcher.js';
-import { Lazy } from '../../../../../base/common/lazy.js';
-import { ParsedPattern } from '../../../../../base/common/glob.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { ParsedPattern } from '@vswork/core/common/glob.js';
 
 export class NodeJSFileWatcherLibrary extends Disposable {
 	// A delay in reacting to file deletes to support

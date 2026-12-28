@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { IQuickAccessRegistry, Extensions, IQuickAccessProvider, QuickAccessRegistry } from '../../../platform/quickinput/common/quickAccess.js';
-import { IQuickPick, IQuickPickItem, IQuickInputService, IKeyMods, IQuickPickDidAcceptEvent } from '../../../platform/quickinput/common/quickInput.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IQuickAccessRegistry, Extensions, IQuickAccessProvider, QuickAccessRegistry } from '@vswork/platform/quickinput/common/quickAccess.js';
+import { IQuickPick, IQuickPickItem, IQuickInputService, IKeyMods, IQuickPickDidAcceptEvent } from '@vswork/platform/quickinput/common/quickInput.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { TestServiceAccessor, workbenchInstantiationService, createEditorPart } from './workbenchTestServices.js';
-import { DisposableStore, toDisposable, IDisposable } from '../../../base/common/lifecycle.js';
-import { timeout } from '../../../base/common/async.js';
-import { PickerQuickAccessProvider, FastAndSlowPicks, IPickerQuickAccessItem } from '../../../platform/quickinput/browser/pickerQuickAccess.js';
-import { URI } from '../../../base/common/uri.js';
+import { DisposableStore, toDisposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { PickerQuickAccessProvider, FastAndSlowPicks, IPickerQuickAccessItem } from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IEditorGroupsService } from '../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
 import { EditorService } from '../../services/editor/browser/editorService.js';
 import { PickerEditorState } from '../../browser/quickaccess.js';
 import { EditorsOrder } from '../../common/editor.js';
-import { Range } from '../../../editor/common/core/range.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IContextKeyService, ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
-import { ContextKeyService } from '../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextKeyService, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 
 suite('QuickAccess', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

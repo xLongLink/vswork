@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { localize, localize2 } from '../../../../nls.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { IEditorPaneRegistry, EditorPaneDescriptor } from '../../editor.js';
 import { IEditorFactoryRegistry, EditorExtensions } from '../../../common/editor.js';
 import {
@@ -46,10 +46,10 @@ import { TextResourceEditorInput } from '../../../common/editor/textResourceEdit
 import { TextDiffEditor } from './textDiffEditor.js';
 import { BinaryResourceDiffEditor } from './binaryDiffEditor.js';
 import { ChangeEncodingAction, ChangeEOLAction, ChangeLanguageAction, EditorStatusContribution } from './editorStatus.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { MenuRegistry, MenuId, IMenuItem, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { KeyMod, KeyCode } from '../../../../base/common/keyCodes.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { MenuRegistry, MenuId, IMenuItem, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
 import {
 	CloseEditorsInOtherGroupsAction,
 	CloseAllEditorsAction,
@@ -215,20 +215,20 @@ import {
 	TOGGLE_DIFF_SIDE_BY_SIDE
 } from './diffEditorCommands.js';
 import { inQuickPickContext, getQuickNavigateHandler } from '../../quickaccess.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ContextKeyExpr, ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ContextKeyExpr, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { EditorAutoSave } from './editorAutoSave.js';
-import { IQuickAccessRegistry, Extensions as QuickAccessExtensions } from '../../../../platform/quickinput/common/quickAccess.js';
+import { IQuickAccessRegistry, Extensions as QuickAccessExtensions } from '@vswork/platform/quickinput/common/quickAccess.js';
 import {
 	ActiveGroupEditorsByMostRecentlyUsedQuickAccess,
 	AllEditorsByAppearanceQuickAccess,
 	AllEditorsByMostRecentlyUsedQuickAccess
 } from './editorQuickAccess.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { UntitledTextEditorInputSerializer, UntitledTextEditorWorkingCopyEditorHandler } from '../../../services/untitled/common/untitledTextEditorHandler.js';
 import { DynamicEditorConfigurations } from './editorConfiguration.js';
 import { DefaultEditorTelemetry } from './defaultEditorTelemetry.js';
@@ -245,9 +245,9 @@ import {
 	ZenShowMultipleEditorTabsAction,
 	ZenShowSingleEditorTabAction
 } from '../../actions/layoutActions.js';
-import { ICommandAction } from '../../../../platform/action/common/action.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { getFontSnippets } from '../../../../base/browser/fonts.js';
+import { ICommandAction } from '@vswork/platform/action/common/action.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { getFontSnippets } from '@vswork/core/browser/fonts.js';
 import { MoveEditorToPartAction } from './editorPartActions.js';
 import {
 	MoveEditorIntoNewPartAboveAction,
@@ -259,7 +259,7 @@ import {
 	MovePartRightAction,
 	MovePartUpAction
 } from '../partGrid/partGridActions.js';
-import { registerEditorFontConfigurations } from '../../../../editor/common/config/editorConfigurationSchema.js';
+import { registerEditorFontConfigurations } from '@vswork/editor/common/config/editorConfigurationSchema.js';
 
 //#region Editor Registrations
 

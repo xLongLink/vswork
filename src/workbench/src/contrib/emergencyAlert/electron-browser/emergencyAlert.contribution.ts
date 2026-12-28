@@ -5,16 +5,16 @@
 
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IBannerService } from '../../../services/banner/browser/bannerService.js';
-import { asJson, IRequestService } from '../../../../platform/request/common/request.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { arch, platform } from '../../../../base/common/process.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { IntervalTimer } from '../../../../base/common/async.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { asJson, IRequestService } from '@vswork/platform/request/common/request.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { arch, platform } from '@vswork/core/common/process.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { IntervalTimer } from '@vswork/core/common/async.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 interface IEmergencyAlert {
 	readonly commit: string;

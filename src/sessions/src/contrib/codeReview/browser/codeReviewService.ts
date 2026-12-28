@@ -3,39 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Disposable, DisposableMap, toDisposable } from '../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { equalsIgnoreCase } from '../../../../base/common/strings.js';
-import { isDefined } from '../../../../base/common/types.js';
-import { arrayEquals } from '../../../../base/common/equals.js';
-import { autorun, derivedOpts, IObservable, ISettableObservable, observableValueOpts, waitForState } from '../../../../base/common/observable.js';
-import { isEqual, isEqualOrParent, relativePath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { linesDiffComputers } from '../../../../editor/common/diff/linesDiffComputers.js';
-import { LineRangeMapping } from '../../../../editor/common/diff/rangeMapping.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IGitHubService } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { IGitHubChangedFile, IGitHubPullRequest, IGitHubPullRequestReviewThread } from '../../../../workbench/contrib/sessions/common/github/types.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableMap, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { arrayEquals } from '@vswork/core/common/equals.js';
+import { autorun, derivedOpts, IObservable, ISettableObservable, observableValueOpts, waitForState } from '@vswork/core/common/observable.js';
+import { isEqual, isEqualOrParent, relativePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { linesDiffComputers } from '@vswork/editor/common/diff/linesDiffComputers.js';
+import { LineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { IGitHubChangedFile, IGitHubPullRequest, IGitHubPullRequestReviewThread } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 import {
 	getGitHubPullRequestRefs,
 	IChat,
 	IGitHubPullRequestRef,
 	isSessionArchiveConfirmed,
 	ISessionFileChange
-} from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { parsePRContentUri } from '../../../../workbench/contrib/sessions/common/github/utils.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { parsePRContentUri } from '@vswork/workbench/contrib/sessions/common/github/utils.js';
 import {
 	PRReviewStateKind,
 	IPRReviewState,
 	IPRReviewComment,
 	IPRReviewCommentTarget,
 	ICodeReviewService
-} from '../../../../workbench/contrib/sessions/browser/codeReviewService.js';
-import { isIChatSessionFileChange2 } from '../../../../workbench/common/chatSessionFileChange.js';
+} from '@vswork/workbench/contrib/sessions/browser/codeReviewService.js';
+import { isIChatSessionFileChange2 } from '@vswork/workbench/common/chatSessionFileChange.js';
 
 // --- Implementation ----------------------------------------------------------
 

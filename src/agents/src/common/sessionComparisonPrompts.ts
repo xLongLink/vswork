@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 export function createSessionComparisonJudgePrompt(comparisonId: string): string {
 	return localize(

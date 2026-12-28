@@ -10,8 +10,8 @@
 // (ProxyChannel), WebSocket, or stdio. This module defines the contract;
 // concrete implementations live in platform-specific folders.
 
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import type { AgentHostClientConnectionKind, AgentHostTransportKind } from '../agentHostTelemetry.js';
 import type {
 	ProtocolMessage,
@@ -20,8 +20,8 @@ import type {
 	JsonRpcParseErrorResponse,
 	JsonRpcResponse,
 	JsonRpcRequest
-} from './sessionProtocol.js';
-import type { AuthenticateParams } from '../agent.js';
+} from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+import type { AuthenticateParams } from '@vswork/platform/agentHost/common/agent.js';
 import type { ConnectionCloseReason } from '../connectionDiagnostics.js';
 
 const receivedMessageSizes = new WeakMap<object, number>();

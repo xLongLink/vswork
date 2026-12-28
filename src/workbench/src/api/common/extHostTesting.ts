@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { Emitter, Event, Relay } from '../../../base/common/event.js';
-import { createSingleCallFunction } from '../../../base/common/functional.js';
-import { hash } from '../../../base/common/hash.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { MarshalledId } from '../../../base/common/marshallingIds.js';
-import { isDefined } from '../../../base/common/types.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { IPosition } from '../../../editor/common/core/position.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event, Relay } from '@vswork/core/common/event.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { TestCommandId } from '../../contrib/testing/common/constants.js';
 import { TestId, TestPosition } from '../../contrib/testing/common/testId.js';
 import { InvalidTestItemError } from '../../contrib/testing/common/testItemCollection.js';

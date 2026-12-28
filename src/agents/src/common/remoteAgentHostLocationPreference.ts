@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 /**
  * Where a remote host's agents should run: a dedicated (standalone) agent

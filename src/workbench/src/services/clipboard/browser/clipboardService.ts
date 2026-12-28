@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { BrowserClipboardService as BaseBrowserClipboardService } from '../../../../platform/clipboard/browser/clipboardService.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { Event } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { BrowserClipboardService as BaseBrowserClipboardService } from '@vswork/platform/clipboard/browser/clipboardService.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { getActiveWindow } from '../../../../base/browser/dom.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
 
 export class BrowserClipboardService extends BaseBrowserClipboardService {
 	constructor(

@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatSessionPickerActionItem.css';
-import { IAction } from '../../../../../base/common/actions.js';
-import { Event } from '../../../../../base/common/event.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { getActiveWindow } from '../../../../../base/browser/dom.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IActionWidgetDropdownAction, IActionWidgetDropdownOptions } from '../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ActionWidgetDropdownActionViewItem } from '../../../../../platform/actions/browser/actionWidgetDropdownActionViewItem.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IActionWidgetDropdownAction, IActionWidgetDropdownOptions } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ActionWidgetDropdownActionViewItem } from '@vswork/platform/actions/browser/actionWidgetDropdownActionViewItem.js';
 import { IChatSessionProviderOptionGroup, IChatSessionProviderOptionItem } from '../../common/chatSessionsService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { localize } from '../../../../../nls.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChatInputPickerOptions, withChatInputPickerMotion } from '../widget/input/chatInputPickerActionItem.js';
-import { autorun } from '../../../../../base/common/observable.js';
+import { autorun } from '@vswork/core/common/observable.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
-import { IActionListItemHover } from '../../../../../platform/actionWidget/browser/actionList.js';
+import { IActionListItemHover } from '@vswork/platform/actionWidget/browser/actionList.js';
 import { getModelHoverContent } from '../widget/input/modelPicker/modelPickerHover.js';
 import { getCompactCodicon } from '../chatIcons.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 
 export interface IChatSessionPickerDelegate {
 	readonly onDidChangeOption: Event<IChatSessionProviderOptionItem>;

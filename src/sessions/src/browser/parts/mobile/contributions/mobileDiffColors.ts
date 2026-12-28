@@ -20,8 +20,8 @@
 // The file is imported as a side-effect from the mobile diff view, which is
 // enough to register the tokens with the global color registry on startup.
 
-import { localize } from '../../../../../nls.js';
-import { registerColor } from '../../../../../platform/theme/common/colorUtils.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerColor } from '@vswork/platform/theme/common/colorUtils.js';
 
 export const agentsMobileDiffAddedForeground = registerColor(
 	'agentsMobileDiff.addedForeground',

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { UriComponents } from '../../../../base/common/uri.js';
-import { RepositoryRef } from '../../../../platform/github/common/client/types.js';
-import { CreateIssueRequest } from '../../../../platform/github/common/core/issues.js';
-import { GitHubAuthorizationContext } from '../../../../platform/github/common/githubTypes.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { UriComponents } from '@vswork/core/common/uri.js';
+import { RepositoryRef } from '@vswork/platform/github/common/client/types.js';
+import { CreateIssueRequest } from '@vswork/platform/github/common/core/issues.js';
+import { GitHubAuthorizationContext } from '@vswork/platform/github/common/githubTypes.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { AuthenticationSession } from '../../../services/authentication/common/authentication.js';
 
 // Since data sent through the service is serialized to JSON, functions will be lost, so Color objects

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWindows } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 /** The drive that a workspace file names in front of an absolute {@link localFile} path. */
 export const localDrive = isWindows ? 'C:' : '';

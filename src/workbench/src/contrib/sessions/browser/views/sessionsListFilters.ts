@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { basename, getComparisonKey, IExtUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isObject } from '../../../../../base/common/types.js';
-import { localize } from '../../../../../nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, IReader, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { basename, getComparisonKey, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	getSessionWorktreeFolder,
 	getWorktreeFilterKey,
@@ -19,11 +19,11 @@ import {
 	IWorktreeFilterSession,
 	WorktreeLastSessions
 } from '../../../chat/common/sessionWorktreeFolders.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IWorkspaceContextService, WorkbenchMode } from '../../../../../platform/workspace/common/workspace.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceContextService, WorkbenchMode } from '@vswork/platform/workspace/common/workspace.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	getKnownSessionApplicationIdOrOther,
 	getSessionApplication,

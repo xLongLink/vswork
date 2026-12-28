@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { ErrorNoTelemetry } from '../../../../base/common/errors.js';
-import { IProcessEnvironment } from '../../../../base/common/platform.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkspaceFolderData } from '../../../../platform/workspace/common/workspace.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
+import { IProcessEnvironment } from '@vswork/core/common/platform.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import { ConfigurationResolverExpression } from './configurationResolverExpression.js';
 
 export const IConfigurationResolverService = createDecorator<IConfigurationResolverService>('configurationResolverService');

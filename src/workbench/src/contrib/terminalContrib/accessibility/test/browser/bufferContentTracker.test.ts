@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { isWindows } from '../../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { ContextMenuService } from '../../../../../../platform/contextview/browser/contextMenuService.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { MockContextKeyService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILayoutService } from '../../../../../../platform/layout/browser/layoutService.js';
-import { ILoggerService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { TerminalCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalCapabilityStore } from '../../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { ITerminalLogService } from '../../../../../../platform/terminal/common/terminal.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../../../platform/theme/test/common/testThemeService.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ILoggerService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { writeP } from '../../../../terminal/browser/terminalTestHelpers.js';
 import { XtermTerminal } from '../../../../terminal/browser/xterm/xtermTerminal.js';
 import { ITerminalConfiguration } from '../../../../terminal/common/terminal.js';
@@ -29,7 +29,7 @@ import { ILifecycleService } from '../../../../../services/lifecycle/common/life
 import { TestLayoutService, TestLifecycleService } from '../../../../../test/browser/workbenchTestServices.js';
 import { TestLoggerService } from '../../../../../test/common/workbenchTestServices.js';
 import type { Terminal } from '@xterm/xterm';
-import { IAccessibilitySignalService } from '../../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
 import { ITerminalConfigurationService } from '../../../../terminal/browser/terminal.js';
 import { TerminalConfigurationService } from '../../../../terminal/browser/terminalConfigurationService.js';
 

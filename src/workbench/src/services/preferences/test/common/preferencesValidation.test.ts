@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationPropertySchema } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { createValidator, getInvalidTypeError } from '../../common/preferencesValidation.js';
 
 suite('Preferences Validation', () => {

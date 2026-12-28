@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IPromptsService } from '../service/promptsService.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { ILink, ILinksList, LinkProvider } from '../../../../../../editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ILink, ILinksList, LinkProvider } from '@vswork/editor/common/languages.js';
 import { IPathService } from '../../../../../services/path/common/pathService.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { isPromptFileTildePath } from '../promptFileParser.js';
 
 /**

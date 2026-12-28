@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../base/common/lifecycle.js';
-import { autorun, IObservable, ISettableObservable, observableValue } from '../../base/common/observable.js';
-import { isEqual } from '../../base/common/resources.js';
-import { URI } from '../../base/common/uri.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { IChat, ISession } from '../../workbench/services/sessions/common/session.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 export const SESSIONS_LAYOUT_SCOPE_SETTING = 'sessions.experimental.layoutScope';
 export type ChatLayoutMode = 'session-shared' | 'chat-shared' | 'chat';

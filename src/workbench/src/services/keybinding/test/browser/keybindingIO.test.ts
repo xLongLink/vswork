@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { KeyChord, KeyCode, KeyMod, ScanCode } from '../../../../../base/common/keyCodes.js';
-import { KeyCodeChord, decodeKeybinding, ScanCodeChord, Keybinding } from '../../../../../base/common/keybindings.js';
-import { KeybindingParser } from '../../../../../base/common/keybindingParser.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
+import { KeyChord, KeyCode, KeyMod, ScanCode } from '@vswork/core/common/keyCodes.js';
+import { KeyCodeChord, decodeKeybinding, ScanCodeChord, Keybinding } from '@vswork/core/common/keybindings.js';
+import { KeybindingParser } from '@vswork/core/common/keybindingParser.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 import { KeybindingIO, OutputBuilder } from '../../common/keybindingIO.js';
-import { createUSLayoutResolvedKeybinding } from '../../../../../platform/keybinding/test/common/keybindingsTestUtils.js';
-import { ResolvedKeybindingItem } from '../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { createUSLayoutResolvedKeybinding } from '@vswork/platform/keybinding/test/common/keybindingsTestUtils.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('keybindingIO', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

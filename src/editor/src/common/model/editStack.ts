@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
+import * as nls from '@vswork/core/nls.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Selection } from '../core/selection.js';
 import { EndOfLineSequence, ICursorStateComputer, IValidEditOperation, ITextModel } from '../model.js';
 import { TextModel } from './textModel.js';
@@ -14,12 +14,12 @@ import {
 	UndoRedoElementType,
 	IWorkspaceUndoRedoElement,
 	UndoRedoGroup
-} from '../../../platform/undoRedo/common/undoRedo.js';
-import { URI } from '../../../base/common/uri.js';
+} from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { TextChange, compressConsecutiveTextChanges } from '../core/textChange.js';
-import * as buffer from '../../../base/common/buffer.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { basename } from '../../../base/common/resources.js';
+import * as buffer from '@vswork/core/common/buffer.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/resources.js';
 import { ISingleEditOperation } from '../core/editOperation.js';
 import { EditSources, TextModelEditSource } from '../textModelEditSource.js';
 

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { StandardTokenType } from '../../../../common/encodedTokenAttributes.js';
 import { StandardAutoClosingPairConditional } from '../../../../common/languages/languageConfiguration.js';
 import { CharacterPairSupport } from '../../../../common/languages/supports/characterPair.js';

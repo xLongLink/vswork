@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toFormattedString } from '../../../../../base/common/jsonFormatter.js';
+import { toFormattedString } from '@vswork/core/common/jsonFormatter.js';
 import {
 	INotebookDocumentMetadataTextModel,
 	INotebookTextModel,
@@ -13,13 +13,13 @@ import {
 	NotebookMetadataUri,
 	TransientDocumentMetadata
 } from '../notebookCommon.js';
-import { StringSHA1 } from '../../../../../base/common/hash.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { DefaultEndOfLine, EndOfLinePreference, ITextBuffer } from '../../../../../editor/common/model.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { createTextBuffer } from '../../../../../editor/common/model/textModel.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DefaultEndOfLine, EndOfLinePreference, ITextBuffer } from '@vswork/editor/common/model.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { createTextBuffer } from '@vswork/editor/common/model/textModel.js';
 
 export function getFormattedNotebookMetadataJSON(transientMetadata: TransientDocumentMetadata | undefined, metadata: NotebookDocumentMetadata) {
 	let filteredMetadata: { [key: string]: any } = {};

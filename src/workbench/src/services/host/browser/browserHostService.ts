@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IHostService, IToastOptions, IToastResult } from './host.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { IEditorService } from '../../editor/common/editorService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	IWindowSettings,
 	IWindowOpenable,
@@ -21,12 +21,12 @@ import {
 	IFileToOpen,
 	IOpenedMainWindow,
 	IOpenedAuxiliaryWindow
-} from '../../../../platform/window/common/window.js';
+} from '@vswork/platform/window/common/window.js';
 import { isResourceEditorInput, pathsToEditors } from '../../../common/editor.js';
 import { whenEditorClosed } from '../../../browser/editor.js';
 import { IWorkspace, IWorkspaceProvider } from '../../../browser/web.api.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ILabelService, Verbosity } from '../../../../platform/label/common/label.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILabelService, Verbosity } from '@vswork/platform/label/common/label.js';
 import {
 	EventType,
 	ModifierKeyEmitter,
@@ -40,35 +40,35 @@ import {
 	onDidRegisterWindow,
 	trackFocus,
 	getWindows as getDOMWindows
-} from '../../../../base/browser/dom.js';
-import { Disposable, DisposableSet, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableSet, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { parseLineAndColumnAware } from '../../../../base/common/extpath.js';
-import { IWorkspaceFolderCreationData } from '../../../../platform/workspaces/common/workspaces.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { parseLineAndColumnAware } from '@vswork/core/common/extpath.js';
+import { IWorkspaceFolderCreationData } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IWorkspaceEditingService } from '../../workspaces/common/workspaceEditing.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILifecycleService, BeforeShutdownEvent, ShutdownReason } from '../../lifecycle/common/lifecycle.js';
 import { BrowserLifecycleService } from '../../lifecycle/browser/lifecycleService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { getWorkspaceIdentifier } from '../../../../platform/workspaces/common/workspaceIdentifier.js';
-import { localize } from '../../../../nls.js';
-import Severity from '../../../../base/common/severity.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { DomEmitter } from '../../../../base/browser/event.js';
-import { isUndefined } from '../../../../base/common/types.js';
-import { isTemporaryWorkspace, IWorkspaceContextService, toWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { mainWindow, isAuxiliaryWindow } from '../../../../base/browser/window.js';
-import { isIOS, isMacintosh } from '../../../../base/common/platform.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { URI } from '../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { getWorkspaceIdentifier } from '@vswork/platform/workspaces/common/workspaceIdentifier.js';
+import { localize } from '@vswork/core/nls.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { DomEmitter } from '@vswork/core/browser/event.js';
+import { isUndefined } from '@vswork/core/common/types.js';
+import { isTemporaryWorkspace, IWorkspaceContextService, toWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { mainWindow, isAuxiliaryWindow } from '@vswork/core/browser/window.js';
+import { isIOS, isMacintosh } from '@vswork/core/common/platform.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { showBrowserToast } from './toasts.js';
 
 enum HostShutdownReason {

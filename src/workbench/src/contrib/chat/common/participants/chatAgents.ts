@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findLast } from '../../../../../base/common/arraysFind.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IStringDictionary } from '../../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { revive, Revived } from '../../../../../base/common/marshalling.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { equalsIgnoreCase } from '../../../../../base/common/strings.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Command } from '../../../../../editor/common/languages.js';
-import type { MessageOrigin } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { findLast } from '@vswork/core/common/arraysFind.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { revive, Revived } from '@vswork/core/common/marshalling.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Command } from '@vswork/editor/common/languages.js';
+import type { MessageOrigin } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChatContextKeys } from '../actions/chatContextKeys.js';
 import {
 	IChatAgentEditedFileEvent,

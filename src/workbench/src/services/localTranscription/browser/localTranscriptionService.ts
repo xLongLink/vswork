@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { registerSingleton, InstantiationType } from '@vswork/platform/instantiation/common/extensions.js';
 import {
 	ILocalTranscriptionModelStatus,
 	ILocalTranscriptionResult,
 	ILocalTranscriptionService,
 	LocalTranscriptionModelState
-} from '../../../../platform/localTranscription/common/localTranscription.js';
+} from '@vswork/platform/localTranscription/common/localTranscription.js';
 
 /**
  * Web/no-op implementation: on-device transcription requires a utility process,

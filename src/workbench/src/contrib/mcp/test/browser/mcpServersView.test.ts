@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IPagedModel, PagedModel } from '../../../../../base/common/paging.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IPagedModel, PagedModel } from '@vswork/core/common/paging.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchMcpServer } from '../../common/mcpTypes.js';
 import { McpServersListView } from '../../browser/mcpServersView.js';
 

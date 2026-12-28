@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
-import { top } from '../../../base/common/arrays.js';
-import { DeferredPromise } from '../../../base/common/async.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import { join } from '../../../base/common/path.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
-import { URI } from '../../../base/common/uri.js';
-import { Promises } from '../../../base/node/pfs.js';
-import { InMemoryStorageDatabase, IStorage, Storage, StorageHint, StorageState, MigratingStorage } from '../../../base/parts/storage/common/storage.js';
-import { ISQLiteStorageDatabaseLoggingOptions, SQLiteStorageDatabase } from '../../../base/parts/storage/node/storage.js';
+import { top } from '@vswork/core/common/arrays.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { join } from '@vswork/core/common/path.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { InMemoryStorageDatabase, IStorage, Storage, StorageHint, StorageState, MigratingStorage } from '@vswork/core/parts/storage/common/storage.js';
+import { ISQLiteStorageDatabaseLoggingOptions, SQLiteStorageDatabase } from '@vswork/core/parts/storage/node/storage.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { IFileService } from '../../files/common/files.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
@@ -21,7 +21,7 @@ import { IS_NEW_KEY } from '../common/storage.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
 import { currentSessionDateStorageKey, firstSessionDateStorageKey, lastSessionDateStorageKey } from '../../telemetry/common/telemetry.js';
 import { isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, IAnyWorkspaceIdentifier } from '../../workspace/common/workspace.js';
-import { Schemas } from '../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 export interface IStorageMainOptions {
 	/**

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { joinPath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { equals, deepClone } from '../../../../base/common/objects.js';
-import { DeferredPromise, Promises, ResourceQueue } from '../../../../base/common/async.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { equals, deepClone } from '@vswork/core/common/objects.js';
+import { DeferredPromise, Promises, ResourceQueue } from '@vswork/core/common/async.js';
 import { IResolvedWorkingCopyBackup, IWorkingCopyBackupService } from './workingCopyBackup.js';
-import { IFileService, FileOperationError, FileOperationResult, FileSystemProviderCapabilities } from '../../../../platform/files/common/files.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { isReadableStream, peekStream } from '../../../../base/common/stream.js';
+import { IFileService, FileOperationError, FileOperationResult, FileSystemProviderCapabilities } from '@vswork/platform/files/common/files.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { isReadableStream, peekStream } from '@vswork/core/common/stream.js';
 import {
 	bufferToStream,
 	prefixedBufferReadable,
@@ -21,15 +21,15 @@ import {
 	VSBuffer,
 	VSBufferReadable,
 	VSBufferReadableStream
-} from '../../../../base/common/buffer.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { hash } from '../../../../base/common/hash.js';
-import { isEmptyObject } from '../../../../base/common/types.js';
+} from '@vswork/core/common/buffer.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { isEmptyObject } from '@vswork/core/common/types.js';
 import { IWorkingCopyBackupMeta, IWorkingCopyIdentifier, NO_TYPE_ID } from './workingCopy.js';
-import { WORKING_COPY_BACKUP_TEMP_FILE_SUFFIX } from '../../../../platform/backup/common/backup.js';
+import { WORKING_COPY_BACKUP_TEMP_FILE_SUFFIX } from '@vswork/platform/backup/common/backup.js';
 
 export class WorkingCopyBackupsModel {
 	private readonly cache = new ResourceMap<{ versionId?: number; meta?: IWorkingCopyBackupMeta }>();

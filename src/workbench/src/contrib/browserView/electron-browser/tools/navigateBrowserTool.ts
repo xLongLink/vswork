@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { localize } from '../../../../../nls.js';
-import { IBrowserViewNetwork, remoteUrlToFileUrl } from '../../../../../platform/browserView/common/browserView.js';
-import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
+import type { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { IBrowserViewNetwork, remoteUrlToFileUrl } from '@vswork/platform/browserView/common/browserView.js';
+import { IPlaywrightService } from '@vswork/platform/browserView/common/playwrightService.js';
 import {
 	ToolDataSource,
 	type CountTokensCallback,
@@ -20,7 +20,7 @@ import {
 	type IToolResult,
 	type ToolProgress
 } from '../../../chat/common/tools/languageModelToolsService.js';
-import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
 import {
 	createBrowserPageLink,
 	errorResult,
@@ -33,7 +33,7 @@ import {
 	rewriteRemoteLocalhostUrl,
 	getSessionIdForResource
 } from './browserToolHelpers.js';
-import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
+import { BrowserChatToolReferenceName } from '@vswork/platform/browserView/common/browserChatToolReferenceNames.js';
 import { IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { IRemoteExplorerService } from '../../../../services/remote/common/remoteExplorerService.js';
 import { OpenPageToolId } from './openBrowserTool.js';

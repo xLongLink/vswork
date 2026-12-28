@@ -5,16 +5,16 @@
 
 import assert from 'assert';
 import { spy } from 'sinon';
-import { Event, Relay } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { LanguageService } from '../../../../../editor/common/services/languageService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { MarkerService } from '../../../../../platform/markers/common/markerService.js';
-import { IMarkerData, IMarkerService, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+import { Event, Relay } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { LanguageService } from '@vswork/editor/common/services/languageService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
+import { IMarkerData, IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { ResourceLabels } from '../../../../browser/labels.js';
 import { IViewContainerModel, IViewDescriptorService, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

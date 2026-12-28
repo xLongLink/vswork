@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Extensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { restoreConfigurationRegistryAfterSuite } from '../../../../../platform/configuration/test/common/configurationRegistryTestUtils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Event } from '@vswork/core/common/event.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { restoreConfigurationRegistryAfterSuite } from '@vswork/platform/configuration/test/common/configurationRegistryTestUtils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { DefaultConfiguration } from '../../browser/configuration.js';
 import { ConfigurationKey, IConfigurationCache } from '../../common/configuration.js';
 import { BrowserWorkbenchEnvironmentService } from '../../../environment/browser/environmentService.js';

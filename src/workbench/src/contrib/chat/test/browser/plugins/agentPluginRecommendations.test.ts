@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../../base/common/async.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	INotificationHandle,
 	IPromptChoice,
 	IPromptOptions,
 	NotificationMessage,
 	Severity
-} from '../../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../../platform/notification/test/common/testNotificationService.js';
+} from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { IExtensionsWorkbenchService } from '../../../../extensions/common/extensions.js';
 import { AgentPluginRecommendations } from '../../../browser/claudePluginRecommendations.js';
 import { IChatRequestSubmittedEvent, IChatService } from '../../../common/chatService/chatService.js';

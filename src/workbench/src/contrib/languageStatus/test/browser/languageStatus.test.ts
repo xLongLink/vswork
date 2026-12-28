@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { LinkedText } from '../../../../../base/common/linkedText.js';
-import Severity from '../../../../../base/common/severity.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IActiveCodeEditor, ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorType } from '../../../../../editor/common/editorCommon.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LinkedText } from '@vswork/core/common/linkedText.js';
+import Severity from '@vswork/core/common/severity.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IActiveCodeEditor, ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorType } from '@vswork/editor/common/editorCommon.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IEditorGroupsService, IEditorPart } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ILanguageStatus, ILanguageStatusService } from '../../../../services/languageStatus/common/languageStatusService.js';

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { IInstantiationService, createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IInstantiationService, createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import {
 	IEditorPane,
 	GroupIdentifier,
@@ -26,16 +26,16 @@ import {
 	EditorCloseContext
 } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { IEditorOptions, IModalEditorNavigation, IModalEditorPartOptions } from '../../../../platform/editor/common/editor.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDimension } from '../../../../editor/common/core/2d/dimension.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ContextKeyValue, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IEditorOptions, IModalEditorNavigation, IModalEditorPartOptions } from '@vswork/platform/editor/common/editor.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDimension } from '@vswork/editor/common/core/2d/dimension.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ContextKeyValue, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IGroupModelChangeEvent } from '../../../common/editor/editorGroupModel.js';
-import { IRectangle } from '../../../../platform/window/common/window.js';
-import { IMenuChangeEvent, MenuId } from '../../../../platform/actions/common/actions.js';
-import { DeepPartial } from '../../../../base/common/types.js';
+import { IRectangle } from '@vswork/platform/window/common/window.js';
+import { IMenuChangeEvent, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { DeepPartial } from '@vswork/core/common/types.js';
 
 export const IEditorGroupsService = createDecorator<IEditorGroupsService>('editorGroupsService');
 

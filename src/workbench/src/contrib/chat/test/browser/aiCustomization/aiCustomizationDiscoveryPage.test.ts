@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { setARIAContainer } from '../../../../../../base/browser/ui/aria/aria.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { DeferredPromise, retry, timeout } from '../../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableFromEvent, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationChangeEvent } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, retry, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	CustomizationMarketplaceMediaType,
 	CustomizationMarketplaceQueryProgressCallback,
@@ -35,19 +35,19 @@ import {
 	ICustomizationMarketplaceSourceInfo,
 	ICustomizationMarketplaceSourcesChangeEvent,
 	ICustomizationMarketplaceSourceRecoveryAction
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import {
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IListService, ListService, WorkbenchList } from '../../../../../../platform/list/browser/listService.js';
-import { INotificationService, NoOpNotification, Severity } from '../../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryServiceShape } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IUserInteractionService, MockUserInteractionService } from '../../../../../../platform/userInteraction/browser/userInteractionService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IListService, ListService, WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { INotificationService, NoOpNotification, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IUserInteractionService, MockUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 import { IChatEntitlementService } from '../../../../../services/chat/common/chatEntitlementService.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { IMcpWorkbenchService, IWorkbenchMcpServer, McpServerInstallState } from '../../../../mcp/common/mcpTypes.js';

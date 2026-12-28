@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { WebWorkerDescriptor } from '../../webWorker/browser/webWorkerDescriptor.js';
-import { URI } from '../../../base/common/uri.js';
-import { Proxied } from '../../../base/common/worker/webWorker.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Proxied } from '@vswork/core/common/worker/webWorker.js';
 import { InstantiationType, registerSingleton } from '../../instantiation/common/extensions.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { IWebWorkerService } from '../../webWorker/browser/webWorkerService.js';
@@ -14,7 +14,7 @@ import { IV8Profile } from '../common/profiling.js';
 import { BottomUpSample } from '../common/profilingModel.js';
 import { reportSample } from '../common/profilingTelemetrySpec.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
-import { FileAccess } from '../../../base/common/network.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 
 export const enum ProfilingOutput {
 	Failure,

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { activeContrastBorder, chartsGreen, chartsYellow, errorForeground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { getColorRegistry } from '../../../../../platform/theme/common/colorUtils.js';
-import { ColorScheme, isHighContrast } from '../../../../../platform/theme/common/theme.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { activeContrastBorder, chartsGreen, chartsYellow, errorForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { getColorRegistry } from '@vswork/platform/theme/common/colorUtils.js';
+import { ColorScheme, isHighContrast } from '@vswork/platform/theme/common/theme.js';
 import { ColorThemeData } from '../../../../services/themes/common/colorThemeData.js';
 import {
 	chatInputWorkingBorderColor1,

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isNonEmptyArray } from '../../../base/common/arrays.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { ILanguageService } from '../../../editor/common/languages/language.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { NotebookDto } from './mainThreadNotebookDto.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { INotebookEditor } from '../../contrib/notebook/browser/notebookBrowser.js';
@@ -35,7 +35,7 @@ import {
 	MainThreadNotebookKernelsShape
 } from '../common/extHost.protocol.js';
 import { INotebookService } from '../../contrib/notebook/common/notebookService.js';
-import { AsyncIterableEmitter, AsyncIterableProducer } from '../../../base/common/async.js';
+import { AsyncIterableEmitter, AsyncIterableProducer } from '@vswork/core/common/async.js';
 
 abstract class MainThreadKernel implements INotebookKernel {
 	private readonly _onDidChange = new Emitter<INotebookKernelChangeEvent>();

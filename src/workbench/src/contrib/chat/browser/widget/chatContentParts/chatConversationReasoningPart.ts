@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../../../../base/browser/dom.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IChatRendererContent } from '../../../common/model/chatViewModel.js';
 import { ChatTreeItem } from '../../chat.js';
 import { ChatCollapsibleContentPart } from './chatCollapsibleContentPart.js';

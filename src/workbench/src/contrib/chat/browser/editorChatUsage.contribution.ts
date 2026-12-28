@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BroadcastDataChannel } from '../../../../base/browser/broadcast.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { BroadcastDataChannel } from '@vswork/core/browser/broadcast.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
 import { IChatRequestAcceptedEvent, IChatService } from '../common/chatService/chatService.js';
@@ -21,7 +21,7 @@ import { IChatModel } from '../common/model/chatModel.js';
 import { getChatSessionType } from '../common/model/chatUri.js';
 import { IAgentSession } from './agentSessions/agentSessionsModel.js';
 import { IAgentSessionsService } from './agentSessions/agentSessionsService.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 type UsageMessage = { kind: 'probe'; id: string; resource: string } | { kind: 'inProgress'; id: string };
 

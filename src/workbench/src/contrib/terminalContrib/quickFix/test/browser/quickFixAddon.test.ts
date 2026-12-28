@@ -5,26 +5,26 @@
 
 import type { Terminal } from '@xterm/xterm';
 import { strictEqual } from 'assert';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { isWindows } from '../../../../../../base/common/platform.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestCommandService } from '../../../../../../editor/test/browser/editorTestServices.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextMenuService } from '../../../../../../platform/contextview/browser/contextMenuService.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
-import { ITerminalCommand, TerminalCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { CommandDetectionCapability } from '../../../../../../platform/terminal/common/capabilities/commandDetectionCapability.js';
-import { TerminalCapabilityStore } from '../../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { ITerminalOutputMatcher } from '../../../../../../platform/terminal/common/terminal.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestCommandService } from '@vswork/editor/test/browser/editorTestServices.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITerminalCommand, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { CommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/commandDetectionCapability.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { ITerminalOutputMatcher } from '@vswork/platform/terminal/common/terminal.js';
 import { ITerminalQuickFixService } from '../../browser/quickFix.js';
 import { getQuickFixesForCommand, TerminalQuickFixAddon } from '../../browser/quickFixAddon.js';
 import {
@@ -46,8 +46,8 @@ import {
 	PwshUnixCommandNotFoundErrorOutputRegex
 } from '../../browser/terminalQuickFixBuiltinActions.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { TestXtermLogger } from '../../../../../../platform/terminal/test/common/terminalTestHelpers.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { TestXtermLogger } from '@vswork/platform/terminal/test/common/terminalTestHelpers.js';
 
 suite('QuickFixAddon', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

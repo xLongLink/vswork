@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../../../../base/common/map.js';
-import { Iterable } from '../../../../../../base/common/iterator.js';
-import { dirname, extUriBiasedIgnorePathCase } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { ObservableMemento, observableMemento } from '../../../../../../platform/observable/common/observableMemento.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { dirname, extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ObservableMemento, observableMemento } from '@vswork/platform/observable/common/observableMemento.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ConfirmedReason, ToolConfirmKind } from '../../chatService/chatService.js';
 import {
 	ILanguageModelToolConfirmationActions,

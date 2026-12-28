@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { workbenchCalculateActions, workbenchDynamicCalculateActions } from '../../browser/viewParts/notebookEditorToolbar.js';
-import { Action, IAction, Separator } from '../../../../../base/common/actions.js';
+import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 interface IActionModel {
 	action: IAction;

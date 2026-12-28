@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { IconLabel } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { getIconClasses } from '../../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IExtensionResourceLoaderService } from '../../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
 import { mock } from '../../../../test/common/workbenchTestServices.js';
 import { FileIconThemeData, FileIconThemeLoader } from '../../browser/fileIconThemeData.js';
 import '../../../../contrib/welcomeGettingStarted/browser/media/gettingStarted.css';

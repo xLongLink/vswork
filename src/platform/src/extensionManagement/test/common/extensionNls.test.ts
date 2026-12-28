@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { deepClone } from '../../../../base/common/objects.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ILocalizedString } from '../../../action/common/action.js';
 import { IConfigurationNode } from '../../../configuration/common/configurationRegistry.js';
 import { localizeManifest } from '../../common/extensionNls.js';

@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Configuration, ConfigurationModel } from '../../../../../platform/configuration/common/configurationModels.js';
-import { DefaultConfiguration } from '../../../../../platform/configuration/common/configurations.js';
-import { Extensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { ITreatmentWithAssignment, IWorkbenchAssignmentService } from '../../../../../workbench/services/assignment/common/assignmentService.js';
-import { ConfigurationDefaultOverridesContribution, WorkspaceService } from '../../../../../workbench/services/configuration/browser/configurationService.js';
-import { ExperimentalSettingsService } from '../../../../../workbench/services/configuration/common/experimentalSettings.js';
-import { IWorkbenchEnvironmentService } from '../../../../../workbench/services/environment/common/environmentService.js';
-import { IExtensionService } from '../../../../../workbench/services/extensions/common/extensions.js';
-import { NEW_SESSION_WELCOME_PHRASES_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Configuration, ConfigurationModel } from '@vswork/platform/configuration/common/configurationModels.js';
+import { DefaultConfiguration } from '@vswork/platform/configuration/common/configurations.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ITreatmentWithAssignment, IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
+import { ConfigurationDefaultOverridesContribution, WorkspaceService } from '@vswork/workbench/services/configuration/browser/configurationService.js';
+import { ExperimentalSettingsService } from '@vswork/workbench/services/configuration/common/experimentalSettings.js';
+import { IWorkbenchEnvironmentService } from '@vswork/workbench/services/environment/common/environmentService.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { NEW_SESSION_WELCOME_PHRASES_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import { mobileConfigurationDefaults } from '../../browser/mobileConfigurationDefaults.js';
 import '../../../chat/browser/chat.contribution.js';
 

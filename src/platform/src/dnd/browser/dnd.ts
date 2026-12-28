@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DataTransfers } from '../../../base/browser/dnd.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { DragMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { coalesce } from '../../../base/common/arrays.js';
-import { DeferredPromise } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { parse } from '../../../base/common/marshalling.js';
-import { Schemas } from '../../../base/common/network.js';
-import { isNative, isWeb } from '../../../base/common/platform.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { DataTransfers } from '@vswork/core/browser/dnd.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DragMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { parse } from '@vswork/core/common/marshalling.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isNative, isWeb } from '@vswork/core/common/platform.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IDialogService } from '../../dialogs/common/dialogs.js';
 import { IBaseTextResourceEditorInput, ITextEditorSelection } from '../../editor/common/editor.js';
 import { HTMLFileSystemProvider } from '../../files/browser/htmlFileSystemProvider.js';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
 import { parse, SchemaError } from '../client/schema.js';
 import { GitHubGraphQLError, GitHubRequestError, GitHubRequestRateLimitError, GitHubRequestTimeoutError, GitHubResponseMetadata } from '../githubTypes.js';
 import { ApiRequestError, MutationUncertainError, parseApiError } from '../missionControl/missionControlClient.js';

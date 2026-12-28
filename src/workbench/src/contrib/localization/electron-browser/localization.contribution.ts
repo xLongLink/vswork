@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import * as platform from '../../../../base/common/platform.js';
+import * as platform from '@vswork/core/common/platform.js';
 import {
 	IExtensionManagementService,
 	IExtensionGalleryService,
@@ -13,16 +13,16 @@ import {
 	ILocalExtension,
 	InstallExtensionResult,
 	DidUninstallExtensionEvent
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { INotificationService, NeverShowAgainScope, NotificationPriority } from '../../../../platform/notification/common/notification.js';
-import Severity from '../../../../base/common/severity.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { INotificationService, NeverShowAgainScope, NotificationPriority } from '@vswork/platform/notification/common/notification.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { minimumTranslatedStrings } from './minimalTranslations.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ILocaleService } from '../../../services/localization/common/locale.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { BaseLocalizationWorkbenchContribution } from '../common/localization.contribution.js';
 
 class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchContribution {

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { isDefined } from '../../../../../../../base/common/types.js';
-import { localize } from '../../../../../../../nls.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	COPILOT_VENDOR_ID,
 	getLanguageModelProviderIcon,

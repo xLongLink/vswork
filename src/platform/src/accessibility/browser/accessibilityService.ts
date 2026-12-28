@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener } from '../../../base/browser/dom.js';
-import { alert, status } from '../../../base/browser/ui/aria/aria.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { alert, status } from '@vswork/core/browser/ui/aria/aria.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { AccessibilitySupport, CONTEXT_ACCESSIBILITY_MODE_ENABLED, IAccessibilityService } from '../common/accessibility.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IContextKey, IContextKeyService } from '../../contextkey/common/contextkey.js';

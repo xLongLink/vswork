@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IManagedHoverTooltipHTMLElement } from '../../../../base/browser/ui/hover/hover.js';
-import { DeferredPromise, Limiter, raceCancellationError } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource, cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, derived, observableValue } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import type { IActionListItemHover } from '../../../../platform/actionWidget/browser/actionList.js';
-import { PullRequestCore, PullRequestRef, PullRequestSnapshot } from '../../../../platform/github/common/githubPullRequestService.js';
-import { GitHubIssue, GitHubIssueRef } from '../../../../platform/github/common/githubQueryService.js';
-import { getRequiredPullRequestChecksStatus } from '../../../../platform/github/common/pullRequestRequiredChecks.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import type { IManagedHoverTooltipHTMLElement } from '@vswork/core/browser/ui/hover/hover.js';
+import { DeferredPromise, Limiter, raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource, cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import type { IActionListItemHover } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { PullRequestCore, PullRequestRef, PullRequestSnapshot } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { GitHubIssue, GitHubIssueRef } from '@vswork/platform/github/common/githubQueryService.js';
+import { getRequiredPullRequestChecksStatus } from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { createChatPillHover } from '../../../browser/chatPillHover.js';
 import { getChatReferencePillPresentation, type ChatReferenceKind } from '../../../browser/chatPills.js';
 import { computeIssueIcon } from '../../../common/chatIssue.js';

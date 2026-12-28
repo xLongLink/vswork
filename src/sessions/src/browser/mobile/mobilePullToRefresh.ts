@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/mobilePullToRefresh.css';
-import * as dom from '../../../base/browser/dom.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { localize } from '../../../nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 
 const $ = dom.$;
 

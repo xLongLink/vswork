@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { $ } from '../../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IListRenderer, IListVirtualDelegate } from '../../../../../../base/browser/ui/list/list.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Iterable } from '../../../../../../base/common/iterator.js';
-import { combinedDisposable, Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, IObservable, IReaderWithStore } from '../../../../../../base/common/observable.js';
-import { getComparisonKey, isEqual } from '../../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../../../nls.js';
-import { FileKind } from '../../../../../../platform/files/common/files.js';
-import { IEditorOptions } from '../../../../../../platform/editor/common/editor.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchList } from '../../../../../../platform/list/browser/listService.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { combinedDisposable, Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, IReaderWithStore } from '@vswork/core/common/observable.js';
+import { getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { DEFAULT_LABELS_CONTAINER, IResourceLabel, ResourceLabels } from '../../../../../browser/labels.js';
 import { IEditorService, SIDE_GROUP, ACTIVE_GROUP } from '../../../../../services/editor/common/editorService.js';
 import { createFileIconThemableTreeContainerScope } from '../../../../files/browser/views/explorerView.js';

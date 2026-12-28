@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, IReference, markAsDisposed, ReferenceCollection } from '../../../../../base/common/lifecycle.js';
-import { IObservable, ObservableMap } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, IReference, markAsDisposed, ReferenceCollection } from '@vswork/core/common/lifecycle.js';
+import { IObservable, ObservableMap } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ChatAgentLocation, SessionTypeSelectionReason } from '../constants.js';
 import { IChatEditingSession, ModifiedFileEntryState } from '../editing/chatEditingService.js';
 import { ChatModel, ISerializableChatModelInputState, ISerializedChatDataReference } from './chatModel.js';
 import type { ICanvasContext } from '../../../canvases/common/canvas.js';
-import type { IChatSessionHistoryStatus } from '../../../../../platform/chat/common/chatSessionHistory.js';
-import type { IAgentModelConfigurationReport } from '../../../../../platform/agentHost/common/agentModelConfiguration.js';
+import type { IChatSessionHistoryStatus } from '@vswork/platform/chat/common/chatSessionHistory.js';
+import type { IAgentModelConfigurationReport } from '@vswork/agents/common/agentModelConfiguration.js';
 
 export interface IStartSessionProps {
 	readonly initialData?: ISerializedChatDataReference;

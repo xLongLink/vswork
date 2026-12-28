@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { assertSnapshot } from '../../../../../base/test/common/snapshot.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { LanguageService } from '../../../../../editor/common/services/languageService.js';
-import { ContextMenuService } from '../../../../../platform/contextview/browser/contextMenuService.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { assertSnapshot } from '@vswork/core/test/common/snapshot.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { LanguageService } from '@vswork/editor/common/services/languageService.js';
+import { ContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { SimpleSettingRenderer } from '../../../markdown/browser/markdownSettingRenderer.js';
 import { IPreferencesService } from '../../../../services/preferences/common/preferences.js';
 import { processConditionalBlocks, renderReleaseNotesMarkdown, getStandaloneModifierLabel } from '../../browser/releaseNotesEditor.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 import { releaseNotesWithHighlightsVideo } from './releaseNotesTestUtils.js';
 
 suite('Release notes renderer', () => {

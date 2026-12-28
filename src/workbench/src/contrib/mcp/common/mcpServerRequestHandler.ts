@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../../base/common/arrays.js';
-import { assertNever, softAssertNever } from '../../../../base/common/assert.js';
-import { DeferredPromise, disposableTimeout, IntervalTimer, isThenable } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { JsonRpcError, JsonRpcProtocol } from '../../../../base/common/jsonRpcProtocol.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, ISettableObservable, ObservablePromise, observableValue, transaction } from '../../../../base/common/observable.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { canLog, ILogger, log, LogLevel } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { assertNever, softAssertNever } from '@vswork/core/common/assert.js';
+import { DeferredPromise, disposableTimeout, IntervalTimer, isThenable } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { JsonRpcError, JsonRpcProtocol } from '@vswork/core/common/jsonRpcProtocol.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, ISettableObservable, ObservablePromise, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { canLog, ILogger, log, LogLevel } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IMcpMessageTransport } from './mcpRegistryTypes.js';
 import { IMcpTaskInternal, McpTaskManager } from './mcpTaskManager.js';
 import { IMcpClientMethods, McpConnectionState, McpError, MpcResponseError } from './mcpTypes.js';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ContextKeyExpr, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatConfiguration } from '../../common/constants.js';
 
 /** Whether the window is in Agents mode, which the `workbench.agentFirst.enabled` setting decides. */

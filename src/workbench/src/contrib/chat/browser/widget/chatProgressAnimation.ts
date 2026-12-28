@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { pauseCSSAnimationsWhenHidden } from '../../../../../base/browser/animationSync.js';
-import { addDisposableListener, EventType, getWindow } from '../../../../../base/browser/dom.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { pauseCSSAnimationsWhenHidden } from '@vswork/core/browser/animationSync.js';
+import { addDisposableListener, EventType, getWindow } from '@vswork/core/browser/dom.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 export const chatProgressAnimationFrameRate = 30;
 

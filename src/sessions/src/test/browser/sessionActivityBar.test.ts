@@ -5,24 +5,24 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { $, append, getActiveElement, IDimension } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { timeout } from '../../../base/common/async.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Color } from '../../../base/common/color.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { Separator, toAction } from '../../../base/common/actions.js';
-import { derived, observableValue } from '../../../base/common/observable.js';
-import { AnchorAlignment } from '../../../base/common/layout.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { IHoverDelegate } from '../../../base/browser/ui/hover/hoverDelegate.js';
-import { getBaseLayerHoverDelegate, setBaseLayerHoverDelegate } from '../../../base/browser/ui/hover/hoverDelegate2.js';
-import { mock, upcastPartial } from '../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IAccessibilityService } from '../../../platform/accessibility/common/accessibility.js';
-import { IActionViewItemFactory, IActionViewItemService, NullActionViewItemService } from '../../../platform/actions/browser/actionViewItemService.js';
+import { $, append, getActiveElement, IDimension } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Separator, toAction } from '@vswork/core/common/actions.js';
+import { derived, observableValue } from '@vswork/core/common/observable.js';
+import { AnchorAlignment } from '@vswork/core/common/layout.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { getBaseLayerHoverDelegate, setBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IActionViewItemFactory, IActionViewItemService, NullActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
 import {
 	IMenu,
 	IMenuActionOptions,
@@ -34,58 +34,58 @@ import {
 	MenuItemAction,
 	MenuRegistry,
 	SubmenuItemAction
-} from '../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../platform/actions/common/menuService.js';
-import { CommandsRegistry, ICommandService } from '../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { ContextKeyService } from '../../../platform/contextkey/browser/contextKeyService.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextMenuMenuDelegate, IContextMenuService, IContextViewService } from '../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
-import { HoverService } from '../../../platform/hover/browser/hoverService.js';
-import { INotificationService, NotificationsFilter, Severity } from '../../../platform/notification/common/notification.js';
-import { asCssVariableName, DEFAULT_COLOR_CONFIG_VALUE } from '../../../platform/theme/common/colorUtils.js';
-import { iconForeground } from '../../../platform/theme/common/colors/baseColors.js';
-import { toolbarActiveBackground } from '../../../platform/theme/common/colors/editorColors.js';
-import { listInactiveSelectionBackground } from '../../../platform/theme/common/colors/listColors.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../platform/theme/test/common/testThemeService.js';
-import { ILayoutService } from '../../../platform/layout/browser/layoutService.js';
-import { workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
-import { ChatViewSessionActivityBar, SessionActivityBar } from '../../../workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
-import { MenuActivityBar, MenuActivityBarSize } from '../../../workbench/browser/parts/activitybar/menuActivityBar.js';
-import { InMemoryStorageService, IStorageService } from '../../../platform/storage/common/storage.js';
+} from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextMenuMenuDelegate, IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { INotificationService, NotificationsFilter, Severity } from '@vswork/platform/notification/common/notification.js';
+import { asCssVariableName, DEFAULT_COLOR_CONFIG_VALUE } from '@vswork/platform/theme/common/colorUtils.js';
+import { iconForeground } from '@vswork/platform/theme/common/colors/baseColors.js';
+import { toolbarActiveBackground } from '@vswork/platform/theme/common/colors/editorColors.js';
+import { listInactiveSelectionBackground } from '@vswork/platform/theme/common/colors/listColors.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { ChatViewSessionActivityBar, SessionActivityBar } from '@vswork/workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
+import { MenuActivityBar, MenuActivityBarSize } from '@vswork/workbench/browser/parts/activitybar/menuActivityBar.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	registerSessionActivityBarExternalHost,
 	SESSION_ACTIVITY_BAR_COLUMN_WIDTH,
 	setSessionActivityBarSize
-} from '../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
-import { Menus, SessionActivityBarGroup } from '../../../workbench/contrib/sessions/browser/menus.js';
-import { TogglePanelAction } from '../../../workbench/browser/parts/panel/panelActions.js';
+} from '@vswork/workbench/browser/parts/sessions/sessionActivityBarHost.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { TogglePanelAction } from '@vswork/workbench/browser/parts/panel/panelActions.js';
 import { IAgentWorkbenchLayoutService } from '../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { SESSION_ACTIVITY_BAR_SETTING } from '../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { OPEN_SESSION_DESKTOP_COMMAND_ID, TOGGLE_SIDE_PANEL_COMMAND_ID } from '../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { sessionActivityBarChatActionContext } from '../../../workbench/contrib/sessions/common/contextkeys.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { SESSION_ACTIVITY_BAR_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { OPEN_SESSION_DESKTOP_COMMAND_ID, TOGGLE_SIDE_PANEL_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { sessionActivityBarChatActionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	ISessionActivityBarActivityService,
 	SessionActivityBarActivityService
-} from '../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
-import { IconBadge, NumberBadge } from '../../../workbench/services/activity/common/activity.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import { IconBadge, NumberBadge } from '@vswork/workbench/services/activity/common/activity.js';
 import { TestContextViewService } from './testContextViewService.js';
-import '../../../base/browser/ui/tree/media/tree.css';
-import '../../../workbench/contrib/sessions/browser/parts/media/sessionView.css';
+import '@vswork/core/browser/ui/tree/media/tree.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionView.css';
 // eslint-disable-next-line local/code-import-patterns
-import '../../../workbench/contrib/modernUI/browser/media/tabs.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
 // eslint-disable-next-line local/code-import-patterns
-import '../../../workbench/contrib/modernUI/browser/media/connectedEditorTabs.css';
-import { IsSessionsWindowContext, LayoutModeContext, NotificationsCenterVisibleContext } from '../../../workbench/common/contextkeys.js';
-import { IWindowCommandContext } from '../../../workbench/common/windowCommandContext.js';
+import '@vswork/workbench/contrib/modernUI/browser/media/connectedEditorTabs.css';
+import { IsSessionsWindowContext, LayoutModeContext, NotificationsCenterVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { IWindowCommandContext } from '@vswork/workbench/common/windowCommandContext.js';
 import { stubSessionsHostLayout } from './sessionsHostLayoutTestUtils.js';
-import { ColorThemeData } from '../../../workbench/services/themes/common/colorThemeData.js';
-import { ExtensionData } from '../../../workbench/services/themes/common/workbenchThemeService.js';
-import { agentsActivityBarBackground, agentsBackground } from '../../../workbench/common/agentsColors.js';
+import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
+import { ExtensionData } from '@vswork/workbench/services/themes/common/workbenchThemeService.js';
+import { agentsActivityBarBackground, agentsBackground } from '@vswork/workbench/common/agentsColors.js';
 import {
 	ACTIVITY_BAR_ACTIVE_BACKGROUND,
 	ACTIVITY_BAR_FOREGROUND,
@@ -97,7 +97,7 @@ import {
 	MODERN_TAB_ACTIVE_BACKGROUND,
 	MODERN_TAB_ACTIVE_FOREGROUND,
 	MODERN_TAB_HOVER_BACKGROUND
-} from '../../../workbench/common/theme.js';
+} from '@vswork/workbench/common/theme.js';
 import {
 	getNotificationsActivityBarFocusRestorer,
 	NotificationsActivityBarContribution,
@@ -108,11 +108,11 @@ import {
 	INotificationsToastController,
 	registerNotificationCommands,
 	TOGGLE_NOTIFICATIONS_CENTER
-} from '../../../workbench/browser/parts/notifications/notificationsCommands.js';
-import { NotificationsCenter } from '../../../workbench/browser/parts/notifications/notificationsCenter.js';
-import { NotificationsStatus } from '../../../workbench/browser/parts/notifications/notificationsStatus.js';
-import { NotificationService } from '../../../workbench/services/notification/common/notificationService.js';
-import { IStatusbarService } from '../../../workbench/services/statusbar/browser/statusbar.js';
+} from '@vswork/workbench/browser/parts/notifications/notificationsCommands.js';
+import { NotificationsCenter } from '@vswork/workbench/browser/parts/notifications/notificationsCenter.js';
+import { NotificationsStatus } from '@vswork/workbench/browser/parts/notifications/notificationsStatus.js';
+import { NotificationService } from '@vswork/workbench/services/notification/common/notificationService.js';
+import { IStatusbarService } from '@vswork/workbench/services/statusbar/browser/statusbar.js';
 
 interface ITestEntry {
 	readonly id: string;

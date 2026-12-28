@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../base/common/types.js';
-import { localize } from '../../../nls.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import { createSchema, schemaProperty } from './agentHostSchema.js';
-import { getLocalModelSafetyDisclosure } from './localModel.js';
+import { getLocalModelSafetyDisclosure } from '@vswork/platform/agentHost/common/localModel.js';
 import { reasoningEffortLevels } from './reasoningEffort.js';
 
 export const COPILOT_HYDRA_FUSION_MODEL_ID = 'hydrafusion';

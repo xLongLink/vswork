@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { SessionOptionsRow } from '../../../browser/chat/sessionOptionsRow.js';
 import { getSessionPickerId } from '../../../browser/chat/sessionPickerToolbar.js';
 

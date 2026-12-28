@@ -5,15 +5,15 @@
 
 import assert from 'assert';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
-import { join, resolve } from '../../../../base/common/path.js';
-import { setUnexpectedErrorHandler } from '../../../../base/common/errors.js';
-import { FileAccess, nodeModulesPath } from '../../../../base/common/network.js';
-import { isElectron } from '../../../../base/common/platform.js';
+import { join, resolve } from '@vswork/core/common/path.js';
+import { setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { FileAccess, nodeModulesPath } from '@vswork/core/common/network.js';
+import { isElectron } from '@vswork/core/common/platform.js';
 import { DetailedLineRangeMapping, RangeMapping } from '../../../common/diff/rangeMapping.js';
 import { LegacyLinesDiffComputer } from '../../../common/diff/legacyLinesDiffComputer.js';
 import { DefaultLinesDiffComputer } from '../../../common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.js';
 import { Range } from '../../../common/core/range.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TextReplacement, TextEdit } from '../../../common/core/edits/textEdit.js';
 import { AbstractText, ArrayText } from '../../../common/core/text/abstractText.js';
 import { ILinesDiffComputer, LinesDiff } from '../../../common/diff/linesDiffComputer.js';

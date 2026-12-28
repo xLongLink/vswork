@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { FastDomNode } from '../../../../../base/browser/fastDomNode.js';
-import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
+import { FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { EditorOption } from '../../../../common/config/editorOptions.js';
 import { FontInfo } from '../../../../common/config/fontInfo.js';
 import { Selection } from '../../../../common/core/selection.js';

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 const VOICE_PATH = '/realtime/voice';
 const TRANSCRIPTION_PATH = '/realtime/transcription';

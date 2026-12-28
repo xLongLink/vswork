@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64, encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
 import { parseOtlpLogLevel, type OtlpLogLevelName } from './otlpLogEmitter.js';
 
 /**

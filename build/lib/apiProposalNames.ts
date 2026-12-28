@@ -48,7 +48,7 @@ export function generateApiProposalNames(filePaths: Iterable<string>, eol: strin
 	].join(eol);
 }
 
-const registry = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
+const registry = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
 
 export function writeApiProposalNames(): void {
 	const existing = fs.existsSync(registry) ? fs.readFileSync(registry, 'utf8') : '';

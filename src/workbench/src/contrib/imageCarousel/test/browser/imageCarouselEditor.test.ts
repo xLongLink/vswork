@@ -5,26 +5,26 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { $, Dimension } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IFileContent, IFileService } from '../../../../../platform/files/common/files.js';
-import { ConfirmResult, IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { $, Dimension } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { ConfirmResult, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	ISharedWebContentExtractorService,
 	NullSharedWebContentExtractorService
-} from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IWebWorkerService } from '../../../../../platform/webWorker/browser/webWorkerService.js';
+} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IEditorGroup } from '../../../../services/editor/common/editorGroupsService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

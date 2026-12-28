@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { dispose } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { dispose } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { SyncDescriptor } from '../../common/descriptors.js';
 import { createDecorator, IInstantiationService, ServicesAccessor } from '../../common/instantiation.js';
 import { InstantiationService } from '../../common/instantiationService.js';

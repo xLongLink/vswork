@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, toAction } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IAccessibleViewService,
 	AccessibleViewProviderId,
 	AccessibleViewType,
 	AccessibleContentProvider
-} from '../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibleViewImplementation } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { IAccessibilitySignalService, AccessibilitySignal } from '../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IListService, WorkbenchList } from '../../../../platform/list/browser/listService.js';
+} from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { IAccessibilitySignalService, AccessibilitySignal } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IListService, WorkbenchList } from '@vswork/platform/list/browser/listService.js';
 import { getNotificationFromContext } from './notificationsCommands.js';
 import { NotificationFocusedContext } from '../../../common/contextkeys.js';
 import { INotificationViewItem, NotificationViewItemContentChangeKind } from '../../../common/notifications.js';
-import { withSeverityPrefix } from '../../../../platform/notification/common/notification.js';
-import { NotificationText } from '../../../../platform/notification/common/notificationMessage.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { withSeverityPrefix } from '@vswork/platform/notification/common/notification.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { logNotificationAction, logNotificationInteraction, logNotificationShown } from '../../../common/notificationTelemetry.js';
 
 export class NotificationAccessibleView implements IAccessibleViewImplementation {

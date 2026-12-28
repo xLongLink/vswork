@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { IChannel } from '../../../../../base/parts/ipc/common/ipc.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { FileOperationError, FileOperationResult } from '../../../../../platform/files/common/files.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { McpGalleryServerUrlError, UnsupportedMcpGalleryPackageError } from '../../../../../platform/mcp/common/mcpGalleryService.js';
-import { IAllowedMcpServersService, IInstallableMcpServer, IMcpManagementService } from '../../../../../platform/mcp/common/mcpManagement.js';
-import { McpManagementChannel, McpManagementChannelClient } from '../../../../../platform/mcp/common/mcpManagementIpc.js';
-import { McpServerType } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileOperationError, FileOperationResult } from '@vswork/platform/files/common/files.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { McpGalleryServerUrlError, UnsupportedMcpGalleryPackageError } from '@vswork/platform/mcp/common/mcpGalleryService.js';
+import { IAllowedMcpServersService, IInstallableMcpServer, IMcpManagementService } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { McpManagementChannel, McpManagementChannelClient } from '@vswork/platform/mcp/common/mcpManagementIpc.js';
+import { McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { getMcpServerInstallErrorCategory, hashMcpTelemetryValue, McpServerInstallErrorCategory } from '../../common/mcpTelemetry.js';
 
 function simulateIpcError(error: unknown): Error {

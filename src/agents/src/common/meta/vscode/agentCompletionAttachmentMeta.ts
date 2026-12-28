@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MessageAttachmentKind, type MessageResourceAttachment, type SimpleMessageAttachment } from '../../state/protocol/state.js';
+import { MessageAttachmentKind, type MessageResourceAttachment, type SimpleMessageAttachment } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * A client-side side effect a command completion carries. When present, the

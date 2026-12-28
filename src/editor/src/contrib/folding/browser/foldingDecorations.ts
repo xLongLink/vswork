@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { IModelDecorationOptions, IModelDecorationsChangeAccessor, MinimapPosition, TrackedRangeStickiness } from '../../../common/model.js';
 import { ModelDecorationOptions } from '../../../common/model/textModel.js';
 import { IDecorationProvider } from './foldingModel.js';
-import { localize } from '../../../../nls.js';
-import { editorSelectionBackground, registerColor, transparent } from '../../../../platform/theme/common/colorRegistry.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { themeColorFromId } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { editorSelectionBackground, registerColor, transparent } from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 const foldBackground = registerColor(
 	'editor.foldBackground',

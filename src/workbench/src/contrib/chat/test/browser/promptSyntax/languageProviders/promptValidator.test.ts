@@ -5,16 +5,16 @@
 
 import assert from 'assert';
 
-import { ResourceSet } from '../../../../../../../base/common/map.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { ContextKeyService } from '../../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ExtensionIdentifier } from '../../../../../../../platform/extensions/common/extensions.js';
-import { IFileService } from '../../../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../../../platform/label/common/label.js';
-import { IMarkerData, MarkerSeverity, MarkerTag } from '../../../../../../../platform/markers/common/markers.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IMarkerData, MarkerSeverity, MarkerTag } from '@vswork/platform/markers/common/markers.js';
 import { TestPathService, workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { LanguageModelToolsService } from '../../../../browser/tools/languageModelToolsService.js';
 import { ChatMode, CustomChatMode, IChatModeService } from '../../../../common/chatModes.js';
@@ -34,9 +34,9 @@ import {
 	type IAgentFileToolInventoryEntry,
 	type ICustomizationItem
 } from '../../../../common/customizationHarnessService.js';
-import { constObservable, ISettableObservable, observableValue } from '../../../../../../../base/common/observable.js';
-import type { AgentModelCatalogStatus } from '../../../../../../../platform/agentHost/common/agentModelCatalogStatus.js';
-import { Event } from '../../../../../../../base/common/event.js';
+import { constObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import type { AgentModelCatalogStatus } from '@vswork/agents/common/agentModelCatalogStatus.js';
+import { Event } from '@vswork/core/common/event.js';
 import { AICustomizationSources } from '../../../../common/aiCustomizationWorkspaceService.js';
 
 suite('PromptValidator', () => {

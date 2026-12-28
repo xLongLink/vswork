@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/changesActivity.css';
-import { $, append } from '../../../../base/browser/dom.js';
-import { IManagedHoverContent } from '../../../../base/browser/ui/hover/hover.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Event } from '../../../../base/common/event.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { IManagedHoverContent } from '@vswork/core/browser/ui/hover/hover.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	derived,
@@ -19,36 +19,36 @@ import {
 	ISettableObservable,
 	observableFromEvent,
 	observableValue
-} from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { localize } from '../../../../nls.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
-import { IMenuEntryActionViewItemOptions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { getChangesStatsFilesLabel } from '../../../../workbench/browser/changesStatsWidget.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { diffStatsEqual, IDiffStats } from '../../../../workbench/contrib/chat/browser/widget/chatTurnPills.js';
-import { IconBadge } from '../../../../workbench/services/activity/common/activity.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
-import { SessionActivityBarActionViewItem } from '../../../../workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
+} from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { IMenuEntryActionViewItemOptions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { getChangesStatsFilesLabel } from '@vswork/workbench/browser/changesStatsWidget.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { diffStatsEqual, IDiffStats } from '@vswork/workbench/contrib/chat/browser/widget/chatTurnPills.js';
+import { IconBadge } from '@vswork/workbench/services/activity/common/activity.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { SessionActivityBarActionViewItem } from '@vswork/workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
 import { IAgentWorkbenchLayoutService } from '../../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { ISessionActivityBarActivityService } from '../../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
-import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISessionChangesStatsCache } from '../../../../workbench/services/sessions/common/sessionChangesStatsCache.js';
-import { computeSessionInputPillStats, readLoadedSessionInputPillStats } from '../../../../workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { ISessionActivityBarActivityService } from '@vswork/workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISessionChangesStatsCache } from '@vswork/workbench/services/sessions/common/sessionChangesStatsCache.js';
+import { computeSessionInputPillStats, readLoadedSessionInputPillStats } from '@vswork/workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.js';
 import { NEW_CHANGES_TAB_COMMAND_ID } from '../../editor/browser/addTabActions.js';
-import { ISessionChangesService } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
 
 /** How many chats' seen changes are remembered; the least recently seen entry is evicted beyond this. */
 export const MAX_SEEN_CHANGES_CHATS = 200;

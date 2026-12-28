@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, IActionRunner, ActionRunner } from '../../base/common/actions.js';
+import { IAction, IActionRunner, ActionRunner } from '@vswork/core/common/actions.js';
 import { Component } from '../common/component.js';
-import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IComposite, ICompositeControl } from '../common/composite.js';
-import { Event, Emitter } from '../../base/common/event.js';
-import { IThemeService } from '../../platform/theme/common/themeService.js';
-import { IConstructorSignature, IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { trackFocus, Dimension, IDomPosition } from '../../base/browser/dom.js';
-import { IStorageService } from '../../platform/storage/common/storage.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { assertReturnsDefined } from '../../base/common/types.js';
-import { IActionViewItem } from '../../base/browser/ui/actionbar/actionbar.js';
-import { MenuId } from '../../platform/actions/common/actions.js';
-import { IBoundarySashes } from '../../base/browser/ui/sash/sash.js';
-import { IBaseActionViewItemOptions } from '../../base/browser/ui/actionbar/actionViewItems.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IConstructorSignature, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { trackFocus, Dimension, IDomPosition } from '@vswork/core/browser/dom.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
+import { IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 
 /**
  * Composites are layed out in the sidebar and panel part of the workbench. At a time only one composite

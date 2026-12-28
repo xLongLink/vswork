@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import '../../../../../workbench/contrib/chat/browser/widget/input/media/chatInputStack.css';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatInput.css';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatWidget.css';
+import * as dom from '@vswork/core/browser/dom.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import '@vswork/workbench/contrib/chat/browser/widget/input/media/chatInputStack.css';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatInput.css';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatWidget.css';
 import '../../../../browser/parts/mobile/mobileChatShell.css';
 import '../../../../browser/parts/mobile/defaultNewSessionPresentation.css';
 

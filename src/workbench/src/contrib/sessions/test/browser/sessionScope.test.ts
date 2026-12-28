@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { autorun, constObservable, ISettableObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun, constObservable, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { GITHUB_REMOTE_FILE_SCHEME, IChat, ISession, ISessionGitRepository, ISessionWorkspace } from '../../../../services/sessions/common/session.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { SessionScopeMatcher, SessionsInScope, SessionsListingScopeFilter } from '../../browser/sessionScope.js';
 import { ISessionChangeEvent } from '../../common/sessionsProvider.js';
 import { buildTestSession, buildTestWorkspace, getTestWorkspaceFile } from '../common/testSessionBuilder.js';
 import { buildAgentHostChatWorkspace, buildAgentHostSessionWorkspace } from '../../common/agentHostSessionWorkspace.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 suite('SessionsListingScopeFilter', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

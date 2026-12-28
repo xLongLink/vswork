@@ -2,22 +2,22 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { Queue } from '../../../../base/common/async.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IProcessEnvironment } from '../../../../base/common/platform.js';
-import * as Types from '../../../../base/common/types.js';
-import { URI as uri } from '../../../../base/common/uri.js';
-import { ICodeEditor, isCodeEditor, isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationOverrides, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IInputOptions, IPickOptions, IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService, IWorkspaceFolderData } from '../../../../platform/workspace/common/workspace.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IProcessEnvironment } from '@vswork/core/common/platform.js';
+import * as Types from '@vswork/core/common/types.js';
+import { URI as uri } from '@vswork/core/common/uri.js';
+import { ICodeEditor, isCodeEditor, isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, IConfigurationOverrides, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IInputOptions, IPickOptions, IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService, IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../common/editor.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';

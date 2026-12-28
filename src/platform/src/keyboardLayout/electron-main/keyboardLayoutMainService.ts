@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as nativeKeymap from 'native-keymap';
-import * as platform from '../../../base/common/platform.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { IKeyboardLayoutData, INativeKeyboardLayoutService, WAYLAND_KEYMAP_SETTING_ID } from '../common/keyboardLayoutService.js';
 import { ILifecycleMainService, LifecycleMainPhase } from '../../lifecycle/electron-main/lifecycleMainService.js';

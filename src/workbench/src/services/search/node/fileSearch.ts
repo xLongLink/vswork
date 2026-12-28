@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as childProcess from 'child_process';
-import * as path from '../../../../base/common/path.js';
+import * as path from '@vswork/core/common/path.js';
 import { Readable } from 'stream';
 import { StringDecoder } from 'string_decoder';
-import * as arrays from '../../../../base/common/arrays.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import * as glob from '../../../../base/common/glob.js';
-import * as normalization from '../../../../base/common/normalization.js';
-import { isEqualOrParent } from '../../../../base/common/extpath.js';
-import * as platform from '../../../../base/common/platform.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import * as strings from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import * as glob from '@vswork/core/common/glob.js';
+import * as normalization from '@vswork/core/common/normalization.js';
+import { isEqualOrParent } from '@vswork/core/common/extpath.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IFileQuery,
 	IFolderQuery,
@@ -29,7 +29,7 @@ import {
 } from '../common/search.js';
 import { spawnRipgrepCmd } from './ripgrepFileSearch.js';
 import { MAX_RIPGREP_SYMLINK_LOOPS, RipgrepSymlinkLoopDetector } from './ripgrepSearchUtils.js';
-import { prepareQuery } from '../../../../base/common/fuzzyScorer.js';
+import { prepareQuery } from '@vswork/core/common/fuzzyScorer.js';
 
 interface IDirectoryEntry extends IRawFileMatch {
 	base: string;

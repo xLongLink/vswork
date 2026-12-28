@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ConfigurationTarget, type IConfigurationService } from '../../configuration/common/configuration.js';
-import { StorageScope, type IStorageService } from '../../storage/common/storage.js';
-import type { UnsupportedProtocolVersionErrorData } from './state/protocol/errors.js';
-import { AHP_UNSUPPORTED_PROTOCOL_VERSION, ProtocolError } from './state/sessionProtocol.js';
+import { ConfigurationTarget, type IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { StorageScope, type IStorageService } from '@vswork/platform/storage/common/storage.js';
+import type { UnsupportedProtocolVersionErrorData } from '@vswork/platform/agentHost/common/state/protocol/errors.js';
+import { AHP_UNSUPPORTED_PROTOCOL_VERSION, ProtocolError } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
 import { AgentHostTransportFailureReason } from './state/sessionTransport.js';
 import { readUnsupportedProtocolVersionErrorMeta } from './state/protocolUpgrade.js';
 import { DEFAULT_RECONNECT_POLICY, type IRemoteAgentHostReconnectPolicy } from './reconnectPolicy.js';
-import { getGlobalConfigurationValue } from '../../configuration/common/globalConfigurationValue.js';
+import { getGlobalConfigurationValue } from '@vswork/platform/configuration/common/globalConfigurationValue.js';
 import type { AgentHostServerType } from './agentHostEndpointRegistry.js';
 import type { IDevContainerRepository } from './devContainerSamples.js';
 import type { IDevContainerVolumeFolder } from './devContainerEnvironments.js';

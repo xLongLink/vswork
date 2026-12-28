@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { InstantiationService } from '../../../../../platform/instantiation/common/instantiationService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { NullExtensionService } from '../../../extensions/common/extensions.js';
 import { CommandService } from '../../common/commandService.js';
 

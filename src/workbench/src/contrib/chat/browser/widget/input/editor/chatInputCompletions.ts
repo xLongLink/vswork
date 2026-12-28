@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
-import { coalesce } from '../../../../../../../base/common/arrays.js';
-import { decodeBase64 } from '../../../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { StopWatch } from '../../../../../../../base/common/stopwatch.js';
-import { isPatternInWord } from '../../../../../../../base/common/filters.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../../../../base/common/map.js';
-import { Schemas } from '../../../../../../../base/common/network.js';
-import { basename } from '../../../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { assertType, hasKey } from '../../../../../../../base/common/types.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../../base/common/uuid.js';
-import { ICodeEditor, getCodeEditor, isCodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../../../../editor/browser/services/codeEditorService.js';
-import { EditorOption } from '../../../../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { IWordAtPosition } from '../../../../../../../editor/common/core/wordHelper.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { isPatternInWord } from '@vswork/core/common/filters.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { assertType, hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ICodeEditor, getCodeEditor, isCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IWordAtPosition } from '@vswork/editor/common/core/wordHelper.js';
 import {
 	CompletionContext,
 	CompletionItem,
@@ -35,20 +35,20 @@ import {
 	ProviderResult,
 	SymbolKind,
 	SymbolKinds
-} from '../../../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../../../editor/common/services/languageFeatures.js';
-import { IOutlineModelService } from '../../../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { localize } from '../../../../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { FileKind, IFileService } from '../../../../../../../platform/files/common/files.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../../../platform/notification/common/notification.js';
-import { IWorkspaceContextService } from '../../../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { IOutlineModelService } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { localize } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FileKind, IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../../../common/contributions.js';
 import { EditorsOrder, isDiffEditorInput } from '../../../../../../common/editor.js';
 import { IsSessionsWindowContext } from '../../../../../../common/contextkeys.js';

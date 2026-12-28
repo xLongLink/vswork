@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IExtensionTipsService, IConfigBasedExtensionTip } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionTipsService, IConfigBasedExtensionTip } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { ExtensionRecommendations, ExtensionRecommendation } from './extensionRecommendations.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { ExtensionRecommendationReason } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
-import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent } from '../../../../platform/workspace/common/workspace.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent } from '@vswork/platform/workspace/common/workspace.js';
+import { Emitter } from '@vswork/core/common/event.js';
 
 type ConfigBasedExtensionRecommendation = ExtensionRecommendation & { whenNotInstalled: string[] | undefined };
 

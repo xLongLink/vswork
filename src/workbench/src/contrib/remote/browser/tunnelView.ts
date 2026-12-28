@@ -4,33 +4,33 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/tunnelView.css';
-import * as nls from '../../../../nls.js';
-import * as dom from '../../../../base/browser/dom.js';
+import * as nls from '@vswork/core/nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
 import { IViewDescriptor, IEditableData, IViewDescriptorService } from '../../../common/views.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IContextKeyService, IContextKey, RawContextKey, ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
-import { ICommandService, ICommandHandler, CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { Event } from '../../../../base/common/event.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IContextKeyService, IContextKey, RawContextKey, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ICommandService, ICommandHandler, CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { toDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ActionRunner, IAction } from '../../../../base/common/actions.js';
-import { IMenuService, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
-import { getFlatActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import { toDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
+import { IMenuService, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { getFlatActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import { IRemoteExplorerService, TunnelType, ITunnelItem, TUNNEL_VIEW_ID, TunnelEditId } from '../../../services/remote/common/remoteExplorerService.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ViewPane, IViewPaneOptions } from '../../../browser/parts/views/viewPane.js';
 import { InlineEditInputBox } from '../../../browser/parts/views/inlineEditInputBox.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	isAllInterfaces,
 	isLocalhost,
@@ -39,11 +39,11 @@ import {
 	RemoteTunnel,
 	TunnelPrivacyId,
 	TunnelProtocol
-} from '../../../../platform/tunnel/common/tunnel.js';
-import { TunnelPrivacy } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ActionViewItem } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
+} from '@vswork/platform/tunnel/common/tunnel.js';
+import { TunnelPrivacy } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 import {
 	copyAddressIcon,
 	forwardedPortWithoutProcessIcon,
@@ -57,14 +57,14 @@ import {
 	stopForwardIcon
 } from './remoteIcons.js';
 import { IExternalUriOpenerService } from '../../externalUriOpener/common/externalUriOpenerService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { ITableColumn, ITableContextMenuEvent, ITableEvent, ITableMouseEvent, ITableVirtualDelegate } from '../../../../base/browser/ui/table/table.js';
-import { WorkbenchTable } from '../../../../platform/list/browser/listService.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { registerColor } from '../../../../platform/theme/common/colorRegistry.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ITableColumn, ITableContextMenuEvent, ITableEvent, ITableMouseEvent, ITableVirtualDelegate } from '@vswork/core/browser/ui/table/table.js';
+import { WorkbenchTable } from '@vswork/platform/list/browser/listService.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
 import { STATUS_BAR_REMOTE_ITEM_BACKGROUND } from '../../../common/theme.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import {
 	Attributes,
 	CandidatePort,
@@ -77,7 +77,7 @@ import {
 	mapHasAddressLocalhostOrAllInterfaces,
 	parseAddress
 } from '../../../services/remote/common/tunnelModel.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import {
 	appendPortsTableContainer,
 	getPortsTableAddressHover,

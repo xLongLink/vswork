@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { AccessibleViewType } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { ChatHtmlPreviewAccessibleView } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatHtmlPreviewEditorInput.js';
-import { registerChatNativeComponentsRenderer } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponents.js';
-import { chatNativeComponentsRenderer } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponentsPart.js';
-import { registerChatWorkPresentationRenderer } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatWorkPresentation.js';
-import { chatWorkPresentationRenderer } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/workPresentation/chatWorkPresentationPart.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { DefaultChatViewFactory } from '../../../../workbench/contrib/sessions/browser/chat/defaultChatViewFactory.js';
-import { IChatViewFactory } from '../../../../workbench/contrib/sessions/browser/chatViewFactory.js';
-import '../../../../workbench/contrib/chat/browser/chatDefaultPresentation.contribution.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { ChatHtmlPreviewAccessibleView } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatHtmlPreviewEditorInput.js';
+import { registerChatNativeComponentsRenderer } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponents.js';
+import { chatNativeComponentsRenderer } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponentsPart.js';
+import { registerChatWorkPresentationRenderer } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatWorkPresentation.js';
+import { chatWorkPresentationRenderer } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/workPresentation/chatWorkPresentationPart.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { DefaultChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chat/defaultChatViewFactory.js';
+import { IChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chatViewFactory.js';
+import '@vswork/workbench/contrib/chat/browser/chatDefaultPresentation.contribution.js';
 import './chatBackground.contribution.js';
 import '../../../browser/parts/mobile/defaultNewSessionPresentation.css';
 import { SessionsChatPetAchievementContribution } from './chatPetAchievements.js';

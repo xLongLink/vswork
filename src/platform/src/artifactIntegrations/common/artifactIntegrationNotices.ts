@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escapeMarkdownSyntaxTokens } from '../../../base/common/htmlContent.js';
-import { localize } from '../../../nls.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
 import { ArtifactActor, ArtifactAutomationConfiguration, isArtifactOptionEnabled } from './artifactIntegration.js';
 import { ArtifactIntegrationState } from './artifactIntegrationStore.js';
 import { isRecord } from './artifactIntegrationValidation.js';

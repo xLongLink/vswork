@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { Event, Emitter } from '../../../base/common/event.js';
-import { debounce } from '../../../base/common/decorators.js';
-import { DisposableMap, DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { asPromise } from '../../../base/common/async.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { debounce } from '@vswork/core/common/decorators.js';
+import { DisposableMap, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { asPromise } from '@vswork/core/common/async.js';
 import { ExtHostCommands } from './extHostCommands.js';
 import {
 	MainContext,
@@ -27,23 +27,23 @@ import {
 	SCMArtifactGroupDto,
 	SCMArtifactDto
 } from './extHost.protocol.js';
-import { sortedDiff, equals } from '../../../base/common/arrays.js';
-import { comparePaths } from '../../../base/common/comparers.js';
+import { sortedDiff, equals } from '@vswork/core/common/arrays.js';
+import { comparePaths } from '@vswork/core/common/comparers.js';
 import type * as vscode from 'vscode';
-import { ISplice } from '../../../base/common/sequence.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { ExtensionIdentifierMap, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { MarshalledId } from '../../../base/common/marshallingIds.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
+import { ISplice } from '@vswork/core/common/sequence.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ExtensionIdentifierMap, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { MarkdownString, SourceControlInputBoxValidationType } from './extHostTypeConverters.js';
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { ExtHostDocuments } from './extHostDocuments.js';
-import { Schemas } from '../../../base/common/network.js';
-import { isLinux } from '../../../base/common/platform.js';
-import { structuralEquals } from '../../../base/common/equals.js';
-import { Iterable } from '../../../base/common/iterator.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
 
 type ProviderHandle = number;
 type GroupHandle = number;

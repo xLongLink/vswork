@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { LocalMcpServerScope } from '../../../../../services/mcp/common/mcpWorkbenchManagementService.js';
-import { CustomizationType, type PluginCustomization } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { withCustomizationDiscoveryMeta } from '../../../../../../platform/agentHost/common/meta/customizationDiscoveryMeta.js';
+import { CustomizationType, type PluginCustomization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { withCustomizationDiscoveryMeta } from '@vswork/agents/common/meta/customizationDiscoveryMeta.js';
 import { CustomizationToggle } from '../../../browser/aiCustomization/customizationToggle.js';
 import { getPluginToolsGroup, ToolsListWidget } from '../../../browser/aiCustomization/toolsListWidget.js';
 import { IToolData, IToolSet } from '../../../common/tools/languageModelToolsService.js';

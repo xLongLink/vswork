@@ -5,8 +5,8 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ChatInputNotificationActionKind,
 	ChatInputNotificationSeverity,

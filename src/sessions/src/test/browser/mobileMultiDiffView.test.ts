@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../base/browser/window.js';
-import { EventType as TouchEventType } from '../../../base/browser/touch.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { URI } from '../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IFileService } from '../../../platform/files/common/files.js';
-import { ILanguageService } from '../../../editor/common/languages/language.js';
-import { ITextFileService } from '../../../workbench/services/textfile/common/textfiles.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextFileService } from '@vswork/workbench/services/textfile/common/textfiles.js';
 import { MobileMultiDiffView } from '../../browser/parts/mobile/contributions/mobileMultiDiffView.js';
 import { IFileDiffViewData } from '../../browser/parts/mobile/contributions/mobileDiffView.js';
 

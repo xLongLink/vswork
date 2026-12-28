@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { setARIAContainer } from '../../../../../../../base/browser/ui/aria/aria.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { DisposableStore, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ChatInputNoticeVariant, ChatInputNoticeWidget } from '../../../../browser/widget/input/chatInputNoticeWidget.js';
-import { registerTestIframe } from '../../../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('ChatInputNoticeWidget', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

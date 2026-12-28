@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { decodeHex, encodeHex, VSBuffer } from '../../../base/common/buffer.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../base/test/common/mock.js';
-import { RemoteAgentHostEntryType } from '../../../platform/agentHost/common/remoteAgentHostService.js';
-import { agentHostAuthority, LOCAL_AGENT_HOST_AUTHORITY, toAgentHostUri } from '../../../platform/agentHost/common/agentHostUri.js';
-import { URI } from '../../../base/common/uri.js';
+import { decodeHex, encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { RemoteAgentHostEntryType } from '@vswork/agents/common/remoteAgentHostService.js';
+import { agentHostAuthority, LOCAL_AGENT_HOST_AUTHORITY, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	resolveDevContainerSourceWorkspace,
 	resolveRemoteAgentHostEntryAuthority,
 	resolveRemoteFolderUri,
 	sshAuthorityString
-} from '../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
-import { devContainerSamples, devContainerSampleUri } from '../../../platform/agentHost/common/devContainerSamples.js';
-import { IAgentHostSessionsProvider } from '../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+} from '@vswork/workbench/contrib/sessions/browser/openInVSCodeUtils.js';
+import { devContainerSamples, devContainerSampleUri } from '@vswork/agents/common/devContainerSamples.js';
+import { IAgentHostSessionsProvider } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 
 suite('Open in Editor workspace resolution', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

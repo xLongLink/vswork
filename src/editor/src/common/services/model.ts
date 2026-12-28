@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { URI } from '../../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITextBufferFactory, ITextModel, ITextModelCreationOptions } from '../model.js';
 import { ILanguageSelection } from '../languages/language.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { DocumentSemanticTokensProvider, DocumentRangeSemanticTokensProvider } from '../languages.js';
 import { TextModelEditSource } from '../textModelEditSource.js';
 

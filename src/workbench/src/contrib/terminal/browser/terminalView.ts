@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as dom from '../../../../base/browser/dom.js';
-import * as domStylesheetsJs from '../../../../base/browser/domStylesheets.js';
-import * as cssJs from '../../../../base/browser/cssValue.js';
-import { Action, IAction } from '../../../../base/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextMenuService, IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import * as nls from '@vswork/core/nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as domStylesheetsJs from '@vswork/core/browser/domStylesheets.js';
+import * as cssJs from '@vswork/core/browser/cssValue.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ITerminalAppearanceCustomization, switchTerminalShowTabsTitle } from './terminalActions.js';
-import { INotificationService, IPromptChoice, Severity } from '../../../../platform/notification/common/notification.js';
+import { INotificationService, IPromptChoice, Severity } from '@vswork/platform/notification/common/notification.js';
 import {
 	ICreateTerminalOptions,
 	ITerminalConfigurationService,
@@ -25,42 +25,42 @@ import {
 	TerminalDataTransfers
 } from './terminal.js';
 import { ViewPane, IViewPaneOptions } from '../../../browser/parts/views/viewPane.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IViewDescriptorService } from '../../../common/views.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../../platform/actions/common/actions.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { ITerminalProfileResolverService, ITerminalProfileService, TerminalCommandId } from '../common/terminal.js';
-import { TerminalSettingId, ITerminalProfile, TerminalLocation } from '../../../../platform/terminal/common/terminal.js';
-import { ActionViewItem, IBaseActionViewItemOptions, SelectActionViewItem } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { asCssVariable, selectBorder } from '../../../../platform/theme/common/colorRegistry.js';
-import { ISelectOptionItem, SeparatorSelectOption } from '../../../../base/browser/ui/selectBox/selectBox.js';
-import { IActionViewItem } from '../../../../base/browser/ui/actionbar/actionbar.js';
+import { TerminalSettingId, ITerminalProfile, TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { ActionViewItem, IBaseActionViewItemOptions, SelectActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { asCssVariable, selectBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ISelectOptionItem, SeparatorSelectOption } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import { TerminalTabbedView } from './terminalTabbedView.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { renderLabelWithIcons } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
 import { getColorForSeverity } from './terminalStatusList.js';
-import { getFlatContextMenuActions, MenuEntryActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { DropdownWithPrimaryActionViewItem } from '../../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
-import { DisposableMap, DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isDark } from '../../../../platform/theme/common/theme.js';
+import { getFlatContextMenuActions, MenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { DropdownWithPrimaryActionViewItem } from '@vswork/platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
+import { DisposableMap, DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
 import { getColorClass, getUriClasses } from './terminalIcon.js';
 import { getTerminalActionBarArgs } from './terminalMenus.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { getInstanceHoverInfo } from './terminalTooltip.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { Event } from '../../../../base/common/event.js';
-import { IHoverDelegate, IHoverDelegateOptions } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { defaultSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IHoverDelegate, IHoverDelegateOptions } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { InstanceContext, TerminalContextActionRunner, withTerminalAppearanceActions } from './terminalContextMenu.js';
-import { MicrotaskDelay } from '../../../../base/common/symbols.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { hasNativeContextMenu } from '../../../../platform/window/common/window.js';
-import { hasKey } from '../../../../base/common/types.js';
+import { MicrotaskDelay } from '@vswork/core/common/symbols.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { hasNativeContextMenu } from '@vswork/platform/window/common/window.js';
+import { hasKey } from '@vswork/core/common/types.js';
 
 export class TerminalViewPane extends ViewPane {
 	private _parentDomElement: HTMLElement | undefined;

@@ -3,49 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, EventHelper, EventType } from '../../../../../base/browser/dom.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { IStringDictionary } from '../../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { localize } from '../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
+import { addDisposableListener, EventHelper, EventType } from '@vswork/core/browser/dom.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
 import {
 	autoModeTiers,
 	defaultAutoModeTier,
 	getAutoModeTierDescription,
 	getAutoModeTierLabel
-} from '../../../../../platform/agentHost/common/autoModeTiers.js';
+} from '@vswork/agents/common/autoModeTiers.js';
 import {
 	ILocalModelContextV1,
 	ILocalModelFamilyV1,
 	ILocalModelStatusV1,
 	LOCAL_MODEL_SENTINEL_PROVIDER_NAME,
 	LocalModelEnabledSettingId
-} from '../../../../../platform/agentHost/common/localModel.js';
-import { getReasoningEffortDescription, getReasoningEffortLabel } from '../../../../../platform/agentHost/common/reasoningEffort.js';
-import { ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { IContextViewDelegate, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { HoverService } from '../../../../../platform/hover/browser/hoverService.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { NullOpenerService } from '../../../../../platform/opener/test/common/nullOpenerService.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IUpdateService, StateType } from '../../../../../platform/update/common/update.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
+import { getReasoningEffortDescription, getReasoningEffortLabel } from '@vswork/agents/common/reasoningEffort.js';
+import { ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IContextViewDelegate, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { NullOpenerService } from '@vswork/platform/opener/test/common/nullOpenerService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { ILocalModelService } from '../../../../services/agentHost/common/localModelService.js';
 import { getOrganizationSupportActionTooltip } from '../../../../services/policies/common/organizationSupport.js';

@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { dirname, joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AGENT_HOST_SCHEME, fromAgentHostUri, toAgentHostUri } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { createFileSystemProviderError, FileSystemProviderErrorCode, FileType } from '../../../../../platform/files/common/files.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { dirname, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AGENT_HOST_SCHEME, fromAgentHostUri, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { createFileSystemProviderError, FileSystemProviderErrorCode, FileType } from '@vswork/platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { IFileQuery, QueryType } from '../../common/search.js';
 import { FileSystemFileSearchProvider } from '../../common/fileSystemFileSearchProvider.js';
 

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { RemoteAgentConnectionContext, IRemoteAgentEnvironment } from '../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { IChannel, IServerChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { IDiagnosticInfoOptions, IDiagnosticInfo } from '../../../../platform/diagnostics/common/diagnostics.js';
-import { Event } from '../../../../base/common/event.js';
-import { PersistentConnectionEvent } from '../../../../platform/remote/common/remoteAgentConnection.js';
-import { ITelemetryData, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
-import { timeout } from '../../../../base/common/async.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { RemoteAgentConnectionContext, IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IDiagnosticInfoOptions, IDiagnosticInfo } from '@vswork/platform/diagnostics/common/diagnostics.js';
+import { Event } from '@vswork/core/common/event.js';
+import { PersistentConnectionEvent } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { ITelemetryData, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { timeout } from '@vswork/core/common/async.js';
 
 export const IRemoteAgentService = createDecorator<IRemoteAgentService>('remoteAgentService');
 

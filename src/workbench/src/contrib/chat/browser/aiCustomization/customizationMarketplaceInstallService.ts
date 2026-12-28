@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { cancelOnDispose, CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { equals } from '../../../../../base/common/arrays.js';
-import { Throttler } from '../../../../../base/common/async.js';
-import { CancellationError, getErrorMessage } from '../../../../../base/common/errors.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, IObservable, observableFromEvent } from '../../../../../base/common/observable.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { normalizePluginPath, PLUGIN_MANIFEST_PATHS } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
+import { cancelOnDispose, CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Throttler } from '@vswork/core/common/async.js';
+import { CancellationError, getErrorMessage } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { normalizePluginPath, PLUGIN_MANIFEST_PATHS } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import {
 	CustomizationMarketplaceInstallation,
 	CustomizationMarketplaceMediaType,
@@ -22,20 +22,20 @@ import {
 	ICustomizationMarketplaceResource,
 	ICustomizationMarketplaceService,
 	isCustomizationMarketplaceIconEqual
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import {
 	affectsCustomizationMarketplaceSources,
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources,
 	getVisibleCustomizationMarketplaceSources
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { mcpGalleryServiceUrlConfig, normalizeMcpGalleryUrl } from '../../../../../platform/mcp/common/mcpManagement.js';
-import { IMcpGalleryManifest, IMcpGalleryManifestService } from '../../../../../platform/mcp/common/mcpGalleryManifest.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FileOperationResult, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { mcpGalleryServiceUrlConfig, normalizeMcpGalleryUrl } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpGalleryManifest, IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IMcpWorkbenchService, IWorkbenchMcpServer, McpServerInstallState } from '../../../mcp/common/mcpTypes.js';
 import {

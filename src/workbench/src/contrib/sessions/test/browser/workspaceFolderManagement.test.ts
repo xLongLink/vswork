@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { extUri, joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { extUri, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	IWorkspace,
 	IWorkspaceContextService,
@@ -27,9 +27,9 @@ import {
 	IWorkspaceFoldersChangeEvent,
 	WorkbenchMode,
 	WorkspaceFolder
-} from '../../../../../platform/workspace/common/workspace.js';
-import { IWorkspaceFolderCreationData } from '../../../../../platform/workspaces/common/workspaces.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustUriInfo } from '../../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceFolderCreationData } from '@vswork/platform/workspaces/common/workspaces.js';
+import { IWorkspaceTrustManagementService, IWorkspaceTrustUriInfo } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IHistoryService } from '../../../../services/history/common/history.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IFocusedSessionHostService, ISessionHost, ISessionHostService, SessionHostContent } from '../../../../services/sessions/browser/sessionHost.js';
@@ -52,8 +52,8 @@ import { SessionsManagementService } from '../../browser/sessionsManagementServi
 import { ISessionsProvidersService } from '../../browser/sessionsProvidersService.js';
 import { IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
 import { IWorkspaceFolderLabelService } from '../../../../services/workspaces/common/workspaceFolderLabelService.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { BreadcrumbsModel, FileElement } from '../../../../browser/parts/editor/breadcrumbsModel.js';
 import { IOutlineService } from '../../../../services/outline/browser/outline.js';
 import { MockLabelService } from '../../../../services/label/test/common/mockLabelService.js';

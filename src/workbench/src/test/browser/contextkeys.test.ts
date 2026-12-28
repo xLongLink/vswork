@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ITextModel } from '../../../editor/common/model.js';
-import { IModelService } from '../../../editor/common/services/model.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
-import { isIMenuItem, MenuId, MenuRegistry } from '../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { ContextKeyService } from '../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import {
 	IWorkspaceContextService,
 	toWorkspaceFolder,
 	WorkbenchMode,
 	WorkbenchState,
 	type IWorkspaceFoldersChangeEvent
-} from '../../../platform/workspace/common/workspace.js';
-import { testIWorkspace } from '../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import '../../browser/actions/layoutActions.js';
 import '../../browser/parts/auxiliarybar/auxiliaryBarActions.js';
 import { DEFAULT_EDITOR_PART_OPTIONS } from '../../browser/parts/editor/editor.js';

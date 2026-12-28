@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { assertNever } from '../../../../../base/common/assert.js';
-import { RunOnceScheduler, timeout } from '../../../../../base/common/async.js';
-import { encodeBase64, encodeHex, VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { arrayEqualsC } from '../../../../../base/common/equals.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { CancellationError, isCancellationError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { createMarkdownCommandLink, MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { combinedDisposable, Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { getMediaMime } from '../../../../../base/common/mime.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
+import { encodeBase64, encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { arrayEqualsC } from '@vswork/core/common/equals.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { createMarkdownCommandLink, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { combinedDisposable, Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { getMediaMime } from '@vswork/core/common/mime.js';
 import {
 	derived,
 	derivedOpts,
@@ -27,33 +27,33 @@ import {
 	ObservableSet,
 	observableSignal,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import Severity from '../../../../../base/common/severity.js';
-import { StopWatch } from '../../../../../base/common/stopwatch.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+} from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import Severity from '@vswork/core/common/severity.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import type {
 	LanguageModelToolApprovalClassification,
 	LanguageModelToolInvokedClassification,
 	LanguageModelToolInvokedEvent,
 	LanguageModelToolTelemetryData
-} from '../../../../../platform/telemetry/common/languageModelToolTelemetry.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import * as JSONContributionRegistry from '../../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { mcpAccessConfig, McpAccessValue } from '../../../../../platform/mcp/common/mcpManagement.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/telemetry/common/languageModelToolTelemetry.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import * as JSONContributionRegistry from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { mcpAccessConfig, McpAccessValue } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { ChatRequestToolReferenceEntry, toToolSetVariableEntry, toToolVariableEntry } from '../../common/attachments/chatVariableEntries.js';

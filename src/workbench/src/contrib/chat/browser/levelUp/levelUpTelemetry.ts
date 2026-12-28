@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../../../base/common/types.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { LevelUpOpenSource } from '../../common/levelUp/levelUpEntryPoints.js';
 import { ILevelUpAction, ILevelUpTopic } from '../../common/levelUp/levelUpTopics.js';
 

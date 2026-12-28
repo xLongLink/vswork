@@ -4,44 +4,44 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/runWithFakedTimers.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IView } from '../../../../../workbench/common/views.js';
-import { ISpotlightPayload, ISpotlightStep } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { onboardingScenarioRegistry } from '../../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { IOnboardingScenario, OnboardingOutcome } from '../../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { IOnboardingScenarioService } from '../../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { WorkspaceHistoryLoadState } from '../../../../../workbench/services/sessions/common/workspaceSelection.js';
-import { ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
-import { AUTOMATIONS_TOUR_SEEN_KEY } from '../../../../../workbench/contrib/sessions/browser/automationsConstants.js';
-import { IRecentWorkspace, ISessionsRecentWorkspacesService } from '../../../../../workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
-import { IOpenNewSessionResult, ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISession, ISessionChangesSummary, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { ISessionChangesService } from '../../../../../workbench/services/sessions/common/sessionChangesService.js';
-import { SessionsList } from '../../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
-import { SessionsView } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/runWithFakedTimers.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IView } from '@vswork/workbench/common/views.js';
+import { ISpotlightPayload, ISpotlightStep } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { IOnboardingScenario, OnboardingOutcome } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
+import { IOnboardingScenarioService } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { WorkspaceHistoryLoadState } from '@vswork/workbench/services/sessions/common/workspaceSelection.js';
+import { ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { AUTOMATIONS_TOUR_SEEN_KEY } from '@vswork/workbench/contrib/sessions/browser/automationsConstants.js';
+import { IRecentWorkspace, ISessionsRecentWorkspacesService } from '@vswork/workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
+import { IOpenNewSessionResult, ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISession, ISessionChangesSummary, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { ISessionChangesService } from '@vswork/workbench/services/sessions/common/sessionChangesService.js';
+import { SessionsList } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
+import { SessionsView } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
 import { createTestSession } from '../../../sessions/test/browser/sessionsListTestUtils.js';
 import { GetStartedItemId } from '../../common/getStartedChecklist.js';
 import { GetStartedTourRunner } from '../../browser/getStartedTourRunner.js';
 import {
 	ITestSessionWithChat,
 	stubFocusedSessionHostFromSessionsService
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 interface IRunnerScenario {
 	readonly sessions: readonly ISession[];

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ErrorNoTelemetry } from '../../../../base/common/errors.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ITerminalLogService } from '../../../../platform/terminal/common/terminal.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { ITerminalInstanceService } from '../browser/terminal.js';
 import { BaseTerminalProfileResolverService } from '../browser/terminalProfileResolverService.js';
 import { ITerminalProfileService } from '../common/terminal.js';

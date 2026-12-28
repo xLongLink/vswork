@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IExtensionManagementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../../base/common/actions.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
 
 export const showStartEntryInWeb = new RawContextKey<boolean>('showRemoteStartEntryInWeb', false);
 export class RemoteStartEntry extends Disposable implements IWorkbenchContribution {

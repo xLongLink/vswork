@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { extname } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import type { ToolDefinition } from './state/sessionState.js';
+import { extname } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { ToolDefinition } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /**
  * A work presentation: what an agent hands back to the user at the end of a task so they can quickly

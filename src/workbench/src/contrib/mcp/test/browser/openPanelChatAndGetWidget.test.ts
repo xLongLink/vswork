@@ -5,18 +5,18 @@
 
 import { stubChatViewHostServiceDependencies } from '../../../chat/test/common/chatViewSessionsListServiceTestUtils.js';
 import assert from 'assert';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ChatViewId } from '../../../chat/browser/chat.js';
 import { ChatWidget } from '../../../chat/browser/widget/chatWidget.js';
 import { IChatViewHost, IChatViewHostService } from '../../../chat/browser/chatViewHost.js';
 import { ChatViewHostService } from '../../../chat/browser/widgetHosts/viewPane/chatViewHostService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
-import { Event } from '../../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
-import { IProgressService } from '../../../../../platform/progress/common/progress.js';
+import { IProgressService } from '@vswork/platform/progress/common/progress.js';
 import { ChatViewPane } from '../../../chat/browser/widgetHosts/viewPane/chatViewPane.js';
 import { openPanelChatAndGetWidget } from '../../browser/openPanelChatAndGetWidget.js';
 

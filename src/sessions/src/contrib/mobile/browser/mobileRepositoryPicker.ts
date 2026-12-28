@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { raceCancellationError, RunOnceScheduler } from '../../../../base/common/async.js';
-import { cancelOnDispose, CancellationToken } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ISessionRepositoryPicker } from '../../../../workbench/contrib/sessions/browser/sessionRepositoryPicker.js';
-import { isMobilePickerSheetTarget, showMobileContentSheet } from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { raceCancellationError, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { cancelOnDispose, CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ISessionRepositoryPicker } from '@vswork/workbench/contrib/sessions/browser/sessionRepositoryPicker.js';
+import { isMobilePickerSheetTarget, showMobileContentSheet } from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 
 export class MobileRepositoryPicker extends Disposable implements ISessionRepositoryPicker {
 	declare readonly _serviceBrand: undefined;

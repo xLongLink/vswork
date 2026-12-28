@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { encodeHex, VSBuffer } from '../../../../../base/common/buffer.js';
+import { encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
 
 export type CopilotCliPluginInstallSource =
 	| { readonly kind: 'github'; readonly repository: string; readonly ref?: string; readonly sha?: string; readonly path?: string }

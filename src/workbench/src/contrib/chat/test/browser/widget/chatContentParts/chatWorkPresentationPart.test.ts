@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
-import { Event } from '../../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IContextMenuService } from '../../../../../../../platform/contextview/browser/contextView.js';
-import { IFileService } from '../../../../../../../platform/files/common/files.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILayoutService } from '../../../../../../../platform/layout/browser/layoutService.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { parseWorkPresentation, WORK_PRESENTATION_LANGUAGE_ID } from '../../../../../../../platform/agentHost/common/workPresentation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { parseWorkPresentation, WORK_PRESENTATION_LANGUAGE_ID } from '@vswork/agents/common/workPresentation.js';
 import { IChatWidget, IChatWidgetService } from '../../../../browser/chat.js';
 import { EditorPool } from '../../../../browser/widget/chatContentParts/chatContentCodePools.js';
 import { IChatContentPartRenderContext } from '../../../../browser/widget/chatContentParts/chatContentParts.js';

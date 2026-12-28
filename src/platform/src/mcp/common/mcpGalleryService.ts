@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { raceCancellationError } from '../../../base/common/async.js';
-import { MarkdownString } from '../../../base/common/htmlContent.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { format2, uppercaseFirstLetter } from '../../../base/common/strings.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { format2, uppercaseFirstLetter } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IFileService } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';
 import { asJson, asText, isSuccess, IRequestService, readBoundedResponse, retryAfterFromHeaders } from '../../request/common/request.js';
@@ -39,9 +39,9 @@ import {
 	McpGalleryResourceType,
 	IMcpGalleryManifest
 } from './mcpGalleryManifest.js';
-import { IIterativePager, IIterativePage } from '../../../base/common/paging.js';
-import { CancellationError, isCancellationError } from '../../../base/common/errors.js';
-import { isObject, isString } from '../../../base/common/types.js';
+import { IIterativePager, IIterativePage } from '@vswork/core/common/paging.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
 
 interface IMcpRegistryInfo {
 	readonly isLatest?: boolean;

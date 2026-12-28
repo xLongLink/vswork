@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { INotebookCellStatusBarItemProvider } from '../../../contrib/notebook/common/notebookCommon.js';
 import { INotebookCellStatusBarService } from '../../../contrib/notebook/common/notebookCellStatusBarService.js';
 import { INotebookService } from '../../../contrib/notebook/common/notebookService.js';

@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import type * as Parser from '@vscode/tree-sitter-wasm';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchThemeService, IWorkbenchColorTheme } from '../../../services/themes/common/workbenchThemeService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { EditorResourceAccessor } from '../../../common/editor.js';
 import { ITextMateTokenizationService } from '../../../services/textMate/browser/textMateTokenizationFeature.js';
 import type { IGrammar, StateStack } from 'vscode-textmate';
-import { TokenizationRegistry } from '../../../../editor/common/languages.js';
-import { TokenMetadata } from '../../../../editor/common/encodedTokenAttributes.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { TokenMetadata } from '@vswork/editor/common/encodedTokenAttributes.js';
 import { ThemeRule, findMatchingThemeRule } from '../../../services/textMate/common/TMHelper.js';
-import { Color } from '../../../../base/common/color.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { basename } from '../../../../base/common/resources.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { splitLines } from '../../../../base/common/strings.js';
+import { Color } from '@vswork/core/common/color.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { splitLines } from '@vswork/core/common/strings.js';
 import { ColorThemeData, findMetadata } from '../../../services/themes/common/colorThemeData.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { Event } from '../../../../base/common/event.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { TreeSitterTree } from '../../../../editor/common/model/tokens/treeSitter/treeSitterTree.js';
-import { TokenizationTextModelPart } from '../../../../editor/common/model/tokens/tokenizationTextModelPart.js';
-import { TreeSitterSyntaxTokenBackend } from '../../../../editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.js';
-import { TreeSitterTokenizationImpl } from '../../../../editor/common/model/tokens/treeSitter/treeSitterTokenizationImpl.js';
-import { waitForState } from '../../../../base/common/observable.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { TreeSitterTree } from '@vswork/editor/common/model/tokens/treeSitter/treeSitterTree.js';
+import { TokenizationTextModelPart } from '@vswork/editor/common/model/tokens/tokenizationTextModelPart.js';
+import { TreeSitterSyntaxTokenBackend } from '@vswork/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.js';
+import { TreeSitterTokenizationImpl } from '@vswork/editor/common/model/tokens/treeSitter/treeSitterTokenizationImpl.js';
+import { waitForState } from '@vswork/core/common/observable.js';
 
 interface IToken {
 	c: string; // token

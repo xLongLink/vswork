@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { URI } from '../../../../base/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { NotebookProviderInfo } from './notebookProvider.js';
-import { Event } from '../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import {
 	INotebookRendererInfo,
 	NotebookData,
@@ -18,12 +18,12 @@ import {
 	INotebookStaticPreloadInfo
 } from './notebookCommon.js';
 import { NotebookTextModel } from './model/notebookTextModel.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { NotebookCellTextModel } from './model/notebookCellTextModel.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { VSBuffer, VSBufferReadableStream } from '../../../../base/common/buffer.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { IFileStatWithMetadata, IWriteFileOptions } from '../../../../platform/files/common/files.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { VSBuffer, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileStatWithMetadata, IWriteFileOptions } from '@vswork/platform/files/common/files.js';
 import { ITextQuery } from '../../../services/search/common/search.js';
 import { NotebookPriorityInfo } from '../../search/common/search.js';
 import { INotebookFileMatchNoModel } from '../../search/common/searchNotebookHelpers.js';

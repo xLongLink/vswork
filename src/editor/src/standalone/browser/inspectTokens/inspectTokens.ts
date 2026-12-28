@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './inspectTokens.css';
-import { $, append, reset } from '../../../../base/browser/dom.js';
-import { CharCode } from '../../../../base/common/charCode.js';
-import { Color } from '../../../../base/common/color.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { $, append, reset } from '@vswork/core/browser/dom.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { Color } from '@vswork/core/common/color.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ContentWidgetPositionPreference, IActiveCodeEditor, ICodeEditor, IContentWidget, IContentWidgetPosition } from '../../../browser/editorBrowser.js';
 import {
 	EditorAction,

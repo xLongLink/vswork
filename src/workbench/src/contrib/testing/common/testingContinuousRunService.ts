@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as arrays from '../../../../base/common/arrays.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorunIterableDelta, ISettableObservable, observableValue } from '../../../../base/common/observable.js';
-import { WellDefinedPrefixTree } from '../../../../base/common/prefixTree.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorunIterableDelta, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { WellDefinedPrefixTree } from '@vswork/core/common/prefixTree.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 import { StoredValue } from './storedValue.js';
 import { TestId } from './testId.js';

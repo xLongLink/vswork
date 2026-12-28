@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { isEqual } from '../../../../base/common/extpath.js';
-import { posix } from '../../../../base/common/path.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IFileStat, IFileService, FileSystemProviderCapabilities } from '../../../../platform/files/common/files.js';
-import { rtrim, startsWithIgnoreCase, equalsIgnoreCase } from '../../../../base/common/strings.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { IDisposable, dispose } from '../../../../base/common/lifecycle.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { joinPath, isEqualOrParent, basenameOrAuthority } from '../../../../base/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/extpath.js';
+import { posix } from '@vswork/core/common/path.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IFileStat, IFileService, FileSystemProviderCapabilities } from '@vswork/platform/files/common/files.js';
+import { rtrim, startsWithIgnoreCase, equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IDisposable, dispose } from '@vswork/core/common/lifecycle.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { joinPath, isEqualOrParent, basenameOrAuthority } from '@vswork/core/common/resources.js';
 import { IFilesConfiguration, SortOrder } from './files.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ExplorerFileNestingTrie } from './explorerFileNestingTrie.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { IFilesConfigurationService } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 
 export class ExplorerModel implements IDisposable {
 	private _roots!: ExplorerItem[];

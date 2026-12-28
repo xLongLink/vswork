@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../base/common/arrays.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IJSONSchema } from '../../../base/common/jsonSchema.js';
-import * as types from '../../../base/common/types.js';
-import * as nls from '../../../nls.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import * as types from '@vswork/core/common/types.js';
+import * as nls from '@vswork/core/nls.js';
 import { getLanguageTagSettingPlainKey } from './configuration.js';
 import { Extensions as JSONExtensions, IJSONContributionRegistry } from '../../jsonschemas/common/jsonContributionRegistry.js';
 import { Registry } from '../../registry/common/platform.js';
-import { IPolicy, IPolicyReference, ManagedSettingsData, ManagedSettingValue, PolicyName } from '../../../base/common/policy.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { IPolicy, IPolicyReference, ManagedSettingsData, ManagedSettingValue, PolicyName } from '@vswork/core/common/policy.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import product from '../../product/common/product.js';
 
 export enum EditPresentationTypes {

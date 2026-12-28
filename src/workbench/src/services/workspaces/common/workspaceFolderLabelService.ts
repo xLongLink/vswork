@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 
 export const IWorkspaceFolderLabelService = createDecorator<IWorkspaceFolderLabelService>('workspaceFolderLabelService');
 

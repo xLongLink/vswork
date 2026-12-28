@@ -19,22 +19,22 @@ import {
 	isHTMLElement,
 	reset,
 	trackFocus
-} from '../../../../base/browser/dom.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { IAnchor } from '../../../../base/browser/ui/contextview/contextview.js';
-import { InputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { SelectBoxNative } from '../../../../base/browser/ui/selectBox/selectBoxNative.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { AnchorPosition } from '../../../../base/common/layout.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { ActionListItemKind, IActionListItem } from '../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../platform/actionWidget/browser/actionWidget.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { defaultButtonStyles, defaultInputBoxStyles, defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+} from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { SelectBoxNative } from '@vswork/core/browser/ui/selectBox/selectBoxNative.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { defaultButtonStyles, defaultInputBoxStyles, defaultSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { parseScheduledChatTime } from '../common/scheduledChatRequest.js';
 
 function startOfDay(date: Date): Date {

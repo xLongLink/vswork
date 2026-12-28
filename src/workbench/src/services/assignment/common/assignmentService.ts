@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IInstantiationService, refineServiceDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService, refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import type { IKeyValueStorage, IExperimentationTelemetry, IExperimentationFilterProvider, ExperimentationService as TASClient } from 'tas-client';
 import { Memento } from '../../../common/memento.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { TelemetryTrustedValue } from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryData } from '../../../../base/common/actions.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryData } from '@vswork/core/common/actions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	ASSIGNMENT_REFETCH_INTERVAL,
 	ASSIGNMENT_STORAGE_KEY,
@@ -22,31 +22,31 @@ import {
 	TargetPopulation,
 	VSCodeCoreAssignmentsFilterProvider,
 	WindowKind
-} from '../../../../platform/assignment/common/assignment.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/assignment/common/assignment.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope
-} from '../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { resolveAmdNodeModulePath } from '../../../../amdX.js';
-import { asJson, IRequestService } from '../../../../platform/request/common/request.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { DeferredPromise, disposableTimeout, RunOnceScheduler, timeout } from '../../../../base/common/async.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
+import { resolveAmdNodeModulePath } from '@vswork/core/amdX.js';
+import { asJson, IRequestService } from '@vswork/platform/request/common/request.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DeferredPromise, disposableTimeout, RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import { CopilotAssignmentFilterProvider, GitHubCoreAssignmentsFilterProvider } from './assignmentFilters.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import { AssignmentContextFilter } from './assignmentContextFilter.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { experimentsEnabled } from '../../telemetry/common/workbenchTelemetryUtils.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { mapsStrictEqualIgnoreOrder } from '../../../../base/common/map.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IDefaultAccount } from '../../../../base/common/defaultAccount.js';
-import { isObject } from '../../../../base/common/types.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { mapsStrictEqualIgnoreOrder } from '@vswork/core/common/map.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { isObject } from '@vswork/core/common/types.js';
 
 export interface IAssignmentFilter {
 	/**

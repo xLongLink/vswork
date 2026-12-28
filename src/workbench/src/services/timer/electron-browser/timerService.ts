@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { IUpdateService } from '../../../../platform/update/common/update.js';
+import { IUpdateService } from '@vswork/platform/update/common/update.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
 import { IEditorService } from '../../editor/common/editorService.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { IStartupMetrics, AbstractTimerService, Writeable, ITimerService } from '../browser/timerService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { process } from '../../../../base/parts/sandbox/electron-browser/globals.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { process } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IWorkbenchLayoutService } from '../../layout/browser/layoutService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IPaneCompositePartService } from '../../panecomposite/browser/panecomposite.js';
 
 export class TimerService extends AbstractTimerService {

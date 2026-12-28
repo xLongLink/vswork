@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { browserChatToolReferenceNames } from '../../browserView/common/browserChatToolReferenceNames.js';
+import { browserChatToolReferenceNames } from '@vswork/platform/browserView/common/browserChatToolReferenceNames.js';
 import { SendRemoteMessageToolReferenceName } from './meta/agentRemoteSessionMeta.js';
 import { CLIENT_SEMANTIC_SEARCH_REFERENCE_NAME, SEMANTIC_SEARCH_TOOL_NAME } from './semanticSearchConstants.js';
 import { CLIENT_TOOL_SEARCH_REFERENCE_NAME } from './toolSearchConstants.js';

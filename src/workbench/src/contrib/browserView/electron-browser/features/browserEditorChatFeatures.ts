@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../../nls.js';
-import { $ } from '../../../../../base/browser/dom.js';
-import { Event } from '../../../../../base/common/event.js';
-import { getErrorMessage } from '../../../../../base/common/errors.js';
-import { IContextKey, IContextKeyService, ContextKeyExpr, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { Action2, registerAction2, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { ServicesAccessor, IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { IContextKey, IContextKeyService, ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Action2, registerAction2, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { IChatService } from '../../../chat/common/chatService/chatService.js';
 import { IChatRequestVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';
@@ -33,12 +33,12 @@ import {
 	IElementData,
 	IElementAncestor,
 	BrowserViewCommandId
-} from '../../../../../platform/browserView/common/browserView.js';
-import { IBrowserViewModel, BrowserViewSharingState } from '../../../browserView/common/browserView.js';
+} from '@vswork/platform/browserView/common/browserView.js';
+import { IBrowserViewModel, BrowserViewSharingState } from '../../common/browserView.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { WorkbenchHoverDelegate } from '../../../../../platform/hover/browser/hover.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { WorkbenchHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
 import {
 	BrowserEditor,
 	BrowserEditorContribution,
@@ -49,32 +49,32 @@ import {
 	CONTEXT_BROWSER_HAS_URL,
 	BrowserActionGroup
 } from '../browserEditor.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { PolicyCategory } from '../../../../../base/common/policy.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
 import {
 	Extensions as ConfigurationMigrationExtensions,
 	IConfigurationMigrationRegistry,
 	workbenchConfigurationNodeBase
 } from '../../../../common/configuration.js';
-import { safeSetInnerHtml } from '../../../../../base/browser/domSanitize.js';
-import { Range } from '../../../../../editor/common/core/range.js';
+import { safeSetInnerHtml } from '@vswork/core/browser/domSanitize.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { ChatDynamicVariableModel } from '../../../chat/browser/attachments/chatDynamicVariables.js';
 import { IDynamicVariable, toAttachedContextDynamicVariable } from '../../../chat/common/attachments/chatVariables.js';
-import { isEqual } from '../../../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import {
 	AccessibleContentProvider,
 	AccessibleViewProviderId,
 	AccessibleViewType,
 	IAccessibleViewService
-} from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { AccessibleViewRegistry, IAccessibleViewImplementation } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
+} from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { AccessibleViewRegistry, IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { ChatPetAchievementIds, shouldUnlockChatPetIntegratedBrowserShare } from '../../../chat/browser/chatPetAchievements.js';
 import { IChatPetService } from '../../../chat/browser/chatPetService.js';
-import { StopWatch } from '../../../../../base/common/stopwatch.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import {
 	createScreenshotToolImage,
 	getScreenshotToolImageData,

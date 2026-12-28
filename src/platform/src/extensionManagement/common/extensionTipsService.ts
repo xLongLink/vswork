@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isNonEmptyArray } from '../../../base/common/arrays.js';
-import { Disposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { IConfigBasedExtensionTip as IRawConfigBasedExtensionTip } from '../../../base/common/product.js';
-import { joinPath } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigBasedExtensionTip as IRawConfigBasedExtensionTip } from '@vswork/core/common/product.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IConfigBasedExtensionTip,
 	IExecutableBasedExtensionTip,
@@ -17,12 +17,12 @@ import {
 } from './extensionManagement.js';
 import { IFileService } from '../../files/common/files.js';
 import { IProductService } from '../../product/common/productService.js';
-import { disposableTimeout } from '../../../base/common/async.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Event } from '../../../base/common/event.js';
-import { join } from '../../../base/common/path.js';
-import { isWindows } from '../../../base/common/platform.js';
-import { env } from '../../../base/common/process.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Event } from '@vswork/core/common/event.js';
+import { join } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { env } from '@vswork/core/common/process.js';
 import { areSameExtensions } from './extensionManagementUtil.js';
 import {
 	IExtensionRecommendationNotificationService,

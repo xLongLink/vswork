@@ -6,16 +6,16 @@
 import assert from 'assert';
 import { FileService } from '../../../files/common/fileService.js';
 import { NullLogService } from '../../../log/common/log.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { joinPath } from '../../../../base/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { joinPath } from '@vswork/core/common/resources.js';
 import { InMemoryFileSystemProvider } from '../../../files/common/inMemoryFilesystemProvider.js';
 import { AbstractNativeEnvironmentService, INativeEnvironmentPaths } from '../../../environment/common/environmentService.js';
 import product from '../../../product/common/product.js';
 import { InMemoryUserDataProfilesService, UserDataProfilesService } from '../../common/userDataProfile.js';
 import { UriIdentityService } from '../../../uriIdentity/common/uriIdentityService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { Event } from '../../../../base/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Event } from '@vswork/core/common/event.js';
 
 const ROOT = URI.file('tests').with({ scheme: 'vscode-tests' });
 

@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/editortabscontrol.css';
-import { localize } from '../../../../nls.js';
-import { DataTransfers } from '../../../../base/browser/dnd.js';
-import { $, Dimension, getWindow, isKeyboardEvent, isMouseEvent, setVisibility } from '../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { ActionsOrientation, IActionViewItem, prepareActions } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IAction, ActionRunner } from '../../../../base/common/actions.js';
-import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { createActionViewItem, getFlatContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService, IContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
+import { localize } from '@vswork/core/nls.js';
+import { DataTransfers } from '@vswork/core/browser/dnd.js';
+import { $, Dimension, getWindow, isKeyboardEvent, isMouseEvent, setVisibility } from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { ActionsOrientation, IActionViewItem, prepareActions } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IAction, ActionRunner } from '@vswork/core/common/actions.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { createActionViewItem, getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService, IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
 import { DraggedEditorGroupIdentifier, DraggedEditorIdentifier, fillEditorsDragData, getNewWindowBoundsAtDragEnd, isWindowDraggedOver } from '../../dnd.js';
 import { EditorPane } from './editorPane.js';
 import {
@@ -43,7 +43,7 @@ import {
 	Verbosity
 } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { resolveModalEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { resolveModalEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import {
 	EditorTitleContextEditorIdContext,
 	ResourceContextKey,
@@ -59,27 +59,27 @@ import {
 	ActiveEditorLastInGroupContext,
 	ActiveEditorCannotCloseContext
 } from '../../../common/contextkeys.js';
-import { AnchorAlignment } from '../../../../base/browser/ui/contextview/contextview.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { isFirefox } from '../../../../base/browser/browser.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
+import { AnchorAlignment } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { isFirefox } from '@vswork/core/browser/browser.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
-import { WorkbenchToolBar, HiddenItemStrategy } from '../../../../platform/actions/browser/toolbar.js';
-import { LocalSelectionTransfer } from '../../../../platform/dnd/browser/dnd.js';
-import { DraggedTreeItemsIdentifier } from '../../../../editor/common/services/treeViewsDnd.js';
+import { WorkbenchToolBar, HiddenItemStrategy } from '@vswork/platform/actions/browser/toolbar.js';
+import { LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+import { DraggedTreeItemsIdentifier } from '@vswork/editor/common/services/treeViewsDnd.js';
 import { IEditorResolverService } from '../../../services/editor/common/editorResolverService.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { IEditorTitleControlDimensions } from './editorTitleControl.js';
 import { IReadonlyEditorGroupModel } from '../../../common/editor/editorGroupModel.js';
 import { EDITOR_CORE_NAVIGATION_COMMANDS } from './editorCommands.js';
 import { IEditorGroup, MergeGroupMode } from '../../../services/editor/common/editorGroupsService.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { IManagedHoverTooltipMarkdownString } from '../../../../base/browser/ui/hover/hover.js';
-import { applyDragImage } from '../../../../base/browser/ui/dnd/dnd.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
+import { applyDragImage } from '@vswork/core/browser/ui/dnd/dnd.js';
 import { EditorAddTabControl } from './editorAddTabControl.js';
 import { getEditorTabContextMenuAdapter } from './editorTabContextMenu.js';
 import { EditorTransferTarget, getGroupTransferVeto, IEditorTransferVeto, transferToNewWindow } from './editorTransferVeto.js';

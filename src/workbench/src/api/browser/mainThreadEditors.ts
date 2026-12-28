@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { illegalArgument } from '../../../base/common/errors.js';
-import { IDisposable, dispose, DisposableStore } from '../../../base/common/lifecycle.js';
-import { equals as objectEquals } from '../../../base/common/objects.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { ICodeEditorService } from '../../../editor/browser/services/codeEditorService.js';
-import { IRange } from '../../../editor/common/core/range.js';
-import { ISelection } from '../../../editor/common/core/selection.js';
-import { IDecorationOptions, IDecorationRenderOptions } from '../../../editor/common/editorCommon.js';
-import { ISingleEditOperation } from '../../../editor/common/core/editOperation.js';
-import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
+import { illegalArgument } from '@vswork/core/common/errors.js';
+import { IDisposable, dispose, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { equals as objectEquals } from '@vswork/core/common/objects.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
+import { IDecorationOptions, IDecorationRenderOptions } from '@vswork/editor/common/editorCommon.js';
+import { ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import {
 	ITextEditorOptions,
 	IResourceEditorInput,
@@ -21,8 +21,8 @@ import {
 	ITextEditorDiffInformation,
 	isTextEditorDiffInformationEqual,
 	ITextEditorChange
-} from '../../../platform/editor/common/editor.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/editor/common/editor.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { MainThreadTextEditor } from './mainThreadEditor.js';
 import {
 	ExtHostContext,
@@ -38,22 +38,22 @@ import {
 import { editorGroupToColumn, columnToEditorGroup, EditorGroupColumn } from '../../services/editor/common/editorGroupColumn.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
 import { IEditorGroupsService } from '../../services/editor/common/editorGroupsService.js';
-import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { IWorkingCopyService } from '../../services/workingCopy/common/workingCopyService.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { IChange } from '../../../editor/common/diff/legacyLinesDiffComputer.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IChange } from '@vswork/editor/common/diff/legacyLinesDiffComputer.js';
 import { IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { IEditorControl } from '../../common/editor.js';
-import { getCodeEditor, ICodeEditor } from '../../../editor/browser/editorBrowser.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
+import { getCodeEditor, ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IQuickDiffModelService } from '../../contrib/scm/browser/quickDiffModel.js';
-import { autorun, constObservable, derived, derivedOpts, IObservable, observableFromEvent } from '../../../base/common/observable.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
-import { isITextModel } from '../../../editor/common/model.js';
-import { LineRangeMapping } from '../../../editor/common/diff/rangeMapping.js';
-import { equals } from '../../../base/common/arrays.js';
-import { Event } from '../../../base/common/event.js';
-import { DiffAlgorithmName } from '../../../editor/common/services/editorWorker.js';
+import { autorun, constObservable, derived, derivedOpts, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { isITextModel } from '@vswork/editor/common/model.js';
+import { LineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DiffAlgorithmName } from '@vswork/editor/common/services/editorWorker.js';
 
 export interface IMainThreadEditorLocator {
 	getEditor(id: string): MainThreadTextEditor | undefined;

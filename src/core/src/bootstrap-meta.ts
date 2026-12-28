@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createRequire } from 'node:module';
-import type { IProductConfiguration } from './vs/base/common/product.js';
+import type { IProductConfiguration } from './common/product.js';
 
-const require = createRequire(import.meta.url);
+const require = createRequire(import.meta.url.endsWith('.ts') ? new URL('../../bootstrap-meta.ts', import.meta.url) : import.meta.url);
 
 let productObj: Partial<IProductConfiguration> & { BUILD_INSERT_PRODUCT_CONFIGURATION?: string } = {
 	BUILD_INSERT_PRODUCT_CONFIGURATION: 'BUILD_INSERT_PRODUCT_CONFIGURATION'

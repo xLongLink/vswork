@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { h } from '../../../../base/browser/dom.js';
-import type { IManagedHover, IManagedHoverTooltipMarkdownString } from '../../../../base/browser/ui/hover/hover.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ITransaction, autorun, observableValue } from '../../../../base/common/observable.js';
-import { hasKey, isDefined } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { h } from '@vswork/core/browser/dom.js';
+import type { IManagedHover, IManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ITransaction, autorun, observableValue } from '@vswork/core/common/observable.js';
+import { hasKey, isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ExplorerExtensions, IExplorerFileContribution, IExplorerFileContributionRegistry } from '../../files/browser/explorerFileContrib.js';
 import * as coverUtils from './codeCoverageDisplayUtils.js';
 import { ITestingCoverageBarThresholds, TestingConfigKeys, getTestingConfiguration, observeTestingConfiguration } from '../common/configuration.js';
 import { AbstractFileCoverage } from '../common/testCoverage.js';
 import { ITestCoverageService } from '../common/testCoverageService.js';
-import { safeIntl } from '../../../../base/common/date.js';
+import { safeIntl } from '@vswork/core/common/date.js';
 
 export interface TestCoverageBarsOptions {
 	/**

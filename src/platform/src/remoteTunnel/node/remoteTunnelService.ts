@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Delayer } from '../../../base/common/async.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { joinPath } from '../../../base/common/resources.js';
-import { isString } from '../../../base/common/types.js';
-import { localize } from '../../../nls.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { isString } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { INativeEnvironmentService } from '../../environment/common/environment.js';
 import { ISharedProcessLifecycleService } from '../../lifecycle/node/sharedProcessLifecycleService.js';

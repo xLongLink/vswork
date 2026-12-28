@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IPolicyData } from '../../../../base/common/defaultAccount.js';
-import { isObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
+import { IPolicyData } from '@vswork/core/common/defaultAccount.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
 import {
 	getAvailableSessionApprovalValues,
 	getSessionApprovalProperty,
 	writeSessionApprovalLevel
-} from '../../../../platform/agentHost/common/sessionConfigProperties.js';
-import { SessionConfigKey } from '../../../../platform/agentHost/common/sessionConfigKeys.js';
-import { ResolveSessionConfigResult, SessionConfigSchema } from '../../../../platform/agentHost/common/state/protocol/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+} from '@vswork/agents/common/sessionConfigProperties.js';
+import { SessionConfigKey } from '@vswork/agents/common/sessionConfigKeys.js';
+import { ResolveSessionConfigResult, SessionConfigSchema } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	COPILOT_DISABLE_ASSISTED_PERMISSIONS_MODE_KEY,
 	COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY,
 	IManagedSettingsService
-} from '../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import {
 	ChatConfiguration,
 	ChatDefaultPermissionLevel,

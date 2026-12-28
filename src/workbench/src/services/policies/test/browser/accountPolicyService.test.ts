@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { IDefaultAccount, IDefaultAccountAuthenticationProvider, IPolicyData } from '../../../../../base/common/defaultAccount.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { ManagedSettingsData, PolicyCategory } from '../../../../../base/common/policy.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AgentHostEnablementService } from '../../../../../platform/agentHost/browser/agentHostEnablementService.js';
-import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { DefaultConfiguration, PolicyConfiguration } from '../../../../../platform/configuration/common/configurations.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { IDefaultAccount, IDefaultAccountAuthenticationProvider, IPolicyData } from '@vswork/core/common/defaultAccount.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ManagedSettingsData, PolicyCategory } from '@vswork/core/common/policy.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AgentHostEnablementService } from '@vswork/agents/browser/agentHostEnablementService.js';
+import { Extensions, IConfigurationNode, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { DefaultConfiguration, PolicyConfiguration } from '@vswork/platform/configuration/common/configurations.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import {
 	IDefaultAccountProvider,
 	IDefaultAccountService,
 	MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED
-} from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+} from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import {
 	COPILOT_ALLOWED_HARNESSES_KEY,
 	COPILOT_AUTO_TIER_KEY,
@@ -45,14 +45,14 @@ import {
 	TemporaryDefaultToLocalHarnessSettingId,
 	NATIVE_MDM_HARNESS_PERMISSION_DEFINITIONS,
 	thirdPartyAgentEnabledValue
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import {
 	IManagedSettingsFreshness,
 	ManagedSettingsFreshnessFailure,
 	ManagedSettingsFreshnessState
-} from '../../../../../platform/policy/common/managedSettingsFreshness.js';
-import { AbstractPolicyService, IPolicyService, PolicyDefinition, PolicyValue, PolicyValueSource } from '../../../../../platform/policy/common/policy.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/policy/common/managedSettingsFreshness.js';
+import { AbstractPolicyService, IPolicyService, PolicyDefinition, PolicyValue, PolicyValueSource } from '@vswork/platform/policy/common/policy.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { TestContextService, TestProductService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { testChatAgent } from '../../../../test/common/testChatAgent.js';
 import { getComputedDefaultSessionType, getDefaultNewChatSessionType } from '../../../../contrib/chat/common/constants.js';

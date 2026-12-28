@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../../nls.js';
-import { $ } from '../../../../../base/browser/dom.js';
-import { RawContextKey, IContextKey, IContextKeyService, ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { Action2, registerAction2, MenuId } from '../../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { RawContextKey, IContextKey, IContextKeyService, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Action2, registerAction2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { browserZoomFactors, browserZoomLabel, browserZoomAccessibilityLabel } from '../../../../../platform/browserView/common/browserView.js';
-import { IBrowserViewModel } from '../../../browserView/common/browserView.js';
-import { BrowserZoomService, IBrowserZoomService, MATCH_WINDOW_ZOOM_LABEL } from '../../../browserView/common/browserZoomService.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { browserZoomFactors, browserZoomLabel, browserZoomAccessibilityLabel } from '@vswork/platform/browserView/common/browserView.js';
+import { IBrowserViewModel } from '../../common/browserView.js';
+import { BrowserZoomService, IBrowserZoomService, MATCH_WINDOW_ZOOM_LABEL } from '../../common/browserZoomService.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import {
 	BrowserEditor,
 	BrowserEditorContribution,
@@ -37,12 +37,12 @@ import {
 	IBrowserEditorWidget
 } from '../browserEditor.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
-import { getZoomLevel, onDidChangeZoomLevel } from '../../../../../base/browser/browser.js';
-import { zoomLevelToZoomFactor } from '../../../../../platform/window/common/window.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
+import { getZoomLevel, onDidChangeZoomLevel } from '@vswork/core/browser/browser.js';
+import { zoomLevelToZoomFactor } from '@vswork/platform/window/common/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 
 const CONTEXT_BROWSER_CAN_ZOOM_IN = new RawContextKey<boolean>(
 	'browserCanZoomIn',

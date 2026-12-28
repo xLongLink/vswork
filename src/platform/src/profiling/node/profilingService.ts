@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { startProfiling, ProfilingSession } from '../../../base/node/profiling.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { startProfiling, ProfilingSession } from '@vswork/core/node/profiling.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { IV8InspectProfilingService, IV8Profile } from '../common/profiling.js';
 
 export class InspectProfilingService implements IV8InspectProfilingService {

@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IEditorService } from '../../../editor/common/editorService.js';
 import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
 import { IEditorGroupsService } from '../../../editor/common/editorGroupsService.js';
 import { EditorService } from '../../../editor/browser/editorService.js';
 import { IUntitledTextResourceEditorInput } from '../../../../common/editor.js';
 import { IWorkingCopyBackupService } from '../../common/workingCopyBackup.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 import { IFilesConfigurationService } from '../../../filesConfiguration/common/filesConfigurationService.js';
 import { IWorkingCopyService } from '../../common/workingCopyService.js';
 import { IWorkingCopyBackup } from '../../common/workingCopy.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ILifecycleService, LifecyclePhase } from '../../../lifecycle/common/lifecycle.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { UntitledTextEditorInput } from '../../../untitled/common/untitledTextEditorInput.js';
 import {
 	createEditorPart,
@@ -30,14 +30,14 @@ import {
 	workbenchTeardown
 } from '../../../../test/browser/workbenchTestServices.js';
 import { TestWorkingCopy } from '../../../../test/common/workbenchTestServices.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { timeout } from '../../../../../base/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { BrowserWorkingCopyBackupTracker } from '../../browser/workingCopyBackupTracker.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IWorkingCopyEditorHandler, IWorkingCopyEditorService } from '../../common/workingCopyEditorService.js';
-import { bufferToReadable, VSBuffer } from '../../../../../base/common/buffer.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { bufferToReadable, VSBuffer } from '@vswork/core/common/buffer.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 suite('WorkingCopyBackupTracker (browser)', function () {
 	let accessor: TestServiceAccessor;

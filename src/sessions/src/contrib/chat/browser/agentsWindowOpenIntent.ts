@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeHex } from '../../../../base/common/buffer.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { posix } from '../../../../base/common/path.js';
-import { equalsIgnoreCase } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { getRemoteName } from '../../../../platform/remote/common/remoteHosts.js';
-import { DevContainerAgentHostEnabledSettingId } from '../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
+import { decodeHex } from '@vswork/core/common/buffer.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { posix } from '@vswork/core/common/path.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { getRemoteName } from '@vswork/platform/remote/common/remoteHosts.js';
+import { DevContainerAgentHostEnabledSettingId } from '@vswork/workbench/contrib/sessions/common/devContainerAgentHostService.js';
 import { IRemoteWorkspaceFolder } from '../../../common/remoteWorkspaceHandoff.js';
-import { WorkspaceArgumentKind, WorkspaceArgumentRemoteKind } from '../../../../workbench/services/sessions/common/workspaceSelection.js';
+import { WorkspaceArgumentKind, WorkspaceArgumentRemoteKind } from '@vswork/workbench/services/sessions/common/workspaceSelection.js';
 
 const DEV_CONTAINER_REMOTE_AUTHORITY_PREFIX = 'dev-container+';
 

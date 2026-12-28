@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { renderSessionsListFixture } from '../../../sessions/test/browser/sessionsListFixtureUtils.js';
 import { GET_STARTED_ITEM_IDS, GetStartedChecklistMode, GetStartedItemId } from '../../common/getStartedChecklist.js';
 import { GetStartedChecklistWidget } from '../../browser/getStartedChecklistWidget.js';

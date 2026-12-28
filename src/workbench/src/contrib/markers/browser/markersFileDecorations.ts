@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { IMarkerService, IMarker, MarkerSeverity } from '../../../../platform/markers/common/markers.js';
+import { IMarkerService, IMarker, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { IDecorationsService, IDecorationsProvider, IDecorationData } from '../../../services/decorations/common/decorations.js';
-import { IDisposable, dispose } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Event } from '../../../../base/common/event.js';
-import { localize } from '../../../../nls.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { listErrorForeground, listWarningForeground } from '../../../../platform/theme/common/colorRegistry.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
+import { IDisposable, dispose } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { listErrorForeground, listWarningForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
 
 class MarkersDecorationsProvider implements IDecorationsProvider {
 	readonly label: string = localize('label', 'Problems');

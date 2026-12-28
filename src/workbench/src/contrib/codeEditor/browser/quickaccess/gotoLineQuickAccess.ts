@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { IKeyMods, IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
+import { Event } from '@vswork/core/common/event.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IKeyMods, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IEditorService, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { AbstractGotoLineQuickAccessProvider } from '../../../../../editor/contrib/quickAccess/browser/gotoLineQuickAccess.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IQuickAccessRegistry, Extensions as QuickAccessExtensions } from '../../../../../platform/quickinput/common/quickAccess.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { AbstractGotoLineQuickAccessProvider } from '@vswork/editor/contrib/quickAccess/browser/gotoLineQuickAccess.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IQuickAccessRegistry, Extensions as QuickAccessExtensions } from '@vswork/platform/quickinput/common/quickAccess.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchEditorConfiguration } from '../../../../common/editor.js';
-import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IQuickAccessTextEditorContext } from '../../../../../editor/contrib/quickAccess/browser/editorNavigationQuickAccess.js';
-import { ITextEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IQuickAccessTextEditorContext } from '@vswork/editor/contrib/quickAccess/browser/editorNavigationQuickAccess.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 
 export class GotoLineQuickAccessProvider extends AbstractGotoLineQuickAccessProvider {
 	protected readonly onDidActiveTextEditorControlChange: Event<void>;

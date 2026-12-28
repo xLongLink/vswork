@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import {
 	IKeyboardLayoutInfo,
 	IKeyboardMapping,
@@ -13,16 +13,16 @@ import {
 	IWindowsKeyboardMapping,
 	macLinuxKeyboardMappingEquals,
 	windowsKeyboardMappingEquals
-} from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
+} from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
 import {
 	IKeyboardLayoutData,
 	INativeKeyboardLayoutService as IBaseNativeKeyboardLayoutService
-} from '../../../../platform/keyboardLayout/common/keyboardLayoutService.js';
-import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/keyboardLayout/common/keyboardLayoutService.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { findKeyboardLayoutOfKeyPress, IKeyPress } from '../common/keyboardLayoutOfKeyPress.js';
 
 export const INativeKeyboardLayoutService = createDecorator<INativeKeyboardLayoutService>('nativeKeyboardLayoutService');

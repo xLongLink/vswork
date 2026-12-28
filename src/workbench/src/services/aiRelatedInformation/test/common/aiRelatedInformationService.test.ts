@@ -6,16 +6,16 @@
 import assert from 'assert';
 import * as sinon from 'sinon';
 import { AiRelatedInformationService } from '../../common/aiRelatedInformationService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	CommandInformationResult,
 	IAiRelatedInformationProvider,
 	RelatedInformationType,
 	SettingInformationResult
 } from '../../common/aiRelatedInformation.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('AiRelatedInformationService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

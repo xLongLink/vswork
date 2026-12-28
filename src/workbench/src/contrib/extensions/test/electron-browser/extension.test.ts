@@ -6,14 +6,14 @@
 import assert from 'assert';
 import { ExtensionState } from '../../common/extensions.js';
 import { Extension } from '../../browser/extensionsWorkbenchService.js';
-import { IGalleryExtension, IGalleryExtensionProperties, ILocalExtension } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionType, IExtensionManifest, TargetPlatform } from '../../../../../platform/extensions/common/extensions.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { getGalleryExtensionId } from '../../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { IGalleryExtension, IGalleryExtensionProperties, ILocalExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ExtensionType, IExtensionManifest, TargetPlatform } from '@vswork/platform/extensions/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getGalleryExtensionId } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Extension Test', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getDelayedChannel, IChannel, ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { arch, platform } from '../../../../base/common/process.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { getDelayedChannel, IChannel, ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { arch, platform } from '@vswork/core/common/process.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { registerSingleton, InstantiationType } from '@vswork/platform/instantiation/common/extensions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	ILocalTranscriptionModelStatus,
 	ILocalTranscriptionResult,
 	ILocalTranscriptionService,
 	localTranscriptionChannelName
-} from '../../../../platform/localTranscription/common/localTranscription.js';
+} from '@vswork/platform/localTranscription/common/localTranscription.js';
 import { IUtilityProcessWorker, IUtilityProcessWorkerWorkbenchService } from '../../utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
 
 /**

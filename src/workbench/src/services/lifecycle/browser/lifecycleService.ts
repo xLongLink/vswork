@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ShutdownReason, ILifecycleService, StartupKind } from '../common/lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { AbstractLifecycleService } from '../common/lifecycleService.js';
-import { localize } from '../../../../nls.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { addDisposableListener, EventType } from '../../../../base/browser/dom.js';
-import { IStorageService, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { localize } from '@vswork/core/nls.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { addDisposableListener, EventType } from '@vswork/core/browser/dom.js';
+import { IStorageService, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 export class BrowserLifecycleService extends AbstractLifecycleService {
 	private beforeUnloadListener: IDisposable | undefined = undefined;

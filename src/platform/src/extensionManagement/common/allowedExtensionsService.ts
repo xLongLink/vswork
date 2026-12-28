@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import * as nls from '../../../nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
 import { IGalleryExtension, AllowedExtensionsConfigKey, IAllowedExtensionsService, AllowedExtensionsConfigValueType } from './extensionManagement.js';
 import { ExtensionType, IExtension, TargetPlatform } from '../../extensions/common/extensions.js';
 import { IProductService } from '../../product/common/productService.js';
-import { createCommandUri, IMarkdownString, MarkdownString } from '../../../base/common/htmlContent.js';
+import { createCommandUri, IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { isBoolean, isObject, isUndefined } from '../../../base/common/types.js';
-import { Emitter } from '../../../base/common/event.js';
+import { isBoolean, isObject, isUndefined } from '@vswork/core/common/types.js';
+import { Emitter } from '@vswork/core/common/event.js';
 
 function isGalleryExtension(extension: unknown): extension is IGalleryExtension {
 	return (extension as IGalleryExtension).type === 'gallery';

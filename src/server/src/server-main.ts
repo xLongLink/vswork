@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import './bootstrap-server.js'; // this MUST come before other imports as it changes global state
+import '@vswork/core/bootstrap-server.js'; // this MUST come before other imports as it changes global state
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
@@ -12,13 +12,13 @@ import * as os from 'node:os';
 import * as readline from 'node:readline';
 import { performance } from 'node:perf_hooks';
 import minimist from 'minimist';
-import { devInjectNodeModuleLookupPath, removeGlobalNodeJsModuleLookupPaths } from './bootstrap-node.js';
-import { bootstrapESM } from './bootstrap-esm.js';
-import { resolveNLSConfiguration } from './vs/base/node/nls.js';
-import { product } from './bootstrap-meta.js';
-import * as perf from './vs/base/common/performance.js';
-import { INLSConfiguration } from './vs/nls.js';
-import { IServerAPI } from './vs/server/node/remoteExtensionHostAgentServer.js';
+import { devInjectNodeModuleLookupPath, removeGlobalNodeJsModuleLookupPaths } from '@vswork/core/bootstrap-node.js';
+import { bootstrapESM } from '@vswork/core/bootstrap-esm.js';
+import { resolveNLSConfiguration } from '@vswork/core/node/nls.js';
+import { product } from '@vswork/core/bootstrap-meta.js';
+import * as perf from '@vswork/core/common/performance.js';
+import { INLSConfiguration } from '@vswork/core/nls.js';
+import { IServerAPI } from './node/remoteExtensionHostAgentServer.js';
 
 perf.mark('code/server/start');
 (globalThis as { vscodeServerStartTime?: number }).vscodeServerStartTime = performance.now();
@@ -365,7 +365,7 @@ async function findFreePort(host: string | undefined, start: number, end: number
 
 async function loadCode(nlsConfiguration: INLSConfiguration) {
 	await bootstrapCode(nlsConfiguration);
-	return import('./vs/server/node/server.main.js');
+	return import('./node/server.main.js');
 }
 
 async function bootstrapCode(nlsConfiguration: INLSConfiguration) {
@@ -382,7 +382,7 @@ async function bootstrapCode(nlsConfiguration: INLSConfiguration) {
 		// When running out of sources, we need to load node modules from build/runtimes/server/node_modules,
 		// which are compiled against nodejs, not electron
 		process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] =
-			process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] || path.join(import.meta.dirname, '..', 'build/runtimes/server', 'node_modules');
+			process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] || path.join(import.meta.dirname, import.meta.url.endsWith('.ts') ? '../../..' : '..', 'build/runtimes/server', 'node_modules');
 		devInjectNodeModuleLookupPath(process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH']);
 	} else {
 		delete process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'];

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ITreeItem, TreeItemCollapsibleState, TreeViewItemHandleArg, IViewDescriptorService } from '../../../common/views.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { TreeViewPane } from '../../../browser/parts/views/treeView.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IUserDataSyncService,
 	Change,
@@ -14,10 +14,10 @@ import {
 	IUserDataSyncResource,
 	IResourcePreview,
 	IUserDataSyncEnablementService
-} from '../../../../platform/userDataSync/common/userDataSync.js';
-import { registerAction2, Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { URI } from '../../../../base/common/uri.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { registerAction2, Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import {
 	getSyncAreaLabel,
@@ -25,19 +25,19 @@ import {
 	IUserDataSyncWorkbenchService,
 	SYNC_CONFLICTS_VIEW_ID
 } from '../../../services/userDataSync/common/userDataSync.js';
-import { basename, isEqual } from '../../../../base/common/resources.js';
-import * as DOM from '../../../../base/browser/dom.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import * as DOM from '@vswork/core/browser/dom.js';
 import { IViewletViewOptions } from '../../../browser/parts/views/viewsViewlet.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IUserDataProfile, IUserDataProfilesService, reviveProfile } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IUserDataProfile, IUserDataProfilesService, reviveProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../common/editor.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { IAccessibleViewInformationService } from '../../../services/accessibility/common/accessibleViewInformationService.js';
 
 type UserDataSyncConflictResource = IUserDataSyncResource & IResourcePreview;

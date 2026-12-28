@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Event } from '../../../../../base/common/event.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { combinedDisposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, IReader, observableFromEvent, observableSignal } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { combinedDisposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IReader, observableFromEvent, observableSignal } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	ActiveEditorContext,
 	AuxiliaryBarVisibleContext,
@@ -24,29 +24,29 @@ import {
 	IsSessionsWindowContext,
 	IsTopRightEditorGroupContext,
 	MainEditorAreaVisibleContext
-} from '../../../../../workbench/common/contextkeys.js';
-import { GroupModelChangeKind, isEditorCommandsContext } from '../../../../../workbench/common/editor.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { GroupModelChangeKind, isEditorCommandsContext } from '@vswork/workbench/common/editor.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
 import {
 	ActiveMultiDiffEditorHasFileListContext,
 	MultiDiffEditorFileListEnabledContext,
 	MultiDiffEditorFileListPositionContext,
 	MultiDiffEditorFileListViewModeContext,
 	toggleMultiDiffEditorFileList
-} from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
-import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { IAgentWorkbenchLayoutService, ISidePaneState, ISidePaneToggleEvent } from '../../../../browser/workbench.js';
-import { DesktopChangesEditorTransitionContext, DesktopLayoutContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { DesktopChangesEditorTransitionContext, DesktopLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { HasDockedDetailsContext } from '../../../../common/agentsWindowContextKeys.js';
-import { DockedEditorInput } from '../../../../../workbench/browser/parts/editor/dockedEditorInput.js';
-import { ISessionWorkspace, isSessionCreated, SessionStatus, ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
-import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { ChatEditorInput } from '../../../../../workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
+import { DockedEditorInput } from '@vswork/workbench/browser/parts/editor/dockedEditorInput.js';
+import { ISessionWorkspace, isSessionCreated, SessionStatus, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { SessionChangesEditorInput } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ChatEditorInput } from '@vswork/workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
 import { DetailPanelTarget, DesktopDetailPanelCoordinator } from './desktopDetailPanelCoordinator.js';
 import { DesktopDockedTabsCoordinator } from './desktopDockedTabsCoordinator.js';
 import {
@@ -62,7 +62,7 @@ import {
 import { IDesktopLayoutContext, DesktopLayoutStrategy } from './desktopLayoutStrategy.js';
 import { ISidePaneVisibilityState, SessionVisibilityProfile, DesktopVisibilityProfileStore } from './desktopVisibilityProfileStore.js';
 import { ISessionEditorWorkingSetService } from '../../common/sessionEditorWorkingSet.js';
-import { IShownChat } from '../../../../../workbench/services/sessions/common/sessionPane.js';
+import { IShownChat } from '@vswork/workbench/services/sessions/common/sessionPane.js';
 
 /** Command that toggles the desktop detail panel (auxiliary bar) from the editor header. */
 export const TOGGLE_DETAILS_COMMAND_ID = 'workbench.action.agentSessions.toggleDetails';

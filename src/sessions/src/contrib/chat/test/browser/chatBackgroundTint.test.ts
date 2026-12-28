@@ -4,71 +4,71 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, getWindow } from '../../../../../base/browser/dom.js';
-import { Menu } from '../../../../../base/browser/ui/menu/menu.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Color, RGBA } from '../../../../../base/common/color.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { editorGutter } from '../../../../../editor/common/core/editorColorRegistry.js';
-import { isICommandActionToggleInfo } from '../../../../../platform/action/common/action.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
+import { $, append, getWindow } from '@vswork/core/browser/dom.js';
+import { Menu } from '@vswork/core/browser/ui/menu/menu.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { editorGutter } from '@vswork/editor/common/core/editorColorRegistry.js';
+import { isICommandActionToggleInfo } from '@vswork/platform/action/common/action.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
 import {
 	ConfigurationTarget,
 	IConfigurationChangeEvent,
 	IConfigurationOverrides,
 	IConfigurationService,
 	IConfigurationUpdateOverrides
-} from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { defaultMenuStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { asCssVariableName } from '../../../../../platform/theme/common/colorUtils.js';
-import { descriptionForeground, errorForeground, focusBorder, foreground, textLinkForeground } from '../../../../../platform/theme/common/colors/baseColors.js';
+} from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { defaultMenuStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { asCssVariableName } from '@vswork/platform/theme/common/colorUtils.js';
+import { descriptionForeground, errorForeground, focusBorder, foreground, textLinkForeground } from '@vswork/platform/theme/common/colors/baseColors.js';
 import {
 	editorBackground,
 	editorForeground,
 	editorStickyScrollBackground,
 	editorStickyScrollGutterBackground
-} from '../../../../../platform/theme/common/colors/editorColors.js';
+} from '@vswork/platform/theme/common/colors/editorColors.js';
 import {
 	buttonBackground,
 	buttonForeground,
 	buttonHoverBackground,
 	inputBackground,
 	inputPlaceholderForeground
-} from '../../../../../platform/theme/common/colors/inputColors.js';
+} from '@vswork/platform/theme/common/colors/inputColors.js';
 import {
 	listActiveSelectionBackground,
 	listActiveSelectionForeground,
 	listHighlightForeground,
 	listHoverBackground,
 	listHoverForeground
-} from '../../../../../platform/theme/common/colors/listColors.js';
+} from '@vswork/platform/theme/common/colors/listColors.js';
 import {
 	menuBackground,
 	menuSelectionBackground,
 	menuSelectionBorder,
 	menuSelectionForeground
-} from '../../../../../platform/theme/common/colors/menuColors.js';
+} from '@vswork/platform/theme/common/colors/menuColors.js';
 import {
 	quickInputBackground,
 	quickInputListFocusBackground,
 	quickInputListFocusForeground,
 	quickInputListFocusHighlightForeground
-} from '../../../../../platform/theme/common/colors/quickpickColors.js';
-import { ColorScheme } from '../../../../../platform/theme/common/theme.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { IsSessionsWindowContext } from '../../../../../workbench/common/contextkeys.js';
+} from '@vswork/platform/theme/common/colors/quickpickColors.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
 import {
 	EDITOR_GROUP_EMPTY_BACKGROUND,
 	MODERN_EDITOR_TAB_ACTIVE_ACTION_BACKGROUND,
@@ -82,23 +82,23 @@ import {
 	MODERN_TAB_HOVER_FOREGROUND,
 	SIDE_BAR_BACKGROUND,
 	SIDE_BAR_FOREGROUND
-} from '../../../../../workbench/common/theme.js';
+} from '@vswork/workbench/common/theme.js';
 import {
 	ansiColorIdentifiers,
 	TERMINAL_BACKGROUND_COLOR,
 	TERMINAL_FOREGROUND_COLOR
-} from '../../../../../workbench/contrib/terminal/common/terminalColorRegistry.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ColorThemeData } from '../../../../../workbench/services/themes/common/colorThemeData.js';
-import { IColorMap, IWorkbenchColorTheme, IWorkbenchThemeService } from '../../../../../workbench/services/themes/common/workbenchThemeService.js';
+} from '@vswork/workbench/contrib/terminal/common/terminalColorRegistry.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
+import { IColorMap, IWorkbenchColorTheme, IWorkbenchThemeService } from '@vswork/workbench/services/themes/common/workbenchThemeService.js';
 import '../../../../browser/media/workbench.css';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { applyAgentsPartCardStyles } from '../../../../../workbench/browser/parts/sessions/agentsPartCard.js';
-import { applySessionViewThemeColors } from '../../../../../workbench/contrib/sessions/browser/parts/sessionBarStyles.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { applyAgentsPartCardStyles } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { applySessionViewThemeColors } from '@vswork/workbench/contrib/sessions/browser/parts/sessionBarStyles.js';
 import {
 	SessionsChatBackgroundAvailableContext,
 	SessionsChatBackgroundImageConfiguredContext
-} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	activeSessionViewBackground,
 	activeSessionViewForeground,
@@ -111,14 +111,14 @@ import {
 	agentsPanelForeground,
 	inactiveSessionViewBackground,
 	inactiveSessionViewForeground
-} from '../../../../../workbench/contrib/sessions/common/theme.js';
+} from '@vswork/workbench/contrib/sessions/common/theme.js';
 import {
 	AGENT_SESSIONS_CHAT_BACKGROUND_CODICONS_PRESET,
 	AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_LAYOUT_SETTING,
 	AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_SETTING,
 	AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_SETTING,
 	SessionsChatBackgroundService
-} from '../../../../../workbench/contrib/sessions/browser/chatBackgroundService.js';
+} from '@vswork/workbench/contrib/sessions/browser/chatBackgroundService.js';
 import {
 	AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING,
 	generateChatBackgroundTheme,
@@ -126,7 +126,7 @@ import {
 	getChatBackgroundTintedColor,
 	SessionsChatBackgroundTint,
 	ToggleChatBackgroundTintAction
-} from '../../../../../workbench/contrib/sessions/browser/chatBackgroundTint.js';
+} from '@vswork/workbench/contrib/sessions/browser/chatBackgroundTint.js';
 
 const backgroundColors = [
 	agentsBackground,

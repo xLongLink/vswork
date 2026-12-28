@@ -5,16 +5,16 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { encodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { upcastDeepPartial, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { upcastDeepPartial, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	createScreenshotToolImage,
 	getScreenshotToolImageData,

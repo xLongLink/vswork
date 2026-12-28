@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { registerEditorContribution, EditorContributionInstantiation } from '../../../../../editor/browser/editorExtensions.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { registerEditorContribution, EditorContributionInstantiation } from '@vswork/editor/browser/editorExtensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { PROMPT_LANGUAGE_ID } from '../../common/promptSyntax/promptTypes.js';
 import { PromptCodingAgentActionOverlayWidget } from './promptCodingAgentActionOverlay.js';
 

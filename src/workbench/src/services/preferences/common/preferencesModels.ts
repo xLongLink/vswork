@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../../base/common/arrays.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { JSONVisitor, setObjectProperty, visit } from '../../../../base/common/json.js';
-import { Disposable, IReference } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { ISingleEditOperation } from '../../../../editor/common/core/editOperation.js';
-import { ITextEditorModel } from '../../../../editor/common/services/resolverService.js';
-import * as nls from '../../../../nls.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { JSONVisitor, setObjectProperty, visit } from '@vswork/core/common/json.js';
+import { Disposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { ITextEditorModel } from '@vswork/editor/common/services/resolverService.js';
+import * as nls from '@vswork/core/nls.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ConfigurationDefaultValueSource,
 	ConfigurationScope,
@@ -24,9 +24,9 @@ import {
 	IConfigurationRegistry,
 	IRegisteredConfigurationPropertySchema,
 	OVERRIDE_PROPERTY_REGEX
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { EditorModel } from '../../../common/editor/editorModel.js';
 import {
 	IFilterResult,
@@ -42,7 +42,7 @@ import {
 } from './preferences.js';
 import { FOLDER_SCOPES, WORKSPACE_SCOPES } from '../../configuration/common/configuration.js';
 import { createValidator } from './preferencesValidation.js';
-import { isString } from '../../../../base/common/types.js';
+import { isString } from '@vswork/core/common/types.js';
 
 export const nullRange: IRange = { startLineNumber: -1, startColumn: -1, endLineNumber: -1, endColumn: -1 };
 function isNullRange(range: IRange): boolean {

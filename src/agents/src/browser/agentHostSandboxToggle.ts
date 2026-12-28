@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISettableObservable, observableValue } from '../../../base/common/observable.js';
-import { localize } from '../../../nls.js';
-import { IActionListItemInlineToggle } from '../../actionWidget/browser/actionList.js';
+import { ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IActionListItemInlineToggle } from '@vswork/platform/actionWidget/browser/actionList.js';
 
 interface IAgentHostSandboxToggleState {
 	readonly provider: string | undefined;

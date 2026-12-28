@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isMacintosh, isWindows } from '../../../../../base/common/platform.js';
-import { join } from '../../../../../base/common/path.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { hash } from '../../../../../base/common/hash.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { join } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { hash } from '@vswork/core/common/hash.js';
 import { NativeWorkingCopyBackupTracker } from '../../electron-browser/workingCopyBackupTracker.js';
 import { TextFileEditorModelManager } from '../../../textfile/common/textFileEditorModelManager.js';
 import { IEditorService } from '../../../editor/common/editorService.js';
@@ -15,20 +15,20 @@ import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
 import { IEditorGroupsService } from '../../../editor/common/editorGroupsService.js';
 import { EditorService } from '../../../editor/browser/editorService.js';
 import { IWorkingCopyBackupService } from '../../common/workingCopyBackup.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 import { IFilesConfigurationService } from '../../../filesConfiguration/common/filesConfigurationService.js';
 import { IWorkingCopyService } from '../../common/workingCopyService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { HotExitConfiguration } from '../../../../../platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { HotExitConfiguration } from '@vswork/platform/files/common/files.js';
 import { ShutdownReason, ILifecycleService } from '../../../lifecycle/common/lifecycle.js';
 import { IUnattendedRestartService } from '../../../lifecycle/common/unattendedRestart.js';
-import { IFileDialogService, ConfirmResult, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { INativeHostService } from '../../../../../platform/native/common/native.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IFileDialogService, ConfirmResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	createEditorPart,
 	registerTestFileEditor,
@@ -39,22 +39,22 @@ import {
 	TestTextResourceConfigurationService,
 	workbenchTeardown
 } from '../../../../test/browser/workbenchTestServices.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { TestWorkspace, Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { IProgressService } from '../../../../../platform/progress/common/progress.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { TestWorkspace, Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { IProgressService } from '@vswork/platform/progress/common/progress.js';
 import { IWorkingCopyEditorService } from '../../common/workingCopyEditorService.js';
 import { TestContextService, TestMarkerService, TestWorkingCopy } from '../../../../test/common/workbenchTestServices.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IWorkingCopyBackup, WorkingCopyCapabilities } from '../../common/workingCopy.js';
-import { Event, Emitter } from '../../../../../base/common/event.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { TestServiceAccessor, workbenchInstantiationService } from '../../../../test/electron-browser/workbenchTestServices.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 
 suite('WorkingCopyBackupTracker (native)', function () {
 	class TestWorkingCopyBackupTracker extends NativeWorkingCopyBackupTracker {

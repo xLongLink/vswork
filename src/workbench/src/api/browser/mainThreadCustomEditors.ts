@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { multibyteAwareBtoa } from '../../../base/common/strings.js';
-import { CancelablePromise, createCancelablePromise, DeferredPromise, raceCancellation } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { isCancellationError, onUnexpectedError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IReference, toDisposable } from '../../../base/common/lifecycle.js';
-import { ISelection } from '../../../editor/common/core/selection.js';
+import { multibyteAwareBtoa } from '@vswork/core/common/strings.js';
+import { CancelablePromise, createCancelablePromise, DeferredPromise, raceCancellation } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
 import { IOutlineService } from '../../services/outline/browser/outline.js';
 import { MainThreadCustomTextEditorNavigation } from './mainThreadCustomTextEditorNavigation.js';
 import { CustomEditorOutline } from '../../contrib/customEditor/browser/customEditorOutline.js';
-import { Schemas } from '../../../base/common/network.js';
-import { basename } from '../../../base/common/path.js';
-import { isEqual, isEqualOrParent, toLocalResource } from '../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { localize } from '../../../nls.js';
-import { IFileDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import { FileOperation, IFileService } from '../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../platform/label/common/label.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { IUndoRedoService, UndoRedoElementType } from '../../../platform/undoRedo/common/undoRedo.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename } from '@vswork/core/common/path.js';
+import { isEqual, isEqualOrParent, toLocalResource } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { FileOperation, IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IUndoRedoService, UndoRedoElementType } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { MainThreadWebviewPanels } from './mainThreadWebviewPanels.js';
 import { MainThreadWebviews, reviveWebviewExtension } from './mainThreadWebviews.js';
 import * as extHostProtocol from '../common/extHost.protocol.js';
@@ -49,7 +49,7 @@ import { ResourceWorkingCopy } from '../../services/workingCopy/common/resourceW
 import { IWorkingCopy, IWorkingCopyBackup, IWorkingCopySaveEvent, NO_TYPE_ID, WorkingCopyCapabilities } from '../../services/workingCopy/common/workingCopy.js';
 import { IWorkingCopyFileService, WorkingCopyFileEvent } from '../../services/workingCopy/common/workingCopyFileService.js';
 import { IWorkingCopyService } from '../../services/workingCopy/common/workingCopyService.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IUntitledTextEditorService } from '../../services/untitled/common/untitledTextEditorService.js';
 
 const enum CustomEditorModelType {

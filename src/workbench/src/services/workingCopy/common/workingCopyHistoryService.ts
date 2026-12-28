@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { ILifecycleService, WillShutdownEvent } from '../../lifecycle/common/lifecycle.js';
 import { WorkingCopyHistoryTracker } from './workingCopyHistoryTracker.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IWorkingCopyHistoryEntry,
 	IWorkingCopyHistoryEntryDescriptor,
@@ -17,23 +17,23 @@ import {
 	IWorkingCopyHistoryService,
 	MAX_PARALLEL_HISTORY_IO_OPS
 } from './workingCopyHistory.js';
-import { FileOperationError, FileOperationResult, IFileService, IFileStatWithMetadata } from '../../../../platform/files/common/files.js';
+import { FileOperationError, FileOperationResult, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { DeferredPromise, Limiter, RunOnceScheduler } from '../../../../base/common/async.js';
-import { dirname, extname, isEqual, joinPath } from '../../../../base/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DeferredPromise, Limiter, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { dirname, extname, isEqual, joinPath } from '@vswork/core/common/resources.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { hash } from '../../../../base/common/hash.js';
-import { indexOfPath, randomPath } from '../../../../base/common/extpath.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { indexOfPath, randomPath } from '@vswork/core/common/extpath.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { SaveSource, SaveSourceRegistry } from '../../../common/editor.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { distinct } from '../../../../base/common/arrays.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { distinct } from '@vswork/core/common/arrays.js';
 
 interface ISerializedWorkingCopyHistoryModel {
 	readonly version: number;

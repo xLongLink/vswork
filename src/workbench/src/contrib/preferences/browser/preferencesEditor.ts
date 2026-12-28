@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/preferencesEditor.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { localize } from '../../../../nls.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { Event } from '../../../../base/common/event.js';
-import { getInputBoxStyle } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { Event } from '@vswork/core/common/event.js';
+import { getInputBoxStyle } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { EditorPane } from '../../../browser/parts/editor/editorPane.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
 import { CONTEXT_PREFERENCES_SEARCH_FOCUS } from '../common/preferences.js';
 import { settingsTextInputBorder } from '../common/settingsEditorColorRegistry.js';
 import { SearchWidget } from './preferencesWidgets.js';
-import { ActionBar, ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { ActionBar, ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IPreferencesEditorPaneRegistry, Extensions, IPreferencesEditorPaneDescriptor, IPreferencesEditorPane } from './preferencesEditorRegistry.js';
-import { Action } from '../../../../base/common/actions.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { IEditorOpenContext } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
 
 class PreferenceTabAction extends Action {
 	constructor(

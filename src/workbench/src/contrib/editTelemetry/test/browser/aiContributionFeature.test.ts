@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { AnnotatedDocuments, UriVisibilityProvider } from '../../browser/helpers/annotatedDocuments.js';
 import { StringEditWithReason } from '../../browser/helpers/observableWorkspace.js';
 import { AiContributionFeature } from '../../browser/aiContributionFeature.js';
-import { EditSources } from '../../../../../editor/common/textModelEditSource.js';
+import { EditSources } from '@vswork/editor/common/textModelEditSource.js';
 import { DiffService } from '../../browser/helpers/documentWithAnnotatedEdits.js';
-import { computeStringDiffWithMetadata } from '../../../../../editor/common/services/editorWebWorker.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
+import { computeStringDiffWithMetadata } from '@vswork/editor/common/services/editorWebWorker.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { MutableObservableWorkspace } from './editTelemetry.test.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 
 suite('AiContributionFeature', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

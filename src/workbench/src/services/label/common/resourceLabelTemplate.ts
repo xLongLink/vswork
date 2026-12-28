@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IExtUri, isEqualAuthority } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IExtUri, isEqualAuthority } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 const templateParameterRegex = /^\$\{(?<name>[a-zA-Z_][\w]*)\}$/;
 

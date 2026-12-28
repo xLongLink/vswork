@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { CodeActionContext, CodeActionTriggerType, IWorkspaceTextEdit, IWorkspaceFileEdit } from '../../../../../../../editor/common/languages.js';
-import { createTextModel } from '../../../../../../../editor/test/common/testTextModel.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IMarker, IMarkerService, MarkerSeverity } from '../../../../../../../platform/markers/common/markers.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { CodeActionContext, CodeActionTriggerType, IWorkspaceTextEdit, IWorkspaceFileEdit } from '@vswork/editor/common/languages.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IMarker, IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { ChatConfiguration } from '../../../../common/constants.js';
 import { ILanguageModelToolsService, IToolData, ToolDataSource } from '../../../../common/tools/languageModelToolsService.js';
@@ -25,8 +25,8 @@ import { getPromptFileExtension } from '../../../../common/promptSyntax/config/p
 import { PromptFileParser } from '../../../../common/promptSyntax/promptFileParser.js';
 import { PromptCodeActionProvider } from '../../../../common/promptSyntax/languageProviders/promptCodeActions.js';
 import { PromptValidatorMarkerCode } from '../../../../common/promptSyntax/languageProviders/promptValidator.js';
-import { IFileService } from '../../../../../../../platform/files/common/files.js';
-import { CodeActionKind } from '../../../../../../../editor/contrib/codeAction/common/types.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { CodeActionKind } from '@vswork/editor/contrib/codeAction/common/types.js';
 import { createVSCodeHarnessDescriptor, ICustomizationHarnessService } from '../../../../common/customizationHarnessService.js';
 
 suite('PromptCodeActionProvider', () => {

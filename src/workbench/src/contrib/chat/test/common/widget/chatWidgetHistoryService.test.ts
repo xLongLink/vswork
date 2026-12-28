@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IStorageService, StorageScope } from '../../../../../../platform/storage/common/storage.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import { IChatModelInputState } from '../../../common/model/chatModel.js';
 import { ChatAgentLocation, ChatModeKind } from '../../../common/constants.js';

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { PersistentProtocol, ISocket, ProtocolConstants } from '../../base/parts/ipc/common/ipc.net.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { Emitter, Event } from '../../base/common/event.js';
-import { VSBuffer } from '../../base/common/buffer.js';
-import { ProcessTimeRunOnceScheduler } from '../../base/common/async.js';
-import { IDisposable } from '../../base/common/lifecycle.js';
+import { PersistentProtocol, ISocket, ProtocolConstants } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ProcessTimeRunOnceScheduler } from '@vswork/core/common/async.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 
 function printTime(ms: number): string {
 	let h = 0;

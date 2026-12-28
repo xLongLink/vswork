@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IModelDecorationOptions, IModelDecorationsChangeAccessor, IModelDeltaDecoration, ITextModel } from '../../../common/model.js';
 import { FoldingRegion, FoldingRegions, ILineRange, FoldRange, FoldSource } from './foldingRanges.js';
-import { hash } from '../../../../base/common/hash.js';
+import { hash } from '@vswork/core/common/hash.js';
 import { SelectedLines } from './folding.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IRange, Range } from '../../../common/core/range.js';
 
 export interface IDecorationProvider {

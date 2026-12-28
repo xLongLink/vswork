@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction } from '../../../../../../base/common/actions.js';
-import { IStringDictionary } from '../../../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { equals } from '../../../../../../base/common/objects.js';
-import { IObservable } from '../../../../../../base/common/observable.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 import {
 	AutoTierSourceConfigKey,
 	isAutoModeRoutingTier,
 	isInheritedAutoTier,
 	parseManagedAutoTierDefault,
 	type AutoModeTier
-} from '../../../../../../platform/agentHost/common/autoModeTiers.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { COPILOT_AUTO_TIER_KEY, COPILOT_FUSION_TIER_KEY, IManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
+} from '@vswork/agents/common/autoModeTiers.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { COPILOT_AUTO_TIER_KEY, COPILOT_FUSION_TIER_KEY, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import {
 	COPILOT_VENDOR_ID,
 	createModelConfigurationActions,
@@ -39,7 +39,7 @@ import {
 	isModelConfigurationDefault,
 	modelConfigurationSourceKey,
 	type IAgentModelConfigurationReport
-} from '../../../../../../platform/agentHost/common/agentModelConfiguration.js';
+} from '@vswork/agents/common/agentModelConfiguration.js';
 import { IModelConfigurationAccess } from './modelPicker/modelPickerModelConfig.js';
 
 /**

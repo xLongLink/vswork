@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../../base/browser/dom.js';
-import { CountBadge } from '../../../../../base/browser/ui/countBadge/countBadge.js';
-import { ITreeNode } from '../../../../../base/browser/ui/tree/tree.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import * as resourceUtils from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { StructuralDiffClassification, SymbolKind } from '../../../../../editor/common/languages.js';
-import { FileKind } from '../../../../../platform/files/common/files.js';
-import { getCountBadgeStyle } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { UnthemedProductIconTheme } from '../../../../../platform/theme/browser/iconsStyleSheet.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import * as resourceUtils from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { StructuralDiffClassification, SymbolKind } from '@vswork/editor/common/languages.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { getCountBadgeStyle } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { UnthemedProductIconTheme } from '@vswork/platform/theme/browser/iconsStyleSheet.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../browser/labels.js';
 import '../../../../contrib/scm/browser/media/scm.css';
 import { SCMStructuralDiffRenderer } from '../../../../contrib/scm/browser/scmStructuralDiffRenderer.js';

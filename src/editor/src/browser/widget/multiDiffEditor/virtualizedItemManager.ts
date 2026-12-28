@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BugIndicatingError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, IReference, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, ITransaction, mapObservableArrayCached, observableValue, transaction } from '../../../../base/common/observable.js';
+import { BugIndicatingError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, ITransaction, mapObservableArrayCached, observableValue, transaction } from '@vswork/core/common/observable.js';
 import { OffsetRange } from '../../../common/core/ranges/offsetRange.js';
 import {
 	ICompressedVirtualizedScrollItem,

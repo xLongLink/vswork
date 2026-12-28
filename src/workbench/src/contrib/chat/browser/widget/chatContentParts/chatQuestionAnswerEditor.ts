@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatQuestionAnswerEditor.css';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { DEFAULT_FONT_FAMILY } from '../../../../../../base/browser/fonts.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { Disposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { IEditorConstructionOptions } from '../../../../../../editor/browser/config/editorConfiguration.js';
-import { EditorExtensionsRegistry } from '../../../../../../editor/browser/editorExtensions.js';
-import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import { PlaceholderTextContribution } from '../../../../../../editor/contrib/placeholderText/browser/placeholderTextContribution.js';
-import { InlineCompletionsController } from '../../../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
-import { Context as SuggestContext } from '../../../../../../editor/contrib/suggest/browser/suggest.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DEFAULT_FONT_FAMILY } from '@vswork/core/browser/fonts.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IEditorConstructionOptions } from '@vswork/editor/browser/config/editorConfiguration.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { PlaceholderTextContribution } from '@vswork/editor/contrib/placeholderText/browser/placeholderTextContribution.js';
+import { InlineCompletionsController } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
+import { Context as SuggestContext } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { getSimpleCodeEditorWidgetOptions, getSimpleEditorOptions } from '../../../../codeEditor/browser/simpleEditorOptions.js';
 
 /**

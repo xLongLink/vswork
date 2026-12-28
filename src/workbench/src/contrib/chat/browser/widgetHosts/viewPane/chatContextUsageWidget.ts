@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatContextUsageWidget.css';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { EventType, addDisposableListener } from '../../../../../../base/browser/dom.js';
-import { IDelayedHoverOptions } from '../../../../../../base/browser/ui/hover/hover.js';
-import { IStringDictionary } from '../../../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IObservable, observableValue, observableValueOpts } from '../../../../../../base/common/observable.js';
-import { equals } from '../../../../../../base/common/arrays.js';
-import { localize } from '../../../../../../nls.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IContextKey, IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { EventType, addDisposableListener } from '@vswork/core/browser/dom.js';
+import { IDelayedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, observableValue, observableValueOpts } from '@vswork/core/common/observable.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import { IChatRequestModel, IChatResponseModel } from '../../../common/model/chatModel.js';
 import { getModelContextWindowTotal, ILanguageModelConfigurationSchema, ILanguageModelsService } from '../../../common/languageModels.js';
 import { ChatContextUsageDetails, IChatContextUsageData } from './chatContextUsageDetails.js';
 import type { IChatWidget } from '../../chat.js';
-import { StandardKeyboardEvent } from '../../../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
 
 const $ = dom.$;
 

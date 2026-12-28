@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../base/common/event.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { IProcessEnvironment } from '../../base/common/platform.js';
-import { URI } from '../../base/common/uri.js';
-import { Registry } from '../../platform/registry/common/platform.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IProcessEnvironment } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	ITerminalBackend,
 	ITerminalBackendRegistry,
@@ -17,9 +17,9 @@ import {
 	TerminalExtensions,
 	ITerminalProcessOptions,
 	IShellLaunchConfig
-} from '../../platform/terminal/common/terminal.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../workbench/common/contributions.js';
-import { ITerminalService } from '../../workbench/contrib/terminal/browser/terminal.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { ITerminalService } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
 
 /**
  * Registers an in-memory terminal backend so E2E scenarios that open a

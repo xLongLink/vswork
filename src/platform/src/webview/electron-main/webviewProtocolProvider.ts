@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import electron from 'electron';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { AppResourcePath, COI, FileAccess, Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { AppResourcePath, COI, FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IFileService } from '../../files/common/files.js';
 
 export class WebviewProtocolProvider implements IDisposable {

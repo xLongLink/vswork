@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IFeedbackPullRequest } from '../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFeedbackPullRequest } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { ICodeReviewService } from '../codeReviewService.js';
 import { IAgentFeedbackChangeEvent, IAgentFeedbackService } from '../agentFeedback.js';

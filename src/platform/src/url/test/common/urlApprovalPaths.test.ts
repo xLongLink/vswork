@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { extractUrlPatterns, getMatchingPattern, getPatternLabel, isUrlApproved, IUrlApprovalSettings } from '../../common/urlApprovalPatterns.js';
 
 suite('Chat URL effective path approval', () => {

@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	browserZoomDefaultIndex,
 	BrowserViewStorageScope,
 	IBrowserViewAudience,
 	IBrowserViewService,
 	IBrowserViewState
-} from '../../../../../platform/browserView/common/browserView.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/browserView/common/browserView.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IBrowserZoomService } from '../../common/browserZoomService.js';
 import {
 	BrowserViewModel,

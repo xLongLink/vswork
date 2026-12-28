@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedObservableWithCache, observableSignal, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, derivedObservableWithCache, observableSignal, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChatWidgetService } from '../../../chat/browser/chat.js';
 import { IChatViewHostService } from '../../../chat/browser/chatViewHost.js';
 import { LocalChatSessionUri } from '../../../chat/common/model/chatUri.js';

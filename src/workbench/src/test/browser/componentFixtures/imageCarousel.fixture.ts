@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Dimension, getWindow } from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { mock } from '../../../../base/test/common/mock.js';
+import { Dimension, getWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
 import { ImageCarouselEditor } from '../../../contrib/imageCarousel/browser/imageCarouselEditor.js';
 import { ImageCarouselEditorInput } from '../../../contrib/imageCarousel/browser/imageCarouselEditorInput.js';
 import { ICarouselImage, IImageCarouselCollection } from '../../../contrib/imageCarousel/browser/imageCarouselTypes.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from './fixtureUtils.js';
 import '../../../contrib/imageCarousel/browser/media/imageCarousel.css';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { NullFileSystemProvider } from '../../../../platform/files/test/common/nullFileSystemProvider.js';
-import { FileService } from '../../../../platform/files/common/fileService.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { NullFileSystemProvider } from '@vswork/platform/files/test/common/nullFileSystemProvider.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IWebviewService } from '../../../contrib/webview/browser/webview.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import {
 	ISharedWebContentExtractorService,
 	NullSharedWebContentExtractorService
-} from '../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { IWebWorkerService } from '../../../../platform/webWorker/browser/webWorkerService.js';
+} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
 
 function createSolidPng(r: number, g: number, b: number, width: number = 64, height: number = 64): VSBuffer {
 	const canvas = mainWindow.document.createElement('canvas');

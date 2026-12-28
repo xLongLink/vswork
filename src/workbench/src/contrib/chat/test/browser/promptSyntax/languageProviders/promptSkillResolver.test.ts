@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../../../base/common/event.js';
-import { constObservable } from '../../../../../../../base/common/observable.js';
-import { mock } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { NullLogService } from '../../../../../../../platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { AICustomizationSources } from '../../../../common/aiCustomizationWorkspaceService.js';
 import { createVSCodeHarnessDescriptor, ICustomizationHarnessService, type IHarnessDescriptor } from '../../../../common/customizationHarnessService.js';
 import { resolveAgentFileSkills } from '../../../../common/promptSyntax/languageProviders/promptSkillResolver.js';

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { Delayer } from '../../../../../../base/common/async.js';
-import { Disposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import * as platform from '../../../../../../base/common/platform.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import * as platform from '@vswork/core/common/platform.js';
 import { expandCellRangesWithHiddenCells, ICellViewModel, INotebookEditorDelegate } from '../../notebookBrowser.js';
 import { CellViewModelStateChangeEvent } from '../../notebookViewEvents.js';
 import { CellContentPart } from '../cellPart.js';

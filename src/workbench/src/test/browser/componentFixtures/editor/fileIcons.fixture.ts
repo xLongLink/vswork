@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../../base/browser/dom.js';
-import { IconLabel } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { getIconClasses, getIconClassesForLanguageId } from '../../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { FileKind } from '../../../../../platform/files/common/files.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { getIconClasses, getIconClassesForLanguageId } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 
 interface FileIconThemeDocument {

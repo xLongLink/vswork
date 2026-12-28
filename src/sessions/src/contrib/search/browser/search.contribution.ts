@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './searchEditorEmptyState.contribution.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { dirname } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight, KeybindingsRegistry } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { ExplorerFolderContext, SESSIONS_FILES_VIEW_ID } from '../../../../workbench/contrib/files/common/files.js';
-import { IExplorerService } from '../../../../workbench/contrib/files/browser/files.js';
-import { OpenEditorCommandId } from '../../../../workbench/contrib/searchEditor/browser/constants.js';
-import { resolveResourcesForSearchIncludes } from '../../../../workbench/services/search/common/queryBuilder.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { dirname } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight, KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { ExplorerFolderContext, SESSIONS_FILES_VIEW_ID } from '@vswork/workbench/contrib/files/common/files.js';
+import { IExplorerService } from '@vswork/workbench/contrib/files/browser/files.js';
+import { OpenEditorCommandId } from '@vswork/workbench/contrib/searchEditor/browser/constants.js';
+import { resolveResourcesForSearchIncludes } from '@vswork/workbench/services/search/common/queryBuilder.js';
 
 KeybindingsRegistry.registerKeybindingRule({
 	id: OpenEditorCommandId,

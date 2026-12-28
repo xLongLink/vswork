@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event, Emitter } from '../../../base/common/event.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import {
 	IEditorFactoryRegistry,
 	GroupIdentifier,
@@ -17,11 +17,11 @@ import {
 } from '../editor.js';
 import { EditorInput } from './editorInput.js';
 import { SideBySideEditorInput } from './sideBySideEditorInput.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { dispose, Disposable, DisposableStore } from '../../../base/common/lifecycle.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { coalesce } from '../../../base/common/arrays.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { dispose, Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
 
 const EditorOpenPositioning = {
 	LEFT: 'left',

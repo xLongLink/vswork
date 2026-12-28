@@ -10,8 +10,8 @@ import { ICommand, IEditOperationBuilder } from '../../common/editorCommon.js';
 import { ITextModel } from '../../common/model.js';
 import { instantiateTestCodeEditor, createCodeEditorServices } from './testCodeEditor.js';
 import { instantiateTextModel } from '../common/testTextModel.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { ISingleEditOperation } from '../../common/core/editOperation.js';
 
 export function testCommand(

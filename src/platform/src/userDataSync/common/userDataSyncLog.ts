@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { joinPath } from '../../../base/common/resources.js';
-import { localize } from '../../../nls.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { AbstractLogger, ILogger, ILoggerService } from '../../log/common/log.js';
 import { IUserDataSyncLogService, USER_DATA_SYNC_LOG_ID } from './userDataSync.js';

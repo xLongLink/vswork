@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { join } from '../../../base/common/path.js';
-import { IProcessEnvironment } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
+import { join } from '@vswork/core/common/path.js';
+import { IProcessEnvironment } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 
 export const ICopilotHomeService = createDecorator<ICopilotHomeService>('copilotHomeService');

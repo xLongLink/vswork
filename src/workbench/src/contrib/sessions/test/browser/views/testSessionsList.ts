@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey, isDefined } from '../../../../../../base/common/types.js';
+import { hasKey, isDefined } from '@vswork/core/common/types.js';
 import { SessionsList, SessionsListItemReference } from '../../../browser/views/sessionsList.js';
 import { isSessionChatItem, isSessionItem, SessionListItem } from '../../../browser/views/sessionsListCommon.js';
 

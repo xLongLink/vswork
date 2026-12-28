@@ -4,93 +4,93 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, Dimension } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, derivedObservableWithWritableCache, observableValue, waitForState } from '../../../../../base/common/observable.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DocumentDiffItemViewModel, MultiDiffEditorViewModel } from '../../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
-import { MultiDiffEditorWidget } from '../../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
-import { DiffEditorViewMode } from '../../../../../editor/common/config/editorOptions.js';
-import { IMenuService, isIMenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { REPOSITORY_PICKER_ACTION_ID } from '../../../../../workbench/contrib/sessionChanges/browser/changesRepositoryPicker.js';
-import { VERSIONS_PICKER_ACTION_ID } from '../../../../../workbench/contrib/sessionChanges/browser/changesView.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { TestEditorGroupView, workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+import { $, append, Dimension } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derivedObservableWithWritableCache, observableValue, waitForState } from '@vswork/core/common/observable.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DocumentDiffItemViewModel, MultiDiffEditorViewModel } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
+import { MultiDiffEditorWidget } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
+import { DiffEditorViewMode } from '@vswork/editor/common/config/editorOptions.js';
+import { IMenuService, isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { REPOSITORY_PICKER_ACTION_ID } from '@vswork/workbench/contrib/sessionChanges/browser/changesRepositoryPicker.js';
+import { VERSIONS_PICKER_ACTION_ID } from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { TestEditorGroupView, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { IDiffEditorOptionsService, SessionsWordWrap } from '../../../../../workbench/services/editor/common/diffEditorOptionsService.js';
-import { SessionChangesEditor } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
-import { MultiDiffEditorWithFileListWidget } from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffEditorWithFileListWidget.js';
-import { MultiDiffEditorFileList } from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffEditorFileList.js';
-import { FocusFileListAction } from '../../../../../workbench/contrib/multiDiffEditor/browser/actions.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
+import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { IDiffEditorOptionsService, SessionsWordWrap } from '@vswork/workbench/services/editor/common/diffEditorOptionsService.js';
+import { SessionChangesEditor } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
+import { MultiDiffEditorWithFileListWidget } from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffEditorWithFileListWidget.js';
+import { MultiDiffEditorFileList } from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffEditorFileList.js';
+import { FocusFileListAction } from '@vswork/workbench/contrib/multiDiffEditor/browser/actions.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
 import {
 	ChangesViewMode,
 	SessionChangesEditorFileListContext,
 	toggleSessionChangesTestFilesSeparated
-} from '../../../../../workbench/contrib/sessions/common/changes.js';
-import { ChangesMultiDiffSourceResolver } from '../../../../../workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js';
+} from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { ChangesMultiDiffSourceResolver } from '@vswork/workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js';
 import {
 	IMultiDiffSourceResolver,
 	IMultiDiffSourceResolverService
-} from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { TextFileOperationError, TextFileOperationResult } from '../../../../../workbench/services/textfile/common/textfiles.js';
+} from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { TextFileOperationError, TextFileOperationResult } from '@vswork/workbench/services/textfile/common/textfiles.js';
 import {
 	isMultiDiffEditorFileListHost,
 	MultiDiffEditorFileListAvailableContext,
 	MultiDiffEditorFileListEnabledContext,
 	toggleMultiDiffEditorFileList
-} from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { ITestSessionWithChat, stubSessionHosts } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IChangesSessionObservables, IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IChat, ISession, ISessionFileChange } from '../../../../../workbench/services/sessions/common/session.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { InstantiationService } from '../../../../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IDiffProviderFactoryService } from '../../../../../editor/browser/widget/diffEditor/diffProviderFactoryService.js';
-import { TestDiffProviderFactoryService } from '../../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
-import { emptyProgressRunner, IEditorProgressService, IProgressRunner, LongRunningOperation } from '../../../../../platform/progress/common/progress.js';
-import { ProgressBar } from '../../../../../base/browser/ui/progressbar/progressbar.js';
-import { EditorProgressIndicator } from '../../../../../workbench/services/progress/browser/progressIndicator.js';
-import { IEditorGroupView } from '../../../../../workbench/browser/parts/editor/editor.js';
-import { IGroupModelChangeEvent } from '../../../../../workbench/common/editor/editorGroupModel.js';
-import { IUserInteractionService, MockUserInteractionService } from '../../../../../platform/userInteraction/browser/userInteractionService.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { InMemoryTextModelService } from '../../../../../editor/common/services/inMemoryTextModelService.js';
-import { RefCounted } from '../../../../../editor/browser/widget/diffEditor/utils.js';
-import { DiffItemSource, IDocumentDiffItem } from '../../../../../editor/browser/widget/multiDiffEditor/model.js';
-import { Emitter, Event, ValueWithChangeEvent } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
-import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { EditorPane } from '../../../../../workbench/browser/parts/editor/editorPane.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { GroupModelChangeKind, IMatchEditorOptions, IUntypedEditorInput } from '../../../../../workbench/common/editor.js';
-import '../../../../../editor/browser/widget/multiDiffEditor/style.css';
-import '../../../../../workbench/contrib/sessionChanges/browser/media/sessionChangesEditor.css';
+} from '@vswork/workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { ITestSessionWithChat, stubSessionHosts } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IChangesSessionObservables, IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IChat, ISession, ISessionFileChange } from '@vswork/workbench/services/sessions/common/session.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IDiffProviderFactoryService } from '@vswork/editor/browser/widget/diffEditor/diffProviderFactoryService.js';
+import { TestDiffProviderFactoryService } from '@vswork/editor/test/browser/diff/testDiffProviderFactoryService.js';
+import { emptyProgressRunner, IEditorProgressService, IProgressRunner, LongRunningOperation } from '@vswork/platform/progress/common/progress.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { EditorProgressIndicator } from '@vswork/workbench/services/progress/browser/progressIndicator.js';
+import { IEditorGroupView } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { IGroupModelChangeEvent } from '@vswork/workbench/common/editor/editorGroupModel.js';
+import { IUserInteractionService, MockUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { InMemoryTextModelService } from '@vswork/editor/common/services/inMemoryTextModelService.js';
+import { RefCounted } from '@vswork/editor/browser/widget/diffEditor/utils.js';
+import { DiffItemSource, IDocumentDiffItem } from '@vswork/editor/browser/widget/multiDiffEditor/model.js';
+import { Emitter, Event, ValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { SessionChangesEditorInput } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { EditorPane } from '@vswork/workbench/browser/parts/editor/editorPane.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { GroupModelChangeKind, IMatchEditorOptions, IUntypedEditorInput } from '@vswork/workbench/common/editor.js';
+import '@vswork/editor/browser/widget/multiDiffEditor/style.css';
+import '@vswork/workbench/contrib/sessionChanges/browser/media/sessionChangesEditor.css';
 // The changeset picker, as the Agents window registers it; the editor window registers the same
 import '../../browser/changesView.contribution.js';
 import '../../browser/changesRepositoryPicker.contribution.js';
-import '../../../../../workbench/contrib/sessionChanges/browser/changesEditorActions.js';
-import { ActiveEditorContext } from '../../../../../workbench/common/contextkeys.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
-import { DiffEditorWidget } from '../../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ISCMViewService } from '../../../../../workbench/contrib/scm/common/scm.js';
+import '@vswork/workbench/contrib/sessionChanges/browser/changesEditorActions.js';
+import { ActiveEditorContext } from '@vswork/workbench/common/contextkeys.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { DiffEditorWidget } from '@vswork/editor/browser/widget/diffEditor/diffEditorWidget.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ISCMViewService } from '@vswork/workbench/contrib/scm/common/scm.js';
 
 suite('SessionChangesEditor empty state layout', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

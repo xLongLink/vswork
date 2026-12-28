@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IProgress, IProgressOptions, IProgressService, IProgressStep, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IProgress, IProgressOptions, IProgressService, IProgressStep, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import { MainThreadProgress } from '../../browser/mainThreadProgress.js';
 import { ExtHostProgressShape, IProgressOptionsDto, IProgressStepDto } from '../../common/extHost.protocol.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
-import { isLegacyExtensionLinkParsing } from '../../../../platform/notification/common/notificationLegacy.js';
-import { getNotificationTelemetrySource, NotificationTelemetryId } from '../../../../platform/notification/common/notificationTelemetry.js';
+import { isLegacyExtensionLinkParsing } from '@vswork/platform/notification/common/notificationLegacy.js';
+import { getNotificationTelemetrySource, NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
 import { ExtHostProgress } from '../../common/extHostProgress.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { ProgressLocation as ExtensionProgressLocation } from '../../common/extHostTypes.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 

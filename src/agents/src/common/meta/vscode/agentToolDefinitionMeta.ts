@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ToolDefinition } from '../../state/protocol/state.js';
+import type { ToolDefinition } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 const FULL_REFERENCE_NAME_META_KEY = 'vscode.chat.fullReferenceName';
 const TOOL_ORIGIN_META_KEY = 'vscode.chat.toolOrigin';

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { UriComponents } from '../../../../base/common/uri.js';
-import { IWebWorkerClient, IWebWorkerServer } from '../../../../base/common/worker/webWorker.js';
+import { UriComponents } from '@vswork/core/common/uri.js';
+import { IWebWorkerClient, IWebWorkerServer } from '@vswork/core/common/worker/webWorker.js';
 import { IFileMatch, IFileQueryProps, IFolderQuery, ITextQueryProps } from './search.js';
 
 export interface IWorkerTextSearchComplete {

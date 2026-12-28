@@ -7,7 +7,7 @@ import type { IDiffComputer as IExternalDiffComputer, createDiffComputer as crea
 // #if MONACO
 // import { createTsDiffComputer } from '@vscode/diff/core';
 // #endif
-import { resolveAmdNodeModulePath } from '../../../amdX.js';
+import { resolveAmdNodeModulePath } from '@vswork/core/amdX.js';
 import { LineRange } from '../core/ranges/lineRange.js';
 import { OffsetRange } from '../core/ranges/offsetRange.js';
 import { StringText } from '../core/text/abstractText.js';

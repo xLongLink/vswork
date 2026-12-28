@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow, addDisposableListener, n } from '../../../../base/browser/dom.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
+import { getWindow, addDisposableListener, n } from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { IEditorContribution, INewScrollPosition } from '../../../common/editorCommon.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
-import { autorun, derived, disposableObservableValue, IObservable, observableValue } from '../../../../base/common/observable.js';
+import { autorun, derived, disposableObservableValue, IObservable, observableValue } from '@vswork/core/common/observable.js';
 import { observableCodeEditor } from '../../../browser/observableCodeEditor.js';
 import { Point } from '../../../common/core/2d/point.js';
-import { AnimationFrameScheduler } from '../../../../base/browser/animatedValue.js';
+import { AnimationFrameScheduler } from '@vswork/core/browser/animatedValue.js';
 import { appendRemoveOnDispose } from '../../../browser/widget/diffEditor/utils.js';
 import './middleScroll.css';
 

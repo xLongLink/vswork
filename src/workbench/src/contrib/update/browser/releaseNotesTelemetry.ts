@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ITelemetryService, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 
 export type ReleaseNotesSource = 'automaticUpdate' | 'command' | 'updateMenu' | 'postUpdateWidget' | 'other';
 type ContentKind = 'section' | 'note' | 'highlights' | 'highlight';

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { IKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { IMouseEvent, IMouseWheelEvent } from '../../../../base/browser/mouseEvent.js';
-import { ActionViewItem } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IAnchor } from '../../../../base/browser/ui/contextview/contextview.js';
-import { IAction, Separator, SubmenuAction } from '../../../../base/common/actions.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { isIOS } from '../../../../base/common/platform.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IMouseEvent, IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { ActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { IAction, Separator, SubmenuAction } from '@vswork/core/common/actions.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isIOS } from '@vswork/core/common/platform.js';
 import { ICodeEditor, IEditorMouseEvent, MouseTargetType } from '../../../browser/editorBrowser.js';
 import {
 	EditorAction,
@@ -25,14 +25,14 @@ import { EditorOption } from '../../../common/config/editorOptions.js';
 import { IEditorContribution, ScrollType } from '../../../common/editorCommon.js';
 import { EditorContextKeys } from '../../../common/editorContextKeys.js';
 import { ITextModel } from '../../../common/model.js';
-import * as nls from '../../../../nls.js';
-import { IMenuService, MenuId, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService, IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IWorkspaceContextService, isStandaloneEditorWorkspace } from '../../../../platform/workspace/common/workspace.js';
+import * as nls from '@vswork/core/nls.js';
+import { IMenuService, MenuId, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IWorkspaceContextService, isStandaloneEditorWorkspace } from '@vswork/platform/workspace/common/workspace.js';
 
 export class ContextMenuController implements IEditorContribution {
 	public static readonly ID = 'editor.contrib.contextmenu';

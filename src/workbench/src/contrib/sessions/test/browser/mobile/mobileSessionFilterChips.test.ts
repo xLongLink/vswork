@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MobileSessionFilterChips } from '../../../browser/mobile/mobileSessionFilterChips.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 

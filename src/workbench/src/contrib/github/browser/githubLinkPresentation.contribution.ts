@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource, cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, autorun, observableValue } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { CancellationTokenSource, cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, autorun, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ILinkPresentation,
 	ILinkPresentationProvider,
@@ -15,23 +15,23 @@ import {
 	ILinkPresentationStatus,
 	ILinkPresentationWatcher,
 	LinkPresentationKind
-} from '../../../../platform/dataChannel/common/dataChannel.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
+} from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import {
 	FragmentState,
 	PullRequestChecks,
 	PullRequestCore,
 	PullRequestRef,
 	PullRequestSnapshot
-} from '../../../../platform/github/common/githubPullRequestService.js';
-import { GitHubHydratableResourceRef, GitHubIssue, GitHubIssueRef, GitHubRepository } from '../../../../platform/github/common/githubQueryService.js';
-import { IGitHubClient } from '../../../../platform/github/common/githubService.js';
-import { GitHubRequestError } from '../../../../platform/github/common/githubTransport.js';
-import { GitHubLinkTarget, parseGitHubLinkTarget } from '../../../../platform/github/common/githubUrls.js';
-import { getRequiredPullRequestChecksStatus } from '../../../../platform/github/common/pullRequestRequiredChecks.js';
-import { AccountHandle, RequestErrorKind } from '../../../../platform/github/common/types.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService, NeverShowAgainScope, Severity } from '../../../../platform/notification/common/notification.js';
+} from '@vswork/platform/github/common/githubPullRequestService.js';
+import { GitHubHydratableResourceRef, GitHubIssue, GitHubIssueRef, GitHubRepository } from '@vswork/platform/github/common/githubQueryService.js';
+import { IGitHubClient } from '@vswork/platform/github/common/githubService.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTransport.js';
+import { GitHubLinkTarget, parseGitHubLinkTarget } from '@vswork/platform/github/common/githubUrls.js';
+import { getRequiredPullRequestChecksStatus } from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
+import { AccountHandle, RequestErrorKind } from '@vswork/platform/github/common/types.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, NeverShowAgainScope, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { IWorkbenchGitHubService } from '../../../services/github/common/githubService.js';
 

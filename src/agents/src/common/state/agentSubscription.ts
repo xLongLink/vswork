@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../../base/common/assert.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, IReference } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IObservable, observableFromEvent } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	ActionEnvelope,
 	ActionType,
@@ -29,17 +29,17 @@ import {
 	isChatAction,
 	isAnnotationsAction,
 	isSessionAction
-} from './sessionActions.js';
+} from '@vswork/platform/agentHost/common/state/sessionActions.js';
 import { automationReducer, automationRunReducer, changesetReducer, chatReducer, annotationsReducer, rootReducer, sessionReducer } from './sessionReducers.js';
-import { terminalReducer } from './protocol/reducers.js';
-import { canvasReducer } from './protocol/channels-canvas/reducer.js';
-import type { CanvasState } from './protocol/channels-canvas/state.js';
+import { terminalReducer } from '@vswork/platform/agentHost/common/state/protocol/reducers.js';
+import { canvasReducer } from '@vswork/platform/agentHost/common/state/protocol/channels-canvas/reducer.js';
+import type { CanvasState } from '@vswork/platform/agentHost/common/state/protocol/channels-canvas/state.js';
 import type {
 	RootAction,
 	SessionAction as IProtocolSessionAction,
 	ChatAction as IProtocolChatAction,
 	TerminalAction
-} from './protocol/action-origin.generated.js';
+} from '@vswork/platform/agentHost/common/state/protocol/action-origin.generated.js';
 import type {
 	AnnotationsState,
 	AutomationRunState,
@@ -49,10 +49,10 @@ import type {
 	RootState,
 	SessionState,
 	TerminalState
-} from './protocol/state.js';
-import type { IStateSnapshot } from './sessionProtocol.js';
-import { isAhpAutomationCatalogChannel, isAhpAutomationRunChannel, isAhpRootChannel, ROOT_STATE_URI, StateComponents } from './sessionState.js';
-import { normalizeLegacyChatStateErrors } from './legacyProtocolCompatibility.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { IStateSnapshot } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+import { isAhpAutomationCatalogChannel, isAhpAutomationRunChannel, isAhpRootChannel, ROOT_STATE_URI, StateComponents } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { normalizeLegacyChatStateErrors } from '@vswork/platform/agentHost/common/state/legacyProtocolCompatibility.js';
 
 // --- Public API --------------------------------------------------------------
 

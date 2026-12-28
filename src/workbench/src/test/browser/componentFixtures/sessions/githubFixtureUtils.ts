@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { Disposable, IDisposable, ImmortalReference, IReference, ReferenceCollection } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { GitHubCommit, GitHubIssue, GitHubIssueRef } from '../../../../../platform/github/common/githubQueryService.js';
-import { FragmentState, PullRequestCore, PullRequestRef, PullRequestSnapshot } from '../../../../../platform/github/common/githubPullRequestService.js';
-import { IGitHubClient } from '../../../../../platform/github/common/githubService.js';
-import { getPullRequestUrlKey } from '../../../../../platform/github/common/githubUrls.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Disposable, IDisposable, ImmortalReference, IReference, ReferenceCollection } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { GitHubCommit, GitHubIssue, GitHubIssueRef } from '@vswork/platform/github/common/githubQueryService.js';
+import { FragmentState, PullRequestCore, PullRequestRef, PullRequestSnapshot } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { IGitHubClient } from '@vswork/platform/github/common/githubService.js';
+import { getPullRequestUrlKey } from '@vswork/platform/github/common/githubUrls.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { GitHubPRFetcher } from '../../../../contrib/sessions/browser/github/fetchers/githubPRFetcher.js';
 import { GitHubPullRequestModel } from '../../../../contrib/sessions/browser/github/models/githubPullRequestModel.js';
 import { GitHubPullRequestCIModel } from '../../../../contrib/sessions/browser/github/models/githubPullRequestCIModel.js';

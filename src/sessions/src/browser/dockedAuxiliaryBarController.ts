@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	ISashEvent,
 	IHorizontalSashLayoutProvider,
@@ -11,11 +11,11 @@ import {
 	Sash,
 	SashState,
 	Orientation as SashOrientation
-} from '../../base/browser/ui/sash/sash.js';
-import { Part } from '../../workbench/browser/part.js';
+} from '@vswork/core/browser/ui/sash/sash.js';
+import { Part } from '@vswork/workbench/browser/part.js';
 import { SESSIONS_LIST_MINIMUM_WIDTH } from './parts/sidebarPart.js';
 import { FloatingAuxiliaryBarController } from './floatingAuxiliaryBarController.js';
-import { DetailsPosition } from '../../workbench/contrib/sessions/common/sessionConfig.js';
+import { DetailsPosition } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 
 /** Geometry and visibility accessors for details inside the editor frame. */
 export interface IDockedAuxiliaryBarHost {

@@ -5,9 +5,9 @@
 
 import * as cp from 'child_process';
 import { rm } from 'fs/promises';
-import { CancellationError } from '../../../base/common/errors.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { localize } from '../../../nls.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILogService } from '../../log/common/log.js';
 import { isGitObjectId } from '../common/gitObjectId.js';
 import { IGitNetworkOptions, IGitPullOptions, ILocalGitService } from '../common/localGitService.js';

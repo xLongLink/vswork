@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { MainThreadDocumentContentProviders } from '../../browser/mainThreadDocumentContentProviders.js';
-import { createTextModel } from '../../../../editor/test/common/testTextModel.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
-import { TextEdit } from '../../../../editor/common/languages.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('MainThreadDocumentContentProviders', function () {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

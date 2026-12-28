@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IQuickInputButton, IQuickInputService, IQuickTreeItem } from '../../../../../../platform/quickinput/common/quickInput.js';
-import { extractUrlPatterns, getPatternLabel, isUrlApproved, IUrlApprovalSettings } from '../../../../../../platform/url/common/urlApprovalPatterns.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IQuickInputButton, IQuickInputService, IQuickTreeItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { extractUrlPatterns, getPatternLabel, isUrlApproved, IUrlApprovalSettings } from '@vswork/platform/url/common/urlApprovalPatterns.js';
 import { IPreferencesService } from '../../../../../services/preferences/common/preferences.js';
 import { ConfirmedReason, ToolConfirmKind } from '../../chatService/chatService.js';
 import { ChatConfiguration } from '../../constants.js';

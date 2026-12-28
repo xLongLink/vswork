@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import { stub } from 'sinon';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ManagedSettingValue } from '../../../../../base/common/policy.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ManagedSettingValue } from '@vswork/core/common/policy.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	settingKeyToDisplayFormat,
 	parseQuery,
@@ -21,20 +21,20 @@ import {
 	SettingsTreeSettingElement,
 	SettingsTreeModel
 } from '../../browser/settingsTreeModels.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ConfigurationTarget, IConfigurationOverrides, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ConfigurationTarget, IConfigurationOverrides, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ConfigurationScope,
 	Extensions,
 	IConfigurationNode,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { AgentNetworkDomainSettingId } from '../../../../../platform/networkFilter/common/settings.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
 import {
 	COPILOT_SANDBOX_ALLOWED_HOSTS_KEY,
 	COPILOT_SANDBOX_ALLOW_BYPASS_KEY,
@@ -49,8 +49,8 @@ import {
 	IManagedSettingsService,
 	ManagedSettingsData,
 	NullManagedSettingsService
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { AgentSandboxEnabledValue, AgentSandboxSettingId } from '../../../../../platform/sandbox/common/settings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { AgentSandboxEnabledValue, AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
 import { IWorkbenchConfigurationService } from '../../../../services/configuration/common/configuration.js';
 import { ExperimentalSettingsService, IExperimentalSettingsService } from '../../../../services/configuration/common/experimentalSettings.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
@@ -69,7 +69,7 @@ import { SettingMatches } from '../../browser/preferencesSearch.js';
 import { chatNetworkDomainConfigurationProperties } from '../../../chat/browser/chatNetworkConfiguration.js';
 import { getDefaultModelPolicyDescription } from '../../../chat/common/modelSelection.js';
 import { getIndicatorsLabelAriaLabel } from '../../browser/settingsEditorSettingIndicators.js';
-import { IUserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 
 suite('SettingsTree managed default descriptions', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

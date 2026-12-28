@@ -4,32 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { append, $, getWindow, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { SpotlightPresentation } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightPresentation.js';
-import { ISpotlightPayload } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { onboardingScenarioRegistry } from '../../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { OnboardingOutcome } from '../../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { IOnboardingScenarioService } from '../../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { TestHostService, TestLayoutService, TestQuickInputService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { CompareAgentsSpotlight, COMPARE_AGENTS_SPOTLIGHT_ID } from '../../../../../workbench/contrib/sessions/browser/chat/compareAgentsSpotlight.js';
-import { SessionComparisonModelSelection } from '../../../../../workbench/contrib/sessions/browser/chat/sessionComparisonModelSelection.js';
-import { COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
+import { append, $, getWindow, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { SpotlightPresentation } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightPresentation.js';
+import { ISpotlightPayload } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { OnboardingOutcome } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
+import { IOnboardingScenarioService } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { TestHostService, TestLayoutService, TestQuickInputService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { CompareAgentsSpotlight, COMPARE_AGENTS_SPOTLIGHT_ID } from '@vswork/workbench/contrib/sessions/browser/chat/compareAgentsSpotlight.js';
+import { SessionComparisonModelSelection } from '@vswork/workbench/contrib/sessions/browser/chat/sessionComparisonModelSelection.js';
+import { COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
 
 suite('CompareAgentsSpotlight', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

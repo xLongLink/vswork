@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
-import * as path from '../../../base/common/path.js';
-import { URI } from '../../../base/common/uri.js';
+import * as path from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ExtensionStoragePaths as CommonExtensionStoragePaths } from '../common/extHostStoragePaths.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { IntervalTimer, timeout } from '../../../base/common/async.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { Promises } from '../../../base/node/pfs.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IntervalTimer, timeout } from '@vswork/core/common/async.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Promises } from '@vswork/core/node/pfs.js';
 
 export class ExtensionStoragePaths extends CommonExtensionStoragePaths {
 	private _workspaceStorageLock: Lock | null = null;

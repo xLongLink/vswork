@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../media/openInVSCode.css';
-import { $, addDisposableListener, append, EventHelper, EventLike, EventType } from '../../../base/browser/dom.js';
-import { getDefaultHoverDelegate } from '../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { BaseActionViewItem, IBaseActionViewItemOptions } from '../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IAction } from '../../../base/common/actions.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { localize } from '../../../nls.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { AGENTS_WINDOW_SWITCHER_EXPAND_ON_HOVER_TREATMENT, AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING } from '../../../platform/chat/common/chatSettings.js';
-import { observeAgentsWindowTitleBarIconExposure } from '../../../platform/chat/browser/agentsWindowTitleBarIcons.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { logExperimentTrigger } from '../../../platform/telemetry/common/experimentTrigger.js';
-import { registerIcon } from '../../../platform/theme/common/iconRegistry.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { IWorkbenchAssignmentService } from '../../../workbench/services/assignment/common/assignmentService.js';
-import { registerExperimentTreatments } from '../../../workbench/services/assignment/common/experimentTreatments.js';
+import { $, addDisposableListener, append, EventHelper, EventLike, EventType } from '@vswork/core/browser/dom.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { BaseActionViewItem, IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { AGENTS_WINDOW_SWITCHER_EXPAND_ON_HOVER_TREATMENT, AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING } from '@vswork/platform/chat/common/chatSettings.js';
+import { observeAgentsWindowTitleBarIconExposure } from '@vswork/platform/chat/browser/agentsWindowTitleBarIcons.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { logExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
+import { registerExperimentTreatments } from '@vswork/workbench/services/assignment/common/experimentTreatments.js';
 
 const openInVSCodeIcon = registerIcon('open-in-vscode', Codicon.vscode, localize('openInVSCodeIcon', 'Icon for the Open in VS Code button in the title bar.'));
 const openInVSCodeInsidersIcon = registerIcon(

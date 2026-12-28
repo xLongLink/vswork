@@ -11,7 +11,7 @@ import type { SearchAddon as SearchAddonType } from '@xterm/addon-search';
 import type { SerializeAddon as SerializeAddonType } from '@xterm/addon-serialize';
 import type { Unicode11Addon as Unicode11AddonType } from '@xterm/addon-unicode11';
 import type { WebglAddon as WebglAddonType } from '@xterm/addon-webgl';
-import { importAMDNodeModule } from '../../../../../amdX.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
 
 export interface IXtermAddonNameToCtor {
 	clipboard: typeof ClipboardAddonType;

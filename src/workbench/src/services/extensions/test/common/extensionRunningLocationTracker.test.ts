@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { ExtensionRunningLocationTracker } from '../../common/extensionRunningLocationTracker.js';
 import { ExtensionHostKind, IExtensionHostKindPicker } from '../../common/extensionHostKind.js';
 import { IExtensionManifestPropertiesService } from '../../common/extensionManifestPropertiesService.js';

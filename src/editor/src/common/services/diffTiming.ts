@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IDiffComputer as IExternalDiffComputer } from '@vscode/diff';
-import { StopWatch } from '../../../base/common/stopwatch.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import { IPackageDiffComputer } from '../diff/externalLinesDiffComputer.js';
 import { IChange } from '../diff/legacyLinesDiffComputer.js';
 

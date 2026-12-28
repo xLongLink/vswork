@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { OperatingSystem } from '../../../../../../../base/common/platform.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { TerminalChatAgentToolsSettingId } from '../../../common/terminalChatAgentToolsConfiguration.js';
 import { isBash, isFish, isPowerShell, isZsh } from '../../runInTerminalHelpers.js';
 import type { ICommandLineRewriter, ICommandLineRewriterOptions, ICommandLineRewriterResult } from './commandLineRewriter.js';

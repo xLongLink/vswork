@@ -3,43 +3,43 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { ILifecycleService, StartupKind } from '../../../services/lifecycle/common/lifecycle.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { IWorkbenchThemeService } from '../../../services/themes/common/workbenchThemeService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { language } from '../../../../base/common/platform.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import ErrorTelemetry from '../../../../platform/telemetry/browser/errorTelemetry.js';
-import { supportsTelemetry, TelemetryLogGroup, telemetryLogId, TelemetryTrustedValue } from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { ConfigurationTarget, ConfigurationTargetToString, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { language } from '@vswork/core/common/platform.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import ErrorTelemetry from '@vswork/platform/telemetry/browser/errorTelemetry.js';
+import { supportsTelemetry, TelemetryLogGroup, telemetryLogId, TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ConfigurationTarget, ConfigurationTargetToString, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ITextFileService, ITextFileSaveEvent, ITextFileResolveEvent } from '../../../services/textfile/common/textfiles.js';
-import { extname, basename, isEqual, isEqualOrParent } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { getMimeTypes } from '../../../../editor/common/services/languagesAssociations.js';
-import { hash } from '../../../../base/common/hash.js';
+import { extname, basename, isEqual, isEqualOrParent } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { getMimeTypes } from '@vswork/editor/common/services/languagesAssociations.js';
+import { hash } from '@vswork/core/common/hash.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 import { ViewContainerLocation } from '../../../common/views.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { isBoolean, isNumber, isString } from '../../../../base/common/types.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { isBoolean, isNumber, isString } from '@vswork/core/common/types.js';
 import { LayoutSettings } from '../../../services/layout/browser/layoutService.js';
 import { AutoRestartConfigurationKey, AutoUpdateConfigurationKey } from '../../extensions/common/extensions.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { localize2 } from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { IOutputService } from '../../../services/output/common/output.js';
-import { ILoggerResource, ILoggerService, LogLevel } from '../../../../platform/log/common/log.js';
-import { VerifyExtensionSignatureConfigKey } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { ILoggerResource, ILoggerService, LogLevel } from '@vswork/platform/log/common/log.js';
+import { VerifyExtensionSignatureConfigKey } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { TerminalContribSettingId } from '../../terminal/terminalContribExports.js';
 
 type TelemetryData = {

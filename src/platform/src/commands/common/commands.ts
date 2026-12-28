@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Iterable } from '../../../base/common/iterator.js';
-import { IJSONSchema } from '../../../base/common/jsonSchema.js';
-import { IDisposable, markAsSingleton, toDisposable } from '../../../base/common/lifecycle.js';
-import { LinkedList } from '../../../base/common/linkedList.js';
-import { TypeConstraint, validateConstraints } from '../../../base/common/types.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { IDisposable, markAsSingleton, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { TypeConstraint, validateConstraints } from '@vswork/core/common/types.js';
 import { ILocalizedString } from '../../action/common/action.js';
 import { createDecorator, ServicesAccessor } from '../../instantiation/common/instantiation.js';
 

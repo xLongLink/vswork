@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	Extensions,
 	IOutputChannelRegistry,
@@ -14,14 +14,14 @@ import {
 } from '../../services/output/common/output.js';
 import { MainThreadOutputServiceShape, MainContext, ExtHostOutputServiceShape, ExtHostContext } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { UriComponents, URI } from '../../../base/common/uri.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { Event } from '../../../base/common/event.js';
+import { UriComponents, URI } from '@vswork/core/common/uri.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IViewsService } from '../../services/views/common/viewsService.js';
-import { isNumber } from '../../../base/common/types.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
+import { isNumber } from '@vswork/core/common/types.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../services/statusbar/browser/statusbar.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 @extHostNamedCustomer(MainContext.MainThreadOutputService)
 export class MainThreadOutputService extends Disposable implements MainThreadOutputServiceShape {

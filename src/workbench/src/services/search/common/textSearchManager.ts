@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isThenable } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { Schemas } from '../../../../base/common/network.js';
-import * as path from '../../../../base/common/path.js';
-import * as resources from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { isThenable } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { FolderQuerySearchTree } from './folderQuerySearchTree.js';
 import {
 	DEFAULT_MAX_SEARCH_RESULTS,

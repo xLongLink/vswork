@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { AhpTerminalCommand, AhpTerminalCommandSource } from '../../browser/ahpTerminalCommandSource.js';
 import {
 	AgentHostPty,
@@ -15,7 +15,7 @@ import {
 	type IAgentHostPtyCommandExecutedEvent,
 	type IAgentHostPtyCommandFinishedEvent
 } from '../../browser/agentHostPty.js';
-import { ITerminalCapabilityStore, TerminalCapability, type ITerminalCommand } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalCapabilityStore, TerminalCapability, type ITerminalCommand } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import type { ITerminalInstance } from '../../browser/terminal.js';
 
 suite('AhpTerminalCommand', () => {

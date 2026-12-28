@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ISessionCanvasDefinition } from '../../../../../workbench/services/sessions/common/session.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ISessionCanvasDefinition } from '@vswork/workbench/services/sessions/common/session.js';
 import { getSessionCanvasDefinitionInstanceId, getSessionCanvasDefinitionLabels } from '../../common/sessionCanvas.js';
 
 suite('SessionCanvas', () => {

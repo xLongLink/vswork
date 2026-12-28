@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ITerminalProfile } from '../../../../../platform/terminal/common/terminal.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITerminalProfile } from '@vswork/platform/terminal/common/terminal.js';
 import { ITerminalInstanceService } from '../../browser/terminal.js';
 import { TerminalInstanceService } from '../../browser/terminalInstanceService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

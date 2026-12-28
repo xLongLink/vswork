@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { isCancellationError, onUnexpectedError } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { IRange } from '../../../editor/common/core/range.js';
-import { ISelection } from '../../../editor/common/core/selection.js';
-import { ITextModel } from '../../../editor/common/model.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { ICustomTextEditorNavigation } from '../../contrib/customEditor/common/customTextEditorNavigation.js';
 import { ExtHostCustomEditorsShape, WebviewHandle } from '../common/extHost.protocol.js';
 

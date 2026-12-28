@@ -2,9 +2,9 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { n } from '../../../../../../../base/browser/dom.js';
-import { Emitter } from '../../../../../../../base/common/event.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
+import { n } from '@vswork/core/browser/dom.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -13,8 +13,8 @@ import {
 	IObservable,
 	IReader,
 	observableValue
-} from '../../../../../../../base/common/observable.js';
-import { IThemeService } from '../../../../../../../platform/theme/common/themeService.js';
+} from '@vswork/core/common/observable.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ICodeEditor } from '../../../../../../browser/editorBrowser.js';
 import { ObservableCodeEditor, observableCodeEditor } from '../../../../../../browser/observableCodeEditor.js';
 import { LineSource, renderLines, RenderOptions } from '../../../../../../browser/widget/diffEditor/components/diffEditorViewZones/renderLines.js';

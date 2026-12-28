@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { TimeoutTimer } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
+import { TimeoutTimer } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	derived,
@@ -16,9 +16,9 @@ import {
 	observableSignal,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+} from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IAgentHostConnectionLabels, isAgentHostProvider } from '../../common/agentHostSessionsProvider.js';
 import { SessionRemoteConnectionFailureReason, SessionRemoteConnectionStatus, ISession } from '../../../../services/sessions/common/session.js';
 import { ISessionsProvider } from '../../common/sessionsProvider.js';

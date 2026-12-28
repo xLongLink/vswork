@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../base/browser/dom.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { IPartGridPartFactory } from '../../../browser/parts/partGrid/partGrid.js';
 import { IAuxiliaryWindow } from '../../../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
 import { bindEditorPartsToWindow } from '../../../services/editor/browser/editorPartWindowBinding.js';

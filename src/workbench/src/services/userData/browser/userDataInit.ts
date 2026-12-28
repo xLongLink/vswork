@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { isWeb } from '../../../../base/common/platform.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { mark } from '../../../../base/common/performance.js';
+import { mark } from '@vswork/core/common/performance.js';
 
 export interface IUserDataInitializer {
 	requiresInitialization(): Promise<boolean>;

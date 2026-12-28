@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ISharedProcessService } from '../../../../platform/ipc/electron-browser/services.js';
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import {
 	IExtensionTipsService,
 	IExecutableBasedExtensionTip,
 	IConfigBasedExtensionTip
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ExtensionTipsService } from '../../../../platform/extensionManagement/common/extensionTipsService.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { Schemas } from '../../../../base/common/network.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ExtensionTipsService } from '@vswork/platform/extensionManagement/common/extensionTipsService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 class NativeExtensionTipsService extends ExtensionTipsService implements IExtensionTipsService {
 	private readonly channel: IChannel;

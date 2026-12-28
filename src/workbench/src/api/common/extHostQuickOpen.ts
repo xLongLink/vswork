@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableMap, IDisposable } from '../../../base/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ExtHostCommands } from './extHostCommands.js';
 import { IExtHostWorkspaceProvider } from './extHostWorkspace.js';
 import {
@@ -30,10 +30,10 @@ import {
 	TransferQuickPickItemOrSeparator
 } from './extHost.protocol.js';
 import { QuickInputButtons, QuickPickItemKind, InputBoxValidationSeverity } from './extHostTypes.js';
-import { BugIndicatingError, isCancellationError } from '../../../base/common/errors.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { coalesce } from '../../../base/common/arrays.js';
-import Severity from '../../../base/common/severity.js';
+import { BugIndicatingError, isCancellationError } from '@vswork/core/common/errors.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import Severity from '@vswork/core/common/severity.js';
 import { checkProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { IconPath, MarkdownString } from './extHostTypeConverters.js';
 

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { EditorAction, registerEditorAction, ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import * as nls from '../../../../nls.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorAction, registerEditorAction, ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import * as nls from '@vswork/core/nls.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 
 registerEditorAction(
 	class FormatDocumentMultipleAction extends EditorAction {

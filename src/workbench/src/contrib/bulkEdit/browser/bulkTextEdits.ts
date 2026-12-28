@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { dispose, IDisposable, IReference } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { EditOperation, ISingleEditOperation } from '../../../../editor/common/core/editOperation.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { EndOfLineSequence, ITextModel } from '../../../../editor/common/model.js';
-import { ITextModelService, IResolvedTextEditorModel } from '../../../../editor/common/services/resolverService.js';
-import { IProgress } from '../../../../platform/progress/common/progress.js';
-import { IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
-import { IUndoRedoService, UndoRedoGroup, UndoRedoSource } from '../../../../platform/undoRedo/common/undoRedo.js';
-import { SingleModelEditStackElement, MultiModelEditStackElement } from '../../../../editor/common/model/editStack.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ResourceTextEdit } from '../../../../editor/browser/services/bulkEditService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { SnippetController2 } from '../../../../editor/contrib/snippet/browser/snippetController2.js';
-import { SnippetParser } from '../../../../editor/contrib/snippet/browser/snippetParser.js';
-import { ISnippetEdit } from '../../../../editor/contrib/snippet/browser/snippetSession.js';
-import { TextModelEditSource } from '../../../../editor/common/textModelEditSource.js';
+import { dispose, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditOperation, ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { EndOfLineSequence, ITextModel } from '@vswork/editor/common/model.js';
+import { ITextModelService, IResolvedTextEditorModel } from '@vswork/editor/common/services/resolverService.js';
+import { IProgress } from '@vswork/platform/progress/common/progress.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { IUndoRedoService, UndoRedoGroup, UndoRedoSource } from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { SingleModelEditStackElement, MultiModelEditStackElement } from '@vswork/editor/common/model/editStack.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
+import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
+import { ISnippetEdit } from '@vswork/editor/contrib/snippet/browser/snippetSession.js';
+import { TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
 
 type ValidationResult = { canApply: true } | { canApply: false; reason: URI };
 

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscodeTextmate from 'vscode-textmate';
-import { importAMDNodeModule, resolveAmdNodeModulePath } from '../../../../amdX.js';
-import { FileAccess, nodeModulesAsarUnpackedPath, nodeModulesPath } from '../../../../base/common/network.js';
-import { isWeb } from '../../../../base/common/platform.js';
+import { importAMDNodeModule, resolveAmdNodeModulePath } from '@vswork/core/amdX.js';
+import { FileAccess, nodeModulesAsarUnpackedPath, nodeModulesPath } from '@vswork/core/common/network.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { parse as parsePList } from '../../themes/common/plistParser.js';
 
 type VSCodeTextmate = typeof vscodeTextmate;

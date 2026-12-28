@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { PermissionCategory } from '../../common/browserPermissions.js';
 import { BrowserViewStorageScope, IBrowserViewPermissionRequestEvent } from '../../common/browserView.js';
 import type { BrowserSession } from '../../electron-main/browserSession.js';

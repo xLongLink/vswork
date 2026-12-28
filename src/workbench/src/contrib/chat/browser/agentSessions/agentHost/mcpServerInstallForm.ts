@@ -6,20 +6,20 @@
 // Fields, labels, hints, errors and the footer look the same as in the form that edits an installed server.
 import '../../../../mcp/browser/media/mcpServerConfigurationForm.css';
 import './media/mcpServerInstallForm.css';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { Button } from '../../../../../../base/browser/ui/button/button.js';
-import { InputBox, MessageType } from '../../../../../../base/browser/ui/inputbox/inputBox.js';
-import { Radio } from '../../../../../../base/browser/ui/radio/radio.js';
-import { DomScrollableElement } from '../../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { SelectBox } from '../../../../../../base/browser/ui/selectBox/selectBox.js';
-import { Checkbox } from '../../../../../../base/browser/ui/toggle/toggle.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { escapeIcons } from '../../../../../../base/common/iconLabels.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { ScrollbarVisibility } from '../../../../../../base/common/scrollable.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { InputBox, MessageType } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { Radio } from '@vswork/core/browser/ui/radio/radio.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { escapeIcons } from '@vswork/core/common/iconLabels.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	AgentCustomizationInstallationValueCategory,
 	IAgentCustomizationInstallationAnswers,
@@ -27,21 +27,21 @@ import {
 	IAgentCustomizationInstallationConfigurationRequest,
 	IAgentCustomizationInstallationSecretPrompt,
 	IAgentCustomizationInstallationValuePrompt
-} from '../../../../../../platform/agentHost/common/agent.js';
+} from '@vswork/platform/agentHost/common/agent.js';
 import {
 	configuredNumberPattern,
 	configuredVariableReferencePattern,
 	maxConfiguredValueBytes
-} from '../../../../../../platform/agentHost/common/customizationInstallationValues.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IContextViewService } from '../../../../../../platform/contextview/browser/contextView.js';
+} from '@vswork/agents/common/customizationInstallationValues.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	defaultButtonStyles,
 	defaultCheckboxStyles,
 	defaultSelectBoxStyles,
 	getInputBoxStyle
-} from '../../../../../../platform/theme/browser/defaultStyles.js';
-import { hasNativeContextMenu } from '../../../../../../platform/window/common/window.js';
+} from '@vswork/platform/theme/browser/defaultStyles.js';
+import { hasNativeContextMenu } from '@vswork/platform/window/common/window.js';
 import { settingsTextInputBorder } from '../../../../preferences/common/settingsEditorColorRegistry.js';
 
 const $ = DOM.$;

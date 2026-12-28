@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { PickerQuickAccessProvider, IPickerQuickAccessItem, TriggerAction } from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
-import { localize } from '../../../../nls.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { PickerQuickAccessProvider, IPickerQuickAccessItem, TriggerAction } from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
+import { localize } from '@vswork/core/nls.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IDebugService } from '../common/debug.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { matchesFuzzy } from '../../../../base/common/filters.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { matchesFuzzy } from '@vswork/core/common/filters.js';
 import { ADD_CONFIGURATION_ID, DEBUG_QUICK_ACCESS_PREFIX } from './debugCommands.js';
 import { debugConfigure, debugRemoveConfig } from './debugIcons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 export class StartDebugQuickAccessProvider extends PickerQuickAccessProvider<IPickerQuickAccessItem> {
 	constructor(

@@ -3,36 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Iterable } from '../../../../base/common/iterator.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { parse } from '../../../../base/common/marshalling.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { extname, isEqual } from '../../../../base/common/resources.js';
-import { isFalsyOrWhitespace } from '../../../../base/common/strings.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { IBulkEditService } from '../../../../editor/browser/services/bulkEditService.js';
-import { EditOperation } from '../../../../editor/common/core/editOperation.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../editor/common/languages/modesRegistry.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ITextModelContentProvider, ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { peekViewBorder } from '../../../../editor/contrib/peekView/browser/peekView.js';
-import { Context as SuggestContext } from '../../../../editor/contrib/suggest/browser/suggest.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { EditorActivation, ITextResourceEditorInput } from '../../../../platform/editor/common/editor.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { contrastBorder, ifDefinedThenElse, listInactiveSelectionBackground, registerColor } from '../../../../platform/theme/common/colorRegistry.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { parse } from '@vswork/core/common/marshalling.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { extname, isEqual } from '@vswork/core/common/resources.js';
+import { isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IBulkEditService } from '@vswork/editor/browser/services/bulkEditService.js';
+import { EditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelContentProvider, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { peekViewBorder } from '@vswork/editor/contrib/peekView/browser/peekView.js';
+import { Context as SuggestContext } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { EditorActivation, ITextResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { contrastBorder, ifDefinedThenElse, listInactiveSelectionBackground, registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { EditorExtensions, EditorsOrder, IEditorControl, IEditorFactoryRegistry, IEditorSerializer, IUntypedEditorInput } from '../../../common/editor.js';
@@ -68,7 +68,7 @@ import { IWorkingCopyIdentifier } from '../../../services/workingCopy/common/wor
 import { IWorkingCopyEditorHandler, IWorkingCopyEditorService } from '../../../services/workingCopy/common/workingCopyEditorService.js';
 import { isReplEditorControl, ReplEditorControl } from '../../replNotebook/browser/replEditor.js';
 import { InlineChatController } from '../../inlineChat/browser/inlineChatController.js';
-import { IsLinuxContext, IsWindowsContext } from '../../../../platform/contextkey/common/contextkeys.js';
+import { IsLinuxContext, IsWindowsContext } from '@vswork/platform/contextkey/common/contextkeys.js';
 
 const interactiveWindowCategory: ILocalizedString = localize2('interactiveWindow', 'Interactive Window');
 

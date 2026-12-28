@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import {
 	CodeAction,
 	CodeActionContext,
@@ -13,20 +13,20 @@ import {
 	IWorkspaceFileEdit,
 	IWorkspaceTextEdit,
 	TextEdit
-} from '../../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { localize } from '../../../../../../nls.js';
+} from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILanguageModelToolsService } from '../../tools/languageModelToolsService.js';
 import { getPromptsTypeForLanguageId, PromptsType } from '../promptTypes.js';
 import { IPromptsService } from '../service/promptsService.js';
 import { parseCommaSeparatedList, ParsedPromptFile, PromptHeaderAttributes } from '../promptFileParser.js';
-import { Selection } from '../../../../../../editor/common/core/selection.js';
-import { Lazy } from '../../../../../../base/common/lazy.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
 import { LEGACY_MODE_FILE_EXTENSION } from '../config/promptFileLocations.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { MARKERS_OWNER_ID, PromptValidatorMarkerCode } from './promptValidator.js';
-import { IMarkerData, IMarkerService } from '../../../../../../platform/markers/common/markers.js';
-import { CodeActionKind } from '../../../../../../editor/contrib/codeAction/common/types.js';
+import { IMarkerData, IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { CodeActionKind } from '@vswork/editor/contrib/codeAction/common/types.js';
 import { getTarget, isVSCodeOrDefaultTarget } from './promptFileAttributes.js';
 import { ICustomizationHarnessService } from '../../customizationHarnessService.js';
 

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Language, LANGUAGE_DEFAULT } from '../../../../base/common/platform.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ILanguagePackItem } from '../../../../platform/languagePacks/common/languagePacks.js';
+import { localize } from '@vswork/core/nls.js';
+import { Language, LANGUAGE_DEFAULT } from '@vswork/core/common/platform.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILanguagePackItem } from '@vswork/platform/languagePacks/common/languagePacks.js';
 import { IActiveLanguagePackService, ILocaleService } from '../common/locale.js';
 import { IHostService } from '../../host/browser/host.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IExtensionGalleryService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 const localeStorage = new (class LocaleStorage {
 	private static readonly LOCAL_STORAGE_LOCALE_KEY = 'vscode.nls.locale';

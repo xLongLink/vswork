@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escapeMarkdownSyntaxTokens } from '../../../../../base/common/htmlContent.js';
-import { localize } from '../../../../../nls.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	COMPUTER_USE_ACTIVATION_META_KEY,
 	COMPUTER_USE_ACTIVATION_QUESTION_ID,
@@ -33,7 +33,7 @@ import {
 	ChatInputResponseKind,
 	type ChatInputAnswer,
 	type ChatInputRequest
-} from '../../state/protocol/channels-chat/state.js';
+} from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
 
 /*
  * Validating readers for the VS Code Computer Use extension values: every field is checked, unknown keys are ignored,

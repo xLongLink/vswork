@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Color } from '../../../base/common/color.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { URI } from '../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Color } from '@vswork/core/common/color.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { Position } from '../../common/core/position.js';
 import { Range } from '../../common/core/range.js';
 import { MetadataConsts } from '../../common/encodedTokenAttributes.js';
@@ -24,8 +24,8 @@ import { compile } from '../common/monarch/monarchCompile.js';
 import { MonarchTokenizer } from '../common/monarch/monarchLexer.js';
 import { IMonarchLanguage } from '../common/monarch/monarchTypes.js';
 import { IStandaloneThemeService } from '../common/standaloneTheme.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { IMarkerData, IMarkerService } from '../../../platform/markers/common/markers.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IMarkerData, IMarkerService } from '@vswork/platform/markers/common/markers.js';
 import { EditDeltaInfo } from '../../common/textModelEditSource.js';
 
 /**

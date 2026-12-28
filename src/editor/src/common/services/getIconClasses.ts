@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../base/common/network.js';
-import { DataUri } from '../../../base/common/resources.js';
-import { URI, URI as uri } from '../../../base/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { DataUri } from '@vswork/core/common/resources.js';
+import { URI, URI as uri } from '@vswork/core/common/uri.js';
 import { PLAINTEXT_LANGUAGE_ID } from '../languages/modesRegistry.js';
 import { ILanguageService } from '../languages/language.js';
 import { IModelService } from './model.js';
-import { FileKind } from '../../../platform/files/common/files.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 const fileIconDirectoryRegex = /(?:\/|^)(?:([^\/]+)\/)?([^\/]+)$/;
 

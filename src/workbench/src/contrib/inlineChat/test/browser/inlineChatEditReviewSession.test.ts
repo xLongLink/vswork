@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IReference } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
-import { waitForState } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IReference } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { waitForState } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { IAutoSaveConfiguration, IFilesConfigurationService } from '../../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { ITextFileEditorModelManager, ITextFileService } from '../../../../services/textfile/common/textfiles.js';
-import { IFileContent, IFileService } from '../../../../../platform/files/common/files.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
+import { IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { INotebookService } from '../../../notebook/common/notebookService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { IChatExternalEdit, IChatService, IChatUserActionEvent } from '../../../chat/common/chatService/chatService.js';
@@ -30,7 +30,7 @@ import { ChatResponseModelChangeReason, IChatResponseModel } from '../../../chat
 import { ChatEditingModifiedDocumentEntry } from '../../../chat/browser/chatEditing/chatEditingModifiedDocumentEntry.js';
 import { InlineChatEditReviewSession } from '../../browser/inlineChatEditReviewSession.js';
 import { TestWorkerService } from './testWorkerService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IAiEditTelemetryService,
 	IEditTelemetryCodeAcceptedData,

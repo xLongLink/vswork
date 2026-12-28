@@ -5,12 +5,12 @@
 
 import * as fs from 'fs';
 import { createHash } from 'crypto';
-import { equals } from '../../../base/common/arrays.js';
-import { Queue } from '../../../base/common/async.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { join } from '../../../base/common/path.js';
-import { Promises } from '../../../base/node/pfs.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import { Promises } from '@vswork/core/node/pfs.js';
 import { INativeEnvironmentService } from '../../environment/common/environment.js';
 import {
 	IExtensionGalleryService,
@@ -22,7 +22,7 @@ import { areSameExtensions } from '../../extensionManagement/common/extensionMan
 import { ILogService } from '../../log/common/log.js';
 import { ILocalizationContribution } from '../../extensions/common/extensions.js';
 import { ILanguagePackItem, LanguagePackBaseService } from '../common/languagePacks.js';
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 interface ILanguagePack {
 	hash: string;

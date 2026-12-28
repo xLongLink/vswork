@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { constObservable } from '../../../../../base/common/observable.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { buildAgentSessionLinkPresentation } from '../../../../../platform/agentHost/common/openSessionLink.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { buildAgentSessionLinkPresentation } from '@vswork/platform/agentHost/common/openSessionLink.js';
 import {
 	ILinkPresentation,
 	ILinkPresentationRule,
 	ILinkPresentationService,
 	ILinkPresentationWatcher
-} from '../../../../../platform/dataChannel/common/dataChannel.js';
+} from '@vswork/platform/dataChannel/common/dataChannel.js';
 import { ChatRichLink } from '../../../../contrib/chat/browser/widget/chatContentParts/chatRichLink.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { renderChatWidget } from './chatWidget.fixture.js';

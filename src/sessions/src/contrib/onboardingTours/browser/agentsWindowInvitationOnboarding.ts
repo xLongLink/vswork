@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellation, raceTimeout, Sequencer } from '../../../../base/common/async.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, observableSignalFromEvent, waitForState } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { onboardingScenarioRegistry } from '../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { resolveOnboardingTarget } from '../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
-import { OnboardingOutcome } from '../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { IOnboardingScenarioService, ONBOARDING_ENABLED_CONFIG } from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { IWorkbenchAssignmentService } from '../../../../workbench/services/assignment/common/assignmentService.js';
-import { ChatEntitlement, IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { ILifecycleService, LifecyclePhase } from '../../../../workbench/services/lifecycle/common/lifecycle.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
+import { raceCancellation, raceTimeout, Sequencer } from '@vswork/core/common/async.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableSignalFromEvent, waitForState } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { resolveOnboardingTarget } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
+import { OnboardingOutcome } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
+import { IOnboardingScenarioService, ONBOARDING_ENABLED_CONFIG } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
+import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { ILifecycleService, LifecyclePhase } from '@vswork/workbench/services/lifecycle/common/lifecycle.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
 import { NewSessionOnboardingHandoffContext } from '../../../common/agentsWindowContextKeys.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISession, isSessionCreated } from '../../../../workbench/services/sessions/common/session.js';
-import { getSessionOnboardingTargetId } from '../../../../workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
-import { SessionsView, SessionsViewId } from '../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISession, isSessionCreated } from '@vswork/workbench/services/sessions/common/session.js';
+import { getSessionOnboardingTargetId } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
+import { SessionsView, SessionsViewId } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
 import { createAgentsWindowInvitationTour, IAgentsWindowInvitationTourCopy } from './tours/agentsWindowInvitationTour.js';
 
 /** Reserves onboarding during an invitation handoff, then reveals its row without replaying setup. */

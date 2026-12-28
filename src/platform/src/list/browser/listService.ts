@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isActiveElement, isKeyboardEvent } from '../../../base/browser/dom.js';
-import { IContextViewProvider } from '../../../base/browser/ui/contextview/contextview.js';
-import { IListMouseEvent, IListRenderer, IListTouchEvent, IListVirtualDelegate } from '../../../base/browser/ui/list/list.js';
-import { IPagedListOptions, IPagedRenderer, PagedList } from '../../../base/browser/ui/list/listPaging.js';
+import { isActiveElement, isKeyboardEvent } from '@vswork/core/browser/dom.js';
+import { IContextViewProvider } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { IListMouseEvent, IListRenderer, IListTouchEvent, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { IPagedListOptions, IPagedRenderer, PagedList } from '@vswork/core/browser/ui/list/listPaging.js';
 import {
 	IKeyboardNavigationEventFilter,
 	IListAccessibilityProvider,
@@ -18,16 +18,16 @@ import {
 	isSelectionSingleChangeEvent,
 	List,
 	TypeNavigationMode
-} from '../../../base/browser/ui/list/listWidget.js';
-import { ITableColumn, ITableRenderer, ITableVirtualDelegate } from '../../../base/browser/ui/table/table.js';
-import { ITableOptions, ITableOptionsUpdate, ITableStyles, Table } from '../../../base/browser/ui/table/tableWidget.js';
+} from '@vswork/core/browser/ui/list/listWidget.js';
+import { ITableColumn, ITableRenderer, ITableVirtualDelegate } from '@vswork/core/browser/ui/table/table.js';
+import { ITableOptions, ITableOptionsUpdate, ITableStyles, Table } from '@vswork/core/browser/ui/table/tableWidget.js';
 import {
 	IAbstractTreeOptions,
 	IAbstractTreeOptionsUpdate,
 	RenderIndentGuides,
 	TreeFindMatchType,
 	TreeFindMode
-} from '../../../base/browser/ui/tree/abstractTree.js';
+} from '@vswork/core/browser/ui/tree/abstractTree.js';
 import {
 	AsyncDataTree,
 	CompressibleAsyncDataTree,
@@ -37,8 +37,8 @@ import {
 	ICompressibleAsyncDataTreeOptions,
 	ICompressibleAsyncDataTreeOptionsUpdate,
 	ITreeCompressionDelegate
-} from '../../../base/browser/ui/tree/asyncDataTree.js';
-import { DataTree, IDataTreeOptions } from '../../../base/browser/ui/tree/dataTree.js';
+} from '@vswork/core/browser/ui/tree/asyncDataTree.js';
+import { DataTree, IDataTreeOptions } from '@vswork/core/browser/ui/tree/dataTree.js';
 import {
 	CompressibleObjectTree,
 	ICompressibleObjectTreeOptions,
@@ -46,11 +46,11 @@ import {
 	ICompressibleTreeRenderer,
 	IObjectTreeOptions,
 	ObjectTree
-} from '../../../base/browser/ui/tree/objectTree.js';
-import { IAsyncDataSource, IDataSource, ITreeEvent, ITreeRenderer } from '../../../base/browser/ui/tree/tree.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { combinedDisposable, Disposable, DisposableStore, dispose, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { localize } from '../../../nls.js';
+} from '@vswork/core/browser/ui/tree/objectTree.js';
+import { IAsyncDataSource, IDataSource, ITreeEvent, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { combinedDisposable, Disposable, DisposableStore, dispose, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../configuration/common/configurationRegistry.js';
 import { ContextKeyExpr, IContextKey, IContextKeyService, IScopedContextKeyService, RawContextKey } from '../../contextkey/common/contextkey.js';

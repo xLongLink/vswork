@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 
 const $ = DOM.$;
 

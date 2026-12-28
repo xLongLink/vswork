@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../../../nls.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../../../common/contributions.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { NOTEBOOK_CELL_EDITABLE, NOTEBOOK_EDITOR_EDITABLE, NOTEBOOK_EDITOR_FOCUSED, NOTEBOOK_OUTPUT_FOCUSED } from '../../../common/notebookContextKeys.js';
@@ -15,13 +15,13 @@ import {
 	ICellViewModel,
 	INotebookEditor
 } from '../../notebookBrowser.js';
-import { CopyAction, CutAction, PasteAction } from '../../../../../../editor/contrib/clipboard/browser/clipboard.js';
-import { IClipboardService } from '../../../../../../platform/clipboard/common/clipboardService.js';
+import { CopyAction, CutAction, PasteAction } from '@vswork/editor/contrib/clipboard/browser/clipboard.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 import { cloneNotebookCellTextModel, NotebookCellTextModel } from '../../../common/model/notebookCellTextModel.js';
 import { CellEditType, ICellEditOperation, ISelectionState, SelectionStateType } from '../../../common/notebookCommon.js';
 import { INotebookService } from '../../../common/notebookService.js';
-import * as platform from '../../../../../../base/common/platform.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	CellOverflowToolbarGroups,
 	INotebookActionContext,
@@ -31,18 +31,18 @@ import {
 	NOTEBOOK_EDITOR_WIDGET_ACTION_WEIGHT,
 	NOTEBOOK_OUTPUT_WEBVIEW_ACTION_WEIGHT
 } from '../../controller/coreActions.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { InputFocusedContextKey } from '../../../../../../platform/contextkey/common/contextkeys.js';
-import { KeybindingWeight } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { RedoCommand, UndoCommand } from '../../../../../../editor/browser/editorExtensions.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InputFocusedContextKey } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { RedoCommand, UndoCommand } from '@vswork/editor/browser/editorExtensions.js';
 import { IWebview } from '../../../../webview/browser/webview.js';
-import { Categories } from '../../../../../../platform/action/common/actionCommonCategories.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { showWindowLogActionId } from '../../../../../services/log/common/logConstants.js';
-import { getActiveElement, getWindow, isEditableElement, isHTMLElement } from '../../../../../../base/browser/dom.js';
+import { getActiveElement, getWindow, isEditableElement, isHTMLElement } from '@vswork/core/browser/dom.js';
 
 let _logging: boolean = false;
 function toggleLogging() {

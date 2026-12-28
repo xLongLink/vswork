@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler, timeout } from '../../../../base/common/async.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Disposable, DisposableMap, DisposableResourceMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, autorunDelta, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { FocusMode } from '../../../../platform/native/common/native.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { ChatNotificationKind, getChatNotificationDedupeKey, getChatNotificationResource } from '../../../../workbench/contrib/chat/common/chatNotification.js';
-import { ChatConfiguration, ChatNotificationMode } from '../../../../workbench/contrib/chat/common/constants.js';
-import { IHostService } from '../../../../workbench/services/host/browser/host.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChat, ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionComparisonService } from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableMap, DisposableResourceMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, autorunDelta, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FocusMode } from '@vswork/platform/native/common/native.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { ChatNotificationKind, getChatNotificationDedupeKey, getChatNotificationResource } from '@vswork/workbench/contrib/chat/common/chatNotification.js';
+import { ChatConfiguration, ChatNotificationMode } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChat, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionComparisonService } from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 
 export class SessionsWindowNotifier extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.sessionsWindowNotifier';

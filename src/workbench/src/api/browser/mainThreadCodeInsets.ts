@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../base/browser/dom.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { isEqual } from '../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { IActiveCodeEditor, IViewZone } from '../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../editor/browser/services/codeEditorService.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IActiveCodeEditor, IViewZone } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { reviveWebviewContentOptions } from './mainThreadWebviews.js';
 import { ExtHostContext, ExtHostEditorInsetsShape, IWebviewContentOptions, MainContext, MainThreadEditorInsetsShape } from '../common/extHost.protocol.js';
 import { IWebviewService, IWebviewElement } from '../../contrib/webview/browser/webview.js';

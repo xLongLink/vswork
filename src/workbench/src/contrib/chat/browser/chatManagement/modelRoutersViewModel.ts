@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { getErrorMessage } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { ContextSizeConfigKey } from '../../../../../platform/agentHost/common/agentModelConfiguration.js';
-import { IAgentModelRouterRoute } from '../../../../../platform/agentHost/common/meta/agentModelMeta.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextSizeConfigKey } from '@vswork/agents/common/agentModelConfiguration.js';
+import { IAgentModelRouterRoute } from '@vswork/agents/common/meta/agentModelMeta.js';
 import {
 	editModelRouter,
 	IModelRouter,
@@ -31,9 +31,9 @@ import {
 	userModelRouterFolder,
 	withModelRouterSwitching,
 	writeModelRouter
-} from '../../../../../platform/agentHost/common/modelRouter.js';
-import { ReasoningEffortConfigKey, reasoningEffortLevels } from '../../../../../platform/agentHost/common/reasoningEffort.js';
-import { FileOperationResult, FileSystemProviderCapabilities, IFileService, toFileOperationResult } from '../../../../../platform/files/common/files.js';
+} from '@vswork/agents/common/modelRouter.js';
+import { ReasoningEffortConfigKey, reasoningEffortLevels } from '@vswork/agents/common/reasoningEffort.js';
+import { FileOperationResult, FileSystemProviderCapabilities, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';

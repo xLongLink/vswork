@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createHotClass } from '../../../../base/common/hotReloadHelpers.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { autorunWithStore, debouncedObservable, derived, observableFromEvent } from '../../../../base/common/observable.js';
-import Severity from '../../../../base/common/severity.js';
-import { isCodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { InlineCompletionsController } from '../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
-import { localize } from '../../../../nls.js';
+import { createHotClass } from '@vswork/core/common/hotReloadHelpers.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorunWithStore, debouncedObservable, derived, observableFromEvent } from '@vswork/core/common/observable.js';
+import Severity from '@vswork/core/common/severity.js';
+import { isCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { InlineCompletionsController } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';

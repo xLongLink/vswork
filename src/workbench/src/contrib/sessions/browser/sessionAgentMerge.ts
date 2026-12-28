@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { structuralEquals } from '../../../../base/common/equals.js';
-import { Event } from '../../../../base/common/event.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Event } from '@vswork/core/common/event.js';
 import {
 	constObservable,
 	derived,
@@ -14,23 +14,23 @@ import {
 	IReader,
 	observableFromEvent,
 	observableSignalFromEvent
-} from '../../../../base/common/observable.js';
-import { themeColorFromId, ThemeIcon } from '../../../../base/common/themables.js';
+} from '@vswork/core/common/observable.js';
+import { themeColorFromId, ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	AgentMergeConfiguration,
 	AgentMergeSettingId,
 	defaultAgentMergeConfiguration,
 	isAgentMergeMergePullRequest,
 	resolveAgentMergeConfiguration
-} from '../../../../platform/agentHost/common/agentMerge.js';
-import { ArtifactIntegrationsSettingId } from '../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { extUriBiasedIgnorePathCase } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+} from '@vswork/agents/common/agentMerge.js';
+import { ArtifactIntegrationsSettingId } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IAgentMergeClientState, isAgentHostProvider } from '../common/agentHostSessionsProvider.js';
 import { ISessionsProvidersService } from './sessionsProvidersService.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	getGitHubPullRequestRefs,
 	getHighestPriorityPullRequestIcon,

@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../nls.js';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { ToolBar } from '../../../../../../base/browser/ui/toolbar/toolbar.js';
-import { IIconLabelValueOptions, IconLabel } from '../../../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { IKeyboardNavigationLabelProvider, IListVirtualDelegate } from '../../../../../../base/browser/ui/list/list.js';
-import { IListAccessibilityProvider } from '../../../../../../base/browser/ui/list/listWidget.js';
-import { IDataSource, ITreeNode, ITreeRenderer } from '../../../../../../base/browser/ui/tree/tree.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { FuzzyScore, createMatches } from '../../../../../../base/common/filters.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable, type IReference } from '../../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { getIconClassesForLanguageId } from '../../../../../../editor/common/services/getIconClasses.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../../platform/configuration/common/configurationRegistry.js';
-import { IEditorOptions } from '../../../../../../platform/editor/common/editor.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchDataTreeOptions } from '../../../../../../platform/list/browser/listService.js';
-import { MarkerSeverity } from '../../../../../../platform/markers/common/markers.js';
-import { Registry } from '../../../../../../platform/registry/common/platform.js';
-import { listErrorForeground, listWarningForeground } from '../../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
+import { localize } from '@vswork/core/nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
+import { IIconLabelValueOptions, IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { IKeyboardNavigationLabelProvider, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IDataSource, ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { FuzzyScore, createMatches } from '@vswork/core/common/filters.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable, type IReference } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getIconClassesForLanguageId } from '@vswork/editor/common/services/getIconClasses.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchDataTreeOptions } from '@vswork/platform/list/browser/listService.js';
+import { MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { listErrorForeground, listWarningForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../../common/contributions.js';
 import { IEditorPane } from '../../../../../common/editor.js';
 import {
@@ -58,25 +58,25 @@ import {
 	OutlineTarget
 } from '../../../../../services/outline/browser/outline.js';
 import { OutlineEntry } from '../../viewModel/OutlineEntry.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { IModelDeltaDecoration } from '../../../../../../editor/common/model.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { Action2, IMenu, IMenuService, MenuId, MenuItemAction, MenuRegistry, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { MenuEntryActionViewItem, getActionBarActions } from '../../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IAction } from '../../../../../../base/common/actions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IModelDeltaDecoration } from '@vswork/editor/common/model.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { Action2, IMenu, IMenuService, MenuId, MenuItemAction, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MenuEntryActionViewItem, getActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IAction } from '@vswork/core/common/actions.js';
 import { NotebookOutlineEntryArgs } from '../../controller/sectionActions.js';
 import { MarkupCellViewModel } from '../../viewModel/markupCellViewModel.js';
-import { Delayer, disposableTimeout } from '../../../../../../base/common/async.js';
+import { Delayer, disposableTimeout } from '@vswork/core/common/async.js';
 import { IOutlinePane } from '../../../../outline/browser/outline.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { NOTEBOOK_IS_ACTIVE_EDITOR } from '../../../common/notebookContextKeys.js';
 import { NotebookOutlineConstants } from '../../viewModel/notebookOutlineEntryFactory.js';
 import { INotebookCellOutlineDataSourceFactory } from '../../viewModel/notebookOutlineDataSourceFactory.js';
 import { INotebookExecutionStateService, NotebookExecutionType } from '../../../common/notebookExecutionStateService.js';
-import { ILanguageFeaturesService } from '../../../../../../editor/common/services/languageFeatures.js';
-import { safeIntl } from '../../../../../../base/common/date.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { safeIntl } from '@vswork/core/common/date.js';
 
 class NotebookOutlineTemplate {
 	static readonly templateId = 'NotebookOutlineRenderer';

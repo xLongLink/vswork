@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { dispose } from '../../../../../base/common/lifecycle.js';
-import { URI as uri } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { OverviewRulerLane } from '../../../../../editor/common/model.js';
-import { LanguageService } from '../../../../../editor/common/services/languageService.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { dispose } from '@vswork/core/common/lifecycle.js';
+import { URI as uri } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { LanguageService } from '@vswork/editor/common/services/languageService.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { createBreakpointDecorations } from '../../browser/breakpointEditorContribution.js';
 import { getBreakpointMessageAndIcon, getExpandedBodySize } from '../../browser/breakpointsView.js';
 import { DataBreakpointSetType, IBreakpointData, IBreakpointUpdateData, IDebugService, State } from '../../common/debug.js';

@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/customViewGridPart.css';
-import { $, size } from '../../../base/browser/dom.js';
-import { LayoutPriority } from '../../../base/browser/ui/splitview/splitview.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
-import { MutableDisposable } from '../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { Part } from '../../../workbench/browser/part.js';
-import { Parts } from '../../../workbench/services/layout/browser/layoutService.js';
-import { ICustomViewDescriptor } from '../../../workbench/contrib/sessions/browser/customView.js';
-import { applyAgentsPartCardStyles, getAgentsPartCardContentSize } from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
+import { $, size } from '@vswork/core/browser/dom.js';
+import { LayoutPriority } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { Part } from '@vswork/workbench/browser/part.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { ICustomViewDescriptor } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { applyAgentsPartCardStyles, getAgentsPartCardContentSize } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
 import { CustomViewNode } from './customViewNode.js';
-import { isPhoneLayout } from '../../../workbench/browser/parts/sessions/mobileLayout.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
 import { IAgentWorkbenchLayoutService } from '../workbench.js';
 
 /**

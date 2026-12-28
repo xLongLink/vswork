@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../base/common/arrays.js';
-import { ThrottledDelayer } from '../../../base/common/async.js';
-import * as objects from '../../../base/common/objects.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { getErrorMessage } from '../../../base/common/errors.js';
-import { getNodeType, parse, ParseError } from '../../../base/common/json.js';
-import { getParseErrorMessage } from '../../../base/common/jsonErrorMessages.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { FileAccess, Schemas } from '../../../base/common/network.js';
-import * as path from '../../../base/common/path.js';
-import * as platform from '../../../base/common/platform.js';
-import { basename, isEqual, joinPath } from '../../../base/common/resources.js';
-import * as semver from '../../../base/common/semver/semver.js';
-import Severity from '../../../base/common/severity.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import * as objects from '@vswork/core/common/objects.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { getNodeType, parse, ParseError } from '@vswork/core/common/json.js';
+import { getParseErrorMessage } from '@vswork/core/common/jsonErrorMessages.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { basename, isEqual, joinPath } from '@vswork/core/common/resources.js';
+import * as semver from '@vswork/core/common/semver/semver.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { IProductVersion, Metadata } from './extensionManagement.js';
 import { areSameExtensions, computeTargetPlatform, getExtensionId, getGalleryExtensionId } from './extensionManagementUtil.js';
@@ -41,8 +41,8 @@ import { FileOperationResult, IFileService, toFileOperationResult } from '../../
 import { createDecorator, IInstantiationService } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { revive } from '../../../base/common/marshalling.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { revive } from '@vswork/core/common/marshalling.js';
 import {
 	ExtensionsProfileScanningError,
 	ExtensionsProfileScanningErrorCode,

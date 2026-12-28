@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { parse, ParseError } from '../../../../../base/common/json.js';
-import { applyEdits, setProperty } from '../../../../../base/common/jsonEdit.js';
-import { FormattingOptions } from '../../../../../base/common/jsonFormatter.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { basename, dirname, getComparisonKey, isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { normalizeMcpServerConfiguration } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
-import { IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { hasConfigurationVariable } from '../../../../../platform/configuration/common/configurationVariables.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { parse, ParseError } from '@vswork/core/common/json.js';
+import { applyEdits, setProperty } from '@vswork/core/common/jsonEdit.js';
+import { FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { basename, dirname, getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { normalizeMcpServerConfiguration } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
+import { IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { hasConfigurationVariable } from '@vswork/platform/configuration/common/configurationVariables.js';
 import {
 	FileOperationError,
 	FileOperationResult,
 	IFileService,
 	IFileStatWithMetadata,
 	toFileOperationResult
-} from '../../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
-import { hasEnvVarReferences, MAX_ENV_VAR_RESOLVE_LENGTH } from '../../../../../platform/mcp/common/envVarResolution.js';
-import { toCopilotMcpServerConfiguration } from '../../../../../platform/mcp/common/mcpCopilotConfiguration.js';
-import { parseCopilotGlobalMcpConfiguration } from '../../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
-import { IMcpServerConfiguration, McpServerType } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { IWorkspaceFolderData } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { hasEnvVarReferences, MAX_ENV_VAR_RESOLVE_LENGTH } from '@vswork/platform/mcp/common/envVarResolution.js';
+import { toCopilotMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpCopilotConfiguration.js';
+import { parseCopilotGlobalMcpConfiguration } from '@vswork/platform/mcp/common/mcpCopilotGlobalConfiguration.js';
+import { IMcpServerConfiguration, McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';
 import { mcpOAuthClientSecretStorageKey } from '../../../mcp/common/mcpTypes.js';
 import { ConfigurationResolverExpression, Replacement } from '../../../../services/configurationResolver/common/configurationResolverExpression.js';

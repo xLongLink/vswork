@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './iPadShowKeyboard.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition, OverlayWidgetPositionPreference } from '../../../browser/editorBrowser.js';
 import { EditorContributionInstantiation, registerEditorContribution } from '../../../browser/editorExtensions.js';
 import { IEditorContribution } from '../../../common/editorCommon.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
-import { isIOS } from '../../../../base/common/platform.js';
+import { isIOS } from '@vswork/core/common/platform.js';
 
 export class IPadShowKeyboard extends Disposable implements IEditorContribution {
 	public static readonly ID = 'editor.contrib.iPadShowKeyboard';

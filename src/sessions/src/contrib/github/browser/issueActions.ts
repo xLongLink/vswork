@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize2 } from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { resolveSessionCommandTarget } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { getSessionIssues, IIssueActionContext, isIssueActionContext } from '../../../../workbench/contrib/sessions/browser/github/gitHubReferenceActions.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { resolveSessionCommandTarget } from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
+import { getSessionIssues, IIssueActionContext, isIssueActionContext } from '@vswork/workbench/contrib/sessions/browser/github/gitHubReferenceActions.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 class CopyIssueUrlAction extends Action2 {
 	static readonly ID = 'workbench.agentSessions.action.copyIssueUrl';

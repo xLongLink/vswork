@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ITerminalInstance, ITerminalInstanceService } from './terminal.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IShellLaunchConfig,
 	ITerminalBackend,
@@ -13,16 +13,16 @@ import {
 	ITerminalProfile,
 	TerminalExtensions,
 	TerminalLocation
-} from '../../../../platform/terminal/common/terminal.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TerminalInstance } from './terminalInstance.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { hasKey } from '../../../../base/common/types.js';
+import { hasKey } from '@vswork/core/common/types.js';
 
 export class TerminalInstanceService extends Disposable implements ITerminalInstanceService {
 	declare _serviceBrand: undefined;

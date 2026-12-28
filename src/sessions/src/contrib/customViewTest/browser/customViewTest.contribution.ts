@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/customViewTest.css';
-import { $ } from '../../../../base/browser/dom.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { constObservable, IObservable } from '../../../../base/common/observable.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IsDevelopmentContext } from '../../../../platform/contextkey/common/contextkeys.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IsDevelopmentContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
-import { AbstractCustomView, ICustomViewService } from '../../../../workbench/contrib/sessions/browser/customView.js';
+import { AbstractCustomView, ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
 
 const TEST_CUSTOM_VIEW_ID = 'sessions.customView.test';
 

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import * as extHostProtocol from './extHost.protocol.js';
 import { ExtHostDocuments } from './extHostDocuments.js';
 import { ExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
@@ -12,7 +12,7 @@ import * as extHostTypeConverters from './extHostTypeConverters.js';
 import { NotebookRange } from './extHostTypes.js';
 import * as notebookCommon from '../../contrib/notebook/common/notebookCommon.js';
 import * as vscode from 'vscode';
-import { isTextStreamMime } from '../../../base/common/mime.js';
+import { isTextStreamMime } from '@vswork/core/common/mime.js';
 
 class RawContentChangeEvent {
 	constructor(

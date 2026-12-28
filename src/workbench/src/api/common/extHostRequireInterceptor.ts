@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../base/common/types.js';
-import * as performance from '../../../base/common/performance.js';
-import { URI } from '../../../base/common/uri.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import * as performance from '@vswork/core/common/performance.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { MainThreadTelemetryShape, MainContext } from './extHost.protocol.js';
 import { ExtHostConfigProvider, IExtHostConfiguration } from './extHostConfiguration.js';
 import { nullExtensionDescription } from '../../services/extensions/common/extensions.js';
 import * as vscode from 'vscode';
-import { ExtensionIdentifierMap } from '../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifierMap } from '@vswork/platform/extensions/common/extensions.js';
 import { IExtensionApiFactory, IExtensionRegistries } from './extHost.api.impl.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ExtensionPaths, IExtHostExtensionService } from './extHostExtensionService.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ExtHostGitHub, InternalGitHubModuleFactory } from './extHostGitHub.js';
-import { escapeRegExpCharacters } from '../../../base/common/strings.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
 
 interface LoadFunction {
 	(request: string): any;

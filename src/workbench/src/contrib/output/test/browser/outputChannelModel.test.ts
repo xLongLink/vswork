@@ -5,17 +5,17 @@
 
 import * as assert from 'assert';
 import { AbstractFileOutputChannelModel, parseLogEntryAt } from '../../common/outputChannelModel.js';
-import { TextModel } from '../../../../../editor/common/model/textModel.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { LogLevel } from '../../../../../platform/log/common/log.js';
+import { TextModel } from '@vswork/editor/common/model/textModel.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { LogLevel } from '@vswork/platform/log/common/log.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 
 suite('Logs Parsing', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

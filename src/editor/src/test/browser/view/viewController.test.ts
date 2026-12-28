@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { TestThemeService } from '../../../../platform/theme/test/common/testThemeService.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { NavigationCommandRevealType } from '../../../browser/coreCommands.js';
 import { ViewController } from '../../../browser/view/viewController.js';
 import { ViewUserInputEvents } from '../../../browser/view/viewUserInputEvents.js';
@@ -19,7 +19,7 @@ import { ILanguageConfigurationService } from '../../../common/languages/languag
 import { NullState } from '../../../common/languages/nullTokenize.js';
 import { MonospaceLineBreaksComputerFactory } from '../../../common/viewModel/monospaceLineBreaksComputer.js';
 import { ViewModel } from '../../../common/viewModel/viewModelImpl.js';
-import { instantiateTextModel } from '../../../test/common/testTextModel.js';
+import { instantiateTextModel } from '../../common/testTextModel.js';
 import { TestLanguageConfigurationService } from '../../common/modes/testLanguageConfigurationService.js';
 import { TestConfiguration } from '../config/testConfiguration.js';
 import { createCodeEditorServices } from '../testCodeEditor.js';

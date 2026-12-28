@@ -5,25 +5,25 @@
 
 import '../../browser/media/workbench.css';
 import '../../browser/parts/media/editorPart.css';
-import '../../../workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
 import '../../browser/parts/mobile/mobileChatShell.css';
 import assert from 'assert';
 import sinon from 'sinon';
-import { $, append } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { createStyleSheet } from '../../../base/browser/domStylesheets.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { NullLogService } from '../../../platform/log/common/log.js';
-import { SIZE_CUSTOMIZATIONS_SETTING } from '../../../platform/theme/common/sizeService.js';
-import { TestColorTheme } from '../../../platform/theme/test/common/testThemeService.js';
-import { WorkbenchSizeService } from '../../../workbench/services/themes/browser/workbenchSizeService.js';
-import { generateColorThemeCSS } from '../../../workbench/services/themes/browser/colorThemeCss.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { MainEditorPart as MainEditorPartBase } from '../../../workbench/browser/parts/editor/editorPart.js';
-import { AbstractPaneCompositePart } from '../../../workbench/browser/parts/paneCompositePart.js';
-import { MODERN_SASH_GRIP_FOREGROUND } from '../../../workbench/common/theme.js';
-import { ColorThemeData } from '../../../workbench/services/themes/common/colorThemeData.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { SIZE_CUSTOMIZATIONS_SETTING } from '@vswork/platform/theme/common/sizeService.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { WorkbenchSizeService } from '@vswork/workbench/services/themes/browser/workbenchSizeService.js';
+import { generateColorThemeCSS } from '@vswork/workbench/services/themes/browser/colorThemeCss.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MainEditorPart as MainEditorPartBase } from '@vswork/workbench/browser/parts/editor/editorPart.js';
+import { AbstractPaneCompositePart } from '@vswork/workbench/browser/parts/paneCompositePart.js';
+import { MODERN_SASH_GRIP_FOREGROUND } from '@vswork/workbench/common/theme.js';
+import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
 import {
 	AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS,
 	getAgentsPartCardContentSize,
@@ -31,12 +31,12 @@ import {
 	getSessionsPartFrameInset,
 	getSidePaneBottomFrameInset,
 	getSidePaneFrameInset
-} from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
-import { Parts } from '../../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { CustomViewGridPart } from '../../browser/parts/customViewGridPart.js';
-import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { MainEditorPart } from '../../browser/parts/editorPart.js';
-import { SessionsPart } from '../../../workbench/browser/parts/sessions/sessionsPart.js';
+import { SessionsPart } from '@vswork/workbench/browser/parts/sessions/sessionsPart.js';
 import { PanelPart } from '../../browser/parts/panelPart.js';
 import { AuxiliaryBarPart } from '../../browser/parts/auxiliaryBarPart.js';
 

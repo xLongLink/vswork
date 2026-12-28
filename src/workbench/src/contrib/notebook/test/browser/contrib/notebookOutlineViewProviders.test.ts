@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IDataSource } from '../../../../../../base/browser/ui/tree/tree.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { IReference } from '../../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { IOutlineModelService, OutlineModel } from '../../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestThemeService } from '../../../../../../platform/theme/test/common/testThemeService.js';
+import { IDataSource } from '@vswork/core/browser/ui/tree/tree.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IReference } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IOutlineModelService, OutlineModel } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import {
 	NotebookBreadcrumbsProvider,
 	NotebookCellOutline,
@@ -25,8 +25,8 @@ import { NotebookOutlineEntryFactory } from '../../../browser/viewModel/notebook
 import { OutlineEntry } from '../../../browser/viewModel/OutlineEntry.js';
 import { INotebookExecutionStateService } from '../../../common/notebookExecutionStateService.js';
 import { MockDocumentSymbol } from '../testNotebookEditor.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 suite('Notebook Outline View Providers', function () {
 	// #region Setup

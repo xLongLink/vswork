@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { join } from '../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getCopilotHomePath, getCopilotMcpConfigurationPath, getCopilotRootPaths } from '../../common/copilotHome.js';
 
 suite('copilotHome', () => {

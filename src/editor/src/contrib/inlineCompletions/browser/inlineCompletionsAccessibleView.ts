@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { ICodeEditorService } from '../../../browser/services/codeEditorService.js';
 import { InlineCompletionContextKeys } from './controller/inlineCompletionContextKeys.js';
 import { InlineCompletionsController } from './controller/inlineCompletionsController.js';
-import { AccessibleViewType, AccessibleViewProviderId, IAccessibleViewContentProvider } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibleViewImplementation } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { AccessibleViewType, AccessibleViewProviderId, IAccessibleViewContentProvider } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { InlineCompletionsModel } from './model/inlineCompletionsModel.js';
 import { TextEdit } from '../../../common/core/edits/textEdit.js';
 import { LineEdit } from '../../../common/core/edits/lineEdit.js';

@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MouseTarget } from '../../../../browser/controller/mouseTarget.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ICodeEditor, IPartialEditorMouseEvent } from '../../../../browser/editorBrowser.js';
 import { ViewUserInputEvents } from '../../../../browser/view/viewUserInputEvents.js';
 import { Range } from '../../../../common/core/range.js';

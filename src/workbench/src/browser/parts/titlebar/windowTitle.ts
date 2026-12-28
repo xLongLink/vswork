@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { dirname, basename } from '../../../../base/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { dirname, basename } from '@vswork/core/common/resources.js';
 import { ITitleProperties, ITitleVariable } from './titlebarPart.js';
-import { IConfigurationService, IConfigurationChangeEvent, isConfigured } from '../../../../platform/configuration/common/configuration.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { IConfigurationService, IConfigurationChangeEvent, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { EditorResourceAccessor, Verbosity, SideBySideEditor } from '../../../common/editor.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 import {
@@ -19,35 +19,35 @@ import {
 	IWorkspaceFolder,
 	isEmptyWorkspaceIdentifier,
 	isWorkspaceIdentifier
-} from '../../../../platform/workspace/common/workspace.js';
-import { isWindows, isWeb, isMacintosh, isNative } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { trim } from '../../../../base/common/strings.js';
-import { template } from '../../../../base/common/labels.js';
-import { ILabelService, Verbosity as LabelVerbosity } from '../../../../platform/label/common/label.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { getVirtualWorkspaceLocation } from '../../../../platform/workspace/common/virtualWorkspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { isWindows, isWeb, isMacintosh, isNative } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { trim } from '@vswork/core/common/strings.js';
+import { template } from '@vswork/core/common/labels.js';
+import { ILabelService, Verbosity as LabelVerbosity } from '@vswork/platform/label/common/label.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { getVirtualWorkspaceLocation } from '@vswork/platform/workspace/common/virtualWorkspace.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { ICodeEditor, isCodeEditor, isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { getWindowById } from '../../../../base/browser/dom.js';
-import { CodeWindow } from '../../../../base/browser/window.js';
+import { ICodeEditor, isCodeEditor, isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { getWindowById } from '@vswork/core/browser/dom.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
 import { IDecorationsService } from '../../../services/decorations/common/decorations.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { IWorkspaceFolderLocationService } from '../../../../platform/workspace/common/folderLocations.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
 import { IAgentsModeService } from '../../../services/agentsMode/common/agentsMode.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { getFocusedSessionChatSource, IFocusedSessionHostService } from '../../../services/sessions/browser/sessionHost.js';
 import { ISessionWorkspaceTitle } from '../../../services/sessions/browser/sessionWorkspaceTitle.js';
 import { getSessionWorkspaceDisplayInfo } from '../../../services/sessions/common/sessionWorkspaceDisplay.js';
-import { autorun, derived, IObservable, observableSignalFromEvent } from '../../../../base/common/observable.js';
+import { autorun, derived, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
 import { ISessionWorkspacesService } from '../../../services/sessions/common/sessionWorkspaces.js';
 import { getSessionWorkspaceCssColor, getSessionWorkspaceIcon } from '../../../services/sessions/common/sessionWorkspaceAppearance.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
 	COMMAND_CENTER_ACTIVEBACKGROUND,
 	COMMAND_CENTER_BACKGROUND,

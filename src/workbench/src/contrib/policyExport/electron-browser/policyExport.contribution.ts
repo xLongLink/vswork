@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchConfigurationService } from '../../../services/configuration/common/configuration.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { INativeEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { process } from '../../../../base/parts/sandbox/electron-browser/globals.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { URI } from '../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { PolicyCategory, PolicyCategoryData } from '../../../../base/common/policy.js';
+import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { process } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { PolicyCategory, PolicyCategoryData } from '@vswork/core/common/policy.js';
 import { ExportedPolicyDataDto } from '../common/policyDto.js';
-import { join } from '../../../../base/common/path.js';
-import { hasKey } from '../../../../base/common/types.js';
+import { join } from '@vswork/core/common/path.js';
+import { hasKey } from '@vswork/core/common/types.js';
 import { arePolicyReferenceTypesCompatible } from '../common/policyReference.js';
-import { agentHostPolicySupport } from '../../../../platform/agentHost/common/agentHostPolicySupport.js';
+import { agentHostPolicySupport } from '@vswork/agents/common/agentHostPolicySupport.js';
 
 interface ExtensionConfigurationPolicyEntry {
 	readonly name: string;

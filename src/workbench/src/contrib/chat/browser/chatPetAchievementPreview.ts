@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { foreground } from '../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { foreground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ChatPetColor, getChatPetColorVariant, setChatPetImageSource } from './chatPetColors.js';
 import { IChatPetAccessory } from './chatPetAchievements.js';
 import {

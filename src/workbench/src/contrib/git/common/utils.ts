@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equalsIgnoreCase } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { GitRemote, GitRepositoryState } from './gitService.js';
 
 export interface IGitHubRemoteInfo {

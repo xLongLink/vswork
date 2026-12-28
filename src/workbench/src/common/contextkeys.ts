@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../base/common/lifecycle.js';
-import { URI } from '../../base/common/uri.js';
-import { localize } from '../../nls.js';
-import { ContextKeyExpr, IContextKeyService, IContextKey, RawContextKey } from '../../platform/contextkey/common/contextkey.js';
-import { InputFocusedContext, IsMacNativeContext } from '../../platform/contextkey/common/contextkeys.js';
-import { basename, dirname, extname, isEqual } from '../../base/common/resources.js';
-import { EditorContextKeys } from '../../editor/common/editorContextKeys.js';
-import { ILanguageService } from '../../editor/common/languages/language.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { IModelService } from '../../editor/common/services/model.js';
-import { Schemas } from '../../base/common/network.js';
-import { MenuSettings } from '../../platform/window/common/window.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextKeyExpr, IContextKeyService, IContextKey, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InputFocusedContext, IsMacNativeContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { basename, dirname, extname, isEqual } from '@vswork/core/common/resources.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { MenuSettings } from '@vswork/platform/window/common/window.js';
 import { EditorInput } from './editor/editorInput.js';
 import { IEditorResolverService } from '../services/editor/common/editorResolverService.js';
 import { DEFAULT_EDITOR_ASSOCIATION, EditorInputCapabilities, EditorResourceAccessor, isDiffEditorInput, isSideBySideEditorInput } from './editor.js';

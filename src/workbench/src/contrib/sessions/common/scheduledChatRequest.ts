@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { detectImageMimeType } from '../../../../base/common/image.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IRange } from '../../../../editor/common/core/range.js';
-import { OffsetRange } from '../../../../editor/common/core/ranges/offsetRange.js';
-import { PositionOffsetTransformer } from '../../../../editor/common/core/text/positionToOffset.js';
-import { isLocation } from '../../../../editor/common/languages.js';
-import { localize } from '../../../../nls.js';
-import { toAttachmentSourceUriMeta } from '../../../../platform/agentHost/common/meta/agentSnapshotAttachmentMeta.js';
-import { Message, MessageAttachment, MessageAttachmentKind, MessageKind } from '../../../../platform/agentHost/common/state/protocol/state.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { detectImageMimeType } from '@vswork/core/common/image.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { PositionOffsetTransformer } from '@vswork/editor/common/core/text/positionToOffset.js';
+import { isLocation } from '@vswork/editor/common/languages.js';
+import { localize } from '@vswork/core/nls.js';
+import { toAttachmentSourceUriMeta } from '@vswork/agents/common/meta/agentSnapshotAttachmentMeta.js';
+import { Message, MessageAttachment, MessageAttachmentKind, MessageKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { IChatDraft } from '../../chat/common/attachments/chatDraft.js';
 import { coerceImageBuffer } from '../../chat/common/chatImageExtraction.js';
 

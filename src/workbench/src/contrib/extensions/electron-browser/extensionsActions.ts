@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize2 } from '../../../../nls.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { URI } from '../../../../base/common/uri.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { Action2 } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IExtensionManagementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 
 export class OpenExtensionsFolderAction extends Action2 {
 	constructor() {

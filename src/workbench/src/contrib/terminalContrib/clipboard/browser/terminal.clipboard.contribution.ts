@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
-import { addDisposableListener, EventType, getWindow, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable, type IDisposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { addDisposableListener, EventType, getWindow, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable, type IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IDetachedTerminalInstance,
 	ITerminalConfigurationService,
@@ -22,22 +22,22 @@ import {
 	type ITerminalContributionContext
 } from '../../../terminal/browser/terminalExtensions.js';
 import { shouldPasteTerminalText } from './terminalClipboard.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { BrowserFeatures } from '../../../../../base/browser/canIUse.js';
-import { TerminalCapability, type ITerminalCommand } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
-import { isLinux, isMacintosh } from '../../../../../base/common/platform.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { BrowserFeatures } from '@vswork/core/browser/canIUse.js';
+import { TerminalCapability, type ITerminalCommand } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
+import { isLinux, isMacintosh } from '@vswork/core/common/platform.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { registerActiveInstanceAction, registerActiveXtermAction } from '../../../terminal/browser/terminalActions.js';
 import { TerminalCommandId } from '../../../terminal/common/terminal.js';
-import { localize2 } from '../../../../../nls.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { TerminalContextKeys } from '../../../terminal/common/terminalContextKey.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { terminalStrings } from '../../../terminal/common/terminalStrings.js';
-import { isString } from '../../../../../base/common/types.js';
+import { isString } from '@vswork/core/common/types.js';
 
 // #region Terminal Contributions
 

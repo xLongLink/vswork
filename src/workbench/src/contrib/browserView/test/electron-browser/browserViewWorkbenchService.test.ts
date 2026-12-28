@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { ProxyChannel } from '../../../../../base/parts/ipc/common/ipc.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	BrowserViewCommandId,
 	BrowserViewEvent,
@@ -24,26 +24,26 @@ import {
 	IBrowserViewNetwork,
 	IBrowserViewWindowConfiguration,
 	serializeBrowserViewInfo
-} from '../../../../../platform/browserView/common/browserView.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ITunnelProxyInfo } from '../../../../../platform/tunnel/common/tunnelProxy.js';
-import { IMainProcessService } from '../../../../../platform/ipc/common/mainProcessService.js';
-import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/browserView/common/browserView.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ITunnelProxyInfo } from '@vswork/platform/tunnel/common/tunnelProxy.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { INativeWorkbenchEnvironmentService } from '../../../../services/environment/electron-browser/environmentService.js';
-import { ICopilotHomeService } from '../../../../../platform/environment/common/copilotHome.js';
-import { TestCopilotHomeService } from '../../../../../platform/environment/test/common/testCopilotHomeService.js';
+import { ICopilotHomeService } from '@vswork/platform/environment/common/copilotHome.js';
+import { TestCopilotHomeService } from '@vswork/platform/environment/test/common/testCopilotHomeService.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { IEditorOptions, IResourceEditorInput } from '../../../../../platform/editor/common/editor.js';
+import { IEditorOptions, IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import { reviveBrowserEditorViewState } from '../../common/browserEditorInput.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { IBrowserViewNetworkResolver, IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { IBrowserZoomService } from '../../common/browserZoomService.js';
 import { BrowserViewWorkbenchService } from '../../electron-browser/browserViewWorkbenchService.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { IEditorGroup, IEditorGroupsService, IEditorPart, IModalEditorPart } from '../../../../services/editor/common/editorGroupsService.js';
 import { ACTIVE_GROUP, IEditorService, PreferredGroup, SIDE_GROUP, USE_MODAL_EDITOR_SETTING } from '../../../../services/editor/common/editorService.js';
 import { IUnattendedRestartService } from '../../../../services/lifecycle/common/unattendedRestart.js';

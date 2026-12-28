@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { equals } from '../../../../base/common/objects.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { basename } from '../../../../base/common/resources.js';
-import { isDefined, Mutable } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IImageResizeService } from '../../../../platform/imageResize/common/imageResizeService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { mcpAppsEnabledConfig } from '../../../../platform/mcp/common/mcpManagement.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { StorageScope } from '../../../../platform/storage/common/storage.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { isDefined, Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IImageResizeService } from '@vswork/platform/imageResize/common/imageResizeService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { mcpAppsEnabledConfig } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { isContributionEnabled } from '../../chat/common/enablement.js';
 import { ChatResponseResource, getAttachableImageExtension } from '../../chat/common/model/chatModel.js';

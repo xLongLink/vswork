@@ -9,19 +9,19 @@ import {
 	IExtensionManifest,
 	TargetPlatform,
 	IExtension
-} from '../../../../platform/extensions/common/extensions.js';
-import { isWeb, Language } from '../../../../base/common/platform.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { isWeb, Language } from '@vswork/core/common/platform.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { getGalleryExtensionId } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { builtinExtensionsPath, FileAccess } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IExtensionResourceLoaderService } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ITranslations, localizeManifest } from '../../../../platform/extensionManagement/common/extensionNls.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { getGalleryExtensionId } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { builtinExtensionsPath, FileAccess } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITranslations, localizeManifest } from '@vswork/platform/extensionManagement/common/extensionNls.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 interface IBundledExtension {
 	extensionPath: string;

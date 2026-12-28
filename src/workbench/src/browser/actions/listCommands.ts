@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyMod, KeyCode, KeyChord } from '../../../base/common/keyCodes.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { List } from '../../../base/browser/ui/list/listWidget.js';
-import { NotSelectableGroupId } from '../../../base/browser/ui/list/list.js';
+import { KeyMod, KeyCode, KeyChord } from '@vswork/core/common/keyCodes.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { List } from '@vswork/core/browser/ui/list/listWidget.js';
+import { NotSelectableGroupId } from '@vswork/core/browser/ui/list/list.js';
 import {
 	WorkbenchListFocusContextKey,
 	IListService,
@@ -27,22 +27,22 @@ import {
 	WorkbenchListScrollAtBottomContextKey,
 	WorkbenchListScrollAtTopContextKey,
 	WorkbenchTreeStickyScrollFocused
-} from '../../../platform/list/browser/listService.js';
-import { PagedList } from '../../../base/browser/ui/list/listPaging.js';
-import { equals, range } from '../../../base/common/arrays.js';
-import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
-import { ObjectTree } from '../../../base/browser/ui/tree/objectTree.js';
-import { AsyncDataTree } from '../../../base/browser/ui/tree/asyncDataTree.js';
-import { DataTree } from '../../../base/browser/ui/tree/dataTree.js';
-import { ITreeNode } from '../../../base/browser/ui/tree/tree.js';
-import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
-import { Table } from '../../../base/browser/ui/table/tableWidget.js';
-import { AbstractTree, TreeFindMatchType, TreeFindMode } from '../../../base/browser/ui/tree/abstractTree.js';
-import { isActiveElement } from '../../../base/browser/dom.js';
-import { Action2, registerAction2 } from '../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { localize, localize2 } from '../../../nls.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
+} from '@vswork/platform/list/browser/listService.js';
+import { PagedList } from '@vswork/core/browser/ui/list/listPaging.js';
+import { equals, range } from '@vswork/core/common/arrays.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ObjectTree } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { AsyncDataTree } from '@vswork/core/browser/ui/tree/asyncDataTree.js';
+import { DataTree } from '@vswork/core/browser/ui/tree/dataTree.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { Table } from '@vswork/core/browser/ui/table/tableWidget.js';
+import { AbstractTree, TreeFindMatchType, TreeFindMode } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { isActiveElement } from '@vswork/core/browser/dom.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 
 function ensureDOMFocus(widget: ListWidget | undefined): void {
 	// it can happen that one of the commands is executed while

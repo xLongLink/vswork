@@ -3,49 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { IMouseWheelEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IPixelRatioMonitor, PixelRatio } from '../../../../../base/browser/pixelRatio.js';
-import { EventType as TouchEventType, GestureEvent } from '../../../../../base/browser/touch.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { ITreeContextMenuEvent, ITreeElement, ITreeFilter } from '../../../../../base/browser/ui/tree/tree.js';
-import { RenderIndentGuides } from '../../../../../base/browser/ui/tree/abstractTree.js';
-import { equals } from '../../../../../base/common/arrays.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Mimes } from '../../../../../base/common/mime.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { clamp } from '../../../../../base/common/numbers.js';
-import { ScrollEvent } from '../../../../../base/common/scrollable.js';
-import { compare } from '../../../../../base/common/strings.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { getFlatContextMenuActions } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenuService, MenuId } from '../../../../../platform/actions/common/actions.js';
-import { ChatAIDisabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { WorkbenchObjectTree } from '../../../../../platform/list/browser/listService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { extractSelection } from '../../../../../platform/opener/common/opener.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IPixelRatioMonitor, PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { EventType as TouchEventType, GestureEvent } from '@vswork/core/browser/touch.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { ITreeContextMenuEvent, ITreeElement, ITreeFilter } from '@vswork/core/browser/ui/tree/tree.js';
+import { RenderIndentGuides } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { ScrollEvent } from '@vswork/core/common/scrollable.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { extractSelection } from '@vswork/platform/opener/common/opener.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import {
 	asCssVariable,
 	asCssVariableWithDefault,
 	editorWidgetBackground,
 	editorWidgetBorder,
 	iconForeground
-} from '../../../../../platform/theme/common/colorRegistry.js';
-import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { IEditorResolverService } from '../../../../services/editor/common/editorResolverService.js';
 import { ResourceContextKey } from '../../../../common/contextkeys.js';
 import { ExplorerFolderContext } from '../../../files/common/files.js';
@@ -53,7 +53,7 @@ import { katexContainerClassName } from '../../../markdown/common/markedKatexExt
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { IChatFollowup, IChatSendRequestOptions, IChatService } from '../../common/chatService/chatService.js';
 import { ChatAgentLocation, ChatConfiguration, ChatModeKind } from '../../common/constants.js';
-import { WorkPresentationSettingId } from '../../../../../platform/agentHost/common/workPresentationConfiguration.js';
+import { WorkPresentationSettingId } from '@vswork/agents/common/workPresentationConfiguration.js';
 import { IChatRequestModeInfo } from '../../common/model/chatModel.js';
 import {
 	IChatRequestViewModel,

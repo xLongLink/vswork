@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { SerializedError, errorHandler, onUnexpectedError } from '../../../../base/common/errors.js';
-import { isFirefox, isSafari } from '../../../../base/common/platform.js';
-import { TernarySearchTree } from '../../../../base/common/ternarySearchTree.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { InstantiationService } from '../../../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { ILogService, NullLogService } from '../../../../platform/log/common/log.js';
+import { SerializedError, errorHandler, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { isFirefox, isSafari } from '@vswork/core/common/platform.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { MainThreadErrorsShape, MainThreadExtensionServiceShape } from '../../common/extHost.protocol.js';
 import { ExtensionPaths, IExtHostExtensionService } from '../../common/extHostExtensionService.js';
 import { IExtHostRpcService } from '../../common/extHostRpcService.js';

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { homedir } from 'os';
-import { IProcessEnvironment, platform } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
+import { IProcessEnvironment, platform } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getCopilotHomePath } from '../../environment/common/copilotHome.js';
 import { INativeMcpDiscoveryData, INativeMcpDiscoveryHelperService } from '../common/nativeMcpDiscoveryHelper.js';
 

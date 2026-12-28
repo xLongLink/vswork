@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import {
 	ITunnelService,
 	TunnelOptions,
@@ -12,15 +12,15 @@ import {
 	ITunnel,
 	TunnelProtocol,
 	TunnelPrivacyId
-} from '../../../../platform/tunnel/common/tunnel.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/tunnel/common/tunnel.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IRemoteExplorerService } from '../../../services/remote/common/remoteExplorerService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { forwardedPortsFeaturesEnabled } from '../../../services/remote/common/tunnelModel.js';
 
 export class TunnelFactoryContribution extends Disposable implements IWorkbenchContribution {

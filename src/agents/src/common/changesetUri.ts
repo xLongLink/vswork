@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { decodeBase64, encodeBase64, VSBuffer } from '../../../base/common/buffer.js';
-import { URI as ResourceURI } from '../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI as ResourceURI } from '@vswork/core/common/uri.js';
 import { getBaseBranchLabel } from './agentHostGitService.js';
 import { readAgentMergeFolderState } from './agentMerge.js';
-import { getWorkingDirectoryKey } from './agentHostWorkingDirectories.js';
+import { getWorkingDirectoryKey } from '@vswork/platform/agentHost/common/agentHostWorkingDirectories.js';
 import { isAgentMergeMessage } from './meta/agentMergeMessageMeta.js';
 import { AgentSystemNotificationKind, readAgentSystemNotificationMeta } from './meta/agentSystemNotificationMeta.js';
 import {
@@ -20,11 +20,11 @@ import {
 	type Changeset,
 	type ISessionWithDefaultChat,
 	type URI
-} from './state/sessionState.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /**
  * Helpers for building / parsing the URI clients subscribe to in order to
- * receive a {@link import('./state/protocol/state.js').ChangesetState}.
+ * receive a {@link import('@vswork/platform/agentHost/common/state/protocol/state.js').ChangesetState}.
  *
  * Shapes recognised by this module:
  *

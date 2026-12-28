@@ -19,7 +19,7 @@ import {
 	EditorInputWithOptions
 } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { IMenuActionOptions, MenuId } from '../../../../platform/actions/common/actions.js';
+import { IMenuActionOptions, MenuId } from '@vswork/platform/actions/common/actions.js';
 import {
 	IEditorGroup,
 	GroupDirection,
@@ -32,20 +32,20 @@ import {
 	GroupActivationReason,
 	ICloseEditorOptions
 } from '../../../services/editor/common/editorGroupsService.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { Dimension } from '../../../../base/browser/dom.js';
-import { Event } from '../../../../base/common/event.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ISerializableView } from '../../../../base/browser/ui/grid/grid.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ISerializableView } from '@vswork/core/browser/ui/grid/grid.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { isObject } from '../../../../base/common/types.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { IWindowsConfiguration } from '../../../../platform/window/common/window.js';
-import { BooleanVerifier, EnumVerifier, NumberVerifier, ObjectVerifier, SetVerifier, verifyObject } from '../../../../base/common/verifier.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IWindowsConfiguration } from '@vswork/platform/window/common/window.js';
+import { BooleanVerifier, EnumVerifier, NumberVerifier, ObjectVerifier, SetVerifier, verifyObject } from '@vswork/core/common/verifier.js';
 import { IAuxiliaryWindowOpenOptions } from '../../../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { ContextKeyValue, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { coalesce } from '../../../../base/common/arrays.js';
+import { ContextKeyValue, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
 import type { IEditorTransferVeto } from './editorTransferVeto.js';
 
 export interface IEditorPartCreationOptions {

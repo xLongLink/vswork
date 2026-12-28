@@ -5,11 +5,11 @@
 
 import { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { EditorAction, EditorAction2, ServicesAccessor } from '../../../../browser/editorExtensions.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { EditorContextKeys } from '../../../../common/editorContextKeys.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
 import { StandaloneColorPickerController } from './standaloneColorPickerController.js';
 
 export class ShowOrFocusStandaloneColorPicker extends EditorAction2 {

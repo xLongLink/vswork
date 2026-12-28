@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	IQuickInputService,
 	IKeyMods,
@@ -12,27 +12,27 @@ import {
 	IQuickPickSeparator,
 	IQuickInputButton,
 	IQuickPickItem
-} from '../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	IExtensionTerminalProfile,
 	ITerminalProfile,
 	ITerminalProfileObject,
 	TerminalSettingPrefix,
 	type ITerminalExecutable
-} from '../../../../platform/terminal/common/terminal.js';
+} from '@vswork/platform/terminal/common/terminal.js';
 import { getUriClasses, getColorClass, createColorStyleElement } from './terminalIcon.js';
 import { configureTerminalProfileIcon } from './terminalIcons.js';
-import * as nls from '../../../../nls.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import * as nls from '@vswork/core/nls.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ITerminalProfileResolverService, ITerminalProfileService } from '../common/terminal.js';
 import { IQuickPickTerminalObject, ITerminalInstance } from './terminal.js';
-import { IPickerQuickAccessItem } from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
-import { getIconRegistry } from '../../../../platform/theme/common/iconRegistry.js';
-import { basename } from '../../../../base/common/path.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { hasKey, isString } from '../../../../base/common/types.js';
-import { Event } from '../../../../base/common/event.js';
+import { IPickerQuickAccessItem } from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
+import { getIconRegistry } from '@vswork/platform/theme/common/iconRegistry.js';
+import { basename } from '@vswork/core/common/path.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { hasKey, isString } from '@vswork/core/common/types.js';
+import { Event } from '@vswork/core/common/event.js';
 
 type DefaultProfileName = string;
 export class TerminalProfileQuickpick {

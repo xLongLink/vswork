@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../../workbench/contrib/modernUI/browser/media/tabs.css';
-import '../../../../workbench/contrib/modernUI/browser/connectedEditorTabs.js';
+import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
+import '@vswork/workbench/contrib/modernUI/browser/connectedEditorTabs.js';
 import './media/editorBreadcrumbs.css';
 import './media/editorHeader.css';
-import '../../../../workbench/services/themes/browser/modernTabColorCustomizations.js';
+import '@vswork/workbench/services/themes/browser/modernTabColorCustomizations.js';
 import './diffEditor.sessions.contribution.js';
 import {
 	NewBrowserTabAction,
@@ -17,19 +17,19 @@ import {
 	OpenBrowserAction,
 	registerSessionActivityBarTabEntries
 } from './addTabActions.js';
-import { localize2 } from '../../../../nls.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { getWindow } from '../../../../base/browser/dom.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { Action2, isIMenuItem, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { canMoveModalEditorToEditorArea } from '../../../../platform/editor/common/editor.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { Action2, isIMenuItem, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { canMoveModalEditorToEditorArea } from '@vswork/platform/editor/common/editor.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import {
 	ActiveEditorContext,
 	EditorPartModalCanMoveToEditorAreaContext,
@@ -38,34 +38,34 @@ import {
 	IsSessionsWindowContext,
 	IsTopRightEditorGroupContext,
 	MainEditorAreaVisibleContext
-} from '../../../../workbench/common/contextkeys.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { IAgentWorkbenchLayoutService } from '../../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { DesktopLayoutContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { DesktopLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { CustomViewVisibleContext, EditorMaximizedContext } from '../../../common/agentsWindowContextKeys.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { IListService } from '../../../../platform/list/browser/listService.js';
-import { EditorResourceAccessor, SideBySideEditor } from '../../../../workbench/common/editor.js';
-import { resolveCommandsContext } from '../../../../workbench/browser/parts/editor/editorCommandsContext.js';
-import { CHANGES_VIEW_ID } from '../../../../workbench/contrib/sessions/common/changes.js';
-import { ChangesViewPane } from '../../../../workbench/contrib/sessionChanges/browser/changesView.js';
-import { isChangesFileResource } from '../../../../workbench/contrib/sessionChanges/browser/changesViewRenderer.js';
-import { CONNECTED_EDITOR_TABS_CLASS } from '../../../../workbench/browser/parts/editor/editor.js';
-import { IWorkbenchLayoutService, LayoutSettings, ModernUIEditorTabStyle, Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { IAuxiliaryWindowService } from '../../../../workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID } from '../../../../workbench/browser/parts/editor/editorCommands.js';
-import { getModalToMainTransferVeto, showEditorTransferVeto } from '../../../../workbench/browser/parts/editor/editorTransferVeto.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { TERMINAL_VIEW_ID } from '../../../../workbench/contrib/terminal/common/terminal.js';
-import { TEXT_FILE_EDITOR_ID } from '../../../../workbench/contrib/files/common/files.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
-import { IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IListService } from '@vswork/platform/list/browser/listService.js';
+import { EditorResourceAccessor, SideBySideEditor } from '@vswork/workbench/common/editor.js';
+import { resolveCommandsContext } from '@vswork/workbench/browser/parts/editor/editorCommandsContext.js';
+import { CHANGES_VIEW_ID } from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { ChangesViewPane } from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
+import { isChangesFileResource } from '@vswork/workbench/contrib/sessionChanges/browser/changesViewRenderer.js';
+import { CONNECTED_EDITOR_TABS_CLASS } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { IWorkbenchLayoutService, LayoutSettings, ModernUIEditorTabStyle, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IAuxiliaryWindowService } from '@vswork/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
+import { MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID } from '@vswork/workbench/browser/parts/editor/editorCommands.js';
+import { getModalToMainTransferVeto, showEditorTransferVeto } from '@vswork/workbench/browser/parts/editor/editorTransferVeto.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TERMINAL_VIEW_ID } from '@vswork/workbench/contrib/terminal/common/terminal.js';
+import { TEXT_FILE_EDITOR_ID } from '@vswork/workbench/contrib/files/common/files.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { SessionsCategories } from '@vswork/workbench/contrib/sessions/common/categories.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
 
 const terminalPanelHiddenForMaximizedEditor = new WeakSet<IAgentWorkbenchLayoutService>();
 

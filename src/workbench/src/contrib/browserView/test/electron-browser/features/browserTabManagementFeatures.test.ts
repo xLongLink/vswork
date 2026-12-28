@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { MenuId, MenuRegistry, isIMenuItem } from '../../../../../../platform/actions/common/actions.js';
-import { BrowserViewCommandId, BrowserViewStorageScope } from '../../../../../../platform/browserView/common/browserView.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { Context } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IEditorOptions } from '../../../../../../platform/editor/common/editor.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MenuId, MenuRegistry, isIMenuItem } from '@vswork/platform/actions/common/actions.js';
+import { BrowserViewCommandId, BrowserViewStorageScope } from '@vswork/platform/browserView/common/browserView.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { Context } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { BrowserEditorInput, IBrowserEditorInputData } from '../../../common/browserEditorInput.js';
 import { IBrowserViewWorkbenchService } from '../../../common/browserView.js';
 import { EditorInput } from '../../../../../common/editor/editorInput.js';

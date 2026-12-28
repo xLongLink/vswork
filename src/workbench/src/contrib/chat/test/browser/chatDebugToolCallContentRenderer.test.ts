@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { $ } from '../../../../../base/browser/dom.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 import { renderSection } from '../../browser/chatDebug/chatDebugToolCallContentRenderer.js';
 
 suite('Chat debug section copy button', () => {

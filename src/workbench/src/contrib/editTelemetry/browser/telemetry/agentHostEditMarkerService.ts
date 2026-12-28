@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { EditTelemetryTrigger } from '../../../../../platform/telemetry/common/editTelemetry.js';
-import { TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { EditTelemetryTrigger } from '@vswork/platform/telemetry/common/editTelemetry.js';
+import { TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
 
 export interface IAgentHostEditAttributionCoverageGap {
 	readonly editCount: number;

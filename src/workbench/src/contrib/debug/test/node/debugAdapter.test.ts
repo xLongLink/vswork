@@ -8,8 +8,8 @@ import { spawnSync } from 'child_process';
 import { existsSync } from 'fs';
 import { mkdtemp, readFile, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
-import { join } from '../../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { prepareWindowsBatchCommand } from '../../node/debugAdapter.js';
 
 suite('Debug - Debug Adapter', () => {

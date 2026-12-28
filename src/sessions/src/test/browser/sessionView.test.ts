@@ -4,42 +4,42 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, EventType } from '../../../base/browser/dom.js';
-import { SessionView } from '../../../workbench/contrib/sessions/browser/parts/sessionView.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { Emitter } from '../../../base/common/event.js';
-import { IViewSize } from '../../../base/browser/ui/grid/grid.js';
-import { constObservable, disposableObservableValue, observableValue } from '../../../base/common/observable.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ISession, ISessionPreparationProgress, SessionStatus } from '../../../workbench/services/sessions/common/session.js';
-import { ISelectWorkspaceOptions, WorkspaceSelectionResult } from '../../../workbench/services/sessions/common/workspaceSelection.js';
-import { AbstractChatView, ChatViewKind, IChatViewOptions } from '../../../workbench/contrib/sessions/browser/parts/chatView.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ChatGroupView } from '../../../workbench/contrib/sessions/browser/parts/chatGroupView.js';
-import { ChatGroupsView } from '../../../workbench/contrib/sessions/browser/parts/chatGroupsView.js';
-import { GRID_GAP_SASH_CLASS } from '../../../workbench/browser/parts/partGrid/partGridGap.js';
-import { URI } from '../../../base/common/uri.js';
-import { ConfigurationTarget } from '../../../platform/configuration/common/configuration.js';
+import { $, append, EventType } from '@vswork/core/browser/dom.js';
+import { SessionView } from '@vswork/workbench/contrib/sessions/browser/parts/sessionView.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IViewSize } from '@vswork/core/browser/ui/grid/grid.js';
+import { constObservable, disposableObservableValue, observableValue } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ISession, ISessionPreparationProgress, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISelectWorkspaceOptions, WorkspaceSelectionResult } from '@vswork/workbench/services/sessions/common/workspaceSelection.js';
+import { AbstractChatView, ChatViewKind, IChatViewOptions } from '@vswork/workbench/contrib/sessions/browser/parts/chatView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ChatGroupView } from '@vswork/workbench/contrib/sessions/browser/parts/chatGroupView.js';
+import { ChatGroupsView } from '@vswork/workbench/contrib/sessions/browser/parts/chatGroupsView.js';
+import { GRID_GAP_SASH_CLASS } from '@vswork/workbench/browser/parts/partGrid/partGridGap.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ISessionActivityBarActivityService,
 	SessionActivityBarActivityService
-} from '../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
-import { SESSION_ACTIVITY_BAR_SETTING, SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { mainWindow } from '../../../base/browser/window.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import { SESSION_ACTIVITY_BAR_SETTING, SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { createSessionViewTestServices, createTestActiveSession, testPaneOf } from './sessionViewTestUtils.js';
-import { SessionHostKind } from '../../../workbench/services/sessions/browser/sessionHost.js';
-import { TestLayoutService, TestMenuService, workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
-import { IWorkbenchLayoutService } from '../../../workbench/services/layout/browser/layoutService.js';
-import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
-import { LocalSelectionTransfer } from '../../../platform/dnd/browser/dnd.js';
-import { DraggedSessionIdentifier, SessionsDataTransfers } from '../../../workbench/contrib/sessions/browser/dnd.js';
-import { IChatViewFactory } from '../../../workbench/contrib/sessions/browser/chatViewFactory.js';
+import { SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { TestLayoutService, TestMenuService, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+import { DraggedSessionIdentifier, SessionsDataTransfers } from '@vswork/workbench/contrib/sessions/browser/dnd.js';
+import { IChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chatViewFactory.js';
 import { stubSessionsHostLayout } from './sessionsHostLayoutTestUtils.js';
-import { ISessionPaneContent } from '../../../workbench/services/sessions/common/sessionPane.js';
+import { ISessionPaneContent } from '@vswork/workbench/services/sessions/common/sessionPane.js';
 
 suite('Sessions - Session View', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

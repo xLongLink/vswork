@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { normalizeDriveLetter } from '../../../../base/common/labels.js';
-import * as paths from '../../../../base/common/path.js';
-import { IProcessEnvironment, isWindows } from '../../../../base/common/platform.js';
-import * as process from '../../../../base/common/process.js';
-import * as types from '../../../../base/common/types.js';
-import { URI as uri } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IWorkspaceFolderData } from '../../../../platform/workspace/common/workspace.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { normalizeDriveLetter } from '@vswork/core/common/labels.js';
+import * as paths from '@vswork/core/common/path.js';
+import { IProcessEnvironment, isWindows } from '@vswork/core/common/platform.js';
+import * as process from '@vswork/core/common/process.js';
+import * as types from '@vswork/core/common/types.js';
+import { URI as uri } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import { allVariableKinds, IConfigurationResolverService, ResolvedConfiguration, VariableError, VariableKind } from './configurationResolver.js';
 import { ConfigurationResolverExpression, IResolvedValue, Replacement } from './configurationResolverExpression.js';
 

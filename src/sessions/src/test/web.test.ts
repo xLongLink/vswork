@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ServiceCollection } from '../../platform/instantiation/common/serviceCollection.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IBrowserMainWorkbench } from '../../workbench/browser/web.main.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IBrowserMainWorkbench } from '@vswork/workbench/browser/web.main.js';
 import { SessionsBrowserMain } from '../browser/web.main.js';
-import { Emitter, Event } from '../../base/common/event.js';
-import { CancellationToken } from '../../base/common/cancellation.js';
-import { constObservable, IObservable, observableValue } from '../../base/common/observable.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { generateUuid } from '../../base/common/uuid.js';
-import { ChatEntitlement, IChatEntitlementService, IChatSentiment } from '../../workbench/services/chat/common/chatEntitlementService.js';
-import { IDefaultAccountService, MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED } from '../../platform/defaultAccount/common/defaultAccount.js';
-import { IDefaultAccount, IDefaultAccountAuthenticationProvider, ICopilotTokenInfo, IPolicyData } from '../../base/common/defaultAccount.js';
-import { IChatAgentService, IChatAgentData, IChatAgentImplementation } from '../../workbench/contrib/chat/common/participants/chatAgents.js';
-import { ChatAgentLocation, ChatModeKind } from '../../workbench/contrib/chat/common/constants.js';
-import { ExtensionIdentifier } from '../../platform/extensions/common/extensions.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
-import { URI } from '../../base/common/uri.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../workbench/common/contributions.js';
-import { IChatProgress, IChatService } from '../../workbench/contrib/chat/common/chatService/chatService.js';
-import { ISessionsProvidersService } from '../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionChangeEvent, ISessionsProvider } from '../../workbench/contrib/sessions/common/sessionsProvider.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ChatEntitlement, IChatEntitlementService, IChatSentiment } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IDefaultAccountService, MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IDefaultAccount, IDefaultAccountAuthenticationProvider, ICopilotTokenInfo, IPolicyData } from '@vswork/core/common/defaultAccount.js';
+import { IChatAgentService, IChatAgentData, IChatAgentImplementation } from '@vswork/workbench/contrib/chat/common/participants/chatAgents.js';
+import { ChatAgentLocation, ChatModeKind } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IChatProgress, IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionChangeEvent, ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import {
 	ChatInteractivity,
 	IChat,
@@ -33,7 +33,7 @@ import {
 	SESSION_CHANGES_CHANGESET_ID,
 	SessionStatus,
 	SessionTypeAuthRequirement
-} from '../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	IChatSessionsService,
 	IChatSessionItem,
@@ -41,21 +41,21 @@ import {
 	IChatSessionHistoryItem,
 	IChatSessionItemsDelta,
 	IChatSessionProviderOptionItem
-} from '../../workbench/contrib/chat/common/chatSessionsService.js';
-import { IGitService, IGitExtensionDelegate, IGitRepository } from '../../workbench/contrib/git/common/gitService.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { HTMLFileSystemProvider } from '../../platform/files/browser/htmlFileSystemProvider.js';
-import { InMemoryFileSystemProvider } from '../../platform/files/common/inMemoryFilesystemProvider.js';
-import { VSBuffer } from '../../base/common/buffer.js';
-import { SyncDescriptor } from '../../platform/instantiation/common/descriptors.js';
-import { getSingletonServiceDescriptors } from '../../platform/instantiation/common/extensions.js';
-import { ServiceIdentifier } from '../../platform/instantiation/common/instantiation.js';
-import { IWorkbench, IWorkbenchConstructionOptions } from '../../workbench/browser/web.api.js';
-import { isEqual } from '../../base/common/resources.js';
-import { IChatSessionFileChange } from '../../workbench/common/chatSessionFileChange.js';
+} from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { IGitService, IGitExtensionDelegate, IGitRepository } from '@vswork/workbench/contrib/git/common/gitService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { HTMLFileSystemProvider } from '@vswork/platform/files/browser/htmlFileSystemProvider.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
+import { ServiceIdentifier } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbench, IWorkbenchConstructionOptions } from '@vswork/workbench/browser/web.api.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IChatSessionFileChange } from '@vswork/workbench/common/chatSessionFileChange.js';
 import type { SessionsWorkbenchFactory } from '../browser/workbenchFactory.js';
-import { IAgentHostFilterService } from '../../workbench/contrib/sessions/common/agentHostFilter.js';
-import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../workbench/contrib/chat/common/languageModels.js';
+import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
+import { ILanguageModelChatMetadata, ILanguageModelsService } from '@vswork/workbench/contrib/chat/common/languageModels.js';
 
 /**
  * Mock files pre-seeded in the in-memory file system. These match the

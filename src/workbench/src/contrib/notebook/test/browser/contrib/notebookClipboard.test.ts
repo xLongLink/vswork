@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mock } from '../../../../../../base/test/common/mock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { NotebookClipboardContribution, runCopyCells, runCutCells } from '../../../browser/contrib/clipboard/notebookClipboard.js';
 import { CellKind, NOTEBOOK_EDITOR_ID, SelectionStateType } from '../../../common/notebookCommon.js';
 import { withTestNotebook } from '../testNotebookEditor.js';
@@ -14,7 +14,7 @@ import { IVisibleEditorPane } from '../../../../../common/editor.js';
 import { INotebookService } from '../../../common/notebookService.js';
 import { FoldingModel, updateFoldingStateAtIndex } from '../../../browser/viewModel/foldingModel.js';
 import { NotebookCellTextModel } from '../../../common/model/notebookCellTextModel.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Notebook Clipboard', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

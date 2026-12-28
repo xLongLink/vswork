@@ -5,8 +5,8 @@
 
 import { MainContext, ExtHostThemingShape, ExtHostContext, MainThreadThemingShape } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
 @extHostNamedCustomer(MainContext.MainThreadTheming)
 export class MainThreadTheming implements MainThreadThemingShape {

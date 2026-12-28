@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { IWindowOpenable, isWorkspaceToOpen, isFileToOpen } from '../../../../platform/window/common/window.js';
+import * as nls from '@vswork/core/nls.js';
+import { IWindowOpenable, isWorkspaceToOpen, isFileToOpen } from '@vswork/platform/window/common/window.js';
 import {
 	IPickAndOpenOptions,
 	ISaveDialogOptions,
@@ -14,39 +14,39 @@ import {
 	IDialogService,
 	ConfirmResult,
 	getFileNamesMessage
-} from '../../../../platform/dialogs/common/dialogs.js';
+} from '@vswork/platform/dialogs/common/dialogs.js';
 import {
 	isSavedWorkspace,
 	isTemporaryWorkspace,
 	IWorkspaceContextService,
 	WorkbenchState,
 	WORKSPACE_EXTENSION
-} from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
 import { IHistoryService } from '../../history/common/history.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as resources from '../../../../base/common/resources.js';
-import { isAbsolute as localPathIsAbsolute, normalize as localPathNormalize } from '../../../../base/common/path.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { isAbsolute as localPathIsAbsolute, normalize as localPathNormalize } from '@vswork/core/common/path.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ISimpleFileDialog, SimpleFileDialog } from './simpleFileDialog.js';
-import { IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IHostService } from '../../host/browser/host.js';
-import Severity from '../../../../base/common/severity.js';
-import { coalesce, distinct } from '../../../../base/common/arrays.js';
-import { trim } from '../../../../base/common/strings.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import Severity from '@vswork/core/common/severity.js';
+import { coalesce, distinct } from '@vswork/core/common/arrays.js';
+import { trim } from '@vswork/core/common/strings.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { IPathService } from '../../path/common/pathService.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { PLAINTEXT_EXTENSION } from '../../../../editor/common/languages/modesRegistry.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { PLAINTEXT_EXTENSION } from '@vswork/editor/common/languages/modesRegistry.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { IEditorService } from '../../editor/common/editorService.js';
-import { EditorOpenSource } from '../../../../platform/editor/common/editor.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { EditorOpenSource } from '@vswork/platform/editor/common/editor.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 
 export abstract class AbstractFileDialogService implements IFileDialogService {

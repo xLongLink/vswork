@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { sharedMutationObserver } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IOpenImageCarouselCollectionArgs } from '../../../../../workbench/contrib/imageCarousel/browser/imageCarouselCommand.js';
+import { sharedMutationObserver } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IOpenImageCarouselCollectionArgs } from '@vswork/workbench/contrib/imageCarousel/browser/imageCarouselCommand.js';
 import { MobileImageViewer, MobileOpenImageCarouselAction } from '../../browser/mobileImageViewer.js';
 
 suite('MobileImageViewer', () => {

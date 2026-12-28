@@ -7,18 +7,18 @@ import * as path from 'node:path';
 import * as fs from 'original-fs';
 import * as os from 'node:os';
 import { performance } from 'node:perf_hooks';
-import { configurePortable } from './bootstrap-node.js';
-import { bootstrapESM } from './bootstrap-esm.js';
+import { configurePortable } from '@vswork/core/bootstrap-node.js';
+import { bootstrapESM } from '@vswork/core/bootstrap-esm.js';
 import { app, protocol, crashReporter, Menu, contentTracing } from 'electron';
 import minimist from 'minimist';
-import { product } from './bootstrap-meta.js';
-import { parse } from './vs/base/common/jsonc.js';
-import { getUserDataPath } from './vs/platform/environment/node/userDataPath.js';
-import * as perf from './vs/base/common/performance.js';
-import { resolveNLSConfiguration } from './vs/base/node/nls.js';
-import { getUNCHost, addUNCHostToAllowlist } from './vs/base/node/unc.js';
-import { INLSConfiguration } from './vs/nls.js';
-import { NativeParsedArgs } from './vs/platform/environment/common/argv.js';
+import { product } from '@vswork/core/bootstrap-meta.js';
+import { parse } from '@vswork/core/common/jsonc.js';
+import { getUserDataPath } from '@vswork/platform/environment/node/userDataPath.js';
+import * as perf from '@vswork/core/common/performance.js';
+import { resolveNLSConfiguration } from '@vswork/core/node/nls.js';
+import { getUNCHost, addUNCHostToAllowlist } from '@vswork/core/node/unc.js';
+import { INLSConfiguration } from '@vswork/core/nls.js';
+import { NativeParsedArgs } from '@vswork/platform/environment/common/argv.js';
 
 perf.mark('code/didStartMain');
 
@@ -238,7 +238,7 @@ async function startup(codeCachePath: string | undefined, nlsConfig: INLSConfigu
 	// Load Main
 	// Note: `out/main.js` is already compiled here, so this only executes the electron-main module graph.
 	perf.mark('code/willRunMainBundle');
-	await import('./vs/code/electron-main/main.js');
+	await import('./electron-main/main.js');
 	perf.mark('code/didRunMainBundle');
 }
 

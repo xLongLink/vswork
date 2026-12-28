@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHTMLElement } from '../../../../../base/browser/dom.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { autorun, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IEditorContribution, ScrollType } from '../../../../../editor/common/editorCommon.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { isHTMLElement } from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IEditorContribution, ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ISessionFileChange } from '../../../../services/sessions/common/session.js';
 import { ICodeReviewService, IPRReviewState } from '../codeReviewService.js';
 import { AgentFeedbackEditorWidget, IComposerDraft, IComposerDraftState } from './agentFeedbackEditorWidget.js';

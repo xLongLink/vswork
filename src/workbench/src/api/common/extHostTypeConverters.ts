@@ -4,47 +4,47 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { asArray, coalesce, isNonEmptyArray } from '../../../base/common/arrays.js';
-import { VSBuffer, decodeBase64, encodeBase64 } from '../../../base/common/buffer.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { IDataTransferFile, IDataTransferItem, UriList } from '../../../base/common/dataTransfer.js';
-import { createSingleCallFunction } from '../../../base/common/functional.js';
-import * as htmlContent from '../../../base/common/htmlContent.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../base/common/map.js';
-import * as marked from '../../../base/common/marked/marked.js';
-import { parse, revive } from '../../../base/common/marshalling.js';
-import { MarshalledId } from '../../../base/common/marshallingIds.js';
-import { Mimes } from '../../../base/common/mime.js';
-import { cloneAndChange } from '../../../base/common/objects.js';
-import { OS } from '../../../base/common/platform.js';
-import { IPrefixTreeNode, WellDefinedPrefixTree } from '../../../base/common/prefixTree.js';
-import { basename } from '../../../base/common/resources.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { isDefined, isEmptyObject, isNumber, isString, isUndefinedOrNull } from '../../../base/common/types.js';
-import { URI, UriComponents, isUriComponents } from '../../../base/common/uri.js';
-import { IURITransformer } from '../../../base/common/uriIpc.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { RenderLineNumbersType } from '../../../editor/common/config/editorOptions.js';
-import { IPosition } from '../../../editor/common/core/position.js';
-import * as editorRange from '../../../editor/common/core/range.js';
-import { ISelection } from '../../../editor/common/core/selection.js';
+import { asArray, coalesce, isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { VSBuffer, decodeBase64, encodeBase64 } from '@vswork/core/common/buffer.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { IDataTransferFile, IDataTransferItem, UriList } from '@vswork/core/common/dataTransfer.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import * as htmlContent from '@vswork/core/common/htmlContent.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { parse, revive } from '@vswork/core/common/marshalling.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { cloneAndChange } from '@vswork/core/common/objects.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { IPrefixTreeNode, WellDefinedPrefixTree } from '@vswork/core/common/prefixTree.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isDefined, isEmptyObject, isNumber, isString, isUndefinedOrNull } from '@vswork/core/common/types.js';
+import { URI, UriComponents, isUriComponents } from '@vswork/core/common/uri.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { RenderLineNumbersType } from '@vswork/editor/common/config/editorOptions.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import * as editorRange from '@vswork/editor/common/core/range.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
 import {
 	IContentDecorationRenderOptions,
 	IDecorationOptions,
 	IDecorationRenderOptions,
 	IThemeDecorationRenderOptions
-} from '../../../editor/common/editorCommon.js';
-import * as encodedTokenAttributes from '../../../editor/common/encodedTokenAttributes.js';
-import * as languageSelector from '../../../editor/common/languageSelector.js';
-import * as languages from '../../../editor/common/languages.js';
-import { EndOfLineSequence, TrackedRangeStickiness } from '../../../editor/common/model.js';
-import { ITextEditorOptions } from '../../../platform/editor/common/editor.js';
-import { IExtensionDescription, IRelaxedExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { IMarkerData, IRelatedInformation, MarkerSeverity, MarkerTag } from '../../../platform/markers/common/markers.js';
-import { ProgressLocation as MainProgressLocation } from '../../../platform/progress/common/progress.js';
-import { WorkbenchMode as InternalWorkbenchMode } from '../../../platform/workspace/common/workspace.js';
+} from '@vswork/editor/common/editorCommon.js';
+import * as encodedTokenAttributes from '@vswork/editor/common/encodedTokenAttributes.js';
+import * as languageSelector from '@vswork/editor/common/languageSelector.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { EndOfLineSequence, TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IExtensionDescription, IRelaxedExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IMarkerData, IRelatedInformation, MarkerSeverity, MarkerTag } from '@vswork/platform/markers/common/markers.js';
+import { ProgressLocation as MainProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { WorkbenchMode as InternalWorkbenchMode } from '@vswork/platform/workspace/common/workspace.js';
 import { DEFAULT_EDITOR_ASSOCIATION, SaveReason } from '../../common/editor.js';
 import { IViewBadge } from '../../common/views.js';
 import { IChatAgentRequest, IChatAgentResult } from '../../contrib/chat/common/participants/chatAgents.js';
@@ -94,7 +94,7 @@ import { coerceImageBuffer } from '../../contrib/chat/common/chatImageExtraction
 import { ChatSessionStatus, IChatSessionItem } from '../../contrib/chat/common/chatSessionsService.js';
 import { ChatAgentLocation } from '../../contrib/chat/common/constants.js';
 import { ChatRequestHooks, resolveEffectiveCommand } from '../../contrib/chat/common/promptSyntax/hookSchema.js';
-import { type IParsedHookCommand } from '../../../platform/agentPlugins/common/pluginParsers.js';
+import { type IParsedHookCommand } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import {
 	IToolInvocationContext,
 	IToolResult,

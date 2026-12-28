@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, size } from '../../../../../base/browser/dom.js';
-import { ISerializableView, IViewSize } from '../../../../../base/browser/ui/grid/grid.js';
-import { ProgressBar } from '../../../../../base/browser/ui/progressbar/progressbar.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IAction } from '../../../../../base/common/actions.js';
-import { constObservable, IObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { $, size } from '@vswork/core/browser/dom.js';
+import { ISerializableView, IViewSize } from '@vswork/core/browser/ui/grid/grid.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IAllowedFolderPresentation } from '../chat/sessionWorkspacePicker.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { IAgentsWindowDraft } from '../../../../../platform/window/common/window.js';
-import { defaultProgressBarStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { IAgentsWindowDraft } from '@vswork/platform/window/common/window.js';
+import { defaultProgressBarStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IProgressScope, ScopedProgressIndicator } from '../../../../services/progress/browser/progressIndicator.js';
 import { IChat, ISession, ISessionWorkspaceConfig } from '../../../../services/sessions/common/session.js';
 import { INewSessionDraftSlot } from '../../common/sessionsManagement.js';
@@ -23,7 +23,7 @@ import { IComposerInputSnapshot } from '../../common/newChatDraftState.js';
 import { IChatRequestVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';
 import { ISelectNoWorkspaceOptions, ISelectWorkspaceOptions, WorkspaceSelectionResult } from '../../../../services/sessions/common/workspaceSelection.js';
 import { ISessionPickerVisibility, noSessionPickerVisibility } from '../../common/sessionPickerVisibility.js';
-import type { IChatSessionHistoryStatus } from '../../../../../platform/chat/common/chatSessionHistory.js';
+import type { IChatSessionHistoryStatus } from '@vswork/platform/chat/common/chatSessionHistory.js';
 import { IChatWidget } from '../../../chat/browser/chat.js';
 import type { INewSessionInputPresentation } from '../newSessionInputPresentation.js';
 import type { INewSessionPresentation } from '../newSessionPresentation.js';

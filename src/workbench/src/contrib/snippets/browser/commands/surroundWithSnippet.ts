@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { SnippetController2 } from '../../../../../editor/contrib/snippet/browser/snippetController2.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { SnippetEditorAction } from './abstractSnippetsActions.js';
 import { pickSnippet } from '../snippetPicker.js';
 import { Snippet } from '../snippetsFile.js';
 import { ISnippetsService } from '../snippets.js';
-import { localize2 } from '../../../../../nls.js';
+import { localize2 } from '@vswork/core/nls.js';
 
 export async function getSurroundableSnippets(
 	snippetsService: ISnippetsService,

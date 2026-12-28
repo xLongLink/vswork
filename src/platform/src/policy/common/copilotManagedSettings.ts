@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { IPolicyData } from '../../../base/common/defaultAccount.js';
-import { ExtraKnownMarketplacesConfigDict, IExtraKnownMarketplaceEntry, extraKnownMarketplacesToConfigDict } from '../../../base/common/managedSettings.js';
-import { IManagedSettingPolicyDefinition, IManagedSettingsPolicyDefinitions, ManagedSettingValue, ManagedSettingsData } from '../../../base/common/policy.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { parse, ParseError } from '../../../base/common/json.js';
-import { isEmptyObject, isObject, isString } from '../../../base/common/types.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IPolicyData } from '@vswork/core/common/defaultAccount.js';
+import { ExtraKnownMarketplacesConfigDict, IExtraKnownMarketplaceEntry, extraKnownMarketplacesToConfigDict } from '@vswork/core/common/managedSettings.js';
+import { IManagedSettingPolicyDefinition, IManagedSettingsPolicyDefinitions, ManagedSettingValue, ManagedSettingsData } from '@vswork/core/common/policy.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { parse, ParseError } from '@vswork/core/common/json.js';
+import { isEmptyObject, isObject, isString } from '@vswork/core/common/types.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { PolicyDefinition } from './policy.js';
 
-export type { ManagedSettingsData } from '../../../base/common/policy.js';
+export type { ManagedSettingsData } from '@vswork/core/common/policy.js';
 
 export type RawManagedSettingsData = Readonly<Record<string, unknown>>;
 

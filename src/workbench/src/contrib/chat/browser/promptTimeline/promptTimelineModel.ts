@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { equals } from '../../../../../base/common/arrays.js';
-import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	derived,
@@ -19,13 +19,13 @@ import {
 	observableSignal,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IMultiDiffEditorOptions } from '../../../../../editor/common/multiDiffEditor.js';
+} from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IMultiDiffEditorOptions } from '@vswork/editor/common/multiDiffEditor.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { MultiDiffEditorInput } from '../../../multiDiffEditor/browser/multiDiffEditorInput.js';
 import { MultiDiffEditorItem } from '../../../multiDiffEditor/browser/multiDiffSourceResolverService.js';

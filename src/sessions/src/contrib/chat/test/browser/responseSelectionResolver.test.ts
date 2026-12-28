@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IChatWidget } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { IChatResponseViewModel } from '../../../../../workbench/contrib/chat/common/model/chatViewModel.js';
-import { resolveResponseSelection } from '../../../../../workbench/contrib/chat/browser/responseSelectionResolver.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IChatWidget } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatResponseViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
+import { resolveResponseSelection } from '@vswork/workbench/contrib/chat/browser/responseSelectionResolver.js';
 
 function makeResponse(requestId: string): IChatResponseViewModel {
 	return upcastPartial<IChatResponseViewModel>({ requestId, setVote: () => undefined });

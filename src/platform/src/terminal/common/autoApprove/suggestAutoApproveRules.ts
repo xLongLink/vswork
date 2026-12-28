@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../../base/common/arrays.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
 
 // Some commands should not be recommended as they are too permissive generally. This only
 // applies to sub-commands, we still want to offer approving of the exact the command line

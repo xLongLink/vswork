@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../../../../../base/common/cancellation.js';
-import { renderAsPlaintext } from '../../../../../../../base/browser/markdownRenderer.js';
-import { DisposableStore, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatToolRiskAssessmentService, ToolRiskLevel, ToolRiskPromptKind } from '../../../tools/chatToolRiskAssessmentService.js';
 import { ILanguageModelToolsService, IToolApprovalReason } from '../../../../common/tools/languageModelToolsService.js';
 import { ToolRiskBadgeWidget } from './toolRiskBadgeWidget.js';

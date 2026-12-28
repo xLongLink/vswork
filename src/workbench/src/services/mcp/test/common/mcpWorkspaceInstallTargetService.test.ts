@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { toWorkspaceFolder, Workspace as BaseWorkspace } from '../../../../../platform/workspace/common/workspace.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { toWorkspaceFolder, Workspace as BaseWorkspace } from '@vswork/platform/workspace/common/workspace.js';
 import { TestContextService } from '../../../../test/common/workbenchTestServices.js';
 import { McpWorkspaceInstallTargetService } from '../../common/mcpWorkspaceInstallTargetService.js';
 

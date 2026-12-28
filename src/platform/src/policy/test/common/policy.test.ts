@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { PolicyName } from '../../../../base/common/policy.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { PolicyName } from '@vswork/core/common/policy.js';
 import { AbstractPolicyService, PolicyDefinition, PolicyValue, PolicyValueSource } from '../../common/policy.js';
 
 class TestPolicyService extends AbstractPolicyService {

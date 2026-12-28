@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as Objects from '../../../../base/common/objects.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
+import * as nls from '@vswork/core/nls.js';
+import * as Objects from '@vswork/core/common/objects.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
 
 import commonSchema from './jsonSchemaCommon.js';
 
@@ -13,7 +13,7 @@ import { ProblemMatcherRegistry } from './problemMatcher.js';
 import { TaskDefinitionRegistry } from './taskDefinitionRegistry.js';
 import * as ConfigurationResolverUtils from '../../../services/configurationResolver/common/configurationResolverUtils.js';
 import { inputsSchema } from '../../../services/configurationResolver/common/configurationResolverSchema.js';
-import { getAllCodicons } from '../../../../base/common/codicons.js';
+import { getAllCodicons } from '@vswork/core/common/codicons.js';
 
 function fixReferences(literal: Record<string, unknown> | unknown[]) {
 	if (Array.isArray(literal)) {

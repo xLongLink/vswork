@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IRectangle } from '../../../../../platform/window/common/window.js';
-import { IHostService } from '../../../../../workbench/services/host/browser/host.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IRectangle } from '@vswork/platform/window/common/window.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { openChatWindowAtDragEnd } from '../../browser/chatWindowDragOut.js';
 
 suite('Chat Window Drag Out', () => {

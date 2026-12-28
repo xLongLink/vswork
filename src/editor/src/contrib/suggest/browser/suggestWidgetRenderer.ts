@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append, hide, show } from '../../../../base/browser/dom.js';
-import { IconLabel, IIconLabelValueOptions } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { IListRenderer } from '../../../../base/browser/ui/list/list.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { createMatches } from '../../../../base/common/filters.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import { $, append, hide, show } from '@vswork/core/browser/dom.js';
+import { IconLabel, IIconLabelValueOptions } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { IListRenderer } from '@vswork/core/browser/ui/list/list.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { createMatches } from '@vswork/core/common/filters.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { CompletionItemKind, CompletionItemKinds, CompletionItemTag } from '../../../common/languages.js';
 import { getIconClasses } from '../../../common/services/getIconClasses.js';
 import { IModelService } from '../../../common/services/model.js';
 import { ILanguageService } from '../../../common/languages/language.js';
-import * as nls from '../../../../nls.js';
-import { FileKind } from '../../../../platform/files/common/files.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import * as nls from '@vswork/core/nls.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { CompletionItem } from './suggest.js';
 import { canExpandCompletionItem } from './suggestWidgetDetails.js';
 

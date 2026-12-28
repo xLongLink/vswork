@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import * as nls from '@vswork/core/nls.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IRemoteAgentService, remoteConnectionLatencyMeasurer } from '../../../services/remote/common/remoteAgentService.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isMacintosh, isWindows } from '../../../../base/common/platform.js';
-import { KeyMod, KeyChord, KeyCode } from '../../../../base/common/keyCodes.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { KeyMod, KeyChord, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { ipcRenderer } from '../../../../base/parts/sandbox/electron-browser/globals.js';
-import { IDiagnosticInfoOptions, IRemoteDiagnosticInfo } from '../../../../platform/diagnostics/common/diagnostics.js';
+import { ipcRenderer } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
+import { IDiagnosticInfoOptions, IRemoteDiagnosticInfo } from '@vswork/platform/diagnostics/common/diagnostics.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
-import { PersistentConnectionEventType } from '../../../../platform/remote/common/remoteAgentConnection.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
+import { PersistentConnectionEventType } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import {
 	OpenLocalFileFolderCommand,
 	OpenLocalFileCommand,
@@ -30,22 +30,22 @@ import {
 	SaveLocalFileCommand,
 	RemoteFileDialogContext
 } from '../../../services/dialogs/browser/simpleFileDialog.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	ITelemetryService,
 	TELEMETRY_CRASH_REPORTER_SETTING_ID,
 	TELEMETRY_OLD_SETTING_ID,
 	TELEMETRY_SETTING_ID
-} from '../../../../platform/telemetry/common/telemetry.js';
-import { getTelemetryLevel } from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { IContextKeyService, RawContextKey, ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/telemetry/common/telemetry.js';
+import { getTelemetryLevel } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IContextKeyService, RawContextKey, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IRemoteExplorerService, PORT_AUTO_SOURCE_SETTING, PORT_AUTO_SOURCE_SETTING_OUTPUT } from '../../../services/remote/common/remoteExplorerService.js';
 import { Tunnel, TunnelCloseReason } from '../../../services/remote/common/tunnelModel.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { RemoteNameContext } from '../../../common/contextkeys.js';
 
 class RemoteAgentDiagnosticListener implements IWorkbenchContribution {

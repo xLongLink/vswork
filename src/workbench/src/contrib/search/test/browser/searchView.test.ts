@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ISearchComplete, ISearchProgressItem, ITextQuery, SemanticSearchBehavior } from '../../../../services/search/common/search.js';
 import { SearchView } from '../../browser/searchView.js';
 

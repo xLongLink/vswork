@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fromNow } from '../../../base/common/date.js';
-import { isLinuxSnap } from '../../../base/common/platform.js';
-import { localize } from '../../../nls.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { isLinuxSnap } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { IOSProperties } from '../../native/common/native.js';
 import { IProductService } from '../../product/common/productService.js';
-import { process } from '../../../base/parts/sandbox/electron-browser/globals.js';
+import { process } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
 
 export function createNativeAboutDialogDetails(
 	productService: IProductService,

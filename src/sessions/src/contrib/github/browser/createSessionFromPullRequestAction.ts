@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isMobile, isWeb } from '../../../../base/common/platform.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { observableFromEvent, waitForState } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
+import { isMobile, isWeb } from '@vswork/core/common/platform.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { observableFromEvent, waitForState } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID } from '../../../browser/workbench.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import {
 	ISessionSection,
 	SessionSectionHasGitHubRepositoryContext,
 	SessionSectionHasNonCloudRepositoryContext,
 	SessionSectionTypeContext
-} from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { IGitHubService } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { IGitHubPullRequestSummary } from '../../../../workbench/contrib/sessions/common/github/types.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { IGitHubPullRequestSummary } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 import {
 	createPullRequestBootstrapPrompt,
 	createPullRequestContextAttachment,

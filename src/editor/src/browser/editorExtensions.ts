@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../nls.js';
-import { URI } from '../../base/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICodeEditor, IDiffEditor } from './editorBrowser.js';
 import { ICodeEditorService } from './services/codeEditorService.js';
 import { Position } from '../common/core/position.js';
@@ -12,24 +12,24 @@ import { IEditorContribution, IDiffEditorContribution } from '../common/editorCo
 import { ITextModel } from '../common/model.js';
 import { IModelService } from '../common/services/model.js';
 import { ITextModelService } from '../common/services/resolverService.js';
-import { MenuId, MenuRegistry, Action2 } from '../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandMetadata } from '../../platform/commands/common/commands.js';
-import { ContextKeyExpr, IContextKeyService, ContextKeyExpression } from '../../platform/contextkey/common/contextkey.js';
+import { MenuId, MenuRegistry, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandMetadata } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, IContextKeyService, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	ServicesAccessor as InstantiationServicesAccessor,
 	BrandedService,
 	IInstantiationService,
 	IConstructorSignature
-} from '../../platform/instantiation/common/instantiation.js';
-import { IKeybindings, KeybindingsRegistry, KeybindingWeight } from '../../platform/keybinding/common/keybindingsRegistry.js';
-import { Registry } from '../../platform/registry/common/platform.js';
-import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
-import { assertType } from '../../base/common/types.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { IDisposable } from '../../base/common/lifecycle.js';
-import { KeyMod, KeyCode } from '../../base/common/keyCodes.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { getActiveElement } from '../../base/browser/dom.js';
+} from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindings, KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { getActiveElement } from '@vswork/core/browser/dom.js';
 import { TriggerInlineEditCommandsRegistry } from './triggerInlineEditCommandsRegistry.js';
 
 export type ServicesAccessor = InstantiationServicesAccessor;

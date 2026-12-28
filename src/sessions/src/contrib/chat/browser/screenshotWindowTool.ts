@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../base/browser/window.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { readImageDimensions } from '../../../../base/common/image.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { BrowserChatToolReferenceName } from '../../../../platform/browserView/common/browserChatToolReferenceNames.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { resizeImage } from '../../../../workbench/contrib/chat/browser/chatImageUtils.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { readImageDimensions } from '@vswork/core/common/image.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { BrowserChatToolReferenceName } from '@vswork/platform/browserView/common/browserChatToolReferenceNames.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { resizeImage } from '@vswork/workbench/contrib/chat/browser/chatImageUtils.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	CountTokensCallback,
 	ILanguageModelToolsService,
@@ -33,9 +33,9 @@ import {
 	IToolResult,
 	ToolDataSource,
 	ToolProgress
-} from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { IHostService } from '../../../../workbench/services/host/browser/host.js';
-import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
+} from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 
 export const ScreenshotWindowToolId = 'vscode_screenshotWindow';
 

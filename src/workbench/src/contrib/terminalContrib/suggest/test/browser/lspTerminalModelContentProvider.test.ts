@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { createTerminalLanguageVirtualUri, LspTerminalModelContentProvider } from '../../browser/lspTerminalModelContentProvider.js';
 import * as sinon from 'sinon';
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { TerminalCapabilityStore } from '../../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { IMarkerService } from '../../../../../../platform/markers/common/markers.js';
-import { ILanguageService } from '../../../../../../editor/common/languages/language.js';
-import { GeneralShellType } from '../../../../../../platform/terminal/common/terminal.js';
-import { ITerminalCapabilityStore } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { Schemas } from '../../../../../../base/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { GeneralShellType } from '@vswork/platform/terminal/common/terminal.js';
+import { ITerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { VSCODE_LSP_TERMINAL_PROMPT_TRACKER } from '../../browser/lspTerminalUtil.js';
 
 suite('LspTerminalModelContentProvider', () => {

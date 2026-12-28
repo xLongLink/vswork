@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../base/common/lifecycle.js';
-import { IContextKeyService, IContextKey, setConstant as setConstantContextKey } from '../../platform/contextkey/common/contextkey.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IContextKeyService, IContextKey, setConstant as setConstantContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	IsMacContext,
 	IsLinuxContext,
@@ -16,7 +16,7 @@ import {
 	ProductQualityContext,
 	IsMobileContext,
 	IsChromeOSContext
-} from '../../platform/contextkey/common/contextkeys.js';
+} from '@vswork/platform/contextkey/common/contextkeys.js';
 import {
 	SplitEditorsVertically,
 	InEditorZenModeContext,
@@ -64,19 +64,19 @@ import {
 	IsSessionsWindowContext
 } from '../common/contextkeys.js';
 import { preferredSideBySideGroupDirection, GroupDirection, IEditorGroupsService } from '../services/editor/common/editorGroupsService.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchEnvironmentService } from '../services/environment/common/environmentService.js';
-import { WorkbenchState, WorkbenchMode, IWorkspaceContextService, isTemporaryWorkspace } from '../../platform/workspace/common/workspace.js';
+import { WorkbenchState, WorkbenchMode, IWorkspaceContextService, isTemporaryWorkspace } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchLayoutService, Parts, positionToString } from '../services/layout/browser/layoutService.js';
-import { getRemoteName } from '../../platform/remote/common/remoteHosts.js';
-import { getVirtualWorkspaceScheme, hasVirtualWorkspaceContent } from '../../platform/workspace/common/virtualWorkspace.js';
+import { getRemoteName } from '@vswork/platform/remote/common/remoteHosts.js';
+import { getVirtualWorkspaceScheme, hasVirtualWorkspaceContent } from '@vswork/platform/workspace/common/virtualWorkspace.js';
 import { IWorkingCopyService } from '../services/workingCopy/common/workingCopyService.js';
-import { isNative } from '../../base/common/platform.js';
-import { WebFileSystemAccess } from '../../platform/files/browser/webFileSystemAccess.js';
-import { IProductService } from '../../platform/product/common/productService.js';
-import { getTitleBarStyle } from '../../platform/window/common/window.js';
-import { mainWindow } from '../../base/browser/window.js';
-import { isFullscreen, onDidChangeFullscreen } from '../../base/browser/browser.js';
+import { isNative } from '@vswork/core/common/platform.js';
+import { WebFileSystemAccess } from '@vswork/platform/files/browser/webFileSystemAccess.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { getTitleBarStyle } from '@vswork/platform/window/common/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { isFullscreen, onDidChangeFullscreen } from '@vswork/core/browser/browser.js';
 import { IEditorService } from '../services/editor/common/editorService.js';
 
 export class WorkbenchContextKeysHandler extends Disposable {

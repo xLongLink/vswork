@@ -5,10 +5,10 @@
 
 import './media/chatEditorController.css';
 
-import { getTotalWidth } from '../../../../../base/browser/dom.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { getTotalWidth } from '@vswork/core/browser/dom.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	autorunSelfDisposable,
@@ -17,9 +17,9 @@ import {
 	IObservable,
 	observableFromEvent,
 	observableValue
-} from '../../../../../base/common/observable.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { themeColorFromId } from '../../../../../base/common/themables.js';
+} from '@vswork/core/common/observable.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { themeColorFromId } from '@vswork/core/common/themables.js';
 import {
 	ICodeEditor,
 	IOverlayWidget,
@@ -27,32 +27,32 @@ import {
 	IOverlayWidgetPositionCoordinates,
 	IViewZone,
 	MouseTargetType
-} from '../../../../../editor/browser/editorBrowser.js';
-import { observableCodeEditor } from '../../../../../editor/browser/observableCodeEditor.js';
-import { AccessibleDiffViewer, IAccessibleDiffViewerModel } from '../../../../../editor/browser/widget/diffEditor/components/accessibleDiffViewer.js';
-import { LineSource, renderLines, RenderOptions } from '../../../../../editor/browser/widget/diffEditor/components/diffEditorViewZones/renderLines.js';
+} from '@vswork/editor/browser/editorBrowser.js';
+import { observableCodeEditor } from '@vswork/editor/browser/observableCodeEditor.js';
+import { AccessibleDiffViewer, IAccessibleDiffViewerModel } from '@vswork/editor/browser/widget/diffEditor/components/accessibleDiffViewer.js';
+import { LineSource, renderLines, RenderOptions } from '@vswork/editor/browser/widget/diffEditor/components/diffEditorViewZones/renderLines.js';
 import {
 	diffAddDecoration,
 	diffDeleteDecoration,
 	diffWholeLineAddDecoration
-} from '../../../../../editor/browser/widget/diffEditor/registrations.contribution.js';
-import { EditorOption, IEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { LineRange } from '../../../../../editor/common/core/ranges/lineRange.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { IDocumentDiff } from '../../../../../editor/common/diff/documentDiffProvider.js';
-import { DetailedLineRangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
-import { IEditorDecorationsCollection } from '../../../../../editor/common/editorCommon.js';
-import { IModelDeltaDecoration, ITextModel, MinimapPosition, OverviewRulerLane, TrackedRangeStickiness } from '../../../../../editor/common/model.js';
-import { ModelDecorationOptions } from '../../../../../editor/common/model/textModel.js';
-import { InlineDecoration, InlineDecorationType } from '../../../../../editor/common/viewModel/inlineDecorations.js';
-import { localize } from '../../../../../nls.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
-import { TextEditorSelectionRevealType } from '../../../../../platform/editor/common/editor.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/editor/browser/widget/diffEditor/registrations.contribution.js';
+import { EditorOption, IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { LineRange } from '@vswork/editor/common/core/ranges/lineRange.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { IDocumentDiff } from '@vswork/editor/common/diff/documentDiffProvider.js';
+import { DetailedLineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
+import { IModelDeltaDecoration, ITextModel, MinimapPosition, OverviewRulerLane, TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
+import { InlineDecoration, InlineDecorationType } from '@vswork/editor/common/viewModel/inlineDecorations.js';
+import { localize } from '@vswork/core/nls.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { TextEditorSelectionRevealType } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { EditorsOrder, IEditorIdentifier, isDiffEditorInput } from '../../../../common/editor.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import {
@@ -71,10 +71,10 @@ import {
 	ModifiedFileEntryState
 } from '../../common/editing/chatEditingService.js';
 import { isTextDiffEditorForEntry } from './chatEditing.js';
-import { ActionViewItem } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ctxCursorInChangeRange } from './chatEditingEditorContextKeys.js';
-import { LinkedList } from '../../../../../base/common/linkedList.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
 import { ChatEditingExplanationWidgetManager } from './chatEditingExplanationWidget.js';
 import { IChatEditingExplanationModelManager } from './chatEditingExplanationModelManager.js';
 import { IChatWidgetService } from '../chat.js';

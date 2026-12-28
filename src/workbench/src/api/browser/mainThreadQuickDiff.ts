@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { DisposableMap, DisposableStore, IDisposable, IReference } from '../../../base/common/lifecycle.js';
-import { autorun, derived } from '../../../base/common/observable.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableMap, DisposableStore, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived } from '@vswork/core/common/observable.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import {
 	ExtHostContext,
 	ExtHostQuickDiffShape,

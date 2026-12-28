@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getZoomFactor, isSafari, isMobileStandalone, onDidChangeZoomLevel, setFullscreen } from '../../base/browser/browser.js';
+import { getZoomFactor, isSafari, isMobileStandalone, onDidChangeZoomLevel, setFullscreen } from '@vswork/core/browser/browser.js';
 import {
 	addDisposableListener,
 	EventHelper,
@@ -16,36 +16,36 @@ import {
 	windowOpenNoOpener,
 	windowOpenPopup,
 	windowOpenWithSuccess
-} from '../../base/browser/dom.js';
-import { DomEmitter } from '../../base/browser/event.js';
-import { IPixelRatioMonitor, PixelRatio } from '../../base/browser/pixelRatio.js';
-import { HidDeviceData, requestHidDevice, requestSerialPort, requestUsbDevice, SerialPortData, UsbDeviceData } from '../../base/browser/deviceAccess.js';
-import { timeout } from '../../base/common/async.js';
-import { Event } from '../../base/common/event.js';
-import { Disposable, IDisposable, dispose, toDisposable } from '../../base/common/lifecycle.js';
-import { matchesScheme, Schemas } from '../../base/common/network.js';
-import { isIOS, isMacintosh } from '../../base/common/platform.js';
-import Severity from '../../base/common/severity.js';
-import { URI } from '../../base/common/uri.js';
-import { localize } from '../../nls.js';
-import { CommandsRegistry } from '../../platform/commands/common/commands.js';
-import { IDialogService, IPromptButton } from '../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService, ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../platform/label/common/label.js';
-import { IOpenerService } from '../../platform/opener/common/opener.js';
-import { IProductService } from '../../platform/product/common/productService.js';
+} from '@vswork/core/browser/dom.js';
+import { DomEmitter } from '@vswork/core/browser/event.js';
+import { IPixelRatioMonitor, PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { HidDeviceData, requestHidDevice, requestSerialPort, requestUsbDevice, SerialPortData, UsbDeviceData } from '@vswork/core/browser/deviceAccess.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { matchesScheme, Schemas } from '@vswork/core/common/network.js';
+import { isIOS, isMacintosh } from '@vswork/core/common/platform.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IBrowserWorkbenchEnvironmentService } from '../services/environment/browser/environmentService.js';
 import { IWorkbenchLayoutService } from '../services/layout/browser/layoutService.js';
 import { BrowserLifecycleService } from '../services/lifecycle/browser/lifecycleService.js';
 import { ILifecycleService, ShutdownReason } from '../services/lifecycle/common/lifecycle.js';
 import { IHostService } from '../services/host/browser/host.js';
 import { registerWindowDriver } from '../services/driver/browser/driver.js';
-import { CodeWindow, isAuxiliaryWindow, mainWindow } from '../../base/browser/window.js';
-import { createSingleCallFunction } from '../../base/common/functional.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
+import { CodeWindow, isAuxiliaryWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchEnvironmentService } from '../services/environment/common/environmentService.js';
-import { MarkdownString } from '../../base/common/htmlContent.js';
-import { IContextMenuService } from '../../platform/contextview/browser/contextView.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 
 export abstract class BaseWindow extends Disposable {
 	private static TIMEOUT_HANDLES = Number.MIN_SAFE_INTEGER; // try to not compete with the IDs of native `setTimeout`

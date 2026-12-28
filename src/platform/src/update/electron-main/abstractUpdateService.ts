@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as os from 'os';
-import { CancelablePromise, IntervalTimer, Throttler, timeout } from '../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { getWindowsReleaseSync } from '../../../base/node/windowsVersion.js';
+import { CancelablePromise, IntervalTimer, Throttler, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { getWindowsReleaseSync } from '@vswork/core/node/windowsVersion.js';
 import { IMeteredConnectionService } from '../../meteredConnection/common/meteredConnection.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';

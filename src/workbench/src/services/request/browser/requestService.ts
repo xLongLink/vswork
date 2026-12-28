@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IRequestOptions, IRequestContext } from '../../../../base/parts/request/common/request.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { RequestChannelClient } from '../../../../platform/request/common/requestIpc.js';
+import { IRequestOptions, IRequestContext } from '@vswork/core/parts/request/common/request.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { RequestChannelClient } from '@vswork/platform/request/common/requestIpc.js';
 import { IRemoteAgentService, IRemoteAgentConnection } from '../../remote/common/remoteAgentService.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { AbstractRequestService, AuthInfo, Credentials, IRequestService } from '../../../../platform/request/common/request.js';
-import { request } from '../../../../base/parts/request/common/requestImpl.js';
-import { ILoggerService } from '../../../../platform/log/common/log.js';
-import { localize } from '../../../../nls.js';
-import { LogService } from '../../../../platform/log/common/logService.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { AbstractRequestService, AuthInfo, Credentials, IRequestService } from '@vswork/platform/request/common/request.js';
+import { request } from '@vswork/core/parts/request/common/requestImpl.js';
+import { ILoggerService } from '@vswork/platform/log/common/log.js';
+import { localize } from '@vswork/core/nls.js';
+import { LogService } from '@vswork/platform/log/common/logService.js';
 import { windowLogGroup } from '../../log/common/logConstants.js';
 
 export class BrowserRequestService extends AbstractRequestService implements IRequestService {

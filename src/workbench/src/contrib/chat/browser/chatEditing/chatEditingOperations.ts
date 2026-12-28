@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StringSHA1 } from '../../../../../base/common/hash.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { TextEdit } from '../../../../../editor/common/languages.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
 import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { IModifiedEntryTelemetryInfo } from '../../common/editing/chatEditingService.js';
 import { LocalChatSessionUri } from '../../common/model/chatUri.js';

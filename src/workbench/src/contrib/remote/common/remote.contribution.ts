@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { ILabelService, ResourceLabelFormatting } from '../../../../platform/label/common/label.js';
-import { OperatingSystem, isWeb, OS } from '../../../../base/common/platform.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ILabelService, ResourceLabelFormatting } from '@vswork/platform/label/common/label.js';
+import { OperatingSystem, isWeb, OS } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import { ILoggerService } from '../../../../platform/log/common/log.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { ILoggerService } from '@vswork/platform/log/common/log.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { PersistentConnection } from '../../../../platform/remote/common/remoteAgentConnection.js';
-import { IDownloadService } from '../../../../platform/download/common/download.js';
-import { DownloadServiceChannel } from '../../../../platform/download/common/downloadIpc.js';
-import { RemoteLoggerChannelClient } from '../../../../platform/log/common/logIpc.js';
-import { REMOTE_DEFAULT_IF_LOCAL_EXTENSIONS } from '../../../../platform/remote/common/remote.js';
-import product from '../../../../platform/product/common/product.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { PersistentConnection } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { IDownloadService } from '@vswork/platform/download/common/download.js';
+import { DownloadServiceChannel } from '@vswork/platform/download/common/downloadIpc.js';
+import { RemoteLoggerChannelClient } from '@vswork/platform/log/common/logIpc.js';
+import { REMOTE_DEFAULT_IF_LOCAL_EXTENSIONS } from '@vswork/platform/remote/common/remote.js';
+import product from '@vswork/platform/product/common/product.js';
 
 const EXTENSION_IDENTIFIER_PATTERN = '([a-z0-9A-Z][a-z0-9-A-Z]*)\\.([a-z0-9A-Z][a-z0-9-A-Z]*)$';
 

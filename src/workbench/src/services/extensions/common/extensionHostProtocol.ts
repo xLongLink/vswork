@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { URI, UriComponents, UriDto } from '../../../../base/common/uri.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { ILoggerResource, LogLevel } from '../../../../platform/log/common/log.js';
-import { IRemoteConnectionData } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { WorkbenchMode } from '../../../../platform/workspace/common/workspace.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI, UriComponents, UriDto } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ILoggerResource, LogLevel } from '@vswork/platform/log/common/log.js';
+import { IRemoteConnectionData } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { WorkbenchMode } from '@vswork/platform/workspace/common/workspace.js';
 
 export interface IExtensionDescriptionSnapshot {
 	readonly versionId: number;

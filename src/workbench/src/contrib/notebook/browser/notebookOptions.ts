@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { PixelRatio } from '../../../../base/browser/pixelRatio.js';
-import { CodeWindow } from '../../../../base/browser/window.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../base/common/observable.js';
-import { isObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { FontMeasurements } from '../../../../editor/browser/config/fontMeasurements.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { createBareFontInfoFromRawSettings } from '../../../../editor/common/config/fontInfoFromSettings.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FontMeasurements } from '@vswork/editor/browser/config/fontMeasurements.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { createBareFontInfoFromRawSettings } from '@vswork/editor/common/config/fontInfoFromSettings.js';
+import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { NotebookTextModel } from '../common/model/notebookTextModel.js';
 import {
 	InteractiveWindowCollapseCodeCells,

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findLast } from '../../../../../base/common/arraysFind.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { findLast } from '@vswork/core/common/arraysFind.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	derived,
 	derivedObservableWithWritableCache,
@@ -13,17 +13,17 @@ import {
 	ITransaction,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ScrollType } from '../../../../../editor/common/editorCommon.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+} from '@vswork/core/common/observable.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { MergeEditorLineRange } from '../model/lineRange.js';
 import { MergeEditorModel } from '../model/mergeEditorModel.js';
 import { InputNumber, ModifiedBaseRange, ModifiedBaseRangeState } from '../model/modifiedBaseRange.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { BaseCodeEditorView } from './editors/baseCodeEditorView.js';
 import { CodeEditorView } from './editors/codeEditorView.js';
 import { InputCodeEditorView } from './editors/inputCodeEditorView.js';

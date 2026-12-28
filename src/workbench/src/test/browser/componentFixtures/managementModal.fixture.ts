@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { InputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { ITableContextMenuEvent, ITableRenderer } from '../../../../base/browser/ui/table/table.js';
-import { Switch } from '../../../../base/browser/ui/toggle/switch.js';
-import { toAction } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { IMenuService, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../platform/actions/common/menuService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService, IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IListService, ListService } from '../../../../platform/list/browser/listService.js';
-import { defaultButtonStyles, defaultInputBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { ITableContextMenuEvent, ITableRenderer } from '@vswork/core/browser/ui/table/table.js';
+import { Switch } from '@vswork/core/browser/ui/toggle/switch.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IMenuService, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { defaultButtonStyles, defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { ManagementModalRowControls, ManagementModalWidget } from '../../../browser/managementModal/managementModal.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from './fixtureUtils.js';
 

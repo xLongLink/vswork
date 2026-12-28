@@ -5,17 +5,17 @@
 
 import * as fs from 'fs';
 import * as osLib from 'os';
-import { Promises } from '../../../base/common/async.js';
-import { getNodeType, parse, ParseError } from '../../../base/common/json.js';
-import { Schemas } from '../../../base/common/network.js';
-import { basename, join } from '../../../base/common/path.js';
-import { isLinux, isWindows } from '../../../base/common/platform.js';
-import { ProcessItem } from '../../../base/common/processes.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
-import { URI } from '../../../base/common/uri.js';
-import { virtualMachineHint } from '../../../base/node/id.js';
-import { IDirent, Promises as pfs } from '../../../base/node/pfs.js';
-import { listProcesses } from '../../../base/node/ps.js';
+import { Promises } from '@vswork/core/common/async.js';
+import { getNodeType, parse, ParseError } from '@vswork/core/common/json.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, join } from '@vswork/core/common/path.js';
+import { isLinux, isWindows } from '@vswork/core/common/platform.js';
+import { ProcessItem } from '@vswork/core/common/processes.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { virtualMachineHint } from '@vswork/core/node/id.js';
+import { IDirent, Promises as pfs } from '@vswork/core/node/pfs.js';
+import { listProcesses } from '@vswork/core/node/ps.js';
 import {
 	IDiagnosticsService,
 	IMachineInfo,

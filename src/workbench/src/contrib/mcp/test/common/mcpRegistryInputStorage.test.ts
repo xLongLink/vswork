@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { TestSecretStorageService } from '../../../../../platform/secrets/test/common/testSecretStorageService.js';
-import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { TestSecretStorageService } from '@vswork/platform/secrets/test/common/testSecretStorageService.js';
+import { StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { McpRegistryInputStorage } from '../../common/mcpRegistryInputStorage.js';
 

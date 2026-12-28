@@ -1,0 +1,47 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"rootDir": "../../src",
+		"esModuleInterop": true,
+		"removeComments": false,
+		"preserveConstEnums": true,
+		"sourceMap": false,
+		"allowJs": true,
+		"resolveJsonModule": true,
+		"isolatedModules": false,
+		"skipLibCheck": true,
+		"outDir": "../../out/vs",
+		"types": [
+			"@webgpu/types",
+			"mocha",
+			"semver",
+			"sinon",
+			"trusted-types",
+			"wicg-file-system-access"
+		],
+		"plugins": [
+			{
+				"name": "tsec",
+				"exemptionConfig": "./tsec.exemptions.json"
+			}
+		]
+	},
+	"files": ["../../node_modules/@types/node/index.d.ts"],
+	"include": [
+		"../../src/core/src/**/*.ts",
+		"../../src/platform/src/**/*.ts",
+		"../../src/agents/src/**/*.ts",
+		"../../src/editor/src/**/*.ts",
+		"../../src/workbench/src/**/*.ts",
+		"../../src/sessions/src/**/*.ts",
+		"../../src/server/src/**/*.ts",
+		"../../src/desktop/src/**/*.ts",
+		"../../src/web/src/**/*.ts",
+		"../../src/vscode-dts/vscode.proposed.*.d.ts",
+		"../../src/vscode-dts/vscode.d.ts",
+		"../../src/typings"
+	],
+	"exclude": [
+		"../../src/workbench/src/contrib/webview/browser/pre/service-worker.js"
+	]
+}

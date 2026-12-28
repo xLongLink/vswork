@@ -5,25 +5,25 @@
 import assert from 'assert';
 import { withAsyncTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
 import { StickyScrollController } from '../../browser/stickyScrollController.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { ILanguageFeaturesService } from '../../../../common/services/languageFeatures.js';
 import { createTextModel } from '../../../../test/common/testTextModel.js';
 import { LanguageFeaturesService } from '../../../../common/services/languageFeaturesService.js';
 import { DocumentSymbol, SymbolKind } from '../../../../common/languages.js';
 import { StickyLineCandidate, StickyLineCandidateProvider } from '../../browser/stickyScrollProvider.js';
 import { EditorOption } from '../../../../common/config/editorOptions.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { ILanguageConfigurationService } from '../../../../common/languages/languageConfigurationRegistry.js';
 import { ILanguageFeatureDebounceService, LanguageFeatureDebounceService } from '../../../../common/services/languageFeatureDebounce.js';
 import { TestLanguageConfigurationService } from '../../../../test/common/modes/testLanguageConfigurationService.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IOutlineModelService, OutlineModelService } from '../../../documentSymbols/browser/outlineModel.js';
 
 suite('Sticky Scroll Tests', () => {

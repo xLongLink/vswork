@@ -9,7 +9,7 @@ import {
 	ToolCallStatus,
 	ToolResultContentType,
 	type ToolCallRunningState
-} from '../../../../../platform/agentHost/common/state/sessionState.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
 import {
 	completedToolCallToSerialized,
 	toolCallStateToInvocation,

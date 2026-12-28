@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getErrorMessage } from '../../../base/common/errors.js';
-import { isDefined } from '../../../base/common/types.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { isDefined } from '@vswork/core/common/types.js';
 import { TargetPlatform } from '../../extensions/common/extensions.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';

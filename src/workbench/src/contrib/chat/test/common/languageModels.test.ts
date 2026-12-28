@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { AsyncIterableObject, AsyncIterableSource, DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import Severity from '../../../../../base/common/severity.js';
-import { SubmenuAction } from '../../../../../base/common/actions.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { AsyncIterableObject, AsyncIterableSource, DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import Severity from '@vswork/core/common/severity.js';
+import { SubmenuAction } from '@vswork/core/common/actions.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	ChatMessageRole,
 	LanguageModelsService,
@@ -33,24 +33,24 @@ import {
 	ILanguageModelsService,
 	resolveLanguageModelProviderIcon
 } from '../../common/languageModels.js';
-import { IPromptChoice, IPromptOptions } from '../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { NullOpenerService } from '../../../../../platform/opener/test/common/nullOpenerService.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { IPromptChoice, IPromptOptions } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { NullOpenerService } from '@vswork/platform/opener/test/common/nullOpenerService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IExtensionService, nullExtensionDescription } from '../../../../services/extensions/common/extensions.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { TestStorageService, TestUserDataProfileService } from '../../../../test/common/workbenchTestServices.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ContextKeyExpression } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ConfigureLanguageModelsOptions, ILanguageModelsConfigurationService, ILanguageModelsProviderGroup } from '../../common/languageModelsConfiguration.js';
-import { IInputBox, IQuickInputHideEvent, IQuickInputService, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
-import { TestSecretStorageService } from '../../../../../platform/secrets/test/common/testSecretStorageService.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IRequestService } from '../../../../../platform/request/common/request.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService, TelemetryTrustedValue } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { IInputBox, IQuickInputHideEvent, IQuickInputService, QuickInputHideReason } from '@vswork/platform/quickinput/common/quickInput.js';
+import { TestSecretStorageService } from '@vswork/platform/secrets/test/common/testSecretStorageService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService, TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { getLanguageModelDisplayNameWithSubscriptionSource, languageModelSourcePresentationRegistry } from '../../common/languageModelSourcePresentation.js';
 import { IUserDataProfileService } from '../../../../services/userDataProfile/common/userDataProfile.js';
 import { createTestProfile, createTestProfileService, SharedApplicationStorageDatabase, TestWindowStorageService } from './testSharedApplicationStorage.js';

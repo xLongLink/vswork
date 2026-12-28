@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as uuid from '../../../../../base/common/uuid.js';
-import { OS, OperatingSystem } from '../../../../../base/common/platform.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { KeyCodeChord } from '../../../../../base/common/keybindings.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
+import * as uuid from '@vswork/core/common/uuid.js';
+import { OS, OperatingSystem } from '@vswork/core/common/platform.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { KeyCodeChord } from '@vswork/core/common/keybindings.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { IExtensionService } from '../../../extensions/common/extensions.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { KeybindingsEditorModel } from '../../browser/keybindingsEditorModel.js';
-import { ResolvedKeybindingItem } from '../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { USLayoutResolvedKeybinding } from '../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
 
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IKeybindingItemEntry } from '../../common/preferences.js';
-import { Action2, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Action2, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 interface Modifiers {
 	metaKey?: boolean;

@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as types from '../../../../base/common/types.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import * as nls from '@vswork/core/nls.js';
+import * as types from '@vswork/core/common/types.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	IConfigurationPropertySchema,
 	IConfigurationNode,
 	ConfigurationScope
-} from '../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
 
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { textmateColorsSchemaId, textmateColorGroupSchemaId } from './colorThemeSchema.js';
-import { workbenchColorsSchemaId } from '../../../../platform/theme/common/colorRegistry.js';
-import { sizeCustomizationsSchemaId } from '../../../../platform/theme/common/sizeRegistry.js';
-import { SIZE_CUSTOMIZATIONS_SETTING } from '../../../../platform/theme/common/sizeService.js';
-import { tokenStylingSchemaId } from '../../../../platform/theme/common/tokenClassificationRegistry.js';
+import { workbenchColorsSchemaId } from '@vswork/platform/theme/common/colorRegistry.js';
+import { sizeCustomizationsSchemaId } from '@vswork/platform/theme/common/sizeRegistry.js';
+import { SIZE_CUSTOMIZATIONS_SETTING } from '@vswork/platform/theme/common/sizeService.js';
+import { tokenStylingSchemaId } from '@vswork/platform/theme/common/tokenClassificationRegistry.js';
 import {
 	ThemeSettings,
 	IWorkbenchColorTheme,
@@ -31,11 +31,11 @@ import {
 	ThemeSettingTarget,
 	ThemeSettingDefaults
 } from './workbenchThemeService.js';
-import { IConfigurationService, ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { ColorScheme } from '../../../../platform/theme/common/theme.js';
+import { IConfigurationService, ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
 import { IHostColorSchemeService } from './hostColorSchemeService.js';
-import { IColorScheme } from '../../../../platform/window/common/window.js';
+import { IColorScheme } from '@vswork/platform/window/common/window.js';
 
 // Configuration: Themes
 const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);

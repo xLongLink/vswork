@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { mock } from '../../../../test/common/workbenchTestServices.js';
-import { InstantiationService } from '../../../../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { BulkFileOperations } from '../../browser/preview/bulkEditPreview.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ResourceFileEdit, ResourceTextEdit } from '../../../../../editor/browser/services/bulkEditService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ResourceFileEdit, ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('BulkEditPreview', function () {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

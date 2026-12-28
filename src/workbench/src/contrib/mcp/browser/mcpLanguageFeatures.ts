@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { computeLevenshteinDistance } from '../../../../base/common/diff/diff.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { createMarkdownCommandLink, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { findNodeAtLocation, Node, parseTree } from '../../../../base/common/json.js';
-import { Disposable, DisposableStore, dispose, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../base/common/observable.js';
-import { basename, isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { CodeLens, CodeLensList, CodeLensProvider, InlayHint, InlayHintList } from '../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
-import { localize } from '../../../../nls.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { IMarkerData, IMarkerService, MarkerSeverity } from '../../../../platform/markers/common/markers.js';
-import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
-import { StorageScope } from '../../../../platform/storage/common/storage.js';
+import { computeLevenshteinDistance } from '@vswork/core/common/diff/diff.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { createMarkdownCommandLink, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { findNodeAtLocation, Node, parseTree } from '@vswork/core/common/json.js';
+import { Disposable, DisposableStore, dispose, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { CodeLens, CodeLensList, CodeLensProvider, InlayHint, InlayHintList } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { IMarkerData, IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IConfigurationResolverService } from '../../../services/configurationResolver/common/configurationResolver.js';
 import { ConfigurationResolverExpression, IResolvedValue } from '../../../services/configurationResolver/common/configurationResolverExpression.js';

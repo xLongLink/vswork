@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Color } from '../../../../base/common/color.js';
-import { BugIndicatingError } from '../../../../base/common/errors.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import {
 	editorBracketHighlightingForeground1,
 	editorBracketHighlightingForeground2,

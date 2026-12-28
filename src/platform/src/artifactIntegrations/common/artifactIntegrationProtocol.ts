@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Sequencer } from '../../../base/common/async.js';
-import { structuralEquals } from '../../../base/common/equals.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Disposable, DisposableMap, DisposableStore, IReference, toDisposable } from '../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableValue } from '../../../base/common/observable.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableMap, DisposableStore, IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { ILogService } from '../../log/common/log.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactActor,
 	ArtifactAuthenticationRequest,

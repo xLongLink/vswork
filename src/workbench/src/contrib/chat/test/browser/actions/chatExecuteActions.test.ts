@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { decodeKeybinding } from '../../../../../../base/common/keybindings.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { revive } from '../../../../../../base/common/marshalling.js';
-import { constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { OperatingSystem } from '../../../../../../base/common/platform.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { pasteWidgetVisibleCtx } from '../../../../../../editor/contrib/dropOrPasteInto/browser/copyPasteController.js';
-import { dropWidgetVisibleCtx } from '../../../../../../editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { MenuId, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
-import { ContextKeyValue } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { KeybindingResolver, ResultKind } from '../../../../../../platform/keybinding/common/keybindingResolver.js';
-import { KeybindingsRegistry } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ResolvedKeybindingItem } from '../../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { USLayoutResolvedKeybinding } from '../../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { pasteWidgetVisibleCtx } from '@vswork/editor/contrib/dropOrPasteInto/browser/copyPasteController.js';
+import { dropWidgetVisibleCtx } from '@vswork/editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyValue } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { KeybindingResolver, ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { IsSessionsWindowContext } from '../../../../../common/contextkeys.js';
-import { AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY } from '../../../../../../platform/agentHost/common/agentHostEnablementService.js';
+import { AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY } from '@vswork/agents/common/agentHostEnablementService.js';
 import { type IChatAcceptInputOptions, IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import {
 	CancelAction,

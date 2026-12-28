@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IRange } from '../../../../../base/common/range.js';
-import { ListView } from '../../../../../base/browser/ui/list/listView.js';
-import { IItem, IRangeMap } from '../../../../../base/browser/ui/list/rangeMap.js';
-import { ConstantTimePrefixSumComputer } from '../../../../../editor/common/model/prefixSumComputer.js';
+import { IRange } from '@vswork/core/common/range.js';
+import { ListView } from '@vswork/core/browser/ui/list/listView.js';
+import { IItem, IRangeMap } from '@vswork/core/browser/ui/list/rangeMap.js';
+import { ConstantTimePrefixSumComputer } from '@vswork/editor/common/model/prefixSumComputer.js';
 
 export interface IWhitespace {
 	id: string;

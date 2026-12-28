@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { IExtensionDescription } from '../../../../../../../platform/extensions/common/extensions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { PromptsType } from '../../../../common/promptSyntax/promptTypes.js';
 import { ParsedPromptFile } from '../../../../common/promptSyntax/promptFileParser.js';
 import {
@@ -23,7 +23,7 @@ import {
 	IInstructionFile,
 	PromptsStorage
 } from '../../../../common/promptSyntax/service/promptsService.js';
-import { ResourceSet } from '../../../../../../../base/common/map.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
 
 export class MockPromptsService implements IPromptsService {
 	_serviceBrand: undefined;

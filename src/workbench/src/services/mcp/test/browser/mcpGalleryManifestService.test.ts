@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IMcpGalleryManifest, McpGalleryManifestStatus } from '../../../../../platform/mcp/common/mcpGalleryManifest.js';
-import { mcpGalleryServiceEnablementConfig, mcpGalleryServiceUrlConfig } from '../../../../../platform/mcp/common/mcpManagement.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IRequestService } from '../../../../../platform/request/common/request.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IMcpGalleryManifest, McpGalleryManifestStatus } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { mcpGalleryServiceEnablementConfig, mcpGalleryServiceUrlConfig } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
 import { TestRemoteAgentService } from '../../../../test/browser/workbenchTestServices.js';
 import { WorkbenchMcpGalleryManifestService } from '../../browser/mcpGalleryManifestService.js';
 

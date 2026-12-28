@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { IStorage, Storage, MigratingStorage } from '../../../../base/parts/storage/common/storage.js';
-import { RemoteStorageService } from '../../../../platform/storage/common/storageService.js';
-import { FallbackApplicationStorageDatabaseClient, ApplicationSharedStorageDatabaseClient } from '../../../../platform/storage/common/storageIpc.js';
-import { StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IAnyWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { IStorage, Storage, MigratingStorage } from '@vswork/core/parts/storage/common/storage.js';
+import { RemoteStorageService } from '@vswork/platform/storage/common/storageService.js';
+import { FallbackApplicationStorageDatabaseClient, ApplicationSharedStorageDatabaseClient } from '@vswork/platform/storage/common/storageIpc.js';
+import { StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IAnyWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action } from '../../../../base/common/actions.js';
-import * as nls from '../../../../nls.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { Action } from '@vswork/core/common/actions.js';
+import * as nls from '@vswork/core/nls.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 export class OpenLogsFolderAction extends Action {
 	static readonly ID = 'workbench.action.openLogsFolder';

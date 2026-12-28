@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableMap } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Promises, Queue } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { JSONPath, ParseError, parse } from '../../../../../base/common/json.js';
-import { applyEdits, setProperty } from '../../../../../base/common/jsonEdit.js';
-import { Edit, FormattingOptions } from '../../../../../base/common/jsonFormatter.js';
-import { deepClone, equals } from '../../../../../base/common/objects.js';
-import { IStringDictionary } from '../../../../../base/common/collections.js';
-import { distinct, equals as arrayEquals } from '../../../../../base/common/arrays.js';
-import { OS, OperatingSystem } from '../../../../../base/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Promises, Queue } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { JSONPath, ParseError, parse } from '@vswork/core/common/json.js';
+import { applyEdits, setProperty } from '@vswork/core/common/jsonEdit.js';
+import { Edit, FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { deepClone, equals } from '@vswork/core/common/objects.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { distinct, equals as arrayEquals } from '@vswork/core/common/arrays.js';
+import { OS, OperatingSystem } from '@vswork/core/common/platform.js';
 import {
 	IConfigurationChange,
 	IConfigurationChangeEvent,
@@ -30,24 +30,24 @@ import {
 	ConfigurationTarget,
 	isConfigurationOverrides,
 	isConfigurationUpdateOverrides
-} from '../../../../../platform/configuration/common/configuration.js';
-import { ChatAIDisabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
-import { ConfigurationChangeEvent, ConfigurationModel, ConfigurationParseOptions } from '../../../../../platform/configuration/common/configurationModels.js';
-import { IPolicyConfiguration, NullPolicyConfiguration, PolicyConfiguration } from '../../../../../platform/configuration/common/configurations.js';
+} from '@vswork/platform/configuration/common/configuration.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { ConfigurationChangeEvent, ConfigurationModel, ConfigurationParseOptions } from '@vswork/platform/configuration/common/configurationModels.js';
+import { IPolicyConfiguration, NullPolicyConfiguration, PolicyConfiguration } from '@vswork/platform/configuration/common/configurations.js';
 import {
 	Extensions,
 	IConfigurationRegistry,
 	IRegisteredConfigurationPropertySchema,
 	keyFromOverrideIdentifiers
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { IFileService, FileOperationError, FileOperationResult } from '../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { IPolicyService, NullPolicyService } from '../../../../../platform/policy/common/policy.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceFoldersChangeEvent, IWorkspaceFolder, WorkbenchState, Workspace } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IFileService, FileOperationError, FileOperationResult } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IPolicyService, NullPolicyService } from '@vswork/platform/policy/common/policy.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceFoldersChangeEvent, IWorkspaceFolder, WorkbenchState, Workspace } from '@vswork/platform/workspace/common/workspace.js';
 import { AgentsWorkspaceContextService } from './agentsWorkspaceContextService.js';
 import { ApplicationConfiguration, DefaultConfiguration, FolderConfiguration, UserConfiguration, WorkspaceConfiguration } from '../configuration.js';
 import {
@@ -65,7 +65,7 @@ import { Configuration } from '../../common/configurationModels.js';
 import { ConfigurationEditingError, ConfigurationEditingErrorCode } from '../../common/configurationEditing.js';
 import { IEditorService } from '../../../editor/common/editorService.js';
 import { IUserDataProfileService } from '../../../userDataProfile/common/userDataProfile.js';
-import { IUserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../environment/browser/environmentService.js';
 
 // Import to register configuration contributions

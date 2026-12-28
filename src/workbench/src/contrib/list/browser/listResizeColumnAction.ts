@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { TableColumnResizeQuickPick } from './tableColumnResizeQuickPick.js';
-import { Table } from '../../../../base/browser/ui/table/tableWidget.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IListService, WorkbenchListFocusContextKey } from '../../../../platform/list/browser/listService.js';
-import { Action2 } from '../../../../platform/actions/common/actions.js';
-import { localize } from '../../../../nls.js';
+import { Table } from '@vswork/core/browser/ui/table/tableWidget.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IListService, WorkbenchListFocusContextKey } from '@vswork/platform/list/browser/listService.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
 
 export class ListResizeColumnAction extends Action2 {
 	constructor() {

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IChannel, ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { IPlaywrightService, IPlaywrightServiceInitializeOptions } from '../../../../platform/browserView/common/playwrightService.js';
-import { registerSharedProcessRemoteService } from '../../../../platform/ipc/electron-browser/services.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IChannel, ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IPlaywrightService, IPlaywrightServiceInitializeOptions } from '@vswork/platform/browserView/common/playwrightService.js';
+import { registerSharedProcessRemoteService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 
 class PlaywrightChannelClient {

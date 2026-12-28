@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isFalsyOrEmpty } from '../../../base/common/arrays.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { Schemas, matchesSomeScheme } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { IPosition } from '../../../editor/common/core/position.js';
-import { IRange } from '../../../editor/common/core/range.js';
-import { ISelection } from '../../../editor/common/core/selection.js';
-import * as languages from '../../../editor/common/languages.js';
-import { decodeSemanticTokensDto } from '../../../editor/common/services/semanticTokensDto.js';
-import { validateWhenClauses } from '../../../platform/contextkey/common/contextkey.js';
-import { ITextEditorOptions } from '../../../platform/editor/common/editor.js';
+import { isFalsyOrEmpty } from '@vswork/core/common/arrays.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Schemas, matchesSomeScheme } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { decodeSemanticTokensDto } from '@vswork/editor/common/services/semanticTokensDto.js';
+import { validateWhenClauses } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import {
 	ICallHierarchyItemDto,
 	IIncomingCallDto,

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { observableFromEvent } from '../../../../base/common/observable.js';
-import * as nls from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { observableFromEvent } from '@vswork/core/common/observable.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
 import { CellViewModel, NotebookViewModel } from './viewModel/notebookViewModelImpl.js';
@@ -21,8 +21,8 @@ import {
 	NotebookExecutionType
 } from '../common/notebookExecutionStateService.js';
 import { getAllOutputsText } from './viewModel/cellOutputTextHelper.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
 
 type executionUpdate = { cellHandle: number; state: NotebookCellExecutionState | undefined };
 

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../base/common/codicons.js';
-import { asGitHubAccount, asShownAccount, IDefaultAccount } from '../../base/common/defaultAccount.js';
-import { FileAccess } from '../../base/common/network.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { URI } from '../../base/common/uri.js';
-import { localize } from '../../nls.js';
-import { ChatEntitlement, IChatSentiment, IQuotaSnapshot } from '../../workbench/services/chat/common/chatEntitlementService.js';
-import { IDefaultAccountService } from '../../platform/defaultAccount/common/defaultAccount.js';
-import { IAuthenticationService } from '../../workbench/services/authentication/common/authentication.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { asGitHubAccount, asShownAccount, IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ChatEntitlement, IChatSentiment, IQuotaSnapshot } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IAuthenticationService } from '@vswork/workbench/services/authentication/common/authentication.js';
 
 export interface IResolvedAccountInfo {
 	readonly accountName: string;

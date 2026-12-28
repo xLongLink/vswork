@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Language, LANGUAGE_DEFAULT } from '../../../../base/common/platform.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import { Language, LANGUAGE_DEFAULT } from '@vswork/core/common/platform.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
 import { IActiveLanguagePackService, ILocaleService } from '../common/locale.js';
-import { ILanguagePackItem, ILanguagePackService } from '../../../../platform/languagePacks/common/languagePacks.js';
+import { ILanguagePackItem, ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
 import { IPaneCompositePartService } from '../../panecomposite/browser/panecomposite.js';
 import { IViewPaneContainer, ViewContainerLocation } from '../../../common/views.js';
-import { IExtensionManagementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { localize } from '../../../../nls.js';
-import { toAction } from '../../../../base/common/actions.js';
+import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { localize } from '@vswork/core/nls.js';
+import { toAction } from '@vswork/core/common/actions.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
-import { parse } from '../../../../base/common/jsonc.js';
+import { parse } from '@vswork/core/common/jsonc.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IHostService } from '../../host/browser/host.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 
 // duplicate of IExtensionsViewPaneContainer in contrib
 interface IExtensionsViewPaneContainer extends IViewPaneContainer {

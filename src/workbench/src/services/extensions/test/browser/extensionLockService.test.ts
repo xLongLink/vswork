@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IExtensionLockService } from '../../../../../platform/extensions/common/extensionLock.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IExtensionLockService } from '@vswork/platform/extensions/common/extensionLock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { WebLocksExtensionLockService, WindowExtensionLockService } from '../../browser/extensionLockService.js';
 
 suite('ExtensionLockService (browser)', () => {

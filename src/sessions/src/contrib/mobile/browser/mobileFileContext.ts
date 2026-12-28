@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { triggerUpload } from '../../../../base/browser/dom.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { getMediaMime } from '../../../../base/common/mime.js';
-import { extname } from '../../../../base/common/path.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { ByteSize } from '../../../../platform/files/common/files.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IChatAttachmentResolveService } from '../../../../workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.js';
-import { IChatContextValueItem } from '../../../../workbench/contrib/chat/browser/attachments/chatContextPickService.js';
-import { IChatWidget } from '../../../../workbench/contrib/chat/browser/chat.js';
+import { triggerUpload } from '@vswork/core/browser/dom.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { getMediaMime } from '@vswork/core/common/mime.js';
+import { extname } from '@vswork/core/common/path.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ByteSize } from '@vswork/platform/files/common/files.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IChatAttachmentResolveService } from '@vswork/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.js';
+import { IChatContextValueItem } from '@vswork/workbench/contrib/chat/browser/attachments/chatContextPickService.js';
+import { IChatWidget } from '@vswork/workbench/contrib/chat/browser/chat.js';
 import {
 	ChatPasteAttachmentMetadata,
 	IChatRequestVariableEntry,
 	OmittedState,
 	toPasteVariableEntry
-} from '../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
-import { CHAT_ATTACHABLE_IMAGE_MIME_TYPES, getAttachableImageExtension } from '../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { detectEncodingFromBuffer, UTF16be, UTF16le } from '../../../../workbench/services/textfile/common/encoding.js';
+} from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import { CHAT_ATTACHABLE_IMAGE_MIME_TYPES, getAttachableImageExtension } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { detectEncodingFromBuffer, UTF16be, UTF16le } from '@vswork/workbench/services/textfile/common/encoding.js';
 
 const maxDeviceAttachmentSize = 30 * ByteSize.MB;
 

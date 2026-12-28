@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { DeferredPromise, raceTimeout } from '../../../../base/common/async.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { DeferredPromise, raceTimeout } from '@vswork/core/common/async.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { MainThreadTaskShape } from '../../common/extHost.protocol.js';
 import { WorkerExtHostTask } from '../../common/extHostTask.js';

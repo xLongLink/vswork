@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { strictEqual, throws } from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import type { IGlyphRasterizer, IRasterizedGlyph } from '../../../../browser/gpu/raster/raster.js';
 import { ensureNonNullable } from '../../../../browser/gpu/gpuUtils.js';
-import type { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import type { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TextureAtlas } from '../../../../browser/gpu/atlas/textureAtlas.js';
 import { createCodeEditorServices } from '../../testCodeEditor.js';
 import { assertIsValidGlyph } from './testUtil.js';

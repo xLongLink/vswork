@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../base/common/event.js';
-import { URI } from '../../../base/common/uri.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	EditorInputCapabilities,
 	Verbosity,
@@ -20,11 +20,11 @@ import {
 	isEditorInput,
 	IEditorIdentifier
 } from '../editor.js';
-import { isEqual } from '../../../base/common/resources.js';
-import { ConfirmResult } from '../../../platform/dialogs/common/dialogs.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ConfirmResult } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 export interface IEditorCloseHandler {
 	/**

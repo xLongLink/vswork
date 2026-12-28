@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { HierarchicalKind } from '../../../../base/common/hierarchicalKind.js';
-import { IJSONSchema, TypeFromJsonSchema } from '../../../../base/common/jsonSchema.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import * as nls from '../../../../nls.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { IJSONSchema, TypeFromJsonSchema } from '@vswork/core/common/jsonSchema.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import * as nls from '@vswork/core/nls.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import {
 	EditorAction,

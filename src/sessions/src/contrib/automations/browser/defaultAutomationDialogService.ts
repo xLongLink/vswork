@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/defaultAutomationDialog.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { ButtonBar, IButton } from '../../../../base/browser/ui/button/button.js';
-import { Dialog } from '../../../../base/browser/ui/dialog/dialog.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { assertReturnsDefined, isDefined } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
-import { defaultButtonStyles, defaultDialogStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { createWorkbenchDialogOptions } from '../../../../workbench/browser/parts/dialogs/dialog.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { ButtonBar, IButton } from '@vswork/core/browser/ui/button/button.js';
+import { Dialog } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { assertReturnsDefined, isDefined } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { defaultButtonStyles, defaultDialogStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { createWorkbenchDialogOptions } from '@vswork/workbench/browser/parts/dialogs/dialog.js';
 import { IAutomationFormPresentation, isAutomationDialogPopupTarget, shouldPassThroughAutomationDialogCommand } from './automationDialog.js';
 import {
 	AutomationDialogService,

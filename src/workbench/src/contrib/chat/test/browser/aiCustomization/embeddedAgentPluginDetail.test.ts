@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../../base/browser/dom.js';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { VSBuffer, bufferToStream } from '../../../../../../base/common/buffer.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { constObservable, IObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IRequestContext } from '../../../../../../base/parts/request/common/request.js';
-import { FileOperationError, FileOperationResult, IFileContent, IFileService } from '../../../../../../platform/files/common/files.js';
-import { IRequestService } from '../../../../../../platform/request/common/request.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer, bufferToStream } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IRequestContext } from '@vswork/core/parts/request/common/request.js';
+import { FileOperationError, FileOperationResult, IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import {
 	EmbeddedAgentPluginDetail,
 	getInstalledPluginStatusLabel,
@@ -27,15 +27,15 @@ import { IHarnessMarketplacePluginItem, waitForInstalledPlugin } from '../../../
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplaceSourceQuery
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { dirname } from '../../../../../../base/common/resources.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IMarkdownRendererService } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../../platform/notification/test/common/testNotificationService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { dirname } from '@vswork/core/common/resources.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { AICustomizationScopes } from '../../../common/aiCustomizationWorkspaceService.js';
 import { ICustomizationEnablement, ICustomizationInventory } from '../../../common/customizationHarness/customizationHarnessTypes.js';
 import {

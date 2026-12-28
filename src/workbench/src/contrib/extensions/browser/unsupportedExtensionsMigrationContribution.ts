@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IExtensionGalleryService, IGlobalExtensionEnablementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IExtensionStorageService } from '../../../../platform/extensionManagement/common/extensionStorage.js';
-import { migrateUnsupportedExtensions } from '../../../../platform/extensionManagement/common/unsupportedExtensionsMigration.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IExtensionGalleryService, IGlobalExtensionEnablementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionStorageService } from '@vswork/platform/extensionManagement/common/extensionStorage.js';
+import { migrateUnsupportedExtensions } from '@vswork/platform/extensionManagement/common/unsupportedExtensionsMigration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';
 

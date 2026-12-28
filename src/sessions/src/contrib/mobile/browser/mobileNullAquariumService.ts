@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { constObservable, IObservable } from '../../../../base/common/observable.js';
-import { IAquariumService, IMountedToggleHandle } from '../../../../workbench/contrib/sessions/browser/aquarium.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { IAquariumService, IMountedToggleHandle } from '@vswork/workbench/contrib/sessions/browser/aquarium.js';
 
 /**
  * Phone implementation of {@link IAquariumService}. The aquarium is a desktop

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as cp from 'child_process';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { dirname, join } from '../../../../../base/common/path.js';
-import { FileAccess } from '../../../../../base/common/network.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import * as util from 'util';
 
 const execFile = util.promisify(cp.execFile);

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../base/common/codicons.js';
-import { ActionListItemKind, ActionListWidget, IActionListItem } from '../../../platform/actionWidget/browser/actionList.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ActionListItemKind, ActionListWidget, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import '../../browser/media/style.css';
 
 function renderActionList(context: ComponentFixtureContext, navigation: 'keyboard' | 'mouse', width = 360): void {

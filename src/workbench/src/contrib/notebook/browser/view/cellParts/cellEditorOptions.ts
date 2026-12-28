@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IEditorOptions } from '../../../../../../editor/common/config/editorOptions.js';
-import { localize, localize2 } from '../../../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../../../platform/registry/common/platform.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ActiveEditorContext } from '../../../../../common/contextkeys.js';
 import {
 	INotebookCellToolbarActionContext,
@@ -26,8 +26,8 @@ import { CellContentPart } from '../cellPart.js';
 import { NotebookCellInternalMetadata, NOTEBOOK_EDITOR_ID } from '../../../common/notebookCommon.js';
 import { NotebookOptions } from '../../notebookOptions.js';
 import { CellViewModelStateChangeEvent } from '../../notebookViewEvents.js';
-import { ITextModelUpdateOptions } from '../../../../../../editor/common/model.js';
-import { IEditorViewBackgrounds } from '../../../../../../editor/common/config/editorConfiguration.js';
+import { ITextModelUpdateOptions } from '@vswork/editor/common/model.js';
+import { IEditorViewBackgrounds } from '@vswork/editor/common/config/editorConfiguration.js';
 
 /**
  * The colors `notebook.css` paints a cell editor's content and gutter in, for

@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Queue } from '../../../../base/common/async.js';
-import * as json from '../../../../base/common/json.js';
-import * as objects from '../../../../base/common/objects.js';
-import { setProperty } from '../../../../base/common/jsonEdit.js';
-import { Edit } from '../../../../base/common/jsonFormatter.js';
-import { Disposable, IReference } from '../../../../base/common/lifecycle.js';
-import { EditOperation } from '../../../../editor/common/core/editOperation.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { ITextModelService, IResolvedTextEditorModel } from '../../../../editor/common/services/resolverService.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService, IUserFriendlyKeybinding } from '../../../../platform/keybinding/common/keybinding.js';
-import { ResolvedKeybindingItem } from '../../../../platform/keybinding/common/resolvedKeybindingItem.js';
+import { localize } from '@vswork/core/nls.js';
+import { Queue } from '@vswork/core/common/async.js';
+import * as json from '@vswork/core/common/json.js';
+import * as objects from '@vswork/core/common/objects.js';
+import { setProperty } from '@vswork/core/common/jsonEdit.js';
+import { Edit } from '@vswork/core/common/jsonFormatter.js';
+import { Disposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { EditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ITextModelService, IResolvedTextEditorModel } from '@vswork/editor/common/services/resolverService.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService, IUserFriendlyKeybinding } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
 
 export const IKeybindingEditingService = createDecorator<IKeybindingEditingService>('keybindingEditingService');

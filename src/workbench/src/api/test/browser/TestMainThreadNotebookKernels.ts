@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { mock } from '../../../test/common/workbenchTestServices.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IExtHostContext } from '../../../services/extensions/common/extHostCustomers.js';
 import { INotebookKernel, INotebookKernelService } from '../../../contrib/notebook/common/notebookKernelService.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { INotebookCellExecution, INotebookExecution, INotebookExecutionStateService } from '../../../contrib/notebook/common/notebookExecutionStateService.js';
 import { INotebookService } from '../../../contrib/notebook/common/notebookService.js';
 import { INotebookEditorService } from '../../../contrib/notebook/browser/services/notebookEditorService.js';
-import { Event } from '../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { MainThreadNotebookKernels } from '../../browser/mainThreadNotebookKernels.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 
 export class TestMainThreadNotebookKernels extends Disposable {
 	private readonly instantiationService: TestInstantiationService;

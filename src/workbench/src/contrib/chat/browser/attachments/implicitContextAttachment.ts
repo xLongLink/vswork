@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { basename, dirname, isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isLocation, Location } from '../../../../../editor/common/languages.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
-import { getIconClasses } from '../../../../../editor/common/services/getIconClasses.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { localize } from '../../../../../nls.js';
-import { getFlatContextMenuActions } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenuService, MenuId } from '../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { FileKind, IFileService } from '../../../../../platform/files/common/files.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, dirname, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isLocation, Location } from '@vswork/editor/common/languages.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { FileKind, IFileService } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { IResourceLabel, ResourceLabels } from '../../../../browser/labels.js';
 import { ResourceContextKey } from '../../../../common/contextkeys.js';
 import {
@@ -39,14 +39,14 @@ import {
 	isStringVariableEntry,
 	resolveChatContextIcon
 } from '../../common/attachments/chatVariableEntries.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { isDark } from '../../../../../platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
 import { IChatWidget } from '../chat.js';
 import { ChatAttachmentModel } from './chatAttachmentModel.js';
 import { IChatContextService } from '../contextContrib/chatContextService.js';
 import { ChatImplicitContext, ChatImplicitContexts } from './chatImplicitContext.js';
 import { IBrowserViewWorkbenchService } from '../../../browserView/common/browserView.js';
-import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
 
 export function isImplicitContextAlreadyAttached(
 	attachments: readonly IChatRequestVariableEntry[],

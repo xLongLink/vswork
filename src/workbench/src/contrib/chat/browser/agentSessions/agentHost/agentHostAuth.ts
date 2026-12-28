@@ -3,60 +3,60 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fetchAuthorizationServerMetadata } from '../../../../../../base/common/oauth.js';
-import { compareBy, numberComparator } from '../../../../../../base/common/arrays.js';
-import { findFirstMin } from '../../../../../../base/common/arraysFind.js';
-import { SequencerByKey } from '../../../../../../base/common/async.js';
-import { CancellationError, isCancellationError } from '../../../../../../base/common/errors.js';
-import { match } from '../../../../../../base/common/glob.js';
-import { StringSHA1 } from '../../../../../../base/common/hash.js';
-import { StopWatch } from '../../../../../../base/common/stopwatch.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { isObject } from '../../../../../../base/common/types.js';
-import type { AuthenticateResult } from '../../../../../../platform/agentHost/common/agent.js';
-import { readAgentModelByokIdentifier } from '../../../../../../platform/agentHost/common/agentModelByokMeta.js';
-import { IAgentHostMcpOAuthMetadataService } from '../../../../../../platform/agentHost/common/agentHostMcpOAuthMetadataService.js';
+import { fetchAuthorizationServerMetadata } from '@vswork/core/common/oauth.js';
+import { compareBy, numberComparator } from '@vswork/core/common/arrays.js';
+import { findFirstMin } from '@vswork/core/common/arraysFind.js';
+import { SequencerByKey } from '@vswork/core/common/async.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { match } from '@vswork/core/common/glob.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { isObject } from '@vswork/core/common/types.js';
+import type { AuthenticateResult } from '@vswork/platform/agentHost/common/agent.js';
+import { readAgentModelByokIdentifier } from '@vswork/agents/common/agentModelByokMeta.js';
+import { IAgentHostMcpOAuthMetadataService } from '@vswork/agents/common/agentHostMcpOAuthMetadataService.js';
 import {
 	copilotEntraDiscoveryResource,
 	copilotEntraResources,
 	copilotServiceForResource
-} from '../../../../../../platform/agentHost/common/copilotEntraAuthentication.js';
-import { AgentHostAuthenticationPendingError } from '../../../../../../platform/agentHost/common/agentHostAdvertisedAuthentication.js';
+} from '@vswork/agents/common/copilotEntraAuthentication.js';
+import { AgentHostAuthenticationPendingError } from '@vswork/agents/common/agentHostAdvertisedAuthentication.js';
 import {
 	agentEntitlementHintMeta,
 	readAgentEntitlementHint,
 	type IAgentEntitlementHint
-} from '../../../../../../platform/agentHost/common/meta/agentEntitlementHintMeta.js';
-import { IDefaultAccountService } from '../../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID, type IDefaultAccount } from '../../../../../../base/common/defaultAccount.js';
-import { deriveGitHubEndpoints } from '../../../../../../platform/github/common/githubEndpoints.js';
-import { gitHubCopilotResource } from '../../../../../../platform/agentHost/common/githubEndpoints.js';
-import { MODEL_ROUTER_MODEL_SOURCE_FORMAT } from '../../../../../../platform/agentHost/common/modelRouter.js';
+} from '@vswork/agents/common/meta/agentEntitlementHintMeta.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID, type IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { deriveGitHubEndpoints } from '@vswork/platform/github/common/githubEndpoints.js';
+import { gitHubCopilotResource } from '@vswork/agents/common/githubEndpoints.js';
+import { MODEL_ROUTER_MODEL_SOURCE_FORMAT } from '@vswork/agents/common/modelRouter.js';
 import {
 	type McpAuthRequirement,
 	type McpOAuthClient,
 	type ModelSelection,
 	type ModelSource,
 	type ProtectedResourceMetadata
-} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import {
 	getAuthenticateTargetIdentity,
 	type AuthenticateTarget,
 	type McpServerAuthenticateTarget
-} from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
-import { AuthRequiredReason } from '../../../../../../platform/agentHost/common/state/sessionActions.js';
-import type { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { copilotConnectorsScope, copilotCredentialBaselineScopes } from '../../../../../../platform/github/common/connectors/connectors.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { type AgentInfo, type SessionModelInfo } from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { localize } from '../../../../../../nls.js';
+} from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+import { AuthRequiredReason } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import type { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { copilotConnectorsScope, copilotCredentialBaselineScopes } from '@vswork/platform/github/common/connectors/connectors.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { type AgentInfo, type SessionModelInfo } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { localize } from '@vswork/core/nls.js';
 import { IAuthenticationMcpAccessService } from '../../../../../services/authentication/browser/authenticationMcpAccessService.js';
 import { IAuthenticationMcpService } from '../../../../../services/authentication/browser/authenticationMcpService.js';
 import { IAuthenticationMcpUsageService } from '../../../../../services/authentication/browser/authenticationMcpUsageService.js';

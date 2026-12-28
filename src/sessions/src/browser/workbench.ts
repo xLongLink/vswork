@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../workbench/browser/style.js';
+import '@vswork/workbench/browser/style.js';
 import './media/style.css';
 import './media/workbench.css';
 import './media/phoneLayout.css';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
-import { Emitter, Event, setGlobalLeakWarningThreshold } from '../../base/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event, setGlobalLeakWarningThreshold } from '@vswork/core/common/event.js';
 import {
 	addDisposableGenericMouseDownListener,
 	addDisposableListener,
@@ -26,12 +26,12 @@ import {
 	Dimension,
 	runWhenWindowIdle,
 	scheduleAtNextAnimationFrame
-} from '../../base/browser/dom.js';
-import { DeferredPromise, RunOnceScheduler } from '../../base/common/async.js';
-import { isFullscreen, onDidChangeFullscreen, isChrome, isFirefox, isSafari } from '../../base/browser/browser.js';
-import { mark } from '../../base/common/performance.js';
-import { onUnexpectedError, setUnexpectedErrorHandler } from '../../base/common/errors.js';
-import { isWindows, isLinux, isWeb, isNative, isMacintosh, isIOS } from '../../base/common/platform.js';
+} from '@vswork/core/browser/dom.js';
+import { DeferredPromise, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { isFullscreen, onDidChangeFullscreen, isChrome, isFirefox, isSafari } from '@vswork/core/browser/browser.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { onUnexpectedError, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { isWindows, isLinux, isWeb, isNative, isMacintosh, isIOS } from '@vswork/core/common/platform.js';
 import {
 	Parts,
 	Position,
@@ -44,9 +44,9 @@ import {
 	LayoutSettings,
 	ModernUIDensity,
 	IPartsLayoutState
-} from '../../workbench/services/layout/browser/layoutService.js';
-import { ILayoutOffsetInfo } from '../../platform/layout/browser/layoutService.js';
-import { Part, relayoutWorkbenchParts, updateSashEndpoints } from '../../workbench/browser/part.js';
+} from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { ILayoutOffsetInfo } from '@vswork/platform/layout/browser/layoutService.js';
+import { Part, relayoutWorkbenchParts, updateSashEndpoints } from '@vswork/workbench/browser/part.js';
 import {
 	Direction,
 	ISerializableView,
@@ -57,63 +57,63 @@ import {
 	Orientation,
 	SerializableGrid,
 	Sizing
-} from '../../base/browser/ui/grid/grid.js';
-import { IEditorGroupsService } from '../../workbench/services/editor/common/editorGroupsService.js';
-import { ContentPart } from '../../workbench/browser/parts/editor/contentPart.js';
-import { IEditorService } from '../../workbench/services/editor/common/editorService.js';
-import { IPaneCompositePartService } from '../../workbench/services/panecomposite/browser/panecomposite.js';
-import { IViewDescriptorService, ViewContainerLocation } from '../../workbench/common/views.js';
-import { createUnexpectedErrorHandler, ILogService } from '../../platform/log/common/log.js';
-import { IInstantiationService, refineServiceDecorator, ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
-import { ITitleService } from '../../workbench/services/title/browser/titleService.js';
-import { mainWindow, CodeWindow } from '../../base/browser/window.js';
-import { coalesce } from '../../base/common/arrays.js';
-import { ServiceCollection } from '../../platform/instantiation/common/serviceCollection.js';
-import { InstantiationService } from '../../platform/instantiation/common/instantiationService.js';
-import { getSingletonServiceDescriptors } from '../../platform/instantiation/common/extensions.js';
-import { ILifecycleService, LifecyclePhase, WillShutdownEvent } from '../../workbench/services/lifecycle/common/lifecycle.js';
-import { IAuxiliaryWindowService } from '../../workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { IStorageService, WillSaveStateReason, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { IHostService } from '../../workbench/services/host/browser/host.js';
-import { IDialogService } from '../../platform/dialogs/common/dialogs.js';
-import { INotificationService } from '../../platform/notification/common/notification.js';
-import { NotificationService } from '../../workbench/services/notification/common/notificationService.js';
-import { IHoverService, WorkbenchHoverDelegate } from '../../platform/hover/browser/hover.js';
-import { setHoverDelegateFactory } from '../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { setBaseLayerHoverDelegate } from '../../base/browser/ui/hover/hoverDelegate2.js';
-import { Registry } from '../../platform/registry/common/platform.js';
-import { IWorkbenchContributionsRegistry, Extensions as WorkbenchExtensions } from '../../workbench/common/contributions.js';
-import { IEditorFactoryRegistry, EditorExtensions, IEditorWillOpenEvent } from '../../workbench/common/editor.js';
-import { alert, setARIAContainer } from '../../base/browser/ui/aria/aria.js';
-import { localize } from '../../nls.js';
-import { FontMeasurements } from '../../editor/browser/config/fontMeasurements.js';
-import { createBareFontInfoFromRawSettings } from '../../editor/common/config/fontInfoFromSettings.js';
-import { WorkbenchContextKeysHandler } from '../../workbench/browser/contextkeys.js';
-import { PixelRatio } from '../../base/browser/pixelRatio.js';
-import { AccessibilityProgressSignalScheduler } from '../../platform/accessibilitySignal/browser/progressAccessibilitySignalScheduler.js';
-import { setProgressAccessibilitySignalScheduler } from '../../base/browser/ui/progressbar/progressAccessibilitySignal.js';
-import { AccessibleViewRegistry } from '../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { NotificationAccessibleView } from '../../workbench/browser/parts/notifications/notificationAccessibleView.js';
-import { NotificationsCenter } from '../../workbench/browser/parts/notifications/notificationsCenter.js';
-import { NotificationsAlerts } from '../../workbench/browser/parts/notifications/notificationsAlerts.js';
-import { NotificationsStatus } from '../../workbench/browser/parts/notifications/notificationsStatus.js';
-import { registerNotificationCommands } from '../../workbench/browser/parts/notifications/notificationsCommands.js';
-import { CommandsRegistry } from '../../platform/commands/common/commands.js';
-import { NotificationsToasts } from '../../workbench/browser/parts/notifications/notificationsToasts.js';
+} from '@vswork/core/browser/ui/grid/grid.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { ContentPart } from '@vswork/workbench/browser/parts/editor/contentPart.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IPaneCompositePartService } from '@vswork/workbench/services/panecomposite/browser/panecomposite.js';
+import { IViewDescriptorService, ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { createUnexpectedErrorHandler, ILogService } from '@vswork/platform/log/common/log.js';
+import { IInstantiationService, refineServiceDecorator, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITitleService } from '@vswork/workbench/services/title/browser/titleService.js';
+import { mainWindow, CodeWindow } from '@vswork/core/browser/window.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILifecycleService, LifecyclePhase, WillShutdownEvent } from '@vswork/workbench/services/lifecycle/common/lifecycle.js';
+import { IAuxiliaryWindowService } from '@vswork/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
+import { IStorageService, WillSaveStateReason, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { NotificationService } from '@vswork/workbench/services/notification/common/notificationService.js';
+import { IHoverService, WorkbenchHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
+import { setHoverDelegateFactory } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { setBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IWorkbenchContributionsRegistry, Extensions as WorkbenchExtensions } from '@vswork/workbench/common/contributions.js';
+import { IEditorFactoryRegistry, EditorExtensions, IEditorWillOpenEvent } from '@vswork/workbench/common/editor.js';
+import { alert, setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { localize } from '@vswork/core/nls.js';
+import { FontMeasurements } from '@vswork/editor/browser/config/fontMeasurements.js';
+import { createBareFontInfoFromRawSettings } from '@vswork/editor/common/config/fontInfoFromSettings.js';
+import { WorkbenchContextKeysHandler } from '@vswork/workbench/browser/contextkeys.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { AccessibilityProgressSignalScheduler } from '@vswork/platform/accessibilitySignal/browser/progressAccessibilitySignalScheduler.js';
+import { setProgressAccessibilitySignalScheduler } from '@vswork/core/browser/ui/progressbar/progressAccessibilitySignal.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { NotificationAccessibleView } from '@vswork/workbench/browser/parts/notifications/notificationAccessibleView.js';
+import { NotificationsCenter } from '@vswork/workbench/browser/parts/notifications/notificationsCenter.js';
+import { NotificationsAlerts } from '@vswork/workbench/browser/parts/notifications/notificationsAlerts.js';
+import { NotificationsStatus } from '@vswork/workbench/browser/parts/notifications/notificationsStatus.js';
+import { registerNotificationCommands } from '@vswork/workbench/browser/parts/notifications/notificationsCommands.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { NotificationsToasts } from '@vswork/workbench/browser/parts/notifications/notificationsToasts.js';
 import {
 	COMPACT_NOTIFICATION_ROW_HEIGHT,
 	DEFAULT_NOTIFICATION_ROW_HEIGHT,
 	setNotificationRowHeight
-} from '../../workbench/browser/parts/notifications/notificationsViewer.js';
-import { IMarkdownRendererService } from '../../platform/markdown/browser/markdownRenderer.js';
-import { EditorMarkdownCodeBlockRenderer } from '../../editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
-import { SyncDescriptor } from '../../platform/instantiation/common/descriptors.js';
+} from '@vswork/workbench/browser/parts/notifications/notificationsViewer.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { EditorMarkdownCodeBlockRenderer } from '@vswork/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { TitleService } from './parts/titlebarPart.js';
-import { EDITOR_PART_DEFAULT_WIDTH, EDITOR_PART_MINIMUM_WIDTH } from '../../workbench/browser/parts/sessions/editorPartSizing.js';
-import { IContextKey, IContextKeyService } from '../../platform/contextkey/common/contextkey.js';
-import { IsPhoneLayoutContext, DesktopLayoutContext, SessionActivityBarSizeContext } from '../../workbench/contrib/sessions/common/contextkeys.js';
-import { MenuActivityBarSize } from '../../workbench/browser/parts/activitybar/menuActivityBar.js';
+import { EDITOR_PART_DEFAULT_WIDTH, EDITOR_PART_MINIMUM_WIDTH } from '@vswork/workbench/browser/parts/sessions/editorPartSizing.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IsPhoneLayoutContext, DesktopLayoutContext, SessionActivityBarSizeContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { MenuActivityBarSize } from '@vswork/workbench/browser/parts/activitybar/menuActivityBar.js';
 import { CustomViewAllowsPanelContext, CustomViewVisibleContext, EditorMaximizedContext } from '../common/agentsWindowContextKeys.js';
 import { SessionsLayoutPolicy, ViewportClass } from './layoutPolicy.js';
 import { ChatLayoutPresentation } from '../common/chatLayout.js';
@@ -122,39 +122,39 @@ import {
 	AGENTS_PART_CARD_CLASS,
 	getSessionsPartFrameInset,
 	getSidePaneFrameInset
-} from '../../workbench/browser/parts/sessions/agentsPartCard.js';
+} from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
 import { MobileNavigationStack } from './mobileNavigationStack.js';
 import {
 	CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID,
 	registerMobileSheetNavigation
-} from '../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
+} from '@vswork/workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
 import { MobileTitlebarPart } from './parts/mobile/mobileTitlebarPart.js';
 import {
 	observeSessionActivityBarSize,
 	registerSessionActivityBarExternalHost,
 	SessionActivityBarColumn
-} from '../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
+} from '@vswork/workbench/browser/parts/sessions/sessionActivityBarHost.js';
 import { getMobileViewportDimension, IMobileVisualViewport } from './parts/mobile/mobileVisualViewport.js';
-import { autorun, derived, IObservable } from '../../base/common/observable.js';
-import { ISessionsService } from '../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsPartService } from '../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ICustomViewService, ICustomViewDescriptor } from '../../workbench/contrib/sessions/browser/customView.js';
+import { autorun, derived, IObservable } from '@vswork/core/common/observable.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ICustomViewService, ICustomViewDescriptor } from '@vswork/workbench/contrib/sessions/browser/customView.js';
 import { ICustomViewGridPartService } from '../services/customView/browser/customViewGridPartService.js';
 import { ISessionsSetUpService } from './sessionsSetUpService.js';
-import { AGENTS_FLOATING_PANEL_GAP } from '../../workbench/contrib/sessions/common/layoutConstants.js';
-import { DetailsPosition, SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING } from '../../workbench/contrib/sessions/common/sessionConfig.js';
-import { observableConfigValue } from '../../platform/observable/common/platformObservableUtils.js';
-import { logSettingExperimentTrigger } from '../../platform/telemetry/common/experimentTrigger.js';
-import { IThemeService } from '../../platform/theme/common/themeService.js';
-import { ISizeService } from '../../platform/theme/common/sizeService.js';
-import { agentsPanelsSpacing } from '../../platform/theme/common/sizeRegistry.js';
-import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
-import { createMainWindowInstantiationService } from '../../workbench/services/sessions/browser/sessionHost.js';
+import { AGENTS_FLOATING_PANEL_GAP } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
+import { DetailsPosition, SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
+import { agentsPanelsSpacing } from '@vswork/platform/theme/common/sizeRegistry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { createMainWindowInstantiationService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import {
 	AgentWorkbenchLayout,
 	ISessionsHostLayoutService,
 	ISessionsHostSidePane
-} from '../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+} from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 
 // Two virtual rows share the item padding and button focus margins around 44px touch targets.
 const PHONE_NOTIFICATION_ROW_HEIGHT = 56;

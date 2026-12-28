@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { sumBy } from '../../base/common/arrays.js';
-import { prefixedUuid } from '../../base/common/uuid.js';
-import { normalizeModelRouterTelemetryId } from '../../platform/telemetry/common/telemetry.js';
+import { sumBy } from '@vswork/core/common/arrays.js';
+import { prefixedUuid } from '@vswork/core/common/uuid.js';
+import { normalizeModelRouterTelemetryId } from '@vswork/platform/telemetry/common/telemetry.js';
 import { LineEdit } from './core/edits/lineEdit.js';
 import { BaseStringEdit } from './core/edits/stringEdit.js';
 import { StringText } from './core/text/abstractText.js';

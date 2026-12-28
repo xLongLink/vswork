@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { extUriIgnorePathCase } from '../../../../base/common/resources.js';
-import Severity from '../../../../base/common/severity.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { FileService } from '../../../../platform/files/common/fileService.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { InMemoryStorageService } from '../../../../platform/storage/common/storage.js';
-import { TestThemeService } from '../../../../platform/theme/test/common/testThemeService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { UriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { extUriIgnorePathCase } from '@vswork/core/common/resources.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { isEditorOpenError } from '../../../common/editor.js';
 import { getResourceToLoad } from '../../../contrib/webview/browser/resourceLoading.js';
 import { IOverlayWebview, WebviewContentOptions, WebviewExtensionDescription } from '../../../contrib/webview/browser/webview.js';

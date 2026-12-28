@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '../../../platform/actions/common/actions.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import { IAgentWorkbenchLayoutService } from '../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 
 suite('Sessions - Editor Title Menu Bridge', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

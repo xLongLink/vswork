@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { $ } from '../../../../base/browser/dom.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ITerminalChatService, ITerminalService } from './terminal.js';
-import * as dom from '../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 
 export class TerminalTabsChatEntry extends Disposable {
 	private readonly _entry: HTMLElement;

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { marked } from '../../../../../base/common/marked/marked.js';
-import { TrackedRangeStickiness } from '../../../../../editor/common/model.js';
-import { FoldingLimitReporter } from '../../../../../editor/contrib/folding/browser/folding.js';
-import { FoldingRegion, FoldingRegions } from '../../../../../editor/contrib/folding/browser/foldingRanges.js';
-import { IFoldingRangeData, sanitizeRanges } from '../../../../../editor/contrib/folding/browser/syntaxRangeProvider.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { marked } from '@vswork/core/common/marked/marked.js';
+import { TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { FoldingLimitReporter } from '@vswork/editor/contrib/folding/browser/folding.js';
+import { FoldingRegion, FoldingRegions } from '@vswork/editor/contrib/folding/browser/foldingRanges.js';
+import { IFoldingRangeData, sanitizeRanges } from '@vswork/editor/contrib/folding/browser/syntaxRangeProvider.js';
 import { INotebookViewModel } from '../notebookBrowser.js';
 import { CellKind } from '../../common/notebookCommon.js';
 import { cellRangesToIndexes, ICellRange } from '../../common/notebookRange.js';

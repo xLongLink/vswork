@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './accessibility.css';
-import * as nls from '../../../../../nls.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { CONTEXT_ACCESSIBILITY_MODE_ENABLED, IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
+import * as nls from '@vswork/core/nls.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { CONTEXT_ACCESSIBILITY_MODE_ENABLED, IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { accessibilityHelpIsShown } from '../../../accessibility/browser/accessibilityConfiguration.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { AccessibilityHelpNLS } from '../../../../../editor/common/standaloneStrings.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { alert } from '../../../../../base/browser/ui/aria/aria.js';
-import { CursorColumns } from '../../../../../editor/common/core/cursorColumns.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { AccessibilityHelpNLS } from '@vswork/editor/common/standaloneStrings.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { CursorColumns } from '@vswork/editor/common/core/cursorColumns.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 
 class ToggleScreenReaderMode extends Action2 {
 	constructor() {

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as semver from '../../../../base/common/semver/semver.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { index } from '../../../../base/common/arrays.js';
-import { equals } from '../../../../base/common/objects.js';
-import { CancelablePromise, Promises, ThrottledDelayer, createCancelablePromise } from '../../../../base/common/async.js';
-import { CancellationError, getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IPager, singlePagePager } from '../../../../base/common/paging.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import * as nls from '@vswork/core/nls.js';
+import * as semver from '@vswork/core/common/semver/semver.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { index } from '@vswork/core/common/arrays.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { CancelablePromise, Promises, ThrottledDelayer, createCancelablePromise } from '@vswork/core/common/async.js';
+import { CancellationError, getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IPager, singlePagePager } from '@vswork/core/common/paging.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	IExtensionGalleryService,
 	ILocalExtension,
@@ -45,7 +45,7 @@ import {
 	IExtensionBlockingInfo,
 	ExtensionBlockingScope,
 	MarketplaceDeprecationConfigKey
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	IWorkbenchExtensionEnablementService,
 	EnablementState,
@@ -62,11 +62,11 @@ import {
 	getGalleryExtensionId,
 	findMatchingMaliciousEntry,
 	getExtensionBlockedMessage
-} from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IExtension,
 	ExtensionState,
@@ -85,16 +85,16 @@ import {
 	IExtensionsNotification
 } from '../common/extensions.js';
 import { ACTIVE_GROUP, IEditorService, MODAL_GROUP, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { IURLService, IURLHandler, IOpenURLOptions } from '../../../../platform/url/common/url.js';
+import { IURLService, IURLHandler, IOpenURLOptions } from '@vswork/platform/url/common/url.js';
 import { ExtensionsInput, IExtensionEditorOptions } from '../common/extensionsInput.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IProgressOptions, IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { INotificationService, NotificationPriority, Severity } from '../../../../platform/notification/common/notification.js';
-import { NotificationTelemetryId } from '../../../../platform/notification/common/notificationTelemetry.js';
-import * as resources from '../../../../base/common/resources.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProgressOptions, IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { INotificationService, NotificationPriority, Severity } from '@vswork/platform/notification/common/notification.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import {
 	IExtensionManifest,
 	ExtensionType,
@@ -104,14 +104,14 @@ import {
 	IExtensionIdentifier,
 	IExtensionDescription,
 	isApplicationScopedExtension
-} from '../../../../platform/extensions/common/extensions.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { IIgnoredExtensionsManagementService } from '../../../../platform/userDataSync/common/ignoredExtensions.js';
-import { IUserDataAutoSyncService, IUserDataSyncEnablementService, SyncResource } from '../../../../platform/userDataSync/common/userDataSync.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { isDefined, isString, isUndefined } from '../../../../base/common/types.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { IIgnoredExtensionsManagementService } from '@vswork/platform/userDataSync/common/ignoredExtensions.js';
+import { IUserDataAutoSyncService, IUserDataSyncEnablementService, SyncResource } from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { isDefined, isString, isUndefined } from '@vswork/core/common/types.js';
 import { IExtensionManifestPropertiesService } from '../../../services/extensions/common/extensionManifestPropertiesService.js';
 import {
 	IExtensionService,
@@ -119,33 +119,33 @@ import {
 	toExtension,
 	toExtensionDescription
 } from '../../../services/extensions/common/extensions.js';
-import { isWeb, language } from '../../../../base/common/platform.js';
-import { getLocale } from '../../../../platform/languagePacks/common/languagePacks.js';
+import { isWeb, language } from '@vswork/core/common/platform.js';
+import { getLocale } from '@vswork/platform/languagePacks/common/languagePacks.js';
 import { ILocaleService } from '../../../services/localization/common/locale.js';
-import { TelemetryTrustedValue } from '../../../../platform/telemetry/common/telemetryUtils.js';
+import { TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IDialogService, IFileDialogService, IPromptButton } from '../../../../platform/dialogs/common/dialogs.js';
-import { IUpdateService, StateType } from '../../../../platform/update/common/update.js';
-import { isEngineValid } from '../../../../platform/extensions/common/extensionValidator.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IDialogService, IFileDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
+import { isEngineValid } from '@vswork/platform/extensions/common/extensionValidator.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { ShowCurrentReleaseNotesActionId } from '../../update/common/update.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { escapeUntrustedMarkdown, IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { escapeUntrustedMarkdown, IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
 import {
 	ExtensionGalleryResourceType,
 	ExtensionGalleryServiceUrlConfigKey,
 	getExtensionGalleryManifestResourceUri,
 	IExtensionGalleryManifest,
 	IExtensionGalleryManifestService
-} from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
-import { fromNow } from '../../../../base/common/date.js';
-import { hash } from '../../../../base/common/hash.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IMeteredConnectionService } from '../../../../platform/meteredConnection/common/meteredConnection.js';
+} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
 
 interface IExtensionStateProvider<T> {
 	(extension: Extension): T;

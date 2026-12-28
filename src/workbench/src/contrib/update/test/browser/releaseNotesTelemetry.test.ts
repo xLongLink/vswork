@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { $, addDisposableListener, getWindow } from '../../../../../base/browser/dom.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
-import { CapturingTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { $, addDisposableListener, getWindow } from '@vswork/core/browser/dom.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { CapturingTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
 import { indexReleaseNotesContent, initializeReleaseNotesTelemetry, ReleaseNotesTelemetry } from '../../browser/releaseNotesTelemetry.js';
 
 suite('Release notes highlights video telemetry', () => {

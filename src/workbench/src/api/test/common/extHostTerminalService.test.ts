@@ -5,10 +5,10 @@
 
 import * as assert from 'assert';
 import type * as vscode from 'vscode';
-import { Emitter } from '../../../../base/common/event.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IShellLaunchConfigDto } from '../../../../platform/terminal/common/terminal.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IShellLaunchConfigDto } from '@vswork/platform/terminal/common/terminal.js';
 import { MainContext, MainThreadTerminalServiceShape } from '../../common/extHost.protocol.js';
 import { ArgumentProcessor, ExtHostCommands } from '../../common/extHostCommands.js';
 import { WorkerExtHostTerminalService } from '../../common/extHostTerminalService.js';

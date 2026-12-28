@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { StartupProfiler } from './startupProfiler.js';
 import { NativeStartupTimings } from './startupTimings.js';
 import { RendererProfiling } from './rendererAutoProfiler.js';
-import { IConfigurationRegistry, Extensions as ConfigExt } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { localize } from '../../../../nls.js';
+import { IConfigurationRegistry, Extensions as ConfigExt } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { localize } from '@vswork/core/nls.js';
 import { applicationConfigurationNodeBase } from '../../../common/configuration.js';
 
 // -- auto profiler

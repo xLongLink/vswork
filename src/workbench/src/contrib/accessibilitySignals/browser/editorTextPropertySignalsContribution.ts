@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
 	IReader,
 	autorun,
@@ -15,20 +15,20 @@ import {
 	observableFromValueWithChangeEvent,
 	observableSignalFromEvent,
 	wasEventTriggeredRecently
-} from '../../../../base/common/observable.js';
-import { isDefined } from '../../../../base/common/types.js';
-import { ICodeEditor, isCodeEditor, isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { CursorChangeReason } from '../../../../editor/common/cursorEvents.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { FoldingController } from '../../../../editor/contrib/folding/browser/folding.js';
+} from '@vswork/core/common/observable.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { ICodeEditor, isCodeEditor, isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { CursorChangeReason } from '@vswork/editor/common/cursorEvents.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { FoldingController } from '@vswork/editor/contrib/folding/browser/folding.js';
 import {
 	AccessibilityModality,
 	AccessibilitySignal,
 	IAccessibilitySignalService
-} from '../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IMarkerService, MarkerSeverity } from '../../../../platform/markers/common/markers.js';
+} from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IDebugService } from '../../debug/common/debug.js';

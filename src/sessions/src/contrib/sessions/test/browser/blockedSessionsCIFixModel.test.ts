@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IReference } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { defaultAgentMergeConfiguration } from '../../../../../platform/agentHost/common/agentMerge.js';
-import { PullRequestCheck } from '../../../../../platform/github/common/githubPullRequestService.js';
-import { RequiredPullRequestChecks } from '../../../../../platform/github/common/pullRequestRequiredChecks.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { GitHubPullRequestModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
-import { ISessionAgentMergeConfiguration, ISessionAgentMergeService } from '../../../../../workbench/contrib/sessions/browser/sessionAgentMerge.js';
-import { GitHubPullRequestState, IGitHubPullRequest } from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { ISessionCIFixState } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
-import { ISession, ISessionArtifact, ISessionWorkspace, SessionArtifactKind } from '../../../../../workbench/services/sessions/common/session.js';
+import { IReference } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { defaultAgentMergeConfiguration } from '@vswork/agents/common/agentMerge.js';
+import { PullRequestCheck } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { RequiredPullRequestChecks } from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { GitHubPullRequestModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
+import { ISessionAgentMergeConfiguration, ISessionAgentMergeService } from '@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js';
+import { GitHubPullRequestState, IGitHubPullRequest } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { ISessionCIFixState } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
+import { ISession, ISessionArtifact, ISessionWorkspace, SessionArtifactKind } from '@vswork/workbench/services/sessions/common/session.js';
 import { BlockedSessionsCIFixModel } from '../../browser/blockedSessionsCIFixModel.js';
 
 suite('BlockedSessionsCIFixModel', () => {

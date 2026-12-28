@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../../base/common/event.js';
-import { derived, IObservable } from '../../../../../../base/common/observable.js';
-import { setTimeout0 } from '../../../../../../base/common/platform.js';
+import { Event } from '@vswork/core/common/event.js';
+import { derived, IObservable } from '@vswork/core/common/observable.js';
+import { setTimeout0 } from '@vswork/core/common/platform.js';
 import { InlineCompletionsModel, isSuggestionInViewport } from '../../model/inlineCompletionsModel.js';
 import { InlineSuggestHint } from '../../model/inlineSuggestionItem.js';
 import { InlineCompletionEditorType } from '../../model/provideInlineCompletions.js';

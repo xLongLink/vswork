@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escapeMarkdownSyntaxTokens } from '../../../../../base/common/htmlContent.js';
-import { localize } from '../../../../../nls.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { IKeybindingEditingService } from '../../../../services/keybinding/common/keybindingEditing.js';
 import { IAppWindowScreenshotService } from '../../../screenshotTool/electron-browser/appWindowScreenshot.js';
 import { IChatTipService } from '../../browser/chatTipService.js';

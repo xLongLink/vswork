@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../base/common/event.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import * as extHostProtocol from './extHost.protocol.js';
 import { ExtHostNotebookController } from './extHostNotebook.js';
 import { NotebookDocumentMetadata } from '../../contrib/notebook/common/notebookCommon.js';

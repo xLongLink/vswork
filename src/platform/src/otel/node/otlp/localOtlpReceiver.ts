@@ -5,7 +5,7 @@
 
 import type { AddressInfo } from 'net';
 import type * as http from 'http';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ILogService } from '../../../log/common/log.js';
 import { decodeExportTraceRequest, IDecodeResult } from './otlpJsonDecode.js';
 import { IOtlpExportTraceServiceRequest, IOtlpExportTraceServiceResponse } from './otlpJsonTypes.js';

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Event } from '../../../base/common/event.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { PolicyName } from '../../../base/common/policy.js';
-import { IChannel, IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { PolicyName } from '@vswork/core/common/policy.js';
+import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { AbstractPolicyService, IPolicyService, PolicyDefinition, PolicyValue } from './policy.js';
 
 export class PolicyChannel implements IServerChannel {

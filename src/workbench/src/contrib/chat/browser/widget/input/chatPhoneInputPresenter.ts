@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatPhoneInputPresenter.css';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Gesture, EventType as TouchEventType } from '../../../../../../base/browser/touch.js';
-import { BaseActionViewItem } from '../../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import type { IActionViewItem } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { localize } from '../../../../../../nls.js';
-import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { BaseActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import type { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IModePickerDelegate } from './modePickerActionItem.js';
 import { ILanguageModelsService, isAutoLanguageModel } from '../../../common/languageModels.js';
 import { IModelPickerDelegate } from './modelPicker/modelPickerActionItem.js';

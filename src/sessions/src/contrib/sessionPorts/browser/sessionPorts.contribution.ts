@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../../workbench/contrib/sessions/browser/sessionPorts/sessionPorts.contribution.js';
+import '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionPorts.contribution.js';
 import './sessionDesktop.contribution.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IViewPaneLocationColors } from '../../../../workbench/browser/parts/views/viewPane.js';
-import { ViewPaneContainer } from '../../../../workbench/browser/parts/views/viewPaneContainer.js';
-import { ActivePanelContext, IsAuxiliaryWindowContext, PanelVisibleContext } from '../../../../workbench/common/contextkeys.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IViewPaneLocationColors } from '@vswork/workbench/browser/parts/views/viewPane.js';
+import { ViewPaneContainer } from '@vswork/workbench/browser/parts/views/viewPaneContainer.js';
+import { ActivePanelContext, IsAuxiliaryWindowContext, PanelVisibleContext } from '@vswork/workbench/common/contextkeys.js';
 import {
 	IViewContainersRegistry,
 	IViewsRegistry,
 	ViewContainerLocation,
 	Extensions as ViewContainerExtensions,
 	WindowEnablement
-} from '../../../../workbench/common/views.js';
-import { portsViewIcon } from '../../../../workbench/contrib/remote/browser/remoteIcons.js';
-import { Menus, SessionActivityBarGroup } from '../../../../workbench/contrib/sessions/browser/menus.js';
-import { MainWindowSessionPortsService } from '../../../../workbench/contrib/sessions/browser/sessionPorts/sessionPortsService.js';
-import { SessionPortsView } from '../../../../workbench/contrib/sessions/browser/sessionPorts/sessionPortsView.js';
-import { SESSION_PORTS_VIEW_ID, SessionPortsAvailable } from '../../../../workbench/contrib/sessions/common/sessionPorts.js';
-import { ISessionPortsService } from '../../../../workbench/services/sessions/common/sessionPorts.js';
-import { agentsPanelBackground } from '../../../../workbench/contrib/sessions/common/theme.js';
+} from '@vswork/workbench/common/views.js';
+import { portsViewIcon } from '@vswork/workbench/contrib/remote/browser/remoteIcons.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { MainWindowSessionPortsService } from '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionPortsService.js';
+import { SessionPortsView } from '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionPortsView.js';
+import { SESSION_PORTS_VIEW_ID, SessionPortsAvailable } from '@vswork/workbench/contrib/sessions/common/sessionPorts.js';
+import { ISessionPortsService } from '@vswork/workbench/services/sessions/common/sessionPorts.js';
+import { agentsPanelBackground } from '@vswork/workbench/contrib/sessions/common/theme.js';
 import { CustomViewVisibleContext } from '../../../common/agentsWindowContextKeys.js';
 
 registerSingleton(ISessionPortsService, MainWindowSessionPortsService, InstantiationType.Delayed);

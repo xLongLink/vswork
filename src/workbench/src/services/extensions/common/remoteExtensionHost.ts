@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import * as platform from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IMessagePassingProtocol } from '../../../../base/parts/ipc/common/ipc.js';
-import { PersistentProtocol } from '../../../../base/parts/ipc/common/ipc.net.js';
-import { IExtensionHostDebugService } from '../../../../platform/debug/common/extensionHostDebug.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ILogService, ILoggerService } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IMessagePassingProtocol } from '@vswork/core/parts/ipc/common/ipc.js';
+import { PersistentProtocol } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { IExtensionHostDebugService } from '@vswork/platform/debug/common/extensionHostDebug.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService, ILoggerService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	IConnectionOptions,
 	IRemoteExtensionHostStartParams,
 	PersistentConnectionEventType,
 	connectRemoteAgentExtensionHost
-} from '../../../../platform/remote/common/remoteAgentConnection.js';
-import { IRemoteAuthorityResolverService, IRemoteConnectionData } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IRemoteSocketFactoryService } from '../../../../platform/remote/common/remoteSocketFactoryService.js';
-import { ISignService } from '../../../../platform/sign/common/sign.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { isLoggingOnly } from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { IRemoteAuthorityResolverService, IRemoteConnectionData } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IRemoteSocketFactoryService } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { isLoggingOnly } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IDefaultLogLevelsService } from '../../log/common/defaultLogLevels.js';
 import { parseExtensionDevOptions } from './extensionDevOptions.js';

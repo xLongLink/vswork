@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { Comment } from '../../../../editor/common/languages.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Comment } from '@vswork/editor/common/languages.js';
 import {
 	IMenu,
 	IMenuActionOptions,
@@ -13,8 +13,8 @@ import {
 	MenuId,
 	MenuItemAction,
 	SubmenuItemAction
-} from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 
 export class CommentMenus implements IDisposable {
 	constructor(@IMenuService private readonly menuService: IMenuService) {}

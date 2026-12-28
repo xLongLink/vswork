@@ -9,10 +9,10 @@ import { ILanguageConfigurationService } from '../../../../common/languages/lang
 import { BracketMatchingController } from '../../browser/bracketMatching.js';
 import { createCodeEditorServices, instantiateTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
 import { instantiateTextModel } from '../../../../test/common/testTextModel.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILanguageService } from '../../../../common/languages/language.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('bracket matching', () => {
 	let disposables: DisposableStore;

@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { bufferToStream, VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationError } from '../../../../../../base/common/errors.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IRequestContext } from '../../../../../../base/parts/request/common/request.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { bufferToStream, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRequestContext } from '@vswork/core/parts/request/common/request.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplaceResource
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { CustomizationMarketplaceSources } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { INotificationService, NotificationMessage } from '../../../../../../platform/notification/common/notification.js';
-import { IRequestService } from '../../../../../../platform/request/common/request.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { CustomizationMarketplaceSources } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { INotificationService, NotificationMessage } from '@vswork/platform/notification/common/notification.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { EmbeddedMarketplaceDetail } from '../../../browser/aiCustomization/embeddedMarketplaceDetail.js';
 import { CustomizationMarketplaceInstallState, ICustomizationMarketplaceInstallService } from '../../../common/customizationMarketplaceInstallService.js';

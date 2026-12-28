@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isSafari } from '../../../../../../../base/browser/browser.js';
-import { getWindow } from '../../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { Emitter } from '../../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../../../../../base/common/platform.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { ICodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../../../../editor/browser/services/codeEditorService.js';
+import { isSafari } from '@vswork/core/browser/browser.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { ChatQuestionCarouselPart, IChatQuestionCarouselOptions } from '../../../../browser/widget/chatContentParts/chatQuestionCarouselPart.js';
 import { IChatQuestionAnswerValue, IChatQuestionCarousel } from '../../../../common/chatService/chatService.js';
@@ -23,14 +23,14 @@ import { IChatContentPartRenderContext } from '../../../../browser/widget/chatCo
 import { ChatQuestionCarouselData } from '../../../../common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import { IChatInputSuggestionService } from '../../../../common/sessionObserver/chatSessionObserver.js';
 import { CHAT_QUESTION_ANSWER_SCHEME } from '../../../../browser/widget/chatContentParts/chatQuestionAnswerEditor.js';
-import { AgentHostAutoReplyAnswer } from '../../../../../../../platform/agentHost/common/agentHostSchema.js';
-import { IAccessibilityService } from '../../../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { IUserInteractionService, MockUserInteractionService } from '../../../../../../../platform/userInteraction/browser/userInteractionService.js';
+import { AgentHostAutoReplyAnswer } from '@vswork/agents/common/agentHostSchema.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IUserInteractionService, MockUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 import '../../../../../../browser/media/style.css';
 import '../../../../browser/widget/media/chat.css';
 

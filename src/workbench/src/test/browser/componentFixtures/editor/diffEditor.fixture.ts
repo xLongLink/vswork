@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Dimension } from '../../../../../base/browser/dom.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
 // eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import { z } from 'zod';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IDiffProviderFactoryService } from '../../../../../editor/browser/widget/diffEditor/diffProviderFactoryService.js';
-import { DiffEditorWidget } from '../../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
-import { RefCounted } from '../../../../../editor/browser/widget/diffEditor/utils.js';
-import { IDiffEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { TestDiffProviderFactoryService } from '../../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
-import { IEditorProgressService } from '../../../../../platform/progress/common/progress.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IDiffProviderFactoryService } from '@vswork/editor/browser/widget/diffEditor/diffProviderFactoryService.js';
+import { DiffEditorWidget } from '@vswork/editor/browser/widget/diffEditor/diffEditorWidget.js';
+import { RefCounted } from '@vswork/editor/browser/widget/diffEditor/utils.js';
+import { IDiffEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { TestDiffProviderFactoryService } from '@vswork/editor/test/browser/diff/testDiffProviderFactoryService.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,

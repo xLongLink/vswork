@@ -4,33 +4,33 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/scm.css';
-import { IDisposable, DisposableStore, combinedDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, IObservable, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { append, $ } from '../../../../base/browser/dom.js';
+import { IDisposable, DisposableStore, combinedDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { append, $ } from '@vswork/core/browser/dom.js';
 import { ISCMProvider, ISCMRepository, ISCMViewService } from '../common/scm.js';
-import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ActionRunner, IAction } from '../../../../base/common/actions.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
 import { connectPrimaryMenu, getRepositoryResourceCount, isSCMRepository, StatusBarAction } from './util.js';
-import { ITreeNode, ITreeRenderer } from '../../../../base/browser/ui/tree/tree.js';
-import { ICompressibleTreeRenderer } from '../../../../base/browser/ui/tree/objectTree.js';
-import { FuzzyScore } from '../../../../base/common/filters.js';
-import { IListRenderer } from '../../../../base/browser/ui/list/list.js';
-import { IActionViewItemProvider } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { defaultCountBadgeStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { WorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { IMenuService, MenuId, MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { shorten } from '../../../../base/common/labels.js';
-import { dirname } from '../../../../base/common/resources.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { ICompressibleTreeRenderer } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { IListRenderer } from '@vswork/core/browser/ui/list/list.js';
+import { IActionViewItemProvider } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { defaultCountBadgeStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { shorten } from '@vswork/core/common/labels.js';
+import { dirname } from '@vswork/core/common/resources.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 export class RepositoryActionRunner extends ActionRunner {
 	constructor(private readonly getSelectedRepositories: () => ISCMRepository[]) {

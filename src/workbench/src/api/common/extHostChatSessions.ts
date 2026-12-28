@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { coalesce } from '../../../base/common/arrays.js';
-import { DeferredPromise } from '../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../base/common/map.js';
-import { MarshalledId } from '../../../base/common/marshallingIds.js';
-import * as objects from '../../../base/common/objects.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { SymbolKind, SymbolKinds } from '../../../editor/common/languages.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import * as objects from '@vswork/core/common/objects.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { SymbolKind, SymbolKinds } from '@vswork/editor/common/languages.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IChatRequestVariableEntry,
 	IDiagnosticVariableEntryFilterData,
@@ -48,7 +48,7 @@ import { IExtHostRpcService } from './extHostRpcService.js';
 import * as typeConvert from './extHostTypeConverters.js';
 import { Diagnostic } from './extHostTypeConverters.js';
 import * as extHostTypes from './extHostTypes.js';
-import { isEqual } from '../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 
 type ChatSessionTiming = vscode.ChatSessionItem['timing'];
 

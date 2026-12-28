@@ -7,17 +7,17 @@ import assert from 'assert';
 import type { IncomingHttpHeaders, Server } from 'http';
 import type { AddressInfo } from 'net';
 import type { TLSSocket } from 'tls';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { ITunnelConnectFn, TunnelProxy } from '../../node/tunnelProxy.js';
 import { ITunnelProxyInfo } from '../../common/tunnelProxy.js';
 import { createTunnelStream, ITunnelByteStream, ITunnelStream, takeRemoteTunnelStream } from '../../node/tunnelStream.js';
-import { NodeSocket } from '../../../../base/parts/ipc/node/ipc.net.js';
-import { ISocket, SocketCloseEvent, SocketCloseEventType } from '../../../../base/parts/ipc/common/ipc.net.js';
-import { DeferredPromise, raceTimeout, timeout } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
+import { NodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import { ISocket, SocketCloseEvent, SocketCloseEventType } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { DeferredPromise, raceTimeout, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 
 /**
  * Wrap a raw `net.Socket` in the protocol-like shape that `TunnelProxy`

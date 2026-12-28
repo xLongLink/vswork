@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { NullHoverService } from '../../../../../../../../platform/hover/test/browser/nullHoverService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
 import { ToolRiskBadgeWidget } from '../../../../../browser/widget/chatContentParts/toolInvocationParts/toolRiskBadgeWidget.js';
 import { ToolRiskLevel } from '../../../../../browser/tools/chatToolRiskAssessmentService.js';
 

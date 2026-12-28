@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import * as nls from '../../../nls.js';
-import { createCommandUri, IMarkdownString, MarkdownString } from '../../../base/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import * as nls from '@vswork/core/nls.js';
+import { createCommandUri, IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { hasConfigurationVariable } from '../../configuration/common/configurationVariables.js';
-import { Emitter } from '../../../base/common/event.js';
-import { hasKey, isString, isStringArray } from '../../../base/common/types.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { hasKey, isString, isStringArray } from '@vswork/core/common/types.js';
 import { checkMcpServerAllowed, getMcpServerMatchers, IMcpServerIdentity, IMcpServerMatcher, McpServerAllowResult } from './allowedMcpServers.js';
 import {
 	IAllowedMcpServersService,

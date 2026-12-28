@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ISessionFileChange } from '../../../../../services/sessions/common/session.js';
 import { getFeedbackSessionCandidates, getSessionChangeForResource } from '../../../browser/agentFeedback/agentFeedbackEditorUtils.js';
 import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';

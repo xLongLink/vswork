@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerColor } from '../../../../platform/theme/common/colorRegistry.js';
-import { localize } from '../../../../nls.js';
-import { Color, RGBA } from '../../../../base/common/color.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
 
 export const embeddedEditorBackground = registerColor(
 	'walkThrough.embeddedEditorBackground',

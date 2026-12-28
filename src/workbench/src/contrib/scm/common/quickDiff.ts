@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
-import { URI } from '../../../../base/common/uri.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { LanguageSelector } from '../../../../editor/common/languageSelector.js';
-import { Event } from '../../../../base/common/event.js';
-import { LineRangeMapping } from '../../../../editor/common/diff/rangeMapping.js';
-import { IChange } from '../../../../editor/common/diff/legacyLinesDiffComputer.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
-import { Color } from '../../../../base/common/color.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { LanguageSelector } from '@vswork/editor/common/languageSelector.js';
+import { Event } from '@vswork/core/common/event.js';
+import { LineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { IChange } from '@vswork/editor/common/diff/legacyLinesDiffComputer.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { Color } from '@vswork/core/common/color.js';
 import {
 	darken,
 	editorBackground,
@@ -24,7 +24,7 @@ import {
 	registerColor,
 	transparent,
 	lighten
-} from '../../../../platform/theme/common/colorRegistry.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
 
 export const IQuickDiffService = createDecorator<IQuickDiffService>('quickDiff');
 

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { IDisposable, IReference } from '../../../base/common/lifecycle.js';
-import { URI } from '../../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITextBufferFactory, ITextModel, ITextSnapshot } from '../model.js';
 import { ILanguageSelection } from '../languages/language.js';
-import { IResolvableEditorModel } from '../../../platform/editor/common/editor.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { IResolvableEditorModel } from '@vswork/platform/editor/common/editor.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export const ITextModelService = createDecorator<ITextModelService>('textModelService');
 

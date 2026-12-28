@@ -5,11 +5,11 @@
 
 import { spawn } from 'child_process';
 import { once } from 'events';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import * as assert from 'assert';
 import { McpStdioStateHandler } from '../../node/mcpStdioStateHandler.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 
 // Must be comfortably larger than the time it takes to spawn the helper shell
 // script that signals the process tree, otherwise SIGKILL can race SIGTERM.

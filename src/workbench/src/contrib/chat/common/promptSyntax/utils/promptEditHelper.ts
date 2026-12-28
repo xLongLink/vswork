@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ITextModel } from '../../../../../../editor/common/model.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { ISequenceValue } from '../promptFileParser.js';
 
 const isSimpleNameRegex = /^[\w\/\.-]+$/;

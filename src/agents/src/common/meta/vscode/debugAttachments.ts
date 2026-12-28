@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isString } from '../../../../../base/common/types.js';
-import { MessageAttachmentKind, type MessageAttachment, type SimpleMessageAttachment } from '../../state/protocol/state.js';
+import { isString } from '@vswork/core/common/types.js';
+import { MessageAttachmentKind, type MessageAttachment, type SimpleMessageAttachment } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 export const DebugSessionAttachmentDisplayKind = 'debug-session';
 export const DebugSessionConsoleAttachmentDisplayKind = 'debug-session-console';

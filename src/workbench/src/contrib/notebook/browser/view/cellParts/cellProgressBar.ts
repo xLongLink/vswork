@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ProgressBar } from '../../../../../../base/browser/ui/progressbar/progressbar.js';
-import { defaultProgressBarStyles } from '../../../../../../platform/theme/browser/defaultStyles.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { defaultProgressBarStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { ICellViewModel } from '../../notebookBrowser.js';
 import { CellViewModelStateChangeEvent } from '../../notebookViewEvents.js';
 import { CellContentPart } from '../cellPart.js';

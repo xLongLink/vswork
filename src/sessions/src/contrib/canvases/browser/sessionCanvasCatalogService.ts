@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, observableValue } from '../../../../base/common/observable.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ISessionCanvasDefinition, SessionCanvasExtensionSource } from '../../../../workbench/services/sessions/common/session.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ISessionCanvasDefinition, SessionCanvasExtensionSource } from '@vswork/workbench/services/sessions/common/session.js';
 import { canStartSessionWithCanvas, ISessionCanvasCatalogService } from '../common/sessionCanvas.js';
 
 const CANVAS_CATALOG_STORAGE_KEY = 'sessions.canvasCatalog';

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { ParsedPattern, parse as parseGlob } from '../../../../base/common/glob.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isAbsolute, parse as parsePath, ParsedPath, dirname } from '../../../../base/common/path.js';
-import { dirname as resourceDirname, relativePath as getRelativePath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { MRUCache } from '../../../../base/common/map.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ParsedPattern, parse as parseGlob } from '@vswork/core/common/glob.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isAbsolute, parse as parsePath, ParsedPath, dirname } from '@vswork/core/common/path.js';
+import { dirname as resourceDirname, relativePath as getRelativePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { MRUCache } from '@vswork/core/common/map.js';
 
 interface ICustomEditorLabelObject {
 	readonly [key: string]: string;

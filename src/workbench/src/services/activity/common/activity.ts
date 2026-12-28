@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Color } from '../../../../base/common/color.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	activityErrorBadgeBackground,
 	activityErrorBadgeForeground,
 	activityWarningBadgeBackground,
 	activityWarningBadgeForeground
-} from '../../../../platform/theme/common/colors/miscColors.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/theme/common/colors/miscColors.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { ViewContainer } from '../../../common/views.js';
 
 export interface IActivity {

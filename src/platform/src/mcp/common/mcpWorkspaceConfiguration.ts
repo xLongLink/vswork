@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse, ParseError } from '../../../base/common/json.js';
-import { localize } from '../../../nls.js';
+import { parse, ParseError } from '@vswork/core/common/json.js';
+import { localize } from '@vswork/core/nls.js';
 import { fromCopilotMcpServerConfiguration } from './mcpCopilotConfiguration.js';
 import { IInstallableMcpServer } from './mcpManagement.js';
 import { IMcpServerConfiguration, McpServerType } from './mcpPlatformTypes.js';

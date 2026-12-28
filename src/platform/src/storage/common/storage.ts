@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Promises, RunOnceScheduler, runWhenGlobalIdle } from '../../../base/common/async.js';
-import { Emitter, Event, PauseableEmitter } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, dispose, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { mark } from '../../../base/common/performance.js';
-import { isUndefinedOrNull } from '../../../base/common/types.js';
-import { InMemoryStorageDatabase, IStorage, IStorageChangeEvent, Storage, StorageHint, StorageValue } from '../../../base/parts/storage/common/storage.js';
+import { Promises, RunOnceScheduler, runWhenGlobalIdle } from '@vswork/core/common/async.js';
+import { Emitter, Event, PauseableEmitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, dispose, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { isUndefinedOrNull } from '@vswork/core/common/types.js';
+import { InMemoryStorageDatabase, IStorage, IStorageChangeEvent, Storage, StorageHint, StorageValue } from '@vswork/core/parts/storage/common/storage.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { isUserDataProfile, IUserDataProfile } from '../../userDataProfile/common/userDataProfile.js';
 import { IAnyWorkspaceIdentifier } from '../../workspace/common/workspace.js';

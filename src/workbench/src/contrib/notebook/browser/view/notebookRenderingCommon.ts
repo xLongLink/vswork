@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { FastDomNode } from '../../../../../base/browser/fastDomNode.js';
-import { IMouseWheelEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IListContextMenuEvent, IListEvent, IListMouseEvent } from '../../../../../base/browser/ui/list/list.js';
-import { IListStyles } from '../../../../../base/browser/ui/list/listWidget.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ScrollEvent } from '../../../../../base/common/scrollable.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchListOptionsUpdate } from '../../../../../platform/list/browser/listService.js';
+import { FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IListContextMenuEvent, IListEvent, IListMouseEvent } from '@vswork/core/browser/ui/list/list.js';
+import { IListStyles } from '@vswork/core/browser/ui/list/listWidget.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ScrollEvent } from '@vswork/core/common/scrollable.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchListOptionsUpdate } from '@vswork/platform/list/browser/listService.js';
 import {
 	CellRevealRangeType,
 	CellRevealType,
@@ -27,7 +27,7 @@ import {
 import { CellPartsCollection } from './cellPart.js';
 import { CellViewModel, NotebookViewModel } from '../viewModel/notebookViewModelImpl.js';
 import { ICellRange } from '../../common/notebookRange.js';
-import { createTrustedTypesPolicy } from '../../../../../base/browser/trustedTypes.js';
+import { createTrustedTypesPolicy } from '@vswork/core/browser/trustedTypes.js';
 import { CellEditorOverflowWidgets } from './cellParts/cellEditorOverflowWidgets.js';
 
 export interface INotebookCellList extends ICoordinatesConverter {

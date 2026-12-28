@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { posix } from '../../../base/common/path.js';
-import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
-import { URI } from '../../../base/common/uri.js';
+import { posix } from '@vswork/core/common/path.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IBrowserViewNetworkFileSystem, IBrowserViewRemoteNetwork } from '../common/browserView.js';
 
 /** What sessions on a remote network may read from the remote's file system. */

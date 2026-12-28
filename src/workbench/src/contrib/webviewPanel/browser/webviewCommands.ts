@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import * as nls from '../../../../nls.js';
-import { Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import * as nls from '@vswork/core/nls.js';
+import { Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import {
 	IWebviewService,
 	KEYBINDING_CONTEXT_WEBVIEW_FIND_WIDGET_ENABLED,

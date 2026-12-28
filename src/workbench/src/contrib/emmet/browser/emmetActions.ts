@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EditorAction, ServicesAccessor, IActionOptions } from '../../../../editor/browser/editorExtensions.js';
+import { EditorAction, ServicesAccessor, IActionOptions } from '@vswork/editor/browser/editorExtensions.js';
 import { grammarsExtPoint, ITMSyntaxExtensionPoint } from '../../../services/textMate/common/TMGrammars.js';
 import { IExtensionService, ExtensionPointContribution } from '../../../services/extensions/common/extensions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 
 interface ModeScopeMap {
 	[key: string]: string;

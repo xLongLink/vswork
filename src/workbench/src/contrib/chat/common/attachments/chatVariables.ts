@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { Location } from '../../../../../editor/common/languages.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IDiagnosticVariableEntryFilterData, StringChatContextValue, type IChatRequestVariableEntry } from './chatVariableEntries.js';
 import { ToolAndToolSetEnablementMap } from '../tools/languageModelToolsService.js';
 

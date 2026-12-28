@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IReader } from '../../../../../base/common/observable.js';
-import { ChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { ChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { getArchivedChatReadOnlyBannerContent, IChatReadOnlyBannerContent } from '../../../chat/browser/widget/chatReadOnlyBanner.js';
 import { UNARCHIVE_CHAT_COMMAND_ID, UNARCHIVE_SESSION_COMMAND_ID } from '../../common/sessionCommands.js';
 import { IChat, ISession } from '../../../../services/sessions/common/session.js';

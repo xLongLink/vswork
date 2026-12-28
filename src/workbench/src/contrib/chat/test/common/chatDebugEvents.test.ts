@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	ChatDebugLogLevel,
 	IChatDebugGenericEvent,
@@ -15,7 +15,7 @@ import {
 	IChatDebugAgentResponseEvent
 } from '../../common/chatDebugService.js';
 import { debugEventMatchesText, parseTimeToken, stripTimestampTokens } from '../../common/chatDebugEvents.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 const sessionResource = URI.parse('vscode-chat-session://local/test');
 

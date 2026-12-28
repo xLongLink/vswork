@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../base/browser/dom.js';
-import { IAnchor } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { AnchorPosition } from '../../../../../base/common/layout.js';
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ActionListItemKind, IActionListDelegate, IActionListItem, IActionListOptions } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IContextViewDelegate, IContextViewService, IOpenContextView } from '../../../../../platform/contextview/browser/contextView.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ActionListItemKind, IActionListDelegate, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IContextViewDelegate, IContextViewService, IOpenContextView } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	IPickOptions,
 	IQuickInputHideEvent,
@@ -25,7 +25,7 @@ import {
 	IQuickWidget,
 	QuickInputHideReason,
 	QuickPickInput
-} from '../../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
 import { pickDateTime, pickDateTimeAtAnchor, pickScheduledChatTime, pickScheduledChatTimeAtAnchor } from '../../browser/scheduledChatTimePicker.js';
 
 suite('Scheduled chat time picker', () => {

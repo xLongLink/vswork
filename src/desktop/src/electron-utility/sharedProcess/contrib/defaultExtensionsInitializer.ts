@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { dirname, join } from '../../../../base/common/path.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { INativeEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { INativeServerExtensionManagementService } from '../../../../platform/extensionManagement/node/extensionManagementService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { FileOperationResult, IFileService, IFileStat, toFileOperationResult } from '../../../../platform/files/common/files.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { INativeServerExtensionManagementService } from '@vswork/platform/extensionManagement/node/extensionManagementService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { FileOperationResult, IFileService, IFileStat, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 const defaultExtensionsInitStatusKey = 'initializing-default-extensions';
 

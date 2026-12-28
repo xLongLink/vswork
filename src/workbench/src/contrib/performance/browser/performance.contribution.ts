@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EventProfiling } from '../../../../base/common/event.js';
-import { GCBasedDisposableTracker, setDisposableTracker } from '../../../../base/common/lifecycle.js';
-import { env } from '../../../../base/common/process.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { Extensions as ConfigExt, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationService, Trace } from '../../../../platform/instantiation/common/instantiationService.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { EventProfiling } from '@vswork/core/common/event.js';
+import { GCBasedDisposableTracker, setDisposableTracker } from '@vswork/core/common/lifecycle.js';
+import { env } from '@vswork/core/common/process.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Extensions as ConfigExt, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationService, Trace } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { EditorExtensions, IEditorFactoryRegistry, IEditorSerializer } from '../../../common/editor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';

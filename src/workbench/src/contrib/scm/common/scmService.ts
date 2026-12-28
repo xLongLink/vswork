@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import {
 	ISCMService,
 	ISCMProvider,
@@ -16,18 +16,18 @@ import {
 	InputValidationType,
 	IInputValidation
 } from './scm.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { HistoryNavigator2 } from '../../../../base/common/history.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { runOnChange } from '../../../../base/common/observable.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { HistoryNavigator2 } from '@vswork/core/common/history.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { runOnChange } from '@vswork/core/common/observable.js';
 
 class SCMInput extends Disposable implements ISCMInput {
 	private _value = '';

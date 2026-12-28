@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../base/browser/window.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IPoint, IRectangle } from '../../../platform/window/common/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IPoint, IRectangle } from '@vswork/platform/window/common/window.js';
 import { getNewWindowBoundsAtDragEnd } from '../../browser/dnd.js';
 import { IHostService } from '../../services/host/browser/host.js';
 

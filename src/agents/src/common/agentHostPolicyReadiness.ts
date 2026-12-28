@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { Extensions, IConfigurationRegistry } from '../../configuration/common/configurationRegistry.js';
-import { AgentNetworkDomainSettingId } from '../../networkFilter/common/settings.js';
-import { Registry } from '../../registry/common/platform.js';
-import { AgentSandboxEnabledSettingValue, AgentSandboxSettingId, isAgentSandboxEnabledValue } from '../../sandbox/common/settings.js';
-import { localize } from '../../../nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { AgentSandboxEnabledSettingValue, AgentSandboxSettingId, isAgentSandboxEnabledValue } from '@vswork/platform/sandbox/common/settings.js';
+import { localize } from '@vswork/core/nls.js';
 import { readAgentHostOTelPolicySettings } from './agentService.js';
 import { agentHostPolicySupport, AgentHostPolicySupportStatus } from './agentHostPolicySupport.js';
 

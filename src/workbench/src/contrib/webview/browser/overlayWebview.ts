@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow, getWindowById } from '../../../../base/browser/dom.js';
-import { IMouseWheelEvent } from '../../../../base/browser/mouseEvent.js';
-import { OverlayLayoutElement } from '../../../../base/browser/overlayLayoutElement.js';
-import { CodeWindow } from '../../../../base/browser/window.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, observableValue } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IContextKey, IContextKeyService, IScopedContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { ISizeService } from '../../../../platform/theme/common/sizeService.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { getWindow, getWindowById } from '@vswork/core/browser/dom.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { OverlayLayoutElement } from '@vswork/core/browser/overlayLayoutElement.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IContextKey, IContextKeyService, IScopedContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { PartOverlayCorners } from '../../../browser/part.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
 import {

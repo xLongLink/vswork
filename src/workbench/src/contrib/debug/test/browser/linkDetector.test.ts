@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isHTMLAnchorElement } from '../../../../../base/browser/dom.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ITunnelService } from '../../../../../platform/tunnel/common/tunnel.js';
-import { WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+import { isHTMLAnchorElement } from '@vswork/core/browser/dom.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ITunnelService } from '@vswork/platform/tunnel/common/tunnel.js';
+import { WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { DebugLinkHoverBehavior, fileLinkToUri, LinkDetector } from '../../browser/linkDetector.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { IHighlight } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
+import { IHighlight } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
 
 suite('Debug - Link Detector', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

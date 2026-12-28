@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import type { ISessionPortItem, SessionPortWebSocketResult } from '../../../../../workbench/services/sessions/common/sessionPorts.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import type { ISessionPortItem, SessionPortWebSocketResult } from '@vswork/workbench/services/sessions/common/sessionPorts.js';
 import {
 	getSessionDesktopWebSocketUrl,
 	type ISessionDesktopViewerOptions,
 	SessionDesktopViewer,
 	type SessionDesktopViewerState
-} from '../../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktopViewer.js';
+} from '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionDesktopViewer.js';
 
 type RfbOptions = { readonly shared: boolean; readonly wsProtocols: readonly string[] };
 

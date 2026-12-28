@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getDomNodePagePosition } from '../../../../base/browser/dom.js';
-import * as aria from '../../../../base/browser/ui/aria/aria.js';
-import { IAnchor } from '../../../../base/browser/ui/contextview/contextview.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Color } from '../../../../base/common/color.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { HierarchicalKind } from '../../../../base/common/hierarchicalKind.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { derivedOpts, IObservable, observableValue } from '../../../../base/common/observable.js';
-import { Event } from '../../../../base/common/event.js';
-import { localize } from '../../../../nls.js';
-import { IActionListDelegate } from '../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../platform/actionWidget/browser/actionWidget.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IMarkerService } from '../../../../platform/markers/common/markers.js';
-import { IEditorProgressService } from '../../../../platform/progress/common/progress.js';
+import { getDomNodePagePosition } from '@vswork/core/browser/dom.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Color } from '@vswork/core/common/color.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { derivedOpts, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { Event } from '@vswork/core/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { IActionListDelegate } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
 import {
 	editorFindMatchHighlight,
 	editorFindMatchHighlightBorder,
 	editorFindMatchHighlightForeground
-} from '../../../../platform/theme/common/colorRegistry.js';
-import { isHighContrast } from '../../../../platform/theme/common/theme.js';
-import { registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { IPosition, Position } from '../../../common/core/position.js';
 import { IEditorContribution, ScrollType } from '../../../common/editorCommon.js';
@@ -53,7 +53,7 @@ import { CodeActionKeybindingResolver } from './codeActionKeybindingResolver.js'
 import { toMenuItems } from './codeActionMenu.js';
 import { CodeActionModel, CodeActionsState } from './codeActionModel.js';
 import { computeLightBulbInfo, LightBulbInfo, LightBulbWidget } from './lightBulbWidget.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 
 interface IActionShowOptions {
 	readonly includeDisabledActions?: boolean;

@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isLinux } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { isSessionWorkspaceFileTrustRequired } from '../../common/sessionWorkspaces.js';
 
 suite('sessionWorkspaces', () => {

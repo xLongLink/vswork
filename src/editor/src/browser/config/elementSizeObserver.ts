@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IDimension } from '../../common/core/2d/dimension.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { getWindow, scheduleAtNextAnimationFrame } from '../../../base/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { getWindow, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
 
 export class ElementSizeObserver extends Disposable {
 	private _onDidChange = this._register(new Emitter<void>());

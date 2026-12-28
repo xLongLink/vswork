@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { addDisposableListener, EventType, getWindow } from '../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import type { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { Action, Separator, SubmenuAction, toAction, type IAction, type IActionRunner } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { AnchorPosition } from '../../../../base/common/layout.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { addDisposableListener, EventType, getWindow } from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import type { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { Action, Separator, SubmenuAction, toAction, type IAction, type IActionRunner } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -24,13 +24,13 @@ import {
 	observableFromEvent,
 	observableValue,
 	transaction
-} from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import type { CodeWindow } from '../../../../base/browser/window.js';
-import { localize } from '../../../../nls.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import type { CodeWindow } from '@vswork/core/browser/window.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../browser/labels.js';
 import { ChatChangesPillActionViewItem, type IChatChangesStats } from '../../../browser/chatChangesPill.js';
 import {

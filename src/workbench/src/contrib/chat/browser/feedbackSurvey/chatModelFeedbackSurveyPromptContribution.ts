@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../../../base/common/lifecycle.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { IChatWidget, IChatWidgetService } from '../chat.js';
 import { IChatModelFeedbackSurveyService } from './chatModelFeedbackSurveyService.js';

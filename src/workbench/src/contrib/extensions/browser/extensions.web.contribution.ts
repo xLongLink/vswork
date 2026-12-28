@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { RuntimeExtensionsEditor } from './browserRuntimeExtensionsEditor.js';
 import { RuntimeExtensionsInput } from '../common/runtimeExtensionsInput.js';

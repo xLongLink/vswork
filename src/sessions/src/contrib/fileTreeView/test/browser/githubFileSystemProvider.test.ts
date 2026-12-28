@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { VSBuffer, encodeBase64 } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { FileSystemProviderCapabilities, FileSystemProviderError, FileSystemProviderErrorCode, FileType } from '../../../../../platform/files/common/files.js';
-import { IGitHubAccountClient } from '../../../../../platform/github/common/account/account.js';
-import { LocalApiRequestProvider } from '../../../../../platform/github/common/client/localApiRequestProvider.js';
-import { SchemaError } from '../../../../../platform/github/common/client/schema.js';
-import { GitBlob, GitTree, IContentClient } from '../../../../../platform/github/common/content/content.js';
-import { ContentClient } from '../../../../../platform/github/common/content/contentClient.js';
-import { GitHubTransport } from '../../../../../platform/github/common/githubTransport.js';
-import { GitHubRequestError } from '../../../../../platform/github/common/githubTypes.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IWorkbenchGitHubService } from '../../../../../workbench/services/github/common/githubService.js';
-import { GITHUB_REMOTE_FILE_SCHEME } from '../../../../../workbench/services/sessions/common/session.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer, encodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { FileSystemProviderCapabilities, FileSystemProviderError, FileSystemProviderErrorCode, FileType } from '@vswork/platform/files/common/files.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { LocalApiRequestProvider } from '@vswork/platform/github/common/client/localApiRequestProvider.js';
+import { SchemaError } from '@vswork/platform/github/common/client/schema.js';
+import { GitBlob, GitTree, IContentClient } from '@vswork/platform/github/common/content/content.js';
+import { ContentClient } from '@vswork/platform/github/common/content/contentClient.js';
+import { GitHubTransport } from '@vswork/platform/github/common/githubTransport.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IWorkbenchGitHubService } from '@vswork/workbench/services/github/common/githubService.js';
+import { GITHUB_REMOTE_FILE_SCHEME } from '@vswork/workbench/services/sessions/common/session.js';
 import { GitHubFileSystemProvider } from '../../browser/githubFileSystemProvider.js';
 
 const account: IDefaultAccount = {

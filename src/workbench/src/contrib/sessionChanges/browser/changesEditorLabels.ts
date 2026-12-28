@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { ISessionFileChange } from '../../../services/sessions/common/session.js';
 import { isIChatSessionFileChange2 } from '../../../common/chatSessionFileChange.js';
 

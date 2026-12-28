@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { vEnum } from '../../../base/common/validation.js';
-import { TelemetryConfiguration, TelemetryLevel } from '../../telemetry/common/telemetry.js';
+import { vEnum } from '@vswork/core/common/validation.js';
+import { TelemetryConfiguration, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import type { AgentHostClientType } from './agentHostClientInfo.js';
 import { withAgentHostClientAssignmentContext } from './meta/agentHostClientAssignmentContextMeta.js';
 import type { AgentHostProviderMilestone, AgentHostProviderOperation, IAgentProviderOperationTiming } from './agentHostProviderTiming.js';

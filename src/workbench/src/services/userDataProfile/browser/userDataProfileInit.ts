@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Barrier, Promises } from '../../../../base/common/async.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Barrier, Promises } from '@vswork/core/common/async.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IUserDataInitializer } from '../../userData/browser/userDataInit.js';
 import { IProfileResourceInitializer, IUserDataProfileService, IUserDataProfileTemplate } from '../common/userDataProfile.js';
 import { SettingsResourceInitializer } from './settingsResource.js';
@@ -19,11 +19,11 @@ import { SnippetsResourceInitializer } from './snippetsResource.js';
 import { McpResourceInitializer } from './mcpProfileResource.js';
 import { ExtensionsResourceInitializer } from './extensionsResource.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
-import { isString } from '../../../../base/common/types.js';
-import { IRequestService, asJson } from '../../../../platform/request/common/request.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ProfileResourceType } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { isString } from '@vswork/core/common/types.js';
+import { IRequestService, asJson } from '@vswork/platform/request/common/request.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ProfileResourceType } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 
 export class UserDataProfileInitializer implements IUserDataInitializer {
 	_serviceBrand: undefined;

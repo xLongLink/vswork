@@ -3,45 +3,45 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IWorkspaceFolderLocationService } from '../../../../platform/workspace/common/folderLocations.js';
-import { localize } from '../../../../nls.js';
+import { IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkspaceEditingService } from '../common/workspaceEditing.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	hasWorkspaceFileExtension,
 	isUntitledWorkspace,
 	isWorkspaceIdentifier,
 	IWorkspaceContextService,
 	toWorkspaceIdentifier
-} from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
 import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
-import { IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IAgentsModeService } from '../../agentsMode/common/agentsMode.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
 import { IWorkingCopyBackupService } from '../../workingCopy/common/workingCopyBackup.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { basename } from '../../../../base/common/resources.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
 import { ILifecycleService, ShutdownReason } from '../../lifecycle/common/lifecycle.js';
-import { IFileDialogService, IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILabelService, Verbosity } from '../../../../platform/label/common/label.js';
+import { IFileDialogService, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILabelService, Verbosity } from '@vswork/platform/label/common/label.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
 import { IHostService } from '../../host/browser/host.js';
 import { AbstractWorkspaceEditingService } from '../browser/abstractWorkspaceEditingService.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
 import { WorkingCopyBackupService } from '../../workingCopy/common/workingCopyBackupService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IEditableWorkspaceContextService, IWorkbenchConfigurationService } from '../../configuration/common/configuration.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingService {
 	constructor(

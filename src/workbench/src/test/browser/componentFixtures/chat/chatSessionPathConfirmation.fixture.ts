@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toSlashes } from '../../../../../base/common/extpath.js';
-import { appendEscapedMarkdownInlineCode, escapeUntrustedMarkdown } from '../../../../../base/common/htmlContent.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { getSessionPathDisplay } from '../../../../../platform/agentHost/common/sessionPathDisplay.js';
-import { ConfirmationOptionKind, ToolCallStatus } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IMarkerService } from '../../../../../platform/markers/common/markers.js';
-import { MarkerService } from '../../../../../platform/markers/common/markerService.js';
+import { toSlashes } from '@vswork/core/common/extpath.js';
+import { appendEscapedMarkdownInlineCode, escapeUntrustedMarkdown } from '@vswork/core/common/htmlContent.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getSessionPathDisplay } from '@vswork/agents/common/sessionPathDisplay.js';
+import { ConfirmationOptionKind, ToolCallStatus } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
 import { toolCallStateToInvocation } from '../../../../contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.js';
 import { ILanguageModelToolsConfirmationService } from '../../../../contrib/chat/common/tools/languageModelToolsConfirmationService.js';
 import { ILanguageModelToolsService } from '../../../../contrib/chat/common/tools/languageModelToolsService.js';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isDark } from '../../../../../platform/theme/common/theme.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
 import { resolveVoiceGlowColors } from '../../../../contrib/chat/browser/voiceClient/voiceGlow.js';
 import { createVoiceGlowController } from '../../../../contrib/chat/browser/voiceClient/voiceGlowController.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';

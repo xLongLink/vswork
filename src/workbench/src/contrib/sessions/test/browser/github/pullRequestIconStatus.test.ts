@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { ImmortalReference, ReferenceCollection } from '../../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ImmortalReference, ReferenceCollection } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IGitHubPullRequestRef } from '../../../../../services/sessions/common/session.js';
 import { IGitHubService } from '../../../browser/github/githubService.js';
 import { GitHubPullRequestCIModel } from '../../../browser/github/models/githubPullRequestCIModel.js';
@@ -18,7 +18,7 @@ import { GitHubPullRequestReviewThreadsModel } from '../../../browser/github/mod
 import { IPullRequestIconCache, PullRequestIconCache } from '../../../browser/github/pullRequestIconCache.js';
 import { computePullRequestRefPresentation, SessionPullRequestPresentationModel } from '../../../browser/github/pullRequestIconStatus.js';
 import { computePullRequestIcon, GitHubCIOverallStatus, GitHubPullRequestState, IGitHubPullRequest } from '../../../common/github/types.js';
-import { InMemoryStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 
 class TestReferenceCollection<T> extends ReferenceCollection<T> {
 	created = 0;

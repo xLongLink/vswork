@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IObservable, derivedHandleChanges } from '../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IObservable, derivedHandleChanges } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { ObservableCodeEditor, observableCodeEditor } from '../../../browser/observableCodeEditor.js';
 import { Position } from '../../../common/core/position.js';

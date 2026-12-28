@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { matchesFuzzy } from '../../../../../base/common/filters.js';
-import { Event } from '../../../../../base/common/event.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { CodeLens, CodeLensList, CodeLensProvider } from '../../../../../editor/common/languages.js';
-import { IEditorModel } from '../../../../../editor/common/editorCommon.js';
-import { isITextModel, ITextModel } from '../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { localize } from '../../../../../nls.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { matchesFuzzy } from '@vswork/core/common/filters.js';
+import { Event } from '@vswork/core/common/event.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { CodeLens, CodeLensList, CodeLensProvider } from '@vswork/editor/common/languages.js';
+import { IEditorModel } from '@vswork/editor/common/editorCommon.js';
+import { isITextModel, ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { localize } from '@vswork/core/nls.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { showToolsPicker } from '../actions/chatToolPicker.js';
 import { ILanguageModelToolsService } from '../../common/tools/languageModelToolsService.js';
 import { ALL_PROMPTS_LANGUAGE_SELECTOR, getPromptsTypeForLanguageId, PromptsType, Target } from '../../common/promptSyntax/promptTypes.js';
@@ -28,9 +28,9 @@ import {
 	IAgentFileTool,
 	resolveAgentFileTools
 } from '../../common/promptSyntax/languageProviders/promptToolResolver.js';
-import { IQuickInputService, IQuickTreeItem } from '../../../../../platform/quickinput/common/quickInput.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
+import { IQuickInputService, IQuickTreeItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 
 interface IAgentToolTreeItem extends IQuickTreeItem {
 	readonly id: string;

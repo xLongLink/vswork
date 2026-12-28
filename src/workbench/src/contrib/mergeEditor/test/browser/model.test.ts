@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { IReader, transaction } from '../../../../../base/common/observable.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { linesDiffComputers } from '../../../../../editor/common/diff/linesDiffComputers.js';
-import { EndOfLinePreference, ITextModel } from '../../../../../editor/common/model.js';
-import { createModelServices, createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IReader, transaction } from '@vswork/core/common/observable.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { linesDiffComputers } from '@vswork/editor/common/diff/linesDiffComputers.js';
+import { EndOfLinePreference, ITextModel } from '@vswork/editor/common/model.js';
+import { createModelServices, createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { IMergeDiffComputer, IMergeDiffComputerResult, toLineRange, toRangeMapping } from '../../browser/model/diffComputer.js';
 import { DetailedLineRangeMapping } from '../../browser/model/mapping.js';
 import { MergeEditorModel } from '../../browser/model/mergeEditorModel.js';

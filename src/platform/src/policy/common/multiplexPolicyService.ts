@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Event } from '../../../base/common/event.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Event } from '@vswork/core/common/event.js';
 import { ILogService } from '../../log/common/log.js';
 import { AbstractPolicyService, IPolicyService, PolicyDefinition, PolicyValue } from './policy.js';
 

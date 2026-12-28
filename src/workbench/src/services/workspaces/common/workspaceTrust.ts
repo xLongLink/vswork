@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { LinkedList } from '../../../../base/common/linkedList.js';
-import { matchesSomeScheme, Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IPath } from '../../../../platform/window/common/window.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IRemoteAuthorityResolverService, ResolverResult } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { getRemoteAuthority } from '../../../../platform/remote/common/remoteHosts.js';
-import { isVirtualResource } from '../../../../platform/workspace/common/virtualWorkspace.js';
-import { AGENT_HOST_SCHEME, isAgentHostFileUri } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { canonicalizeSSHRemoteAuthority, getAlternateSSHRemoteAuthority } from '../../../../platform/agentHost/common/remoteAgentHostAuthority.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IPath } from '@vswork/platform/window/common/window.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IRemoteAuthorityResolverService, ResolverResult } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { getRemoteAuthority } from '@vswork/platform/remote/common/remoteHosts.js';
+import { isVirtualResource } from '@vswork/platform/workspace/common/virtualWorkspace.js';
+import { AGENT_HOST_SCHEME, isAgentHostFileUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { canonicalizeSSHRemoteAuthority, getAlternateSSHRemoteAuthority } from '@vswork/agents/common/remoteAgentHostAuthority.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import {
 	ISingleFolderWorkspaceIdentifier,
 	isSavedWorkspace,
@@ -28,7 +28,7 @@ import {
 	IWorkspaceFolder,
 	toWorkspaceIdentifier,
 	WorkbenchState
-} from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
 import {
 	WorkspaceTrustRequestOptions,
 	IWorkspaceTrustAuthorityMapping,
@@ -40,20 +40,20 @@ import {
 	WorkspaceTrustUriResponse,
 	IWorkspaceTrustEnablementService,
 	ResourceTrustRequestOptions
-} from '../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { Memento } from '../../../common/memento.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { isEqualAuthority } from '../../../../base/common/resources.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { raceTimeout, Sequencer } from '../../../../base/common/async.js';
-import { ResourceMap, ResourceSet } from '../../../../base/common/map.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { ICanonicalUriService } from '../../../../platform/workspace/common/canonicalUri.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { localize } from '../../../../nls.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { isEqualAuthority } from '@vswork/core/common/resources.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { raceTimeout, Sequencer } from '@vswork/core/common/async.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { ICanonicalUriService } from '@vswork/platform/workspace/common/canonicalUri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { localize } from '@vswork/core/nls.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 
 export const WORKSPACE_TRUST_ENABLED = 'security.workspace.trust.enabled';
 export const WORKSPACE_TRUST_STARTUP_PROMPT = 'security.workspace.trust.startupPrompt';

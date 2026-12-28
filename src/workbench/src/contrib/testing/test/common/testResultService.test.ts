@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { RunOnceScheduler, timeout } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { TestId } from '../../common/testId.js';
 import { TestProfileService } from '../../common/testProfileService.js';
 import {
@@ -28,7 +28,7 @@ import { ITestTaskState, ResolvedTestRunRequest, TestResultItem, TestResultState
 import { makeEmptyCounts } from '../../common/testingStates.js';
 import { TestTestCollection, getInitializedMainTestCollection, testStubs } from './testStubs.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 
 suite('Workbench - Test Results Service', () => {
 	const getLabelsIn = (it: Iterable<TestResultItem>) => [...it].map(t => t.item.label).sort();

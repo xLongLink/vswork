@@ -2,24 +2,24 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { raceCancellationError } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Event } from '../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IActiveCodeEditor, ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { localize } from '../../../../nls.js';
-import { IAgentHostEnablementService } from '../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { createDecorator, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IManagedSettingsService, requiresCopilotAgentHost } from '../../../../platform/policy/common/copilotManagedSettings.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IActiveCodeEditor, ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentHostEnablementService } from '@vswork/agents/common/agentHostEnablementService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { createDecorator, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IManagedSettingsService, requiresCopilotAgentHost } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IAccountPolicyGateService, whenAccountPolicySettled } from '../../../services/policies/common/accountPolicyService.js';
 import { IChatWidgetService } from '../../chat/browser/chat.js';
 import { IChatEditReviewSession } from '../../chat/common/editing/chatEditingService.js';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { generateUuid } from '../../../base/common/uuid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { IExtHostRpcService } from '../common/extHostRpcService.js';
 import { BaseExtHostTerminalService, ExtHostTerminal, ITerminalInternalOptions } from '../common/extHostTerminalService.js';
 import type * as vscode from 'vscode';

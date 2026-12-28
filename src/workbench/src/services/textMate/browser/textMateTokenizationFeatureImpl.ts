@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { importAMDNodeModule, resolveAmdNodeModulePath } from '../../../../amdX.js';
-import * as domStylesheets from '../../../../base/browser/domStylesheets.js';
-import { equals as equalArray } from '../../../../base/common/arrays.js';
-import { Color } from '../../../../base/common/color.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { FileAccess, nodeModulesAsarUnpackedPath, nodeModulesPath } from '../../../../base/common/network.js';
-import { IObservable, observableFromEvent } from '../../../../base/common/observable.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import * as resources from '../../../../base/common/resources.js';
-import * as types from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { StandardTokenType } from '../../../../editor/common/encodedTokenAttributes.js';
-import { ITokenizationSupport, LazyTokenizationSupport, TokenizationRegistry } from '../../../../editor/common/languages.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { generateTokensCSSForColorMap, generateTokensCSSForFontMap } from '../../../../editor/common/languages/supports/tokenization.js';
-import * as nls from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IExtensionResourceLoaderService } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { importAMDNodeModule, resolveAmdNodeModulePath } from '@vswork/core/amdX.js';
+import * as domStylesheets from '@vswork/core/browser/domStylesheets.js';
+import { equals as equalArray } from '@vswork/core/common/arrays.js';
+import { Color } from '@vswork/core/common/color.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess, nodeModulesAsarUnpackedPath, nodeModulesPath } from '@vswork/core/common/network.js';
+import { IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import * as resources from '@vswork/core/common/resources.js';
+import * as types from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { StandardTokenType } from '@vswork/editor/common/encodedTokenAttributes.js';
+import { ITokenizationSupport, LazyTokenizationSupport, TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { generateTokensCSSForColorMap, generateTokensCSSForFontMap } from '@vswork/editor/common/languages/supports/tokenization.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { ExtensionMessageCollector, IExtensionPointUser } from '../../extensions/common/extensionsRegistry.js';
 import { ITextMateTokenizationService } from './textMateTokenizationFeature.js';
@@ -39,7 +39,7 @@ import { ITMSyntaxExtensionPoint, grammarsExtPoint } from '../common/TMGrammars.
 import { IValidEmbeddedLanguagesMap, IValidGrammarDefinition, IValidTokenTypeMap } from '../common/TMScopeRegistry.js';
 import { ITextMateThemingRule, IWorkbenchColorTheme, IWorkbenchThemeService } from '../../themes/common/workbenchThemeService.js';
 import type { IGrammar, IOnigLib, IRawTheme } from 'vscode-textmate';
-import { IFontTokenOptions } from '../../../../platform/theme/common/themeService.js';
+import { IFontTokenOptions } from '@vswork/platform/theme/common/themeService.js';
 
 export class TextMateTokenizationFeature extends Disposable implements ITextMateTokenizationService {
 	private static reportTokenizationTimeCounter = { sync: 0, async: 0 };

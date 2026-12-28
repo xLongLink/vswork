@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import * as aria from '../../../../base/browser/ui/aria/aria.js';
-import { ScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { isNonEmptyArray } from '../../../../base/common/arrays.js';
-import { Color } from '../../../../base/common/color.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableStore, dispose } from '../../../../base/common/lifecycle.js';
-import { basename } from '../../../../base/common/resources.js';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
-import { splitLines } from '../../../../base/common/strings.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
+import { ScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, dispose } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { splitLines } from '@vswork/core/common/strings.js';
 import './media/gotoErrorWidget.css';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { Range } from '../../../common/core/range.js';
 import { ScrollType } from '../../../common/editorCommon.js';
 import { peekViewTitleForeground, peekViewTitleInfoForeground, PeekViewWidget } from '../../peekView/browser/peekView.js';
-import * as nls from '../../../../nls.js';
-import { getFlatActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IMarker, IRelatedInformation, MarkerSeverity } from '../../../../platform/markers/common/markers.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { SeverityIcon } from '../../../../base/browser/ui/severityIcon/severityIcon.js';
+import * as nls from '@vswork/core/nls.js';
+import { getFlatActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IMarker, IRelatedInformation, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { SeverityIcon } from '@vswork/core/browser/ui/severityIcon/severityIcon.js';
 import {
 	contrastBorder,
 	editorBackground,
@@ -40,8 +40,8 @@ import {
 	oneOf,
 	registerColor,
 	transparent
-} from '../../../../platform/theme/common/colorRegistry.js';
-import { IColorTheme, IThemeService } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
 class MessageWidget {
 	private _lines: number = 0;

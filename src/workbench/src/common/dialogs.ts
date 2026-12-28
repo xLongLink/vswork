@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise, raceTimeout } from '../../base/common/async.js';
-import { Event, Emitter } from '../../base/common/event.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { OperatingSystem } from '../../base/common/platform.js';
-import { localize } from '../../nls.js';
-import { IDialogArgs, IDialogHandler, IDialogResult } from '../../platform/dialogs/common/dialogs.js';
-import { getRemoteName } from '../../platform/remote/common/remoteHosts.js';
+import { DeferredPromise, raceTimeout } from '@vswork/core/common/async.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDialogArgs, IDialogHandler, IDialogResult } from '@vswork/platform/dialogs/common/dialogs.js';
+import { getRemoteName } from '@vswork/platform/remote/common/remoteHosts.js';
 import { IRemoteAgentService } from '../services/remote/common/remoteAgentService.js';
 
 export async function showAboutDialog(

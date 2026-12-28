@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Event } from '../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IPager } from '../../../../base/common/paging.js';
-import { URI } from '../../../../base/common/uri.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IPager } from '@vswork/core/common/paging.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IExtensionInfo,
 	IExtensionQueryOptions,
 	InstallExtensionResult,
 	InstallOptions,
 	IQueryOptions
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { ExtensionEditor } from '../../../../workbench/contrib/extensions/browser/extensionEditor.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { ExtensionEditor } from '@vswork/workbench/contrib/extensions/browser/extensionEditor.js';
 import {
 	AutoUpdateConfigurationValue,
 	ExtensionState,
@@ -30,11 +30,11 @@ import {
 	IExtensionsNotification,
 	IExtensionsWorkbenchService,
 	InstallExtensionOptions
-} from '../../../../workbench/contrib/extensions/common/extensions.js';
-import { ExtensionsInput, IExtensionEditorOptions } from '../../../../workbench/contrib/extensions/common/extensionsInput.js';
-import { IEditorGroup } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { EnablementState, IExtensionManagementServer } from '../../../../workbench/services/extensionManagement/common/extensionManagement.js';
-import { IExtensionsStatus } from '../../../../workbench/services/extensions/common/extensions.js';
+} from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { ExtensionsInput, IExtensionEditorOptions } from '@vswork/workbench/contrib/extensions/common/extensionsInput.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { EnablementState, IExtensionManagementServer } from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
+import { IExtensionsStatus } from '@vswork/workbench/services/extensions/common/extensions.js';
 
 /**
  * What the Extensions section of Agent Customizations does for the extension pages that it shows, in place of the

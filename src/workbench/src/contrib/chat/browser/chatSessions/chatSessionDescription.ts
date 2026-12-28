@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { localize } from '../../../../../nls.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatToolInvocation } from '../../common/chatService/chatService.js';
 import { IChatModel } from '../../common/model/chatModel.js';
 

@@ -2,15 +2,15 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import * as nls from '../../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { EmmetEditorAction } from '../emmetActions.js';
-import { registerEditorAction } from '../../../../../editor/browser/editorExtensions.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { registerEditorAction } from '@vswork/editor/browser/editorExtensions.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IsSessionsWindowContext } from '../../../../common/contextkeys.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
 
 class ExpandAbbreviationAction extends EmmetEditorAction {
 	constructor() {

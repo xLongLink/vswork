@@ -5,24 +5,24 @@
 
 import * as fs from 'fs';
 import { app, BrowserWindow, WebContents, shell } from 'electron';
-import { addUNCHostToAllowlist } from '../../../base/node/unc.js';
+import { addUNCHostToAllowlist } from '@vswork/core/node/unc.js';
 import { hostname, release, arch } from 'os';
-import { coalesce, distinct } from '../../../base/common/arrays.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { CharCode } from '../../../base/common/charCode.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { isWindowsDriveLetter, parseLineAndColumnAware, sanitizeFilePath, toSlashes } from '../../../base/common/extpath.js';
-import { getPathLabel } from '../../../base/common/labels.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { basename, join, normalize, posix } from '../../../base/common/path.js';
-import { getMarks, mark } from '../../../base/common/performance.js';
-import { IProcessEnvironment, isMacintosh, isWindows, OS } from '../../../base/common/platform.js';
-import { cwd } from '../../../base/common/process.js';
-import { extUriBiasedIgnorePathCase, isEqualAuthority, normalizePath, originalFSPath, removeTrailingPathSeparator } from '../../../base/common/resources.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { getNLSLanguage, getNLSMessages, localize } from '../../../nls.js';
+import { coalesce, distinct } from '@vswork/core/common/arrays.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isWindowsDriveLetter, parseLineAndColumnAware, sanitizeFilePath, toSlashes } from '@vswork/core/common/extpath.js';
+import { getPathLabel } from '@vswork/core/common/labels.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, join, normalize, posix } from '@vswork/core/common/path.js';
+import { getMarks, mark } from '@vswork/core/common/performance.js';
+import { IProcessEnvironment, isMacintosh, isWindows, OS } from '@vswork/core/common/platform.js';
+import { cwd } from '@vswork/core/common/process.js';
+import { extUriBiasedIgnorePathCase, isEqualAuthority, normalizePath, originalFSPath, removeTrailingPathSeparator } from '@vswork/core/common/resources.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getNLSLanguage, getNLSMessages, localize } from '@vswork/core/nls.js';
 import { IBackupMainService } from '../../backup/electron-main/backup.js';
 import { IEmptyWindowBackupInfo } from '../../backup/node/backup.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
@@ -79,7 +79,7 @@ import { ILoggerMainService } from '../../log/electron-main/loggerService.js';
 import { IAuxiliaryWindowsMainService } from '../../auxiliaryWindow/electron-main/auxiliaryWindows.js';
 import { IAuxiliaryWindow } from '../../auxiliaryWindow/electron-main/auxiliaryWindow.js';
 import { ICSSDevelopmentService } from '../../cssDev/node/cssDevService.js';
-import { ResourceSet } from '../../../base/common/map.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
 
 //#region Helper Interfaces
 

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { AGENT_HOST_SCHEME } from '../../../agentHost/common/agentHostUri.js';
 import { IBrowserViewRemoteNetwork } from '../../common/browserView.js';
 import { authorizeRemoteFilePath, computeRemoteFileAccess, normalizeRemoteFilePath } from '../../electron-main/browserSessionFiles.js';

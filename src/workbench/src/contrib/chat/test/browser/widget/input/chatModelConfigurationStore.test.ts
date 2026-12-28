@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../../../base/browser/dom.js';
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { DisposableStore, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../../../platform/log/common/log.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	IManagedSettingsService,
 	ManagedSettingsData,
 	NullManagedSettingsService
-} from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ChatInputModelSelectionController, IChatInputModelSelectionRuntime } from '../../../../browser/widget/input/chatInputModelSelectionController.js';
 import { ChatInputPart } from '../../../../browser/widget/input/chatInputPart.js';
 import { extractSchemaDefaults, filterConfigurationToSchema } from '../../../../browser/widget/input/chatModelConfigurationLogic.js';
@@ -28,8 +28,8 @@ import { resolveContextWindowInputTokens } from '../../../../browser/widgetHosts
 import { ILanguageModelChatMetadata, ILanguageModelConfigurationSchema, ILanguageModelsService } from '../../../../common/languageModels.js';
 import { IChatModelInputState, IInputModel } from '../../../../common/model/chatModel.js';
 import { ChatModeKind } from '../../../../common/constants.js';
-import { modelConfigurationSourceKey } from '../../../../../../../platform/agentHost/common/agentModelConfiguration.js';
-import { inheritAutoTierConfiguration } from '../../../../../../../platform/agentHost/common/autoModeTiers.js';
+import { modelConfigurationSourceKey } from '@vswork/agents/common/agentModelConfiguration.js';
+import { inheritAutoTierConfiguration } from '@vswork/agents/common/autoModeTiers.js';
 
 const schema: ILanguageModelConfigurationSchema = {
 	properties: {

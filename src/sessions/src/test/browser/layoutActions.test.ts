@@ -4,39 +4,39 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, getActiveElement } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { hasKey } from '../../../base/common/types.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IMenuItem, isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { ContextKeyExpr, ContextKeyValue, IContext } from '../../../platform/contextkey/common/contextkey.js';
-import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '../../../platform/accessibility/common/accessibility.js';
-import { ToggleAuxiliaryBarAction } from '../../../workbench/browser/parts/auxiliarybar/auxiliaryBarActions.js';
-import { LayoutDensityMenu } from '../../../workbench/browser/actions/layoutDensityActions.js';
+import { $, append, getActiveElement } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenuItem, isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ContextKeyExpr, ContextKeyValue, IContext } from '@vswork/platform/contextkey/common/contextkey.js';
+import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ToggleAuxiliaryBarAction } from '@vswork/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.js';
+import { LayoutDensityMenu } from '@vswork/workbench/browser/actions/layoutDensityActions.js';
 import {
 	IsAuxiliaryWindowContext,
 	IsSessionsWindowContext,
 	IsWindowAlwaysOnTopContext,
 	LayoutModeContext,
 	SecondarySideBarVisibleContext
-} from '../../../workbench/common/contextkeys.js';
-import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
-import { decodeKeybinding } from '../../../base/common/keybindings.js';
-import { OperatingSystem } from '../../../base/common/platform.js';
-import { KeybindingsRegistry } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeybindingResolver, ResultKind } from '../../../platform/keybinding/common/keybindingResolver.js';
-import { ResolvedKeybindingItem } from '../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { USLayoutResolvedKeybinding } from '../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
-import { DesktopLayoutContext } from '../../../workbench/contrib/sessions/common/contextkeys.js';
-import { TogglePanelAction } from '../../../workbench/browser/parts/panel/panelActions.js';
-import { IWorkbenchLayoutService, LayoutSettings, Parts } from '../../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeybindingResolver, ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { DesktopLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { TogglePanelAction } from '@vswork/workbench/browser/parts/panel/panelActions.js';
+import { IWorkbenchLayoutService, LayoutSettings, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { DesktopWorkbench } from '../../browser/desktopWorkbench.js';
-import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../browser/agentsWindowMenus.js';
 import {
 	TOGGLE_SESSION_ACTIVITY_BAR_COMMAND_ID,
@@ -49,9 +49,9 @@ import {
 	SESSION_ACTIVITY_BAR_SETTING,
 	SESSIONS_FLOATING_DETAILS_SETTING,
 	SESSIONS_DETAILS_POSITION_SETTING
-} from '../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { upcastPartial } from '../../../base/test/common/mock.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { CustomViewAllowsPanelContext, CustomViewVisibleContext } from '../../common/agentsWindowContextKeys.js';
 
 const TOGGLE_PANEL_ACTION_ID = 'workbench.action.togglePanel';
@@ -65,16 +65,16 @@ await Promise.all([
 	import('../../contrib/chat/browser/chat.contribution.js'),
 	// Every browser contribution to the shared View > Appearance menu, so that an
 	// entry that does not apply to the Agents window fails the menu snapshot below.
-	import('../../../workbench/browser/actions/layoutActions.js'),
-	import('../../../workbench/browser/workbench.zenMode.contribution.js'),
-	import('../../../workbench/browser/parts/activitybar/activitybarPart.js'),
-	import('../../../editor/contrib/stickyScroll/browser/stickyScrollContribution.js'),
-	import('../../../workbench/browser/actions/windowActions.js'),
-	import('../../../workbench/browser/parts/titlebar/titlebarActions.js'),
-	import('../../../workbench/browser/parts/editor/breadcrumbsControl.js'),
-	import('../../../workbench/contrib/codeEditor/browser/toggleMinimap.js'),
-	import('../../../workbench/contrib/codeEditor/browser/toggleRenderWhitespace.js'),
-	import('../../../workbench/contrib/codeEditor/browser/toggleRenderControlCharacter.js')
+	import('@vswork/workbench/browser/actions/layoutActions.js'),
+	import('@vswork/workbench/browser/workbench.zenMode.contribution.js'),
+	import('@vswork/workbench/browser/parts/activitybar/activitybarPart.js'),
+	import('@vswork/editor/contrib/stickyScroll/browser/stickyScrollContribution.js'),
+	import('@vswork/workbench/browser/actions/windowActions.js'),
+	import('@vswork/workbench/browser/parts/titlebar/titlebarActions.js'),
+	import('@vswork/workbench/browser/parts/editor/breadcrumbsControl.js'),
+	import('@vswork/workbench/contrib/codeEditor/browser/toggleMinimap.js'),
+	import('@vswork/workbench/contrib/codeEditor/browser/toggleRenderWhitespace.js'),
+	import('@vswork/workbench/contrib/codeEditor/browser/toggleRenderControlCharacter.js')
 ]);
 
 suite('Sessions - Layout Actions', () => {

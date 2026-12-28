@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { match as globMatch } from '../../../../base/common/glob.js';
-import { getExtensionForMimeType } from '../../../../base/common/mime.js';
-import { basename as pathBasename } from '../../../../base/common/path.js';
-import { basename } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { match as globMatch } from '@vswork/core/common/glob.js';
+import { getExtensionForMimeType } from '@vswork/core/common/mime.js';
+import { basename as pathBasename } from '@vswork/core/common/path.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { getGeneratedImageResources } from './chatImageExtraction.js';
 import { IChatToolInvocation, IToolResultOutputDetailsSerialized } from './chatService/chatService.js';
 import { ChatResponseResource, IResponse } from './model/chatModel.js';

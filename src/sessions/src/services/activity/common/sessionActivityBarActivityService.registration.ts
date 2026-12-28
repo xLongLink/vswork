@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import {
 	ISessionActivityBarActivityService,
 	SessionActivityBarActivityService
-} from '../../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
 
 registerSingleton(ISessionActivityBarActivityService, SessionActivityBarActivityService, InstantiationType.Delayed);

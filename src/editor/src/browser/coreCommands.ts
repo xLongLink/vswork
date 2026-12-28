@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../nls.js';
-import { isFirefox } from '../../base/browser/browser.js';
-import { KeyCode, KeyMod } from '../../base/common/keyCodes.js';
-import * as types from '../../base/common/types.js';
-import { status } from '../../base/browser/ui/aria/aria.js';
+import * as nls from '@vswork/core/nls.js';
+import { isFirefox } from '@vswork/core/browser/browser.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import * as types from '@vswork/core/common/types.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
 import { ICodeEditor } from './editorBrowser.js';
 import {
 	Command,
@@ -31,16 +31,16 @@ import { Range } from '../common/core/range.js';
 import { Handler, ScrollType } from '../common/editorCommon.js';
 import { EditorContextKeys } from '../common/editorContextKeys.js';
 import { VerticalRevealType } from '../common/viewEvents.js';
-import { ICommandMetadata } from '../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight, KeybindingsRegistry } from '../../platform/keybinding/common/keybindingsRegistry.js';
+import { ICommandMetadata } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight, KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { EditorOption } from '../common/config/editorOptions.js';
 import { IViewModel } from '../common/viewModel.js';
 import { ISelection } from '../common/core/selection.js';
-import { getActiveElement, isEditableElement } from '../../base/browser/dom.js';
+import { getActiveElement, isEditableElement } from '@vswork/core/browser/dom.js';
 import { EnterOperation } from '../common/cursor/cursorTypeEditOperations.js';
-import { TextEditorSelectionSource } from '../../platform/editor/common/editor.js';
+import { TextEditorSelectionSource } from '@vswork/platform/editor/common/editor.js';
 
 const CORE_WEIGHT = KeybindingWeight.EditorCore;
 

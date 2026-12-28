@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/customizationMarketplaceSourceWarnings.css';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { equals } from '../../../../../base/common/arrays.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ICustomizationMarketplaceSourceError,
 	ICustomizationMarketplaceSourceInfo,
 	ICustomizationMarketplaceSourceRecoveryAction
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { INotificationHandle, INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { INotificationHandle, INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 
 export class CustomizationMarketplaceSourceWarnings extends Disposable {
 	readonly element: HTMLElement;

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ContextKeyExpression } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IOnboardingSequenceStep } from '../../common/onboardingSequence.js';
 import { ISpotlightStep, SPOTLIGHT_PRESENTATION_KIND } from './spotlightTypes.js';
 

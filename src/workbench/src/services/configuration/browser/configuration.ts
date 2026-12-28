@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import * as errors from '../../../../base/common/errors.js';
-import { Disposable, IDisposable, dispose, toDisposable, MutableDisposable, combinedDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import * as errors from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable, dispose, toDisposable, MutableDisposable, combinedDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import {
 	FileChangeType,
 	FileChangesEvent,
@@ -17,13 +17,13 @@ import {
 	FileOperationResult,
 	FileOperation,
 	FileOperationEvent
-} from '../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import {
 	ConfigurationModel,
 	ConfigurationModelParser,
 	ConfigurationParseOptions,
 	UserSettings
-} from '../../../../platform/configuration/common/configurationModels.js';
+} from '@vswork/platform/configuration/common/configurationModels.js';
 import {
 	WorkspaceConfigurationModelParser,
 	StandaloneConfigurationModelParser,
@@ -43,26 +43,26 @@ import {
 	APPLICATION_SCOPES,
 	MCP_CONFIGURATION_KEY
 } from '../common/configuration.js';
-import { IStoredWorkspaceFolder } from '../../../../platform/workspaces/common/workspaces.js';
-import { WorkbenchState, IWorkspaceFolder, IWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
+import { IStoredWorkspaceFolder } from '@vswork/platform/workspaces/common/workspaces.js';
+import { WorkbenchState, IWorkspaceFolder, IWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	ConfigurationScope,
 	Extensions,
 	IConfigurationRegistry,
 	OVERRIDE_PROPERTY_REGEX
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { equals } from '../../../../base/common/objects.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { equals } from '@vswork/core/common/objects.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { hash } from '../../../../base/common/hash.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { isEmptyObject, isObject } from '../../../../base/common/types.js';
-import { DefaultConfiguration as BaseDefaultConfiguration } from '../../../../platform/configuration/common/configurations.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { isEmptyObject, isObject } from '@vswork/core/common/types.js';
+import { DefaultConfiguration as BaseDefaultConfiguration } from '@vswork/platform/configuration/common/configurations.js';
 import { IJSONEditingService } from '../common/jsonEditing.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 
 export class DefaultConfiguration extends BaseDefaultConfiguration {

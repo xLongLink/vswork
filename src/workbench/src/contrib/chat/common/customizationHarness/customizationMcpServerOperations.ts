@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { CustomizationMarketplaceIcon } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { IMcpServerConfiguration } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CustomizationMarketplaceIcon } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { AICustomizationScope } from '../aiCustomizationWorkspaceService.js';
 import { CustomizationEnablementScope, ICustomizationEnablement, ICustomizationInventory } from './customizationHarnessTypes.js';
 

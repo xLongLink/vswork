@@ -5,43 +5,43 @@
 
 import './chatServices.js';
 import { getDefaultModelManagedDefaultDescription, getDefaultModelPolicyDescription } from '../common/modelSelection.js';
-import { Event } from '../../../../base/common/event.js';
-import { createMarkdownCommandLink } from '../../../../base/common/htmlContent.js';
-import { Disposable, DisposableMap, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { autorun, observableFromEvent } from '../../../../base/common/observable.js';
-import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
-import { PolicyCategory } from '../../../../base/common/policy.js';
-import { registerEditorFeature } from '../../../../editor/common/editorFeatures.js';
-import * as nls from '../../../../nls.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { AccessibleViewType } from '../../../../platform/accessibility/browser/accessibleView.js';
+import { Event } from '@vswork/core/common/event.js';
+import { createMarkdownCommandLink } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun, observableFromEvent } from '@vswork/core/common/observable.js';
+import { isMacintosh, isWeb } from '@vswork/core/common/platform.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { registerEditorFeature } from '@vswork/editor/common/editorFeatures.js';
+import * as nls from '@vswork/core/nls.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
 import { ChatPetJumpGameAccessibleView } from './accessibility/chatPetJumpGameAccessibleView.js';
-import { registerAction2 } from '../../../../platform/actions/common/actions.js';
-import '../../../../platform/agentHost/browser/agentHostEnablementService.js';
-import '../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { AgentHostExternalSessionsMode } from '../../../../platform/agentHost/common/agentHostSchema.js';
-import { AgentMergeSettingId } from '../../../../platform/agentHost/common/agentMerge.js';
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import '@vswork/agents/browser/agentHostEnablementService.js';
+import '@vswork/agents/common/agentHostEnablementService.js';
+import { AgentHostExternalSessionsMode } from '@vswork/agents/common/agentHostSchema.js';
+import { AgentMergeSettingId } from '@vswork/agents/common/agentMerge.js';
 import {
 	ChatMicrosoftAuthenticationEnabledSettingId,
 	ChatMicrosoftAuthenticationMode,
 	DEFAULT_EDIT_AUTO_APPROVE_PATTERNS
-} from '../../../../platform/chat/common/chatSettings.js';
-import { ChatSessionArchiveActionWordingSettingId } from '../../../../platform/chat/common/sessionArchiveActions.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+} from '@vswork/platform/chat/common/chatSettings.js';
+import { ChatSessionArchiveActionWordingSettingId } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	EditPresentationTypes,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope,
 	IConfigurationNode,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { DEFAULT_LOCAL_TRANSCRIPTION_MODEL } from '../../../../platform/localTranscription/common/localTranscription.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IJSONContributionRegistry, Extensions as JSONExtensions } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { DEFAULT_LOCAL_TRANSCRIPTION_MODEL } from '@vswork/platform/localTranscription/common/localTranscription.js';
 import {
 	McpAccessValue,
 	McpAutoStartValue,
@@ -52,8 +52,8 @@ import {
 	mcpDeniedServersConfig,
 	mcpGalleryServiceEnablementConfig,
 	mcpGalleryServiceUrlConfig
-} from '../../../../platform/mcp/common/mcpManagement.js';
-import { AgentNetworkDomainSettingId } from '../../../../platform/networkFilter/common/settings.js';
+} from '@vswork/platform/mcp/common/mcpManagement.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
 import {
 	COPILOT_ALLOWED_MCP_SERVERS_KEY,
 	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
@@ -74,10 +74,10 @@ import {
 	managedDefaultConfigurationValue,
 	managedDefaultModelPolicyValue,
 	managedSettingValue
-} from '../../../../platform/policy/common/copilotManagedSettings.js';
-import product from '../../../../platform/product/common/product.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { AgentSandboxSettingId } from '../../../../platform/sandbox/common/settings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import product from '@vswork/platform/product/common/product.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { type ConfigurationKeyValuePairs, Extensions, IConfigurationMigrationRegistry } from '../../../common/configuration.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
@@ -222,7 +222,7 @@ import { ChatLanguageModelsDataContribution } from './languageModelsConfiguratio
 import { ChatMcpAppEditor, ChatMcpAppEditorInput } from './widget/chatContentParts/toolInvocationParts/chatMcpAppEditor.js';
 import { ChatInputBoxContentProvider } from './widget/input/editor/chatEditorInputContentProvider.js';
 import { ChatInputSessionLinkProvider } from './widget/input/editor/chatInputSessionLinkProvider.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ChatEditor, IChatEditorOptions } from './widgetHosts/editor/chatEditor.js';
 import { ChatEditorInput, ChatEditorInputSerializer } from './widgetHosts/editor/chatEditorInput.js';
 import { ConfiguredAgentPluginDiscovery, ExtensionAgentPluginDiscovery, MarketplaceAgentPluginDiscovery } from '../common/plugins/agentPluginServiceImpl.js';

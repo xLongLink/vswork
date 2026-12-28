@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { localize } from '../../../../nls.js';
-import { normalizeMcpServerConfiguration } from '../../../../platform/agentPlugins/common/pluginParsers.js';
-import { fromCopilotMcpServerConfiguration } from '../../../../platform/mcp/common/mcpCopilotConfiguration.js';
-import { IMcpRemoteServerConfiguration, IMcpServerConfiguration, IMcpServerVariable } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { McpResourceFormat } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { localize } from '@vswork/core/nls.js';
+import { normalizeMcpServerConfiguration } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
+import { fromCopilotMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpCopilotConfiguration.js';
+import { IMcpRemoteServerConfiguration, IMcpServerConfiguration, IMcpServerVariable } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { McpResourceFormat } from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
 import { mcpRemoteServerSchema, mcpStdioServerSchema } from './mcpConfiguration.js';
 
 /** Command contract with the Copilot extension's MCP setup commands. */

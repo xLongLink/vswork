@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IReference, ImmortalReference, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IGitHubCredentials } from '../../../../../platform/github/common/githubCredentialService.js';
-import { FragmentState, PullRequestSnapshot } from '../../../../../platform/github/common/githubPullRequestService.js';
-import { GitHubIssue } from '../../../../../platform/github/common/githubQueryService.js';
-import { GitHubQueryService } from '../../../../../platform/github/common/githubQueryServiceImpl.js';
-import { IGitHubClient } from '../../../../../platform/github/common/githubService.js';
-import { GitHubTransport } from '../../../../../platform/github/common/githubTransport.js';
-import { IGitHubEndpointProvider } from '../../../../../platform/github/common/githubTypes.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IReference, ImmortalReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IGitHubCredentials } from '@vswork/platform/github/common/githubCredentialService.js';
+import { FragmentState, PullRequestSnapshot } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { GitHubIssue } from '@vswork/platform/github/common/githubQueryService.js';
+import { GitHubQueryService } from '@vswork/platform/github/common/githubQueryServiceImpl.js';
+import { IGitHubClient } from '@vswork/platform/github/common/githubService.js';
+import { GitHubTransport } from '@vswork/platform/github/common/githubTransport.js';
+import { IGitHubEndpointProvider } from '@vswork/platform/github/common/githubTypes.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { getChatPillLocationHover } from '../../../../browser/chatPills.js';
 import { IWorkbenchGitHubService } from '../../../../services/github/common/githubService.js';
 import {

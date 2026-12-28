@@ -13,27 +13,27 @@ import {
 	CommentOptions,
 	PendingCommentThread,
 	CommentingRangeResourceHint
-} from '../../../../editor/common/languages.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { Range, IRange } from '../../../../editor/common/core/range.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+} from '@vswork/editor/common/languages.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Range, IRange } from '@vswork/editor/common/core/range.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ICommentThreadChangedEvent } from '../common/commentModel.js';
 import { CommentMenus } from './commentMenus.js';
 import { ICellRange } from '../../notebook/common/notebookRange.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { COMMENTS_SECTION, COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING, CommentThreadStyle, ICommentsConfiguration } from '../common/commentsConfiguration.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { CommentContextKeys } from '../common/commentContextKeys.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { CommentsModel, ICommentsModel } from './commentsModel.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 export const ICommentService = createDecorator<ICommentService>('commentService');
 

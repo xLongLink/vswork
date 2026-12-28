@@ -5,16 +5,16 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
-import { Separator } from '../../../../../../../base/common/actions.js';
-import { Emitter } from '../../../../../../../base/common/event.js';
-import { DeferredPromise } from '../../../../../../../base/common/async.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IMarkdownRendererService } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { INotificationService } from '../../../../../../../platform/notification/common/notification.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import {
 	ChatCustomConfirmationWidget,

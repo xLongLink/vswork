@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { compareFileNames } from '../../../../../base/common/comparers.js';
-import { escapeMarkdownSyntaxTokens } from '../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, IObservable, IReader, observableValue } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
-import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { IExtensionRemoteAgentHostsService, toExtensionRemoteAgentHostEntry } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { compareFileNames } from '@vswork/core/common/comparers.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, IReader, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IMenuService, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IExtensionRemoteAgentHostsService, toExtensionRemoteAgentHostEntry } from '@vswork/agents/common/extensionRemoteAgentHosts.js';
 import {
 	RemoteAgentHostConnectionStatus,
 	RemoteAgentHostEntryType,
 	type RemoteAgentHostConnection
-} from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
+} from '@vswork/agents/common/remoteAgentHostService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { Menus } from '../menus.js';
 import {
 	getAgentHostConnectionStatusLabel,
@@ -39,11 +39,11 @@ import { SessionWorkspacePickerGroupContext } from '../../common/contextkeys.js'
 import { ISessionWorkspace, SESSION_WORKSPACE_GROUP_REMOTE } from '../../../../services/sessions/common/session.js';
 import { ISessionsProvider } from '../../common/sessionsProvider.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IAction } from '../../../../../base/common/actions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IAction } from '@vswork/core/common/actions.js';
 import { registerPickerKeybindingPresentation } from './newChatPickerKeybinding.js';
 import { createSessionPickerToolbar } from './sessionPickerToolbar.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { LocalDevContainerEnvironmentHost } from '../../common/devContainerAgentHostService.js';
 
 export interface ISessionCreationEnvironment {

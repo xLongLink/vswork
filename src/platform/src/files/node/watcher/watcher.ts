@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ILogMessage, isRecursiveWatchRequest, IUniversalWatcher, IUniversalWatchRequest } from '../../common/watcher.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { ParcelWatcher } from './parcel/parcelWatcher.js';
 import { NodeJSWatcher } from './nodejs/nodejsWatcher.js';
-import { Promises } from '../../../../base/common/async.js';
+import { Promises } from '@vswork/core/common/async.js';
 import { computeStats } from './watcherStats.js';
 
 export class UniversalWatcher extends Disposable implements IUniversalWatcher {

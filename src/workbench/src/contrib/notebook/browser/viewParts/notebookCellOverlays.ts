@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createFastDomNode, FastDomNode } from '../../../../../base/browser/fastDomNode.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { createFastDomNode, FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { INotebookCellOverlay, INotebookCellOverlayChangeAccessor, INotebookViewCellsUpdateEvent } from '../notebookBrowser.js';
 import { NotebookCellListView } from '../view/notebookCellListView.js';
 import { CellViewModel } from '../viewModel/notebookViewModelImpl.js';

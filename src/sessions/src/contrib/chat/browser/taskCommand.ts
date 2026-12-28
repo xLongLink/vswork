@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { OperatingSystem } from '../../../../base/common/platform.js';
-import { CommandString } from '../../../../workbench/contrib/tasks/common/taskConfiguration.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { CommandString } from '@vswork/workbench/contrib/tasks/common/taskConfiguration.js';
 import { ITaskEntry } from './sessionsTasksService.js';
 
 /**

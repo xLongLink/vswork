@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../../nls.js';
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
+import { localize } from '@vswork/core/nls.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
 import {
 	COPILOT_HYDRA_FUSION_MAX_MODEL_ID,
 	COPILOT_HYDRA_FUSION_MODEL_ID,
 	isCopilotHydraFusionModelId
-} from '../../../../../../../platform/agentHost/common/copilotCliConfig.js';
-import { COPILOT_CLI_AGENT_PROVIDER_ID } from '../../../../../../../platform/agentHost/common/agent.js';
-import { getFusionAutoModeTierLabel } from '../../../../../../../platform/agentHost/common/autoModeTiers.js';
+} from '@vswork/agents/common/copilotCliConfig.js';
+import { COPILOT_CLI_AGENT_PROVIDER_ID } from '@vswork/platform/agentHost/common/agent.js';
+import { getFusionAutoModeTierLabel } from '@vswork/agents/common/autoModeTiers.js';
 import {
 	ILanguageModelChatMetadata,
 	ILanguageModelChatMetadataAndIdentifier,

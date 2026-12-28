@@ -6,12 +6,12 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import * as os from 'os';
-import * as path from '../../../../base/common/path.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as pfs from '../../../../base/node/pfs.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { flakySuite, getRandomTestPath } from '../../../../base/test/node/testUtils.js';
+import * as path from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as pfs from '@vswork/core/node/pfs.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { flakySuite, getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
 import { getSingleFolderWorkspaceIdentifier, getWorkspaceIdentifier } from '../../node/workspaces.js';
 
 flakySuite('Workspaces', () => {

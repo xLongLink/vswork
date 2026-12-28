@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as arrays from '../../../base/common/arrays.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { IJSONSchema } from '../../../base/common/jsonSchema.js';
-import * as objects from '../../../base/common/objects.js';
-import * as platform from '../../../base/common/platform.js';
-import { ScrollbarVisibility } from '../../../base/common/scrollable.js';
-import { Constants } from '../../../base/common/uint.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import * as objects from '@vswork/core/common/objects.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { Constants } from '@vswork/core/common/uint.js';
 import { EDITOR_FONT_DEFAULTS, FONT_VARIATION_OFF, FONT_VARIATION_TRANSLATE, FontInfo } from './fontInfo.js';
 import { EDITOR_MODEL_DEFAULTS } from '../core/misc/textModelDefaults.js';
 import { USUAL_WORD_SEPARATORS } from '../core/wordHelper.js';
-import * as nls from '../../../nls.js';
-import { AccessibilitySupport } from '../../../platform/accessibility/common/accessibility.js';
-import { IConfigurationPropertySchema } from '../../../platform/configuration/common/configurationRegistry.js';
-import { Emitter } from '../../../base/common/event.js';
-import { markAsSingleton } from '../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { AccessibilitySupport } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { markAsSingleton } from '@vswork/core/common/lifecycle.js';
 
 //#region typed options
 

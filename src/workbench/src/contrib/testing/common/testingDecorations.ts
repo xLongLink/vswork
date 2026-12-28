@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction } from '../../../../base/common/actions.js';
-import { binarySearch } from '../../../../base/common/arrays.js';
-import { Event } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { IModelDeltaDecoration } from '../../../../editor/common/model.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { binarySearch } from '@vswork/core/common/arrays.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { IModelDeltaDecoration } from '@vswork/editor/common/model.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ITestMessage } from './testTypes.js';
 
 export interface ITestingDecorationsService {

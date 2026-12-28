@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { resolveAmdNodeModulePath } from '../../../../../amdX.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { resolveAmdNodeModulePath } from '@vswork/core/amdX.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import type { ISessionPortItem, ISessionPorts, ISessionPortWebSocket, SessionPortWebSocketResult } from '../../../../services/sessions/common/sessionPorts.js';
 
 /** The port a computer-use sandbox serves its desktop on, as a VNC WebSocket endpoint that ignores input. */

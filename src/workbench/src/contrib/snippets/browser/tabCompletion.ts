@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { RawContextKey, IContextKeyService, ContextKeyExpr, IContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { RawContextKey, IContextKeyService, ContextKeyExpr, IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { ISnippetsService } from './snippets.js';
 import { getNonWhitespacePrefix } from './snippetsService.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IEditorContribution } from '../../../../editor/common/editorCommon.js';
-import { Range } from '../../../../editor/common/core/range.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IEditorContribution } from '@vswork/editor/common/editorCommon.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import {
 	registerEditorContribution,
 	EditorCommand,
 	registerEditorCommand,
 	EditorContributionInstantiation
-} from '../../../../editor/browser/editorExtensions.js';
-import { SnippetController2 } from '../../../../editor/contrib/snippet/browser/snippetController2.js';
-import { showSimpleSuggestions } from '../../../../editor/contrib/suggest/browser/suggest.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
+} from '@vswork/editor/browser/editorExtensions.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
+import { showSimpleSuggestions } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { Snippet } from './snippetsFile.js';
 import { SnippetCompletion } from './snippetCompletionProvider.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { EditorState, CodeEditorStateFlag } from '../../../../editor/contrib/editorState/browser/editorState.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
-import { CompletionItemProvider } from '../../../../editor/common/languages.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { EditorState, CodeEditorStateFlag } from '@vswork/editor/contrib/editorState/browser/editorState.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { CompletionItemProvider } from '@vswork/editor/common/languages.js';
 
 export class TabCompletionController implements IEditorContribution {
 	static readonly ID = 'editor.tabCompletionController';

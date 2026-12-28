@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISerializedNode } from '../../../base/browser/ui/grid/grid.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { dispose } from '../../../base/common/lifecycle.js';
-import { IEditorOptions } from '../../../platform/editor/common/editor.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IEditorPartUIState } from '../../../workbench/browser/parts/editor/editorPart.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { EditorExtensions, EditorsOrder, IEditorFactoryRegistry } from '../../../workbench/common/editor.js';
-import { EditorGroupModel, ISerializedEditorGroupModel, isSerializedEditorGroupModel } from '../../../workbench/common/editor/editorGroupModel.js';
-import { IEditorGroup } from '../../../workbench/services/editor/common/editorGroupsService.js';
+import { ISerializedNode } from '@vswork/core/browser/ui/grid/grid.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { dispose } from '@vswork/core/common/lifecycle.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IEditorPartUIState } from '@vswork/workbench/browser/parts/editor/editorPart.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { EditorExtensions, EditorsOrder, IEditorFactoryRegistry } from '@vswork/workbench/common/editor.js';
+import { EditorGroupModel, ISerializedEditorGroupModel, isSerializedEditorGroupModel } from '@vswork/workbench/common/editor/editorGroupModel.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 
 /**
  * Applies a single-group editor part state to `group` without recreating the group:

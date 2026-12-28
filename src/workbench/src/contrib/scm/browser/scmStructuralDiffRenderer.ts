@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../base/browser/dom.js';
-import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
-import { ITreeNode } from '../../../../base/browser/ui/tree/tree.js';
-import { ICompressibleTreeRenderer } from '../../../../base/browser/ui/tree/objectTree.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { FuzzyScore, createMatches } from '../../../../base/common/filters.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { SymbolKinds } from '../../../../editor/common/languages.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { ICompressibleTreeRenderer } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { FuzzyScore, createMatches } from '@vswork/core/common/filters.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { SymbolKinds } from '@vswork/editor/common/languages.js';
 import {
 	SCMStructuralDiffElement,
 	SCMStructuralDiffNode,
@@ -23,14 +23,14 @@ import {
 	getSCMStructuralDiffLabel,
 	getSCMStructuralDiffTarget
 } from '../common/scmStructuralDiff.js';
-import { isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { ScrollType } from '../../../../editor/common/editorCommon.js';
-import { IEditorOptions, TextEditorSelectionSource } from '../../../../platform/editor/common/editor.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { localize } from '../../../../nls.js';
+import { isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { IEditorOptions, TextEditorSelectionSource } from '@vswork/platform/editor/common/editor.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { localize } from '@vswork/core/nls.js';
 import { DEFAULT_EDITOR_ASSOCIATION, IResourceDiffEditorInput } from '../../../common/editor.js';
 import { IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import '../../../../editor/contrib/symbolIcons/browser/symbolIcons.js';
+import '@vswork/editor/contrib/symbolIcons/browser/symbolIcons.js';
 import './media/scmStructuralDiff.css';
 
 interface StructuralDiffTemplate extends IDisposable {

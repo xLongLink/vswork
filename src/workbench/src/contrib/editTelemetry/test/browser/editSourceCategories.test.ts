@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ProviderId } from '../../../../../editor/common/languages.js';
-import { EditSources } from '../../../../../editor/common/textModelEditSource.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ProviderId } from '@vswork/editor/common/languages.js';
+import { EditSources } from '@vswork/editor/common/textModelEditSource.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { EditSourceBase } from '../../browser/helpers/documentWithAnnotatedEdits.js';
 import { getEditTelemetryCategory } from '../../browser/telemetry/editSourceTrackingImpl.js';
 

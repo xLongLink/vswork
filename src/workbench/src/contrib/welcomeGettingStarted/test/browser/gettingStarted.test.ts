@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { Toggle } from '../../../../../base/browser/ui/toggle/toggle.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Color } from '../../../../../base/common/color.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { defaultToggleStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Toggle } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { defaultToggleStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import '../../../../browser/media/style.css';
 import '../../../../browser/media/floatingPanels.css';
 import '../../../modernUI/browser/media/editorBorder.css';

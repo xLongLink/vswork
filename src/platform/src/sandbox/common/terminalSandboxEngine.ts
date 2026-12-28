@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { Event } from '../../../base/common/event.js';
-import { match as globMatch } from '../../../base/common/glob.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { posix, win32 } from '../../../base/common/path.js';
-import { OperatingSystem, OS } from '../../../base/common/platform.js';
-import { arch } from '../../../base/common/process.js';
-import { ExtUri } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { match as globMatch } from '@vswork/core/common/glob.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { posix, win32 } from '@vswork/core/common/path.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { arch } from '@vswork/core/common/process.js';
+import { ExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { IFileService } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';
 import { extractDomainFromUri, matchesDomainPattern, normalizeDomain, normalizeDomainPattern } from '../../networkFilter/common/domainMatcher.js';

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize2 } from '../../../../../nls.js';
-import { ICommandAction } from '../../../../../platform/action/common/action.js';
-import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IURLService } from '../../../../../platform/url/common/url.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { ICommandAction } from '@vswork/platform/action/common/action.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { getGitHubPullRequestRefs, IGitHubIssueRef, IGitHubPullRequestRef, ISession } from '../../../../services/sessions/common/session.js';
 import { OPEN_ISSUE_ACTION_ID, OPEN_PULL_REQUEST_ACTION_ID } from '../../common/github/types.js';

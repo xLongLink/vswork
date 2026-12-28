@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../../base/browser/dom.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ActionWidgetService, IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { SessionsInboxScope } from '../../../../../workbench/contrib/sessions/browser/views/sessionsInboxScope.js';
-import { getInboxWorkspaceFilter, SessionsListFilters } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListFilters.js';
-import { buildTestSession } from '../../../../../workbench/contrib/sessions/test/common/testSessionBuilder.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ActionWidgetService, IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { SessionsInboxScope } from '@vswork/workbench/contrib/sessions/browser/views/sessionsInboxScope.js';
+import { getInboxWorkspaceFilter, SessionsListFilters } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListFilters.js';
+import { buildTestSession } from '@vswork/workbench/contrib/sessions/test/common/testSessionBuilder.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { TestLayoutService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import '../../../../../workbench/contrib/sessions/browser/media/sessionsViewPane.css';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { TestLayoutService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import '@vswork/workbench/contrib/sessions/browser/media/sessionsViewPane.css';
 
 function renderScope(
 	{ container, disposableStore, theme }: ComponentFixtureContext,

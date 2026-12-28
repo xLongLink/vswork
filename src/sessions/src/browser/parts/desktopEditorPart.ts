@@ -3,45 +3,45 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { scheduleAtNextAnimationFrame } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { DisposableMap, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { Event } from '../../../base/common/event.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { localize } from '../../../nls.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { IEditorGroupView, IEditorGroupViewOptions, IEditorPartCreationOptions, IEditorPartsView } from '../../../workbench/browser/parts/editor/editor.js';
-import { IEditorPartUIState } from '../../../workbench/browser/parts/editor/editorPart.js';
-import { EditorGroupView } from '../../../workbench/browser/parts/editor/editorGroupView.js';
-import { PaneComposite } from '../../../workbench/browser/panecomposite.js';
-import { GroupIdentifier } from '../../../workbench/common/editor.js';
-import { ActiveEditorContext } from '../../../workbench/common/contextkeys.js';
+import { scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DisposableMap, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IEditorGroupView, IEditorGroupViewOptions, IEditorPartCreationOptions, IEditorPartsView } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { IEditorPartUIState } from '@vswork/workbench/browser/parts/editor/editorPart.js';
+import { EditorGroupView } from '@vswork/workbench/browser/parts/editor/editorGroupView.js';
+import { PaneComposite } from '@vswork/workbench/browser/panecomposite.js';
+import { GroupIdentifier } from '@vswork/workbench/common/editor.js';
+import { ActiveEditorContext } from '@vswork/workbench/common/contextkeys.js';
 import {
 	EditorGroupLayout,
 	GroupDirection,
 	GroupLayoutArgument,
 	IEditorDropTargetDelegate
-} from '../../../workbench/services/editor/common/editorGroupsService.js';
-import { Parts } from '../../../workbench/services/layout/browser/layoutService.js';
-import { IHostService } from '../../../workbench/services/host/browser/host.js';
-import { DockedEditorInput } from '../../../workbench/browser/parts/editor/dockedEditorInput.js';
-import { DesktopChangesEditorTransitionContext } from '../../../workbench/contrib/sessions/common/contextkeys.js';
-import { EmptyFileEditorInput } from '../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+} from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { DockedEditorInput } from '@vswork/workbench/browser/parts/editor/dockedEditorInput.js';
+import { DesktopChangesEditorTransitionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 import { DockedAuxiliaryBarController } from '../dockedAuxiliaryBarController.js';
-import { CHANGES_VIEW_CONTAINER_ID } from '../../../workbench/contrib/sessions/common/changes.js';
-import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
+import { CHANGES_VIEW_CONTAINER_ID } from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../agentsWindowMenus.js';
 import { FloatingAuxiliaryBarController } from '../floatingAuxiliaryBarController.js';
 import { IAgentWorkbenchLayoutService } from '../workbench.js';
-import { AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS } from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
+import { AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
 import { MainEditorPart } from './editorPart.js';
 import { DesktopAuxiliaryBarPart } from './desktopAuxiliaryBarPart.js';
 import { applySingleGroupEditorStateInPlace } from './editorGroupStateInPlace.js';
-import { EmptyEditorGroupAddTab } from '../../../workbench/browser/parts/sessions/emptyEditorGroupAddTab.js';
+import { EmptyEditorGroupAddTab } from '@vswork/workbench/browser/parts/sessions/emptyEditorGroupAddTab.js';
 
 /**
  * Desktop editor part: owns the docked auxiliary bar so "tab bar + editor

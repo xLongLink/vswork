@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
-import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
-import type { LocalModelErrorAction } from '../../../../../../platform/agentHost/common/localModel.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import type { LocalModelErrorAction } from '@vswork/platform/agentHost/common/localModel.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { ILocalModelService } from '../../../../../services/agentHost/common/localModelService.js';
 import { openLocalModelServerPathSetting } from './localModelSetupFlow.js';
 

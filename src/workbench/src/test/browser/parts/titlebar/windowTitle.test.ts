@@ -4,48 +4,48 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { CommandCenterLabel } from '../../../../browser/parts/titlebar/commandCenterLabel.js';
 import '../../../../browser/media/style.css';
 import '../../../../browser/parts/titlebar/media/titlebarpart.css';
-import { URI } from '../../../../../base/common/uri.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	IFolderLocationChangeEvent,
 	IResolvedFolderLocation,
 	IWorkspaceFolderLocationService
-} from '../../../../../platform/workspace/common/folderLocations.js';
-import { IAnyWorkspaceIdentifier, IWorkspaceContextService, Workspace, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
-import { Workspace as DerivedIdentityWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/workspace/common/folderLocations.js';
+import { IAnyWorkspaceIdentifier, IWorkspaceContextService, Workspace, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { Workspace as DerivedIdentityWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { defaultWindowTitle, WindowTitle } from '../../../../browser/parts/titlebar/windowTitle.js';
 import { TestContextService } from '../../../common/workbenchTestServices.js';
 import { TestEnvironmentService, TestViewsService, workbenchInstantiationService } from '../../workbenchTestServices.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IUserDataProfileService } from '../../../../services/userDataProfile/common/userDataProfile.js';
-import { IUserDataProfile } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { LabelService } from '../../../../services/label/common/labelService.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { AgentsWorkspaceContextService } from '../../../../services/configuration/browser/agents/agentsWorkspaceContextService.js';
 import { IAgentsModeService } from '../../../../services/agentsMode/common/agentsMode.js';
 import { IFocusedSessionHostService, ISessionHost } from '../../../../services/sessions/browser/sessionHost.js';
 import { IChat, ISessionWorkspace } from '../../../../services/sessions/common/session.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
 import { IRecentSessionWorkspace, ISessionWorkspacesService } from '../../../../services/sessions/common/sessionWorkspaces.js';
 import { TestSessionWorkspacesService } from '../../../../contrib/sessions/test/browser/testSessionWorkspacesService.js';
-import { TestColorTheme, TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { ColorScheme } from '../../../../../platform/theme/common/theme.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
 
 suite('Folder Location in Window Title and Command Center', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

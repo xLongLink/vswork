@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { EnvVarEnvironment, hasEnvVarReferences, IEnvVarResolverOptions, MAX_ENV_VAR_RESOLVE_LENGTH, resolveEnvVars } from '../../common/envVarResolution.js';
 
 /**

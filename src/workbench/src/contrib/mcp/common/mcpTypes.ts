@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct, equals as arraysEqual } from '../../../../base/common/arrays.js';
-import { assertNever } from '../../../../base/common/assert.js';
-import { decodeHex, encodeHex, VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Event } from '../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { equals as objectsEqual } from '../../../../base/common/objects.js';
-import { IObservable, ObservableMap } from '../../../../base/common/observable.js';
-import { IIterativePager } from '../../../../base/common/paging.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import Severity from '../../../../base/common/severity.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { Location } from '../../../../editor/common/languages.js';
-import { localize } from '../../../../nls.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { McpServerPolicyValues } from '../../../../platform/mcp/common/allowedMcpServers.js';
-import { IMcpGalleryManifest, McpGalleryManifestStatus } from '../../../../platform/mcp/common/mcpGalleryManifest.js';
-import { IGalleryMcpServer, IGalleryMcpServerConfiguration, IInstallableMcpServer, IQueryOptions } from '../../../../platform/mcp/common/mcpManagement.js';
-import { IMcpDevModeConfig, IMcpSandboxConfiguration, IMcpServerConfiguration, McpServerType } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { McpResourceFormat } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
-import { StorageScope } from '../../../../platform/storage/common/storage.js';
-import { IWorkspaceFolder, IWorkspaceFolderData } from '../../../../platform/workspace/common/workspace.js';
+import { distinct, equals as arraysEqual } from '@vswork/core/common/arrays.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { decodeHex, encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals as objectsEqual } from '@vswork/core/common/objects.js';
+import { IObservable, ObservableMap } from '@vswork/core/common/observable.js';
+import { IIterativePager } from '@vswork/core/common/paging.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { McpServerPolicyValues } from '@vswork/platform/mcp/common/allowedMcpServers.js';
+import { IMcpGalleryManifest, McpGalleryManifestStatus } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { IGalleryMcpServer, IGalleryMcpServerConfiguration, IInstallableMcpServer, IQueryOptions } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpDevModeConfig, IMcpSandboxConfiguration, IMcpServerConfiguration, McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { McpResourceFormat } from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceFolder, IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	IWorkbenchLocalMcpServer,
 	IWorkbencMcpServerInstallOptions,
@@ -40,7 +40,7 @@ import { ToolProgress } from '../../chat/common/tools/languageModelToolsService.
 import { ExternalDiscoverySource, IMcpServerSamplingConfiguration } from './mcpConfiguration.js';
 import { McpServerRequestHandler } from './mcpServerRequestHandler.js';
 import { MCP } from './modelContextProtocol.js';
-import { UriTemplate } from '../../../../base/common/uriTemplate.js';
+import { UriTemplate } from '@vswork/core/common/uriTemplate.js';
 
 export const extensionMcpCollectionPrefix = 'ext.';
 
@@ -87,7 +87,7 @@ export function getMcpCollectionProvenance(target: ConfigurationTarget | undefin
  * `.mcp.json` files (Claude-style `{ "mcpServers": { ... } }`). The suffix is
  * the workspace folder index.
  */
-export { WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX as WORKSPACE_DOT_MCP_COLLECTION_ID_PREFIX } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
+export { WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX as WORKSPACE_DOT_MCP_COLLECTION_ID_PREFIX } from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
 
 export function extensionPrefixedIdentifier(identifier: ExtensionIdentifier, id: string): string {
 	return ExtensionIdentifier.toKey(identifier) + '/' + id;

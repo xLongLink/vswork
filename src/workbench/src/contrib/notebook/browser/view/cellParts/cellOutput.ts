@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { FastDomNode } from '../../../../../../base/browser/fastDomNode.js';
-import { renderMarkdown } from '../../../../../../base/browser/markdownRenderer.js';
-import { Action } from '../../../../../../base/common/actions.js';
-import { IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { MarshalledId } from '../../../../../../base/common/marshallingIds.js';
-import * as nls from '../../../../../../nls.js';
-import { getActionBarActions } from '../../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { WorkbenchToolBar } from '../../../../../../platform/actions/browser/toolbar.js';
-import { IMenuService, MenuId } from '../../../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../../../platform/quickinput/common/quickInput.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import * as nls from '@vswork/core/nls.js';
+import { getActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IExtensionsWorkbenchService } from '../../../../extensions/common/extensions.js';
 import {
 	ICellOutputViewModel,
@@ -34,12 +34,12 @@ import { CodeCellRenderTemplate } from '../notebookRenderingCommon.js';
 import { CodeCellViewModel } from '../../viewModel/codeCellViewModel.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { CellUri, IOrderedMimeType, NotebookCellExecutionState, NotebookCellOutputsSplice, RENDERER_NOT_AVAILABLE } from '../../../common/notebookCommon.js';
-import { isTextStreamMime } from '../../../../../../base/common/mime.js';
+import { isTextStreamMime } from '@vswork/core/common/mime.js';
 import { INotebookExecutionStateService } from '../../../common/notebookExecutionStateService.js';
 import { INotebookKernel } from '../../../common/notebookKernelService.js';
 import { INotebookService } from '../../../common/notebookService.js';
 import { COPY_OUTPUT_COMMAND_ID } from '../../controller/cellOutputActions.js';
-import { autorun, observableValue } from '../../../../../../base/common/observable.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
 import { NOTEBOOK_CELL_HAS_HIDDEN_OUTPUTS, NOTEBOOK_CELL_IS_FIRST_OUTPUT, NOTEBOOK_CELL_OUTPUT_MIMETYPE } from '../../../common/notebookContextKeys.js';
 import { TEXT_BASED_MIMETYPES } from '../../viewModel/cellOutputTextHelper.js';
 

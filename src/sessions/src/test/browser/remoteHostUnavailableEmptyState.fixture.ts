@@ -8,12 +8,12 @@ import {
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import {
 	type IRemoteHostUnavailableEmptyStateContent,
 	RemoteHostUnavailableEmptyState
-} from '../../../workbench/contrib/sessions/browser/parts/remoteHostUnavailableEmptyState.js';
-import { AGENTS_CENTERED_CONTENT_MAX_WIDTH } from '../../../workbench/contrib/sessions/common/layoutConstants.js';
+} from '@vswork/workbench/contrib/sessions/browser/parts/remoteHostUnavailableEmptyState.js';
+import { AGENTS_CENTERED_CONTENT_MAX_WIDTH } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
 
 export default defineThemedFixtureGroup(
 	{ path: 'sessions/remoteHostUnavailable/' },

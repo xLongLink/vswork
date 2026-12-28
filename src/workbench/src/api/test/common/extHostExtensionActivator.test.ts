@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../base/common/async.js';
-import { Mutable } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ExtensionIdentifier, IExtensionDescription, TargetPlatform } from '../../../../platform/extensions/common/extensions.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier, IExtensionDescription, TargetPlatform } from '@vswork/platform/extensions/common/extensions.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	ActivatedExtension,
 	EmptyExtension,
@@ -19,7 +19,7 @@ import {
 } from '../../common/extHostExtensionActivator.js';
 import { ExtensionDescriptionRegistry, IActivationEventsReader } from '../../../services/extensions/common/extensionDescriptionRegistry.js';
 import { ExtensionActivationReason, MissingExtensionDependency } from '../../../services/extensions/common/extensions.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 suite('ExtensionsActivator', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

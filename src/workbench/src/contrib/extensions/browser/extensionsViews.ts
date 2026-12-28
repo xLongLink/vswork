@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { isCancellationError, getErrorMessage, CancellationError } from '../../../../base/common/errors.js';
-import { PagedModel, IPagedModel, DelayedPagedModel, IPager } from '../../../../base/common/paging.js';
+import { localize } from '@vswork/core/nls.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { isCancellationError, getErrorMessage, CancellationError } from '@vswork/core/common/errors.js';
+import { PagedModel, IPagedModel, DelayedPagedModel, IPager } from '@vswork/core/common/paging.js';
 import {
 	SortOrder,
 	IQueryOptions as IGalleryQueryOptions,
@@ -15,7 +15,7 @@ import {
 	InstallExtensionInfo,
 	ExtensionGalleryErrorCode,
 	ExtensionGalleryError
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	IExtensionManagementServer,
 	IExtensionManagementServerService,
@@ -24,11 +24,11 @@ import {
 	IWorkbenchExtensionEnablementService
 } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { IExtensionRecommendationsService } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
-import { areSameExtensions, getExtensionDependencies } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { append, $ } from '../../../../base/browser/dom.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { areSameExtensions, getExtensionDependencies } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { append, $ } from '@vswork/core/browser/dom.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	ExtensionResultsListFocused,
 	ExtensionState,
@@ -39,19 +39,19 @@ import {
 } from '../common/extensions.js';
 import { Query } from '../common/extensionQuery.js';
 import { IExtensionService, toExtension } from '../../../services/extensions/common/extensions.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IViewletViewOptions } from '../../../browser/parts/views/viewsViewlet.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
-import { WorkbenchPagedList } from '../../../../platform/list/browser/listService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { WorkbenchPagedList } from '@vswork/platform/list/browser/listService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { ViewPane, IViewPaneOptions, ViewPaneShowActions } from '../../../browser/parts/views/viewPane.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { coalesce, distinct, equals, range } from '../../../../base/common/arrays.js';
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { ActionRunner } from '../../../../base/common/actions.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { coalesce, distinct, equals, range } from '@vswork/core/common/arrays.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { ActionRunner } from '@vswork/core/common/actions.js';
 import {
 	ExtensionIdentifier,
 	ExtensionIdentifierMap,
@@ -60,31 +60,31 @@ import {
 	IExtensionDescription,
 	IExtensionIdentifier,
 	isLanguagePackExtension
-} from '../../../../platform/extensions/common/extensions.js';
-import { CancelablePromise, createCancelablePromise, ThrottledDelayer } from '../../../../base/common/async.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { SeverityIcon } from '../../../../base/browser/ui/severityIcon/severityIcon.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { CancelablePromise, createCancelablePromise, ThrottledDelayer } from '@vswork/core/common/async.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { SeverityIcon } from '@vswork/core/browser/ui/severityIcon/severityIcon.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IViewDescriptorService } from '../../../common/views.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IExtensionManifestPropertiesService } from '../../../services/extensions/common/extensionManifestPropertiesService.js';
-import { isVirtualWorkspace } from '../../../../platform/workspace/common/virtualWorkspace.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { isOfflineError } from '../../../../base/parts/request/common/request.js';
-import { defaultCountBadgeStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { isVirtualWorkspace } from '@vswork/platform/workspace/common/virtualWorkspace.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { isOfflineError } from '@vswork/core/parts/request/common/request.js';
+import { defaultCountBadgeStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	Extensions,
 	IExtensionFeatureRenderer,
 	IExtensionFeaturesManagementService,
 	IExtensionFeaturesRegistry
 } from '../../../services/extensionManagement/common/extensionFeatures.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isString } from '../../../../base/common/types.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isString } from '@vswork/core/common/types.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { ExtensionsList } from './extensionsViewer.js';
 
 export const NONE_CATEGORY = 'none';

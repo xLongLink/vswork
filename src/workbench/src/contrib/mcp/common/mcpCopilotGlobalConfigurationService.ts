@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceTimeout } from '../../../../base/common/async.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { IAgentHostEnablementService } from '../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { getCopilotGlobalMcpConfigurationResource } from '../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IAgentHostEnablementService } from '@vswork/agents/common/agentHostEnablementService.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { getCopilotGlobalMcpConfigurationResource } from '@vswork/platform/mcp/common/mcpCopilotGlobalConfiguration.js';
 import {
 	INativeMcpDiscoveryData,
 	INativeMcpDiscoveryHelperService,
 	NativeMcpDiscoveryHelperChannelName
-} from '../../../../platform/mcp/common/nativeMcpDiscoveryHelper.js';
+} from '@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 
 export const IMcpCopilotGlobalConfigurationService = createDecorator<IMcpCopilotGlobalConfigurationService>('mcpCopilotGlobalConfigurationService');

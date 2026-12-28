@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getActiveElement, getWindow, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { AccessibleDiffViewerNext } from '../../../../../editor/browser/widget/diffEditor/commands.js';
-import { localize } from '../../../../../nls.js';
-import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType } from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibleViewImplementation } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { LocalModelEnabledSettingId } from '../../../../../platform/agentHost/common/localModel.js';
-import { ChatSessionArchiveActionWording, getChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { getTabbedActionListKeybindingLabels } from '../../../../../platform/actionWidget/browser/tabbedActionListWidget.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { getActiveElement, getWindow, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { AccessibleDiffViewerNext } from '@vswork/editor/browser/widget/diffEditor/commands.js';
+import { localize } from '@vswork/core/nls.js';
+import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { LocalModelEnabledSettingId } from '@vswork/platform/agentHost/common/localModel.js';
+import { ChatSessionArchiveActionWording, getChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { getTabbedActionListKeybindingLabels } from '@vswork/platform/actionWidget/browser/tabbedActionListWidget.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { INLINE_CHAT_ID } from '../../../inlineChat/common/inlineChat.js';

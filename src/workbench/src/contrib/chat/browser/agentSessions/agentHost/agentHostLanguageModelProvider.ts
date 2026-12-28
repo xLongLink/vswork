@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { Disposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { equals } from '../../../../../../base/common/objects.js';
-import { disposableTimeout } from '../../../../../../base/common/async.js';
-import { localize } from '../../../../../../nls.js';
-import { readAgentModelNoticesMeta } from '../../../../../../platform/agentHost/common/agentModelNotices.js';
-import { isCopilotHydraFusionModelId } from '../../../../../../platform/agentHost/common/copilotCliConfig.js';
-import { COPILOT_CLI_AGENT_PROVIDER_ID } from '../../../../../../platform/agentHost/common/agent.js';
-import { CLOUD_SANDBOX_AGENT_PROVIDER } from '../../../../../../platform/agentHost/common/cloudSandboxAgentHost.js';
-import { LOCAL_MODEL_SENTINEL_PROVIDER_NAME } from '../../../../../../platform/agentHost/common/localModel.js';
-import { readLocalModelRowMeta } from '../../../../../../platform/agentHost/common/meta/localModelStatus.js';
-import { ConfigPropertySchema, ConfigSchema, SessionModelInfo } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { localize } from '@vswork/core/nls.js';
+import { readAgentModelNoticesMeta } from '@vswork/agents/common/agentModelNotices.js';
+import { isCopilotHydraFusionModelId } from '@vswork/agents/common/copilotCliConfig.js';
+import { COPILOT_CLI_AGENT_PROVIDER_ID } from '@vswork/platform/agentHost/common/agent.js';
+import { CLOUD_SANDBOX_AGENT_PROVIDER } from '@vswork/agents/common/cloudSandboxAgentHost.js';
+import { LOCAL_MODEL_SENTINEL_PROVIDER_NAME } from '@vswork/platform/agentHost/common/localModel.js';
+import { readLocalModelRowMeta } from '@vswork/agents/common/meta/localModelStatus.js';
+import { ConfigPropertySchema, ConfigSchema, SessionModelInfo } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import {
 	readAgentModelRouterRoutesMeta,
 	readAgentModelRouterSwitchingMeta,
@@ -27,17 +27,17 @@ import {
 	readAgentModelPricingMeta,
 	type IAgentModelAutoTierPromotion,
 	type IAgentModelAutoTiersMeta
-} from '../../../../../../platform/agentHost/common/meta/agentModelMeta.js';
+} from '@vswork/agents/common/meta/agentModelMeta.js';
 import {
 	readAgentManagedModelDefaults,
 	readAgentModelConfigurationDefaults
-} from '../../../../../../platform/agentHost/common/meta/agentModelConfigurationMeta.js';
-import { readAgentModelByokIdentifier } from '../../../../../../platform/agentHost/common/agentModelByokMeta.js';
-import { readAgentModelGroupId, readAgentModelSourceId } from '../../../../../../platform/agentHost/common/agentModelSource.js';
-import { parseByokModelSourceId } from '../../../../../../platform/agentHost/common/byokModelSource.js';
-import { getReasoningEffortDescription, getReasoningEffortLabel } from '../../../../../../platform/agentHost/common/reasoningEffort.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isModelRouterRow, readModelRouterDescription, readModelRouterUri } from '../../../../../../platform/agentHost/common/modelRouter.js';
+} from '@vswork/agents/common/meta/agentModelConfigurationMeta.js';
+import { readAgentModelByokIdentifier } from '@vswork/agents/common/agentModelByokMeta.js';
+import { readAgentModelGroupId, readAgentModelSourceId } from '@vswork/agents/common/agentModelSource.js';
+import { parseByokModelSourceId } from '@vswork/agents/common/byokModelSource.js';
+import { getReasoningEffortDescription, getReasoningEffortLabel } from '@vswork/agents/common/reasoningEffort.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isModelRouterRow, readModelRouterDescription, readModelRouterUri } from '@vswork/agents/common/modelRouter.js';
 import { nullExtensionDescription } from '../../../../../services/extensions/common/extensions.js';
 import type { IAgentHostModelRouterStatusService } from './agentHostModelRouterStatusService.js';
 import {

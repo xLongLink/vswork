@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
-import { Promises, Queue } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { CancellationError, getErrorMessage } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { hash } from '../../../base/common/hash.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../base/common/map.js';
-import { Schemas } from '../../../base/common/network.js';
-import * as path from '../../../base/common/path.js';
-import { joinPath } from '../../../base/common/resources.js';
-import * as semver from '../../../base/common/semver/semver.js';
-import { isBoolean, isDefined, isUndefined } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import * as pfs from '../../../base/node/pfs.js';
-import { extract, IFile, zip } from '../../../base/node/zip.js';
-import * as nls from '../../../nls.js';
+import { Promises, Queue } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { CancellationError, getErrorMessage } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import * as semver from '@vswork/core/common/semver/semver.js';
+import { isBoolean, isDefined, isUndefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import * as pfs from '@vswork/core/node/pfs.js';
+import { extract, IFile, zip } from '@vswork/core/node/zip.js';
+import * as nls from '@vswork/core/nls.js';
 import { IDownloadService } from '../../download/common/download.js';
 import { IEnvironmentService, INativeEnvironmentService } from '../../environment/common/environment.js';
 import {

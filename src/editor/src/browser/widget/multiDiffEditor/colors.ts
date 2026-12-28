@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { registerColor, editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerColor, editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
 
 export const multiDiffEditorHeaderBackground = registerColor(
 	'multiDiffEditor.headerBackground',

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findNodeAtLocation, parseTree as jsonParseTree } from '../../../../base/common/json.js';
-import { Location } from '../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../editor/common/model.js';
+import { findNodeAtLocation, parseTree as jsonParseTree } from '@vswork/core/common/json.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 
 export const getMcpServerMapping = (opts: {
 	model: ITextModel;

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as event from '../../../../../base/common/event.js';
-import { IManagedHover } from '../../../../../base/browser/ui/hover/hover.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import * as event from '@vswork/core/common/event.js';
+import { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatRequestVariableEntry } from '../../common/attachments/chatVariableEntries.js';
 import type { ChatAttachmentModel } from './chatAttachmentModel.js';
 import type { IImageCarouselMarkUp } from '../../../imageCarousel/browser/imageCarouselTypes.js';

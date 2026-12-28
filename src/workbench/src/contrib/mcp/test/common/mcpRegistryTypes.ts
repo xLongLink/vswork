@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { LogLevel, NullLogger } from '../../../../../platform/log/common/log.js';
-import { StorageScope } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspaceFolderData } from '../../../../../platform/workspace/common/workspace.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { LogLevel, NullLogger } from '@vswork/platform/log/common/log.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import { IResolvedValue } from '../../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { IMcpHostDelegate, IMcpMessageTransport, IMcpRegistry, IMcpResolveConnectionOptions } from '../../common/mcpRegistryTypes.js';
 import { McpServerConnection } from '../../common/mcpServerConnection.js';

@@ -4,39 +4,39 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../../../../base/browser/dom.js';
-import { isManagedHoverTooltipMarkdownString } from '../../../../../../../../base/browser/ui/hover/hover.js';
-import { mainWindow } from '../../../../../../../../base/browser/window.js';
-import { IAction } from '../../../../../../../../base/common/actions.js';
-import { Emitter, Event } from '../../../../../../../../base/common/event.js';
-import { isMarkdownString } from '../../../../../../../../base/common/htmlContent.js';
-import { ResolvedKeybinding } from '../../../../../../../../base/common/keybindings.js';
-import { toDisposable } from '../../../../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableValue } from '../../../../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { IActionWidgetService } from '../../../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { ICommandService } from '../../../../../../../../platform/commands/common/commands.js';
-import { IConfigurationChangeEvent, IConfigurationService, IConfigurationValue } from '../../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDefaultAccountService } from '../../../../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { MockContextKeyService, MockKeybindingService } from '../../../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { TestInstantiationService } from '../../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IOpenerService } from '../../../../../../../../platform/opener/common/opener.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { isManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationChangeEvent, IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { MockContextKeyService, MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import {
 	COPILOT_MODEL_DEFAULT_MODE_KEY,
 	COPILOT_TOP_LEVEL_MODEL_KEY,
 	IManagedSettingsService,
 	ManagedSettingsData,
 	NullManagedSettingsService
-} from '../../../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IProductService } from '../../../../../../../../platform/product/common/productService.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IUpdateService } from '../../../../../../../../platform/update/common/update.js';
-import { IUriIdentityService } from '../../../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '../../../../../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IUpdateService } from '@vswork/platform/update/common/update.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../../../services/chat/common/chatEntitlementService.js';
 import { TestChatEntitlementService, TestWorkspaceTrustManagementService } from '../../../../../../../test/common/workbenchTestServices.js';
 import { ModelPickerActionItem, IModelPickerDelegate } from '../../../../../browser/widget/input/modelPicker/modelPickerActionItem.js';

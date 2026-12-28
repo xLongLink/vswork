@@ -5,17 +5,17 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { URI } from '../../../../base/common/uri.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { Extensions, IConfigurationRegistry, ConfigurationScope } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { Extensions, IConfigurationRegistry, ConfigurationScope } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { MainThreadConfiguration } from '../../browser/mainThreadConfiguration.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
-import { IConfigurationService, ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService, ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
 import { WorkspaceService } from '../../../services/configuration/browser/configurationService.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('MainThreadConfiguration', function () {
 	ensureNoDisposablesAreLeakedInTestSuite();

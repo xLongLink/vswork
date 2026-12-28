@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { IStorageService, IStorageValueChangeEvent, StorageScope } from '../../../../../../platform/storage/common/storage.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, IStorageValueChangeEvent, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { getSelectedModelStorageKey, SELECTED_MODEL_STORAGE_KEY_PREFIX } from '../../../common/chatSelectedModel.js';
 import { ChatAgentLocation } from '../../../common/constants.js';
 

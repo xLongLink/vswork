@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../base/browser/dom.js';
-import { FindInput } from '../../../base/browser/ui/findinput/findInput.js';
-import { IInputBoxStyles, IRange, MessageType } from '../../../base/browser/ui/inputbox/inputBox.js';
-import { createToggleActionViewItemProvider, IToggleStyles, Toggle } from '../../../base/browser/ui/toggle/toggle.js';
-import { IAction } from '../../../base/common/actions.js';
-import { IActionViewItemProvider } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import Severity from '../../../base/common/severity.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { FindInput } from '@vswork/core/browser/ui/findinput/findInput.js';
+import { IInputBoxStyles, IRange, MessageType } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { createToggleActionViewItemProvider, IToggleStyles, Toggle } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { IActionViewItemProvider } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
 import './media/quickInput.css';
 
 const $ = dom.$;

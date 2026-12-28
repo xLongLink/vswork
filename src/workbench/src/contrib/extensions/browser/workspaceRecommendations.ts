@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EXTENSION_IDENTIFIER_PATTERN } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { distinct, equals } from '../../../../base/common/arrays.js';
+import { EXTENSION_IDENTIFIER_PATTERN } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { distinct, equals } from '@vswork/core/common/arrays.js';
 import { ExtensionRecommendations, ExtensionRecommendation } from './extensionRecommendations.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { ExtensionRecommendationReason } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
-import { localize } from '../../../../nls.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { IExtensionsConfigContent, IWorkspaceExtensionsConfigService } from '../../../services/extensionRecommendations/common/workspaceExtensionsConfig.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { FileChangeType, IFileService } from '../../../../platform/files/common/files.js';
-import { URI } from '../../../../base/common/uri.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { FileChangeType, IFileService } from '@vswork/platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import { IWorkbenchExtensionManagementService } from '../../../services/extensionManagement/common/extensionManagement.js';
 
 const WORKSPACE_EXTENSIONS_FOLDER = '.vscode/extensions';

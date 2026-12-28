@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { defineComponentFixture, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import { defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { ISessionsListFixtureState, ISessionsViewFixtureOptions, renderSessionsViewFixture } from './sessionsListFixtureUtils.js';
 
 /** The Sessions view of an editor window with the Agents view, which shows the Sessions list as the Agents window does. */

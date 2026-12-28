@@ -5,31 +5,31 @@
 
 import assert from 'assert';
 import { stub } from 'sinon';
-import { isSafari } from '../../../../../base/browser/browser.js';
-import { $, Dimension, EventType, ModifierKeyEmitter, reset, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Menu } from '../../../../../base/browser/ui/menu/menu.js';
-import { defaultMenuStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TreeViewsDnDService } from '../../../../../editor/common/services/treeViewsDnd.js';
-import { ITreeViewsDnDService } from '../../../../../editor/common/services/treeViewsDndService.js';
-import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { IContextMenuDelegate } from '../../../../../base/browser/contextmenu.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IContextMenuMenuDelegate, IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { CapturingTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
-import { ColorScheme } from '../../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestColorTheme, TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { isSafari } from '@vswork/core/browser/browser.js';
+import { $, Dimension, EventType, ModifierKeyEmitter, reset, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Menu } from '@vswork/core/browser/ui/menu/menu.js';
+import { defaultMenuStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDnd.js';
+import { ITreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDndService.js';
+import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuMenuDelegate, IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { CapturingTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import {
 	DEFAULT_EDITOR_PART_OPTIONS,
 	IEditorGroupMenuIds,
@@ -43,7 +43,7 @@ import { MultiRowEditorControl } from '../../../../browser/parts/editor/multiRow
 import { EditorInputCapabilities, EditorsOrder, IEditorCommandsContext, IEditorPartOptions, Verbosity } from '../../../../common/editor.js';
 import { EditorGroupModel } from '../../../../common/editor/editorGroupModel.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { IModalEditorOptions, IModalEditorOptionsProvider } from '../../../../../platform/editor/common/editor.js';
+import { IModalEditorOptions, IModalEditorOptionsProvider } from '@vswork/platform/editor/common/editor.js';
 import { DecorationsService } from '../../../../services/decorations/browser/decorationsService.js';
 import { IDecorationsService } from '../../../../services/decorations/common/decorations.js';
 import { IHostService } from '../../../../services/host/browser/host.js';

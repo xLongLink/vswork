@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { DiagnosticCollection, ExtHostDiagnostics } from '../../common/extHostDiagnostics.js';
 import { Diagnostic, DiagnosticSeverity, Range, DiagnosticRelatedInformation, Location } from '../../common/extHostTypes.js';
 import { IMarkerChange, MainThreadDiagnosticsShape, IMainContext } from '../../common/extHost.protocol.js';
-import { IMarkerData, MarkerSeverity } from '../../../../platform/markers/common/markers.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { IMarkerData, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import type * as vscode from 'vscode';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
-import { ExtUri, extUri } from '../../../../base/common/resources.js';
+import { ExtUri, extUri } from '@vswork/core/common/resources.js';
 import { IExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';
-import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { IExtHostDocumentsAndEditors } from '../../common/extHostDocumentsAndEditors.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('ExtHostDiagnostics', () => {
 	class DiagnosticsShape extends mock<MainThreadDiagnosticsShape>() {

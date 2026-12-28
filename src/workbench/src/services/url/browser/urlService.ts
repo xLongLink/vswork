@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IURLService } from '../../../../platform/url/common/url.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { AbstractURLService } from '../../../../platform/url/common/urlService.js';
-import { Event } from '../../../../base/common/event.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { AbstractURLService } from '@vswork/platform/url/common/urlService.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
-import { IOpenerService, IOpener, OpenExternalOptions, OpenInternalOptions } from '../../../../platform/opener/common/opener.js';
-import { matchesScheme } from '../../../../base/common/network.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IOpenerService, IOpener, OpenExternalOptions, OpenInternalOptions } from '@vswork/platform/opener/common/opener.js';
+import { matchesScheme } from '@vswork/core/common/network.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 export interface IURLCallbackProvider {
 	/**

@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { ManagedSettingsData } from '../../../../../base/common/policy.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IAgentHostEnablementService } from '../../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { AgentHostClaudeAgentEnabledSettingId, AgentHostCodexAgentEnabledSettingId } from '../../../../../platform/agentHost/common/agentService.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { ManagedSettingsData } from '@vswork/core/common/policy.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAgentHostEnablementService } from '@vswork/agents/common/agentHostEnablementService.js';
+import { AgentHostClaudeAgentEnabledSettingId, AgentHostCodexAgentEnabledSettingId } from '@vswork/agents/common/agentService.js';
 import {
 	COPILOT_SANDBOX_ENABLED_KEY,
 	COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY,
@@ -19,13 +19,13 @@ import {
 	IManagedSettingsService,
 	NullManagedSettingsService,
 	requiresCopilotAgentHost
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { Configuration, ConfigurationModel } from '../../../../../platform/configuration/common/configurationModels.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService, Workspace, toWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Configuration, ConfigurationModel } from '@vswork/platform/configuration/common/configurationModels.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService, Workspace, toWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	ChatConfiguration,
 	ChatPermissionLevel,
@@ -49,12 +49,12 @@ import { localChatSessionType, SessionType, IChatSessionsExtensionPoint, IChatSe
 import { MockChatSessionsService } from './mockChatSessionsService.js';
 import { TestContextService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { getRememberedSessionType, storeUserSelectedSessionType } from '../../common/chatSessionTypePreference.js';
-import { getAgentHostPolicyGaps } from '../../../../../platform/agentHost/common/agentHostPolicyReadiness.js';
-import { Extensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { getAgentHostPolicyGaps } from '@vswork/agents/common/agentHostPolicyReadiness.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { ILocalChatAvailabilityService, LocalChatAvailabilityService } from '../../common/localChatAvailability.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 
 suite('ChatConfiguration defaults', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

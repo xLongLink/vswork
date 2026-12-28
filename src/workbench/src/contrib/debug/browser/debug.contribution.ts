@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { EditorContributionInstantiation, registerEditorContribution } from '../../../../editor/browser/editorExtensions.js';
-import * as nls from '../../../../nls.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { ICommandActionTitle, Icon } from '../../../../platform/action/common/action.js';
-import { MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { isMacintosh, isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { EditorContributionInstantiation, registerEditorContribution } from '@vswork/editor/browser/editorExtensions.js';
+import * as nls from '@vswork/core/nls.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { ICommandActionTitle, Icon } from '@vswork/platform/action/common/action.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import {
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr, ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { KeybindingWeight, KeybindingsRegistry } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IQuickAccessRegistry, Extensions as QuickAccessExtensions } from '../../../../platform/quickinput/common/quickAccess.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { KeybindingWeight, KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IQuickAccessRegistry, Extensions as QuickAccessExtensions } from '@vswork/platform/quickinput/common/quickAccess.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { ViewPaneContainer } from '../../../browser/parts/views/viewPaneContainer.js';
 import { FocusedViewContext, IsSessionsWindowContext } from '../../../common/contextkeys.js';

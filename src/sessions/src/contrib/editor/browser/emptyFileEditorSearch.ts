@@ -3,36 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { InputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import * as glob from '../../../../base/common/glob.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Event } from '../../../../base/common/event.js';
-import { prepareQuery } from '../../../../base/common/fuzzyScorer.js';
-import { defaultGenerator } from '../../../../base/common/idGenerator.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { dirname, relativePath } from '../../../../base/common/resources.js';
-import { fuzzyContains } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { IAccessibleViewService } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { FileOperationResult, IFileService, IFileStat, toFileOperationResult } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IQuickInputService, IQuickPick, IQuickPickItem, QuickInputType } from '../../../../platform/quickinput/common/quickInput.js';
-import { defaultInputBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { AccessibilityVerbositySettingId } from '../../../../workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
-import { IAnythingQuickAccessFileSearchDelegate, IAnythingQuickAccessProviderRunOptions } from '../../../../workbench/contrib/search/common/search.js';
-import { QueryBuilder } from '../../../../workbench/services/search/common/queryBuilder.js';
-import { getExcludes, hasSiblingFn, ISearchComplete, ISearchConfiguration, ISearchService } from '../../../../workbench/services/search/common/search.js';
-import { ISessionFolder, ISessionWorkspace } from '../../../../workbench/services/sessions/common/session.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { prepareQuery } from '@vswork/core/common/fuzzyScorer.js';
+import { defaultGenerator } from '@vswork/core/common/idGenerator.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { dirname, relativePath } from '@vswork/core/common/resources.js';
+import { fuzzyContains } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { FileOperationResult, IFileService, IFileStat, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IQuickInputService, IQuickPick, IQuickPickItem, QuickInputType } from '@vswork/platform/quickinput/common/quickInput.js';
+import { defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { AccessibilityVerbositySettingId } from '@vswork/workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
+import { IAnythingQuickAccessFileSearchDelegate, IAnythingQuickAccessProviderRunOptions } from '@vswork/workbench/contrib/search/common/search.js';
+import { QueryBuilder } from '@vswork/workbench/services/search/common/queryBuilder.js';
+import { getExcludes, hasSiblingFn, ISearchComplete, ISearchConfiguration, ISearchService } from '@vswork/workbench/services/search/common/search.js';
+import { ISessionFolder, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
 
 export const EmptyFileEditorSearchPickerFocusedContext = new RawContextKey<boolean>(
 	'emptyFileEditorSearchPickerFocused',

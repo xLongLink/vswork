@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { isIMenuItem, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { isIMenuItem, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import {
 	IFolderToOpen,
 	IOpenEmptyWindowOptions,
@@ -20,7 +20,7 @@ import {
 	isFolderToOpen,
 	isWorkspaceToOpen,
 	IWindowOpenable
-} from '../../../../../platform/window/common/window.js';
+} from '@vswork/platform/window/common/window.js';
 import { WorkbenchModeContext, WorkbenchScopeContext } from '../../../../common/contextkeys.js';
 import { IAgentsModeService, NullAgentsModeService } from '../../../../services/agentsMode/common/agentsMode.js';
 import { IHostService } from '../../../../services/host/browser/host.js';

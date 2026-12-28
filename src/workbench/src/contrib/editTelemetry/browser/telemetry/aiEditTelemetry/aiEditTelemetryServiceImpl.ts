@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../../base/common/event.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { EditSuggestionId } from '../../../../../../editor/common/textModelEditSource.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { escapeModelIdForTelemetry, ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { EditSuggestionId } from '@vswork/editor/common/textModelEditSource.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { escapeModelIdForTelemetry, ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	DataChannelForwardingTelemetryService,
 	forwardToChannelIf,
 	isCopilotLikeExtension
-} from '../../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
+} from '@vswork/platform/dataChannel/browser/forwardingTelemetryService.js';
 import {
 	IAiEditTelemetryService,
 	IDocumentAuthorship,

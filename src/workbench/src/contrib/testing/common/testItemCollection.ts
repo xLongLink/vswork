@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Barrier, isThenable, RunOnceScheduler } from '../../../../base/common/async.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { assertNever } from '../../../../base/common/assert.js';
+import { Barrier, isThenable, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { assertNever } from '@vswork/core/common/assert.js';
 import { applyTestItemUpdate, ITestItem, ITestTag, namespaceTestTag, TestDiffOpType, TestItemExpandState, TestsDiff, TestsDiffOp } from './testTypes.js';
 import { TestId } from './testId.js';
-import { URI } from '../../../../base/common/uri.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
 
 /**
  * @private

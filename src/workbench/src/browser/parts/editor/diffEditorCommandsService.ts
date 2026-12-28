@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IDiffEditor, isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { DiffEditorViewMode } from '../../../../editor/common/config/editorOptions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IDiffEditor, isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { DiffEditorViewMode } from '@vswork/editor/common/config/editorOptions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ActiveCustomEditorDiffCanToggleLayoutContext } from '../../../common/contextkeys.js';
 import { DiffEditorInput } from '../../../common/editor/diffEditorInput.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';

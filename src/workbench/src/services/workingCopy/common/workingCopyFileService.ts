@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { Event, AsyncEmitter, IWaitUntil } from '../../../../base/common/event.js';
-import { Promises } from '../../../../base/common/async.js';
-import { insert } from '../../../../base/common/arrays.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IFileService, FileOperation, IFileStatWithMetadata } from '../../../../platform/files/common/files.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Event, AsyncEmitter, IWaitUntil } from '@vswork/core/common/event.js';
+import { Promises } from '@vswork/core/common/async.js';
+import { insert } from '@vswork/core/common/arrays.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IFileService, FileOperation, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
 import { IWorkingCopyService } from './workingCopyService.js';
 import { IWorkingCopy } from './workingCopy.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { WorkingCopyFileOperationParticipant } from './workingCopyFileOperationParticipant.js';
-import { VSBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../../base/common/buffer.js';
+import { VSBuffer, VSBufferReadable, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
 import { SaveReason } from '../../../common/editor.js';
-import { IProgress, IProgressStep } from '../../../../platform/progress/common/progress.js';
+import { IProgress, IProgressStep } from '@vswork/platform/progress/common/progress.js';
 import { StoredFileWorkingCopySaveParticipant } from './storedFileWorkingCopySaveParticipant.js';
 import { IStoredFileWorkingCopy, IStoredFileWorkingCopyModel } from './storedFileWorkingCopy.js';
 

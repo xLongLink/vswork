@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	CustomizationMarketplaceIcon,
 	CustomizationMarketplaceInstallation,
 	getCustomizationMarketplaceResourceKey,
 	ICustomizationMarketplaceResource
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 const legacyInstallationRecordStoragePrefix = 'chat.customizations.marketplace.installationRecord.v1.';
 

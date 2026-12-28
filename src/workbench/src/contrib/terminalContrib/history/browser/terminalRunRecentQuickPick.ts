@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isMacintosh, OperatingSystem } from '../../../../../base/common/platform.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ITextModelContentProvider, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { localize } from '../../../../../nls.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { isMacintosh, OperatingSystem } from '@vswork/core/common/platform.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelContentProvider, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IQuickInputButton,
 	IQuickInputButtonWithToggle,
@@ -16,10 +16,10 @@ import {
 	IQuickPickItem,
 	IQuickPickSeparator,
 	QuickInputButtonLocation
-} from '../../../../../platform/quickinput/common/quickInput.js';
-import { ITerminalCommand, TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { collapseTildePath } from '../../../../../platform/terminal/common/terminalEnvironment.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { ITerminalCommand, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { collapseTildePath } from '@vswork/platform/terminal/common/terminalEnvironment.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ITerminalInstance } from '../../../terminal/browser/terminal.js';
 import {
 	commandHistoryFuzzySearchIcon,
@@ -29,19 +29,19 @@ import {
 } from '../../../terminal/browser/terminalIcons.js';
 import { TerminalStorageKeys } from '../../../terminal/common/terminalStorageKeys.js';
 import { terminalStrings } from '../../../terminal/common/terminalStrings.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { fromNow } from '../../../../../base/common/date.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { fromNow } from '@vswork/core/common/date.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { showWithPinnedItems } from '../../../../../platform/quickinput/browser/quickPickPin.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { AccessibleViewProviderId, IAccessibleViewService } from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { showWithPinnedItems } from '@vswork/platform/quickinput/browser/quickPickPin.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { AccessibleViewProviderId, IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { getCommandHistory, getDirectoryHistory, getShellFileHistory } from '../common/history.js';
-import { ResourceSet } from '../../../../../base/common/map.js';
-import { extUri, extUriIgnorePathCase } from '../../../../../base/common/resources.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { extUri, extUriIgnorePathCase } from '@vswork/core/common/resources.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
-import { isObject } from '../../../../../base/common/types.js';
+import { isObject } from '@vswork/core/common/types.js';
 
 export async function showRunRecentQuickPick(
 	accessor: ServicesAccessor,

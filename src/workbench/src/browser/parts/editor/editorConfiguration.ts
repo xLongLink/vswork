@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	IConfigurationNode,
 	ConfigurationScope
-} from '../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
 import {
 	diffEditorsAssociationsAgentsWindowDefault,
@@ -26,14 +26,14 @@ import {
 	RegisteredEditorPriority,
 	toRegisteredEditorPriorityInfo
 } from '../../../services/editor/common/editorResolverService.js';
-import { IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
+import { IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { Event } from '../../../../base/common/event.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { ByteSize, getLargeFileConfirmationLimit } from '../../../../platform/files/common/files.js';
-import { IConfigurationService, isConfigured } from '../../../../platform/configuration/common/configuration.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { ByteSize, getLargeFileConfirmationLimit } from '@vswork/platform/files/common/files.js';
+import { IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 export class DynamicEditorConfigurations extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.dynamicEditorConfigurations';

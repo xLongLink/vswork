@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IAnyWorkspaceIdentifier } from '../../../../../../platform/workspace/common/workspace.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAnyWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import { IAgentsModeService } from '../../../../../services/agentsMode/common/agentsMode.js';
 import { ISession } from '../../../../../services/sessions/common/session.js';

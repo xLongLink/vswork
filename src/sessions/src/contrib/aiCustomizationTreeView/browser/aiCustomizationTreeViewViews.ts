@@ -4,31 +4,31 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/aiCustomizationTreeView.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { basename, dirname } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { createActionViewItem, getContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenuService } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { WorkbenchAsyncDataTree } from '../../../../platform/list/browser/listService.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IViewPaneOptions, ViewPane } from '../../../../workbench/browser/parts/views/viewPane.js';
-import { IViewDescriptorService } from '../../../../workbench/common/views.js';
-import { IPromptsService, PromptsStorage, IAgentSkill, IPromptPath } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
-import { ResourceSet } from '../../../../base/common/map.js';
-import { PromptsType } from '../../../../workbench/contrib/chat/common/promptSyntax/promptTypes.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { basename, dirname } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { createActionViewItem, getContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { WorkbenchAsyncDataTree } from '@vswork/platform/list/browser/listService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IViewPaneOptions, ViewPane } from '@vswork/workbench/browser/parts/views/viewPane.js';
+import { IViewDescriptorService } from '@vswork/workbench/common/views.js';
+import { IPromptsService, PromptsStorage, IAgentSkill, IPromptPath } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { PromptsType } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptTypes.js';
 import {
 	agentIcon,
 	extensionIcon,
@@ -40,22 +40,22 @@ import {
 	userIcon,
 	workspaceIcon,
 	builtinIcon
-} from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationIcons.js';
+} from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationIcons.js';
 import { AICustomizationItemMenuId } from './aiCustomizationTreeView.js';
-import { AICustomizationManagementSection } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.js';
-import { AICustomizationManagementEditorInput } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditorInput.js';
-import { AICustomizationManagementEditor } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.js';
-import { IAsyncDataSource, ITreeNode, ITreeRenderer, ITreeContextMenuEvent } from '../../../../base/browser/ui/tree/tree.js';
-import { FuzzyScore } from '../../../../base/common/filters.js';
-import { IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { AICustomizationManagementSection } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.js';
+import { AICustomizationManagementEditorInput } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditorInput.js';
+import { AICustomizationManagementEditor } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.js';
+import { IAsyncDataSource, ITreeNode, ITreeRenderer, ITreeContextMenuEvent } from '@vswork/core/browser/ui/tree/tree.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	AICustomizationSource,
 	AICustomizationSources,
 	IAICustomizationWorkspaceService
-} from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 
 //#region Context Keys
 

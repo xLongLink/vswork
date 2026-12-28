@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { equals } from '../../../../base/common/objects.js';
-import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { Queue, Barrier, Promises, Delayer, Throttler } from '../../../../base/common/async.js';
-import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Queue, Barrier, Promises, Delayer, Throttler } from '@vswork/core/common/async.js';
+import { IJSONContributionRegistry, Extensions as JSONExtensions } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
 import {
 	IWorkspaceContextService,
 	Workspace as BaseWorkspace,
@@ -28,8 +28,8 @@ import {
 	isWorkspaceIdentifier,
 	IWorkspaceIdentifier,
 	IAnyWorkspaceIdentifier
-} from '../../../../platform/workspace/common/workspace.js';
-import { ConfigurationModel, ConfigurationChangeEvent, mergeChanges } from '../../../../platform/configuration/common/configurationModels.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { ConfigurationModel, ConfigurationChangeEvent, mergeChanges } from '@vswork/platform/configuration/common/configurationModels.js';
 import {
 	IConfigurationChangeEvent,
 	ConfigurationTarget,
@@ -43,8 +43,8 @@ import {
 	isConfigurationUpdateOverrides,
 	IConfigurationService,
 	IConfigurationUpdateOptions
-} from '../../../../platform/configuration/common/configuration.js';
-import { IPolicyConfiguration, NullPolicyConfiguration, PolicyConfiguration } from '../../../../platform/configuration/common/configurations.js';
+} from '@vswork/platform/configuration/common/configuration.js';
+import { IPolicyConfiguration, NullPolicyConfiguration, PolicyConfiguration } from '@vswork/platform/configuration/common/configurations.js';
 import { Configuration, createLayoutConfigurationModel, toLayoutSettings } from '../common/configurationModels.js';
 import {
 	FOLDER_CONFIG_FOLDER_NAME,
@@ -68,7 +68,7 @@ import {
 	layoutSettingsSchemaId
 } from '../common/configuration.js';
 import { IWorkbenchWorkspaceContextService } from '../../workspaces/common/workbenchWorkspaceContextService.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IConfigurationRegistry,
 	Extensions,
@@ -90,15 +90,15 @@ import {
 	IConfigurationDefaults,
 	getConfigurationExperimentName,
 	getConfigurationKeyExperimentName
-} from '../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
 import {
 	IStoredWorkspaceFolder,
 	isStoredWorkspaceFolder,
 	IWorkspaceFolderCreationData,
 	getStoredWorkspaceFolder,
 	toWorkspaceFolders
-} from '../../../../platform/workspaces/common/workspaces.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/workspaces/common/workspaces.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ConfigurationEditing, EditableConfigurationTarget } from '../common/configurationEditing.js';
 import {
 	WorkspaceConfiguration,
@@ -109,36 +109,36 @@ import {
 	ApplicationConfiguration,
 	LayoutConfiguration
 } from './configuration.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
-import { mark } from '../../../../base/common/performance.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { mark } from '@vswork/core/common/performance.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { ILifecycleService, LifecyclePhase } from '../../lifecycle/common/lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
-import { delta, distinct, equals as arrayEquals } from '../../../../base/common/arrays.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { delta, distinct, equals as arrayEquals } from '@vswork/core/common/arrays.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
 import { IWorkbenchAssignmentService } from '../../assignment/common/assignmentService.js';
-import { isUndefined } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
+import { isUndefined } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import { DidChangeUserDataProfileEvent, IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { IPolicyService, NullPolicyService } from '../../../../platform/policy/common/policy.js';
-import { IUserDataProfile, IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IPolicyService, NullPolicyService } from '@vswork/platform/policy/common/policy.js';
+import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IJSONEditingService } from '../common/jsonEditing.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { runWhenWindowIdle } from '../../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { runWhenWindowIdle } from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
 import { fixSettingLinks } from '../../preferences/common/preferencesModels.js';
 import { IExperimentalSettingsService } from '../common/experimentalSettings.js';
-import { isCancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { isEqual } from '../../../../base/common/resources.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 
 function getLocalUserConfigurationScopes(userDataProfile: IUserDataProfile, hasRemote: boolean): ConfigurationScope[] | undefined {
 	const isDefaultProfile = userDataProfile.isDefault || userDataProfile.useDefaultFlags?.settings;

@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { ISession, ISessionWorkspace } from '../../../../../workbench/services/sessions/common/session.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ISession, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
 import { formatSessionDetails } from '../../browser/sessionDetailsAction.js';
 import { createTestSession } from './sessionsListTestUtils.js';
 

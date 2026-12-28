@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { WeakCachedFunction } from '../../../../../base/common/cache.js';
-import { Event } from '../../../../../base/common/event.js';
-import { observableSignalFromEvent, IReader, IObservable, derived } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { WeakCachedFunction } from '@vswork/core/common/cache.js';
+import { Event } from '@vswork/core/common/event.js';
+import { observableSignalFromEvent, IReader, IObservable, derived } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ISCMRepository, ISCMService } from '../../../scm/common/scm.js';
 
 export class ScmAdapter {

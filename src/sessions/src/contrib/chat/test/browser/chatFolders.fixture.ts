@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
-import { IChatWidgetService } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { IChatContextPickService } from '../../../../../workbench/contrib/chat/browser/attachments/chatContextPickService.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ChatInteractivity, IChat, ISession, ISessionCapabilities, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatContextPickService } from '@vswork/workbench/contrib/chat/browser/attachments/chatContextPickService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ChatInteractivity, IChat, ISession, ISessionCapabilities, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	ComponentFixtureContext,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	waitForFixtureDomCondition
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { renderChatWidget } from '../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { renderChatWidget } from '@vswork/workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
 import { ChatFoldersContribution } from '../../browser/chatFolders.contribution.js';
 
 const PRIMARY_FOLDER = URI.file('/Users/dev/work/app');

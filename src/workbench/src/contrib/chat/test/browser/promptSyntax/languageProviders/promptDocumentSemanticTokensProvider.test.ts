@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { observableValue } from '../../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ICustomizationHarnessService, IHarnessDescriptor } from '../../../../common/customizationHarnessService.js';
 import { PromptDocumentSemanticTokensProvider } from '../../../../common/promptSyntax/languageProviders/promptDocumentSemanticTokensProvider.js';
 import { IPromptsService } from '../../../../common/promptSyntax/service/promptsService.js';
 import { PromptFileParser } from '../../../../common/promptSyntax/promptFileParser.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { createTextModel } from '../../../../../../../editor/test/common/testTextModel.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
 import { getLanguageIdForPromptsType, PromptsType, Target } from '../../../../common/promptSyntax/promptTypes.js';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { SemanticTokens } from '../../../../../../../editor/common/languages.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { SemanticTokens } from '@vswork/editor/common/languages.js';
 
 suite('PromptDocumentSemanticTokensProvider', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

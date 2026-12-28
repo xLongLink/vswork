@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHTMLElement } from '../../../../../base/browser/dom.js';
-import { ITreeNode, ITreeRenderer } from '../../../../../base/browser/ui/tree/tree.js';
+import { isHTMLElement } from '@vswork/core/browser/dom.js';
+import { ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
 
 /** How a Sessions list row steps in below its header. Mirrors the row margins in `sessionsList.css`. */
 export const enum SessionRowIndent {

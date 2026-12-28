@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { IChannel, IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
-import { Client as IPCElectronClient } from '../../../base/parts/ipc/electron-browser/ipc.electron.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { Client as IPCElectronClient } from '@vswork/core/parts/ipc/electron-browser/ipc.electron.js';
 import { IMainProcessService } from '../common/mainProcessService.js';
 
 /**

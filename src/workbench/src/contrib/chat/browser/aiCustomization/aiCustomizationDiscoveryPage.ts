@@ -4,31 +4,31 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/aiCustomizationDiscovery.css';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { renderFormattedText } from '../../../../../base/browser/formattedTextRenderer.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { IListRenderer, IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import { createPixelSpinner } from '../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { ProgressBar } from '../../../../../base/browser/ui/progressbar/progressbar.js';
-import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Action, IAction, Separator, SubmenuAction } from '../../../../../base/common/actions.js';
-import { equals } from '../../../../../base/common/arrays.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { equalSets } from '../../../../../base/common/collections.js';
-import { structuralEquals } from '../../../../../base/common/equals.js';
-import { getErrorMessage, isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derivedOpts } from '../../../../../base/common/observable.js';
-import { basename, isEqual, isEqualOrParent } from '../../../../../base/common/resources.js';
-import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { renderFormattedText } from '@vswork/core/browser/formattedTextRenderer.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { createPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Action, IAction, Separator, SubmenuAction } from '@vswork/core/common/actions.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { equalSets } from '@vswork/core/common/collections.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { getErrorMessage, isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derivedOpts } from '@vswork/core/common/observable.js';
+import { basename, isEqual, isEqualOrParent } from '@vswork/core/common/resources.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	CustomizationMarketplaceMediaType,
 	CustomizationMarketplaceQueryProgressCallback,
@@ -42,25 +42,25 @@ import {
 	ICustomizationMarketplaceService,
 	ICustomizationMarketplaceSourceError,
 	ICustomizationMarketplaceSourceInfo
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import {
 	affectsCustomizationMarketplaceSources,
 	CustomizationMarketplaceSources,
 	getVisibleCustomizationMarketplaceSources
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { WorkbenchList } from '../../../../../platform/list/browser/listService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { WorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { defaultButtonStyles, defaultProgressBarStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { defaultButtonStyles, defaultProgressBarStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { verifiedPublisherIcon } from '../../../../services/extensionManagement/common/extensionsIcons.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';

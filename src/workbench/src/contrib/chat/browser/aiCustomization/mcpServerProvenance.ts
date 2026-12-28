@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { IMcpServer, MCP_PLUGIN_COLLECTION_ID_PREFIX, McpCollectionDefinition, McpCollectionProvenance } from '../../../mcp/common/mcpTypes.js';
 import { AICustomizationScope } from '../../common/aiCustomizationWorkspaceService.js';
 import { ICustomizationMcpServerSupplier } from '../../common/customizationHarness/customizationMcpServerOperations.js';

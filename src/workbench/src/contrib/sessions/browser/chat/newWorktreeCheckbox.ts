@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, IObservable, IReader } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { CheckboxChip } from './checkboxChip.js';
 import { NewWorktreeChoice } from './newWorktreeChoice.js';
 

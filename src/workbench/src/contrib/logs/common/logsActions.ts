@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Action } from '../../../../base/common/actions.js';
-import { ILoggerService, LogLevel, LogLevelToLocalizedString, isLogLevel } from '../../../../platform/log/common/log.js';
-import { IQuickInputButton, IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import * as nls from '@vswork/core/nls.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { ILoggerService, LogLevel, LogLevelToLocalizedString, isLogLevel } from '@vswork/platform/log/common/log.js';
+import { IQuickInputButton, IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { dirname, basename, isEqual } from '../../../../base/common/resources.js';
+import { dirname, basename, isEqual } from '@vswork/core/common/resources.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import {
 	IOutputChannelDescriptor,
@@ -18,9 +18,9 @@ import {
 	isMultiSourceOutputChannelDescriptor,
 	isSingleSourceOutputChannelDescriptor
 } from '../../../services/output/common/output.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IDefaultLogLevelsService } from '../../../services/log/common/defaultLogLevels.js';
 
 type LogLevelQuickPickItem = IQuickPickItem & { level: LogLevel };

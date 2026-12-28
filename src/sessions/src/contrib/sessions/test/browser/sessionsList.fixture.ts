@@ -7,10 +7,10 @@ import {
 	ChatSessionArchiveActionWording,
 	ChatSessionArchiveActionWordingSettingId,
 	SESSIONS_MARK_AS_DONE_CONFETTI_SETTING
-} from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { ONBOARDING_TARGET_ATTR } from '../../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
-import { SpotlightOverlay } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightOverlay.js';
-import { ComponentFixtureContext, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { ONBOARDING_TARGET_ATTR } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
+import { SpotlightOverlay } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightOverlay.js';
+import { ComponentFixtureContext, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import {
 	ExternalSessionApplicationBadgeMode,
 	SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING,
@@ -18,22 +18,22 @@ import {
 	SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING,
 	SESSIONS_LIST_INBOX_ENABLED_SETTING,
 	SESSIONS_WORKSPACES_ENABLED_SETTING
-} from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionEnvironment, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionComparison, SessionComparisonParticipantRole } from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { getTestSessionResource, getTestWorkspaceFile } from '../../../../../workbench/contrib/sessions/test/common/testSessionBuilder.js';
-import { URI } from '../../../../../base/common/uri.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ISessionEnvironment, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionComparison, SessionComparisonParticipantRole } from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { getTestSessionResource, getTestWorkspaceFile } from '@vswork/workbench/contrib/sessions/test/common/testSessionBuilder.js';
+import { URI } from '@vswork/core/common/uri.js';
 // Registers the workspace and group row actions
-import '../../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.js';
-import { ExtUri } from '../../../../../base/common/resources.js';
-import { createSessionArchiveTour } from '../../../../../workbench/contrib/sessions/browser/tours/sessionArchiveTour.js';
-import { ISessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
-import { AppearanceCustomizationSettings } from '../../../../../workbench/browser/appearanceCustomization/appearanceCustomizationModel.js';
+import '@vswork/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.js';
+import { ExtUri } from '@vswork/core/common/resources.js';
+import { createSessionArchiveTour } from '@vswork/workbench/contrib/sessions/browser/tours/sessionArchiveTour.js';
+import { ISessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { AppearanceCustomizationSettings } from '@vswork/workbench/browser/appearanceCustomization/appearanceCustomizationModel.js';
 import {
 	SESSIONS_LIST_INDENT_ITEMS_SETTING,
 	SESSIONS_LIST_SHOW_UNREAD_IN_COLLAPSED_SECTIONS_SETTING,
 	SessionsGrouping
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import {
 	defineSessionsListFixture,
 	ISessionsListFixture,
@@ -41,8 +41,8 @@ import {
 	ISessionsListFixtureSession,
 	ISessionsListFixtureState
 } from './sessionsListFixtureUtils.js';
-import { InboxNotificationPriority, InboxTab } from '../../../../../workbench/contrib/sessions/common/sessionAttentionService.js';
-import { SessionInboxSection } from '../../../../../workbench/contrib/sessions/common/sessionInbox.js';
+import { InboxNotificationPriority, InboxTab } from '@vswork/workbench/contrib/sessions/common/sessionAttentionService.js';
+import { SessionInboxSection } from '@vswork/workbench/contrib/sessions/common/sessionInbox.js';
 
 //#region Data
 

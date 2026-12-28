@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { safeIntl } from '../../../base/common/date.js';
-import { language } from '../../../base/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { language } from '@vswork/core/common/platform.js';
 
 const MINUTE_MS = 60_000;
 const DATE_SEARCH_STEP_MS = 12 * 60 * MINUTE_MS;

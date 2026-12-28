@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { promises } from 'fs';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { basename, dirname, join } from '../../../../base/common/path.js';
-import { Promises } from '../../../../base/node/pfs.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { basename, dirname, join } from '@vswork/core/common/path.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 export class CodeCacheCleaner extends Disposable {
 	private readonly dataMaxAge: number;

@@ -10,7 +10,7 @@ import {
 	ProgressLocation,
 	IProgressOptions,
 	IProgressNotificationOptions
-} from '../../../platform/progress/common/progress.js';
+} from '@vswork/platform/progress/common/progress.js';
 import {
 	MainThreadProgressShape,
 	MainContext,
@@ -20,18 +20,18 @@ import {
 	IProgressStepDto
 } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { MANAGE_EXTENSION_COMMAND_ID } from '../../../platform/extensions/common/extensions.js';
-import { localize } from '../../../nls.js';
-import { onUnexpectedExternalError } from '../../../base/common/errors.js';
-import { toAction } from '../../../base/common/actions.js';
-import { NotificationPriority } from '../../../platform/notification/common/notification.js';
-import { legacyExtensionLinkParsing } from '../../../platform/notification/common/notificationLegacy.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { MANAGE_EXTENSION_COMMAND_ID } from '@vswork/platform/extensions/common/extensions.js';
+import { localize } from '@vswork/core/nls.js';
+import { onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { NotificationPriority } from '@vswork/platform/notification/common/notification.js';
+import { legacyExtensionLinkParsing } from '@vswork/platform/notification/common/notificationLegacy.js';
 import {
 	extensionNotificationTelemetry,
 	NotificationActionTelemetryId,
 	withNotificationActionTelemetry
-} from '../../../platform/notification/common/notificationTelemetry.js';
+} from '@vswork/platform/notification/common/notificationTelemetry.js';
 
 @extHostNamedCustomer(MainContext.MainThreadProgress)
 export class MainThreadProgress implements MainThreadProgressShape {

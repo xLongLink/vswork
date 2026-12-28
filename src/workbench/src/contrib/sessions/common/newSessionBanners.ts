@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { AgentsWindowUsage } from '../../chat/common/agentsWindowUsage.js';
 
 /** The number of sessions a user must have started in the Agents window before any banner shows below the new-session input. */

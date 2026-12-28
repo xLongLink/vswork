@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { AgentsWindowOpenSource } from '../../../../platform/window/common/window.js';
-import { ILifecycleService, ShutdownReason } from '../../../../workbench/services/lifecycle/common/lifecycle.js';
-import { EditorChatUsage } from '../../../../workbench/contrib/chat/common/editorChatUsage.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { AgentsWindowOpenSource } from '@vswork/platform/window/common/window.js';
+import { ILifecycleService, ShutdownReason } from '@vswork/workbench/services/lifecycle/common/lifecycle.js';
+import { EditorChatUsage } from '@vswork/workbench/contrib/chat/common/editorChatUsage.js';
 import {
 	IWorkspaceSelectionSnapshot,
 	WorkspaceArgumentKind,
 	WorkspaceArgumentRemoteKind
-} from '../../../../workbench/services/sessions/common/workspaceSelection.js';
+} from '@vswork/workbench/services/sessions/common/workspaceSelection.js';
 
 export const FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS = 3 * 60 * 1000;
 

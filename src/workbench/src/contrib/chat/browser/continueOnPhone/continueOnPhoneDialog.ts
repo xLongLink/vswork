@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/continueOnPhone.css';
-import { $, addDisposableListener, append, EventType } from '../../../../../base/browser/dom.js';
-import { Dialog, DialogContentsAlignment } from '../../../../../base/browser/ui/dialog/dialog.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { parseLinkedText } from '../../../../../base/common/linkedText.js';
-import { encodeQrCode, IQrCode } from '../../../../../base/common/qrCode.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { $, addDisposableListener, append, EventType } from '@vswork/core/browser/dom.js';
+import { Dialog, DialogContentsAlignment } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { parseLinkedText } from '@vswork/core/common/linkedText.js';
+import { encodeQrCode, IQrCode } from '@vswork/core/common/qrCode.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { createWorkbenchDialogOptions } from '../../../../browser/parts/dialogs/dialog.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 

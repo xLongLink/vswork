@@ -4,54 +4,54 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { deepClone } from '../../../../../../base/common/objects.js';
-import { Registry } from '../../../../../../platform/registry/common/platform.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope,
 	IConfigurationNode,
 	IConfigurationPropertySchema
-} from '../../../../../../platform/configuration/common/configurationRegistry.js';
-import { ChatAIDisabledSettingId } from '../../../../../../platform/chat/common/chatSettings.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { FileService } from '../../../../../../platform/files/common/fileService.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IPolicyService, NullPolicyService, PolicyValueSource } from '../../../../../../platform/policy/common/policy.js';
-import { NullManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IPolicyService, NullPolicyService, PolicyValueSource } from '@vswork/platform/policy/common/policy.js';
+import { NullManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { ManagedSettingsPresentationService } from '../../../common/managedSettingsPresentation.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { UriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { InMemoryFileSystemProvider } from '../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { joinPath } from '../../../../../../base/common/resources.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { AGENTS_WINDOW_PROFILE_ID, InMemoryUserDataProfilesService } from '../../../../../../platform/userDataProfile/common/userDataProfile.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { AGENTS_WINDOW_PROFILE_ID, InMemoryUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { UserDataProfileService } from '../../../../userDataProfile/common/userDataProfileService.js';
-import { FileUserDataProvider } from '../../../../../../platform/userData/common/fileUserDataProvider.js';
+import { FileUserDataProvider } from '@vswork/platform/userData/common/fileUserDataProvider.js';
 import { TestEnvironmentService } from '../../../../../test/browser/workbenchTestServices.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { IPolicyData } from '../../../../../../base/common/defaultAccount.js';
-import { PolicyCategory } from '../../../../../../base/common/policy.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IPolicyData } from '@vswork/core/common/defaultAccount.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { AgentsConfigurationService } from '../../../browser/agents/agentsConfigurationService.js';
 import { AgentsWorkspaceContextService } from '../../../browser/agents/agentsWorkspaceContextService.js';
-import { getWorkspaceIdentifier } from '../../../../../../platform/workspaces/common/workspaceIdentifier.js';
-import { IWorkspaceFoldersChangeEvent } from '../../../../../../platform/workspace/common/workspace.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { isNative } from '../../../../../../base/common/platform.js';
+import { getWorkspaceIdentifier } from '@vswork/platform/workspaces/common/workspaceIdentifier.js';
+import { IWorkspaceFoldersChangeEvent } from '@vswork/platform/workspace/common/workspace.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isNative } from '@vswork/core/common/platform.js';
 import { IUserDataProfileService } from '../../../../userDataProfile/common/userDataProfile.js';
 import { IConfigurationCache } from '../../../common/configuration.js';
-import { IDefaultAccountService, MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED } from '../../../../../../platform/defaultAccount/common/defaultAccount.js';
+import { IDefaultAccountService, MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import { AccountPolicyService } from '../../../../policies/common/accountPolicyService.js';
 import { LayoutSettings, ModernUIDensity, ModernUIFrostedGlassOpacity } from '../../../../layout/browser/layoutService.js';
-import { ILanguageService } from '../../../../../../editor/common/languages/language.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { SettingsTreeGroupElement, SettingsTreeSettingElement } from '../../../../../contrib/preferences/browser/settingsTreeModels.js';
 import { ExperimentalSettingsService } from '../../../common/experimentalSettings.js';
 import { DefaultConfiguration } from '../../../browser/configuration.js';
@@ -64,9 +64,9 @@ import {
 	IPromptChoice,
 	NotificationMessage,
 	Severity
-} from '../../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../../platform/notification/test/common/testNotificationService.js';
-import { IResourceEditorInput } from '../../../../../../platform/editor/common/editor.js';
+} from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import { IEditorService } from '../../../../editor/common/editorService.js';
 import { ConfigurationEditingError, ConfigurationEditingErrorCode } from '../../../common/configurationEditing.js';
 import '../../../../../browser/workbench.contribution.js';

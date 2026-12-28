@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { derived, IObservable, observableFromEvent } from '../../../../../base/common/observable.js';
+import { derived, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
 import { IChatModel } from './chatModel.js';
 
 /** State needed to decide whether a chat model is idle. */

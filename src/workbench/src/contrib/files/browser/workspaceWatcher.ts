@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Disposable, DisposableMap, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService, IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
-import { IFileService, IFilesConfiguration } from '../../../../platform/files/common/files.js';
-import { IWorkspaceContextService, IWorkspaceFolder, IWorkspaceFoldersChangeEvent } from '../../../../platform/workspace/common/workspace.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { INotificationService, Severity, NeverShowAgainScope, NotificationPriority } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { isAbsolute } from '../../../../base/common/path.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { localize } from '@vswork/core/nls.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService, IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService, IFilesConfiguration } from '@vswork/platform/files/common/files.js';
+import { IWorkspaceContextService, IWorkspaceFolder, IWorkspaceFoldersChangeEvent } from '@vswork/platform/workspace/common/workspace.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { INotificationService, Severity, NeverShowAgainScope, NotificationPriority } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 export class WorkspaceWatcher extends Disposable {
 	static readonly ID = 'workbench.contrib.workspaceWatcher';

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal } from '@xterm/xterm';
-import { Event } from '../../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import type { ITerminalFont } from '../../common/terminal.js';
 import type { IDetachedTerminalInstance, IDetachedXTermOptions } from '../../browser/terminal.js';
 

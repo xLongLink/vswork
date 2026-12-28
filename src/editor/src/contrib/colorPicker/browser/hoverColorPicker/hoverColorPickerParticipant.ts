@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AsyncIterableProducer } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { AsyncIterableProducer } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { Range } from '../../../../common/core/range.js';
 import { IModelDecoration } from '../../../../common/model.js';
@@ -22,13 +22,13 @@ import {
 	IRenderedHoverParts,
 	RenderedHoverParts
 } from '../../../hover/browser/hoverTypes.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import * as nls from '../../../../../nls.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import * as nls from '@vswork/core/nls.js';
 import { BaseColor, ColorPickerWidgetType, createColorHover, updateColorPresentations, updateEditorModel } from '../colorPickerParticipantUtils.js';
 import { EditorOption } from '../../../../common/config/editorOptions.js';
-import { Dimension } from '../../../../../base/browser/dom.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Color } from '../../../../../base/common/color.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Color } from '@vswork/core/common/color.js';
 import { HoverStartSource } from '../../../hover/browser/hoverOperation.js';
 
 export class ColorHover implements IHoverPart, BaseColor {

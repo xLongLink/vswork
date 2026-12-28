@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Parser, Language, Query } from '@vscode/tree-sitter-wasm';
-import { IReader, ObservablePromise } from '../../../../base/common/observable.js';
-import { ITreeSitterLibraryService } from '../../../../editor/common/services/treeSitter/treeSitterLibraryService.js';
-import { importAMDNodeModule } from '../../../../amdX.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { FileOperationResult, IFileContent, IFileService, toFileOperationResult } from '../../../../platform/files/common/files.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { CachedFunction } from '../../../../base/common/cache.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { AppResourcePath, FileAccess, nodeModulesAsarUnpackedPath, nodeModulesPath } from '../../../../base/common/network.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IReader, ObservablePromise } from '@vswork/core/common/observable.js';
+import { ITreeSitterLibraryService } from '@vswork/editor/common/services/treeSitter/treeSitterLibraryService.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FileOperationResult, IFileContent, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { CachedFunction } from '@vswork/core/common/cache.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { AppResourcePath, FileAccess, nodeModulesAsarUnpackedPath, nodeModulesPath } from '@vswork/core/common/network.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export const EDITOR_EXPERIMENTAL_PREFER_TREESITTER = 'editor.experimental.preferTreeSitter';
 export const TREESITTER_ALLOWED_SUPPORT = ['css', 'typescript', 'ini', 'regex'];

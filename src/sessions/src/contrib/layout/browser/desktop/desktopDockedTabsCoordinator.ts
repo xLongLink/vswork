@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Sequencer } from '../../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { autorun, IReader, observableFromEvent, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { EditorActivation, IEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun, IReader, observableFromEvent, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { EditorActivation, IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ISessionEditorWorkingSetService } from '../../common/sessionEditorWorkingSet.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { EditorResourceAccessor, IUntypedEditorInput, SideBySideEditor } from '../../../../../workbench/common/editor.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { EditorResourceAccessor, IUntypedEditorInput, SideBySideEditor } from '@vswork/workbench/common/editor.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import {
 	DesktopChangesTabAvailableContext,
@@ -28,12 +28,12 @@ import {
 	DesktopFilesTabAvailableContext,
 	DesktopFilesTabMissingContext
 } from '../../../../common/agentsWindowContextKeys.js';
-import { DockedEditorInput } from '../../../../../workbench/browser/parts/editor/dockedEditorInput.js';
-import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
-import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { ISessionWorkspace, isSessionCreated } from '../../../../../workbench/services/sessions/common/session.js';
+import { DockedEditorInput } from '@vswork/workbench/browser/parts/editor/dockedEditorInput.js';
+import { SessionChangesEditorInput } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { ISessionWorkspace, isSessionCreated } from '@vswork/workbench/services/sessions/common/session.js';
 import { IDesktopLayoutContext } from './desktopLayoutStrategy.js';
 import { getLayoutWorkspace, isQuickChatShown } from './desktopSharedHelpers.js';
 

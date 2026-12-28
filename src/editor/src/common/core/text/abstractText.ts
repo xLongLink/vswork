@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assert } from '../../../../base/common/assert.js';
-import { splitLines } from '../../../../base/common/strings.js';
+import { assert } from '@vswork/core/common/assert.js';
+import { splitLines } from '@vswork/core/common/strings.js';
 import { Position } from '../position.js';
 import { Range } from '../range.js';
 import { LineRange } from '../ranges/lineRange.js';
 import { OffsetRange } from '../ranges/offsetRange.js';
-import { TextLength } from '../text/textLength.js';
+import { TextLength } from './textLength.js';
 import { PositionOffsetTransformer } from './positionToOffsetImpl.js';
 
 export abstract class AbstractText {

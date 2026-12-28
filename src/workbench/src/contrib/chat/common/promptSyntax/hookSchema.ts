@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IJSONSchema } from '../../../../../base/common/jsonSchema.js';
-import * as nls from '../../../../../nls.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { isAbsolute } from '../../../../../base/common/path.js';
-import { untildify } from '../../../../../base/common/labels.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { interpolateHookCommandPluginRoot, IParsedHookCommand, PluginFormat } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import * as nls from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { untildify } from '@vswork/core/common/labels.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { interpolateHookCommandPluginRoot, IParsedHookCommand, PluginFormat } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import { getAgentHookMetadata, getLocalFormatHookEventNames, HookType, HOOKS_BY_TARGET, HOOK_METADATA } from './hookTypes.js';
 import { Target } from './promptTypes.js';
 import { IValue, IMapValue } from './promptFileParser.js';

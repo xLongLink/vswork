@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, dispose, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IProcessEnvironment, isMacintosh, isWindows, OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { formatMessageForTerminal } from '../../../../platform/terminal/common/terminalStrings.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { getRemoteAuthority } from '../../../../platform/remote/common/remoteHosts.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { ISerializedCommandDetectionCapability, TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { NaiveCwdDetectionCapability } from '../../../../platform/terminal/common/capabilities/naiveCwdDetectionCapability.js';
-import { TerminalCapabilityStore } from '../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, dispose, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IProcessEnvironment, isMacintosh, isWindows, OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { formatMessageForTerminal } from '@vswork/platform/terminal/common/terminalStrings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { getRemoteAuthority } from '@vswork/platform/remote/common/remoteHosts.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ISerializedCommandDetectionCapability, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { NaiveCwdDetectionCapability } from '@vswork/platform/terminal/common/capabilities/naiveCwdDetectionCapability.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 import {
 	FlowControlConstants,
 	ITerminalLaunchResult,
@@ -37,14 +37,14 @@ import {
 	ITerminalProcessOptions,
 	ProcessPropertyType,
 	TerminalSettingId
-} from '../../../../platform/terminal/common/terminal.js';
-import { TerminalRecorder } from '../../../../platform/terminal/common/terminalRecorder.js';
-import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { TerminalRecorder } from '@vswork/platform/terminal/common/terminalRecorder.js';
+import { IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { EnvironmentVariableInfoChangesActive, EnvironmentVariableInfoStale } from './environmentVariableInfo.js';
 import { ITerminalConfigurationService, ITerminalInstanceService, ITerminalService } from './terminal.js';
 import { IEnvironmentVariableInfo, IEnvironmentVariableService } from '../common/environmentVariable.js';
-import { MergedEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariableCollection.js';
-import { serializeEnvironmentVariableCollections } from '../../../../platform/terminal/common/environmentVariableShared.js';
+import { MergedEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableCollection.js';
+import { serializeEnvironmentVariableCollections } from '@vswork/platform/terminal/common/environmentVariableShared.js';
 import { IBeforeProcessDataEvent, ITerminalProcessManager, ITerminalProfileResolverService, ProcessState } from '../common/terminal.js';
 import * as terminalEnvironment from '../common/terminalEnvironment.js';
 import { IConfigurationResolverService } from '../../../services/configurationResolver/common/configurationResolver.js';
@@ -53,20 +53,20 @@ import { IHistoryService } from '../../../services/history/common/history.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { TaskSettingId } from '../../tasks/common/tasks.js';
-import Severity from '../../../../base/common/severity.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IEnvironmentVariableCollection, IMergedEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariable.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { getActiveWindow, runWhenWindowIdle } from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { shouldUseEnvironmentVariableCollection } from '../../../../platform/terminal/common/terminalEnvironment.js';
+import Severity from '@vswork/core/common/severity.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IEnvironmentVariableCollection, IMergedEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariable.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { getActiveWindow, runWhenWindowIdle } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { shouldUseEnvironmentVariableCollection } from '@vswork/platform/terminal/common/terminalEnvironment.js';
 import { TerminalContribSettingId } from '../terminalContribExports.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { BugIndicatingError } from '../../../../base/common/errors.js';
-import type { MaybePromise } from '../../../../base/common/async.js';
-import { isString } from '../../../../base/common/types.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import type { MaybePromise } from '@vswork/core/common/async.js';
+import { isString } from '@vswork/core/common/types.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { assertTaskWorkspaceTrust, TaskWorkspaceTrustError } from '../../tasks/common/taskSystem.js';
 
 const enum ProcessConstants {

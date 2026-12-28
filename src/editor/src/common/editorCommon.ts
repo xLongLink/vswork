@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../base/common/event.js';
-import { IMarkdownString } from '../../base/common/htmlContent.js';
-import { IDisposable } from '../../base/common/lifecycle.js';
-import { ThemeColor } from '../../base/common/themables.js';
-import { URI, UriComponents } from '../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { IEditorOptions } from './config/editorOptions.js';
 import { IDimension } from './core/2d/dimension.js';
 import { IPosition, Position } from './core/position.js';
@@ -23,7 +23,7 @@ import {
 	TrackedRangeStickiness
 } from './model.js';
 import { IModelDecorationsChangedEvent } from './textModelEvents.js';
-import { ICommandMetadata } from '../../platform/commands/common/commands.js';
+import { ICommandMetadata } from '@vswork/platform/commands/common/commands.js';
 
 /**
  * A builder and helper for edit operations for a command.

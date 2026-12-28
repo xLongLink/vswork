@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	chatUserInteractionAttributes,
 	IChatUserInteractionTiming,
 	ReportChatUserInteractionCommand
-} from '../../../../../platform/otel/common/chatUserInteraction.js';
+} from '@vswork/platform/otel/common/chatUserInteraction.js';
 import { ChatUserInteractionOTelService } from '../../browser/chatUserInteractionOTel.js';
 
 suite('ChatUserInteractionOTel', () => {

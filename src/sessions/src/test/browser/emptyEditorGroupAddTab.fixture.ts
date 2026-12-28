@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../../browser/parts/media/editorPart.css';
-import { $, append } from '../../../base/browser/dom.js';
-import { Event } from '../../../base/common/event.js';
-import { IMenuService, MenuId } from '../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { IContextViewService } from '../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
@@ -18,8 +18,8 @@ import {
 	defineThemedFixtureGroup,
 	registerWorkbenchServices,
 	waitForFixtureCondition
-} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { EmptyEditorGroupAddTab } from '../../../workbench/browser/parts/sessions/emptyEditorGroupAddTab.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { EmptyEditorGroupAddTab } from '@vswork/workbench/browser/parts/sessions/emptyEditorGroupAddTab.js';
 import {
 	FixtureContextViewService,
 	FixtureKeybindingService,

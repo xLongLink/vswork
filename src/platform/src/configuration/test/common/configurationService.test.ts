@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Event } from '../../../../base/common/event.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ConfigurationTarget, isConfigured } from '../../common/configuration.js';
 import { Extensions as ConfigurationExtensions, IConfigurationNode, IConfigurationRegistry } from '../../common/configurationRegistry.js';
 import { ConfigurationService } from '../../common/configurationService.js';
@@ -19,7 +19,7 @@ import { NullLogService } from '../../../log/common/log.js';
 import { FilePolicyService } from '../../../policy/common/filePolicyService.js';
 import { NullPolicyService } from '../../../policy/common/policy.js';
 import { Registry } from '../../../registry/common/platform.js';
-import { PolicyCategory } from '../../../../base/common/policy.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
 
 suite('ConfigurationService.test.ts', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

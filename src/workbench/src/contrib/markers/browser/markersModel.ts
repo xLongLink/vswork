@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isNonEmptyArray } from '../../../../base/common/arrays.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IMatch } from '../../../../base/common/filters.js';
-import { hash } from '../../../../base/common/hash.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { basename, extUri } from '../../../../base/common/resources.js';
-import { splitLines } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { IMarker, IMarkerData, IRelatedInformation, MarkerSeverity } from '../../../../platform/markers/common/markers.js';
-import { unsupportedSchemas } from '../../../../platform/markers/common/markerService.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMatch } from '@vswork/core/common/filters.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { basename, extUri } from '@vswork/core/common/resources.js';
+import { splitLines } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { IMarker, IMarkerData, IRelatedInformation, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { unsupportedSchemas } from '@vswork/platform/markers/common/markerService.js';
 
 export type MarkerElement = ResourceMarkers | Marker | RelatedInformation;
 

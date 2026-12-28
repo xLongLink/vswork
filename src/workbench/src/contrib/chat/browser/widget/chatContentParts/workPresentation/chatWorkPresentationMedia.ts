@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../../../base/browser/keyboardEvent.js';
-import { CancellationTokenSource } from '../../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { KeyCode } from '../../../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../../../base/common/observable.js';
-import { basename, extname } from '../../../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../../../../base/common/buffer.js';
-import { localize } from '../../../../../../../nls.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../../../../platform/files/common/files.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { ILabelService } from '../../../../../../../platform/label/common/label.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { basename, extname } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { localize } from '@vswork/core/nls.js';
+import { FileOperationResult, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IWebviewService, WebviewContentPurpose } from '../../../../../webview/browser/webview.js';
 import {
 	getWorkPresentationMediaMimeType,
 	IWorkPresentationMedia,
 	toWorkPresentationMediaUri
-} from '../../../../../../../platform/agentHost/common/workPresentation.js';
+} from '@vswork/agents/common/workPresentation.js';
 import { IChatWidgetService } from '../../../chat.js';
 import { delegateWebviewScrollToChatWidget, IChatOutputRendererService } from '../../../chatOutputItemRenderer.js';
 import { createHtmlPreviewDocument, getHtmlPreviewWebviewOptions } from '../chatHtmlPreviewDocument.js';

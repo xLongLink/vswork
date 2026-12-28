@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../base/common/codicons.js';
-import { isUriComponents, URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isUriComponents, URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IExtensionTerminalProfile, ITerminalProfile, TerminalIcon } from './terminal.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { isObject, isString, type SingleOrMany } from '../../../base/common/types.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isObject, isString, type SingleOrMany } from '@vswork/core/common/types.js';
 
 export function createProfileSchemaEnums(
 	detectedProfiles: ITerminalProfile[],

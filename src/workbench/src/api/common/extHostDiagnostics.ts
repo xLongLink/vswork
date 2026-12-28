@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { IMarkerData, MarkerSeverity } from '../../../platform/markers/common/markers.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IMarkerData, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import type * as vscode from 'vscode';
 import { MainContext, MainThreadDiagnosticsShape, ExtHostDiagnosticsShape, IMarkerChange, IMainContext } from './extHost.protocol.js';
 import { DiagnosticSeverity } from './extHostTypes.js';
 import * as converter from './extHostTypeConverters.js';
-import { Event, Emitter, DebounceEmitter } from '../../../base/common/event.js';
-import { coalesce } from '../../../base/common/arrays.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
+import { Event, Emitter, DebounceEmitter } from '@vswork/core/common/event.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { IExtHostFileSystemInfo } from './extHostFileSystemInfo.js';
-import { IExtUri } from '../../../base/common/resources.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
 import { ExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
 
 export class DiagnosticCollection implements vscode.DiagnosticCollection {

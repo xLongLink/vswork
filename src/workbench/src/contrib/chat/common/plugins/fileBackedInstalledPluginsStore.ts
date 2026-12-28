@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler, Sequencer, ThrottledDelayer } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { revive } from '../../../../../base/common/marshalling.js';
-import { IObservable, ITransaction, observableValue } from '../../../../../base/common/observable.js';
-import { extUriBiasedIgnorePathCase, isEqual, joinPath } from '../../../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
-import { FileOperationResult, IFileContent, IFileService, IWriteFileOptions, toFileOperationResult } from '../../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
+import { RunOnceScheduler, Sequencer, ThrottledDelayer } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { IObservable, ITransaction, observableValue } from '@vswork/core/common/observable.js';
+import { extUriBiasedIgnorePathCase, isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { FileOperationResult, IFileContent, IFileService, IWriteFileOptions, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import type { IAgentPluginEnablementService } from './agentPluginService.js';
 
 const INSTALLED_JSON_FILENAME = 'installed.json';

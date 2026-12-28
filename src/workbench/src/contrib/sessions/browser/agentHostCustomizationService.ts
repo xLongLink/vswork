@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { waitForState } from '../../../../base/common/observable.js';
-import { fromAgentHostUri } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { combinedDisposable, DisposableMap } from '../../../../base/common/lifecycle.js';
-import { basename, isEqual } from '../../../../base/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { waitForState } from '@vswork/core/common/observable.js';
+import { fromAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { combinedDisposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
 import {
 	AbstractAgentHostCustomizationService,
 	type IAgentHostCustomizationTarget
@@ -20,12 +20,12 @@ import { ISessionsProvidersService } from './sessionsProvidersService.js';
 import { ISessionsManagementService } from '../common/sessionsManagement.js';
 import { IFocusedSessionHostService } from '../../../services/sessions/browser/sessionHost.js';
 import { ISessionsProvider } from '../common/sessionsProvider.js';
-import { AgentCustomization, CustomizationType } from '../../../../platform/agentHost/common/state/sessionState.js';
-import { type CustomizationEnablement } from '../../../../platform/agentHost/common/state/protocol/state.js';
+import { AgentCustomization, CustomizationType } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { type CustomizationEnablement } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { IChat, ISession } from '../../../services/sessions/common/session.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IAgentHostActiveClientService } from '../../chat/browser/agentSessions/agentHost/agentHostActiveClientService.js';
 
 export class AgentHostCustomizationService extends AbstractAgentHostCustomizationService {

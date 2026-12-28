@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize2 } from '../../../../nls.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 
 class InspectKeyMap extends Action2 {
 	constructor() {

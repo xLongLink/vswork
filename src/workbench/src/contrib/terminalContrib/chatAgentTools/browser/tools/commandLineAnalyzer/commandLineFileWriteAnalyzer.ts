@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { win32, posix } from '../../../../../../../base/common/path.js';
-import { extUri, normalizePath } from '../../../../../../../base/common/resources.js';
-import { localize } from '../../../../../../../nls.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IWorkspaceContextService } from '../../../../../../../platform/workspace/common/workspace.js';
-import { containsCmdDelayedExpansion } from '../../../../../../../platform/terminal/common/autoApprove/cmdDelayedExpansion.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { win32, posix } from '@vswork/core/common/path.js';
+import { extUri, normalizePath } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { containsCmdDelayedExpansion } from '@vswork/platform/terminal/common/autoApprove/cmdDelayedExpansion.js';
 import { TerminalChatAgentToolsSettingId } from '../../../common/terminalChatAgentToolsConfiguration.js';
 import { TreeSitterCommandParserLanguage, type TreeSitterCommandParser } from '../../treeSitterCommandParser.js';
 import type { ICommandLineAnalyzer, ICommandLineAnalyzerOptions, ICommandLineAnalyzerResult } from './commandLineAnalyzer.js';
-import { OperatingSystem } from '../../../../../../../base/common/platform.js';
-import { isString } from '../../../../../../../base/common/types.js';
-import { ILabelService } from '../../../../../../../platform/label/common/label.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { isString } from '@vswork/core/common/types.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 
 const nullDevice = Symbol('null device');
 

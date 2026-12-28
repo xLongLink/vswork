@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { CustomizationMarketplaceIcon } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { localize } from '@vswork/core/nls.js';
+import { CustomizationMarketplaceIcon } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 
 export type CustomizationsPanelMcpServerState = 'running' | 'stopped' | 'signInRequired' | 'failed';
 

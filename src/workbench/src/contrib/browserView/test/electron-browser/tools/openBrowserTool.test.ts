@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IPlaywrightService } from '../../../../../../platform/browserView/common/playwrightService.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { AgentNetworkFilterService } from '../../../../../../platform/networkFilter/common/networkFilterService.js';
-import { AgentNetworkDomainSettingId } from '../../../../../../platform/networkFilter/common/settings.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IPlaywrightService } from '@vswork/platform/browserView/common/playwrightService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { AgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IRemoteExplorerService } from '../../../../../services/remote/common/remoteExplorerService.js';
 import { IChatService } from '../../../../chat/common/chatService/chatService.js';
@@ -19,9 +19,9 @@ import { IChatModel, IChatRequestModel } from '../../../../chat/common/model/cha
 import { BrowserViewSharingState, IBrowserViewModel, IBrowserViewWorkbenchCreateOptions, IBrowserViewWorkbenchService } from '../../../common/browserView.js';
 import { OpenBrowserTool } from '../../../electron-browser/tools/openBrowserTool.js';
 import { BrowserEditorInput } from '../../../common/browserEditorInput.js';
-import { BrowserViewStorageScope, IBrowserViewEditorOpenOptions, IBrowserViewNetwork } from '../../../../../../platform/browserView/common/browserView.js';
+import { BrowserViewStorageScope, IBrowserViewEditorOpenOptions, IBrowserViewNetwork } from '@vswork/platform/browserView/common/browserView.js';
 import { IToolInvocation, IToolResult, ToolProgress } from '../../../../chat/common/tools/languageModelToolsService.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { Tunnel, TunnelModel } from '../../../../../services/remote/common/tunnelModel.js';
 
 function createRemoteExplorerService(localUri: string): IRemoteExplorerService {

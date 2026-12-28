@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Color, RGBA } from '../../../../../base/common/color.js';
-import { localize } from '../../../../../nls.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	activeContrastBorder,
 	badgeBackground,
@@ -20,10 +20,10 @@ import {
 	foreground,
 	registerColor,
 	transparent
-} from '../../../../../platform/theme/common/colorRegistry.js';
-import { editorFindMatchHighlight } from '../../../../../platform/theme/common/colors/editorColors.js';
-import { buttonBackground } from '../../../../../platform/theme/common/colors/inputColors.js';
-import { darken, lighten } from '../../../../../platform/theme/common/colorUtils.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { editorFindMatchHighlight } from '@vswork/platform/theme/common/colors/editorColors.js';
+import { buttonBackground } from '@vswork/platform/theme/common/colors/inputColors.js';
+import { darken, lighten } from '@vswork/platform/theme/common/colorUtils.js';
 import { COMMAND_CENTER_BACKGROUND } from '../../../../common/theme.js';
 
 // This color inherits its default value from commandCenter.background but is registered

@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from 'vscode';
-import { createCancelablePromise, disposableTimeout, firstParallel, RunOnceScheduler, timeout } from '../../../base/common/async.js';
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import * as platform from '../../../base/common/platform.js';
-import * as nls from '../../../nls.js';
-import { IExternalTerminalService } from '../../../platform/externalTerminal/common/externalTerminal.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { createCancelablePromise, disposableTimeout, firstParallel, RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as nls from '@vswork/core/nls.js';
+import { IExternalTerminalService } from '@vswork/platform/externalTerminal/common/externalTerminal.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	LinuxExternalTerminalService,
 	MacExternalTerminalService,
 	WindowsExternalTerminalService
-} from '../../../platform/externalTerminal/node/externalTerminalService.js';
-import { ISignService } from '../../../platform/sign/common/sign.js';
-import { SignService } from '../../../platform/sign/node/signService.js';
+} from '@vswork/platform/externalTerminal/node/externalTerminalService.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
+import { SignService } from '@vswork/platform/sign/node/signService.js';
 import { AbstractDebugAdapter } from '../../contrib/debug/common/abstractDebugAdapter.js';
 import { ExecutableDebugAdapter, NamedPipeDebugAdapter, SocketDebugAdapter } from '../../contrib/debug/node/debugAdapter.js';
 import { hasChildProcesses, prepareCommand } from '../../contrib/debug/node/terminals.js';

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { equals, stableStringify } from '../../../../../base/common/objects.js';
-import { AutomationTrigger, AutomationTriggerDefinition } from '../../../../../platform/github/common/missionControl/automations.js';
+import { localize } from '@vswork/core/nls.js';
+import { equals, stableStringify } from '@vswork/core/common/objects.js';
+import { AutomationTrigger, AutomationTriggerDefinition } from '@vswork/platform/github/common/missionControl/automations.js';
 
 export interface IAutomationTriggerField {
 	readonly name: string;

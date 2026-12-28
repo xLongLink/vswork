@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { getOrSet, ResourceMap } from '../../../../../base/common/map.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { getOrSet, ResourceMap } from '@vswork/core/common/map.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import {
 	InlineCompletion,
 	InlineCompletionContext,
@@ -21,10 +21,10 @@ import {
 	InlineCompletionEndOfLifeReasonKind,
 	InlineCompletions,
 	InlineCompletionsProvider
-} from '../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { InlineCompletionsController } from '../../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
+} from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { InlineCompletionsController } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
 import { ChatRequestQueueKind, IChatService } from '../../common/chatService/chatService.js';
 import {
 	ChatInputSuggestionState,
@@ -39,12 +39,12 @@ import {
 import { IChatWidget, IChatWidgetService } from '../chat.js';
 import { CHAT_QUESTION_ANSWER_SCHEME } from '../widget/chatContentParts/chatQuestionAnswerEditor.js';
 import { chatInputInlineCompletionsSetting } from '../widget/input/editor/chatInputInlineSuggestions.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { hideInlineCompletionId } from '../../../../../editor/contrib/inlineCompletions/browser/controller/commandIds.js';
-import { InlineCompletionContextKeys } from '../../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionContextKeys.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { hideInlineCompletionId } from '@vswork/editor/contrib/inlineCompletions/browser/controller/commandIds.js';
+import { InlineCompletionContextKeys } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionContextKeys.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 
 // Esc hides a suggestion in a chat input as it does in any editor. The editor's own rule needs

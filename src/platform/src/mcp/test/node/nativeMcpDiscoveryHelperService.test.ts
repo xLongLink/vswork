@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import { homedir } from 'os';
-import { join } from '../../../../base/common/path.js';
-import { IProcessEnvironment } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { join } from '@vswork/core/common/path.js';
+import { IProcessEnvironment } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NativeMcpDiscoveryHelperService } from '../../node/nativeMcpDiscoveryHelperService.js';
 
 suite('NativeMcpDiscoveryHelperService', () => {

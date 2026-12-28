@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IFileDeleteOptions,
 	IFileOverwriteOptions,
@@ -18,9 +18,9 @@ import {
 	IFileSystemProviderWithFileReadWriteCapability,
 	IStat,
 	IWatchOptions
-} from '../../../../platform/files/common/files.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
+} from '@vswork/platform/files/common/files.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 
 interface ILocalHistoryResource {
 	/**

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon, getAllCodicons } from '../../../base/common/codicons.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../base/common/jsonSchema.js';
-import { OperatingSystem, Platform, PlatformToString } from '../../../base/common/platform.js';
-import { localize } from '../../../nls.js';
+import { Codicon, getAllCodicons } from '@vswork/core/common/codicons.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { OperatingSystem, Platform, PlatformToString } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { ConfigurationScope, Extensions, IConfigurationNode, IConfigurationRegistry } from '../../configuration/common/configurationRegistry.js';
 import { Registry } from '../../registry/common/platform.js';
 import { IExtensionTerminalProfile, ITerminalProfile, TerminalSettingId } from './terminal.js';

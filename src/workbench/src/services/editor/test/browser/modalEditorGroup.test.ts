@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { addDisposableListener, EventType, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
+import { addDisposableListener, EventType, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import {
 	workbenchInstantiationService,
 	registerTestEditor,
@@ -17,33 +17,33 @@ import {
 } from '../../../../test/browser/workbenchTestServices.js';
 import { GroupsOrder, IEditorGroup, IEditorGroupsService, IModalEditorPart } from '../../common/editorGroupsService.js';
 import { EditorExtensions, EditorInputCapabilities, IEditorFactoryRegistry, IEditorOpenContext } from '../../../../common/editor.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IKeybindingService, IKeyboardEvent } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ResultKind, ResolutionResult } from '../../../../../platform/keybinding/common/keybindingResolver.js';
-import { MockKeybindingService, MockScopableContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IKeybindingService, IKeyboardEvent } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResultKind, ResolutionResult } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { MockKeybindingService, MockScopableContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IEditorService, MODAL_GROUP, MODAL_GROUP_TYPE, UseModalEditorMode } from '../../common/editorService.js';
 import { findGroup } from '../../common/editorGroupFinder.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { EditorService } from '../../browser/editorService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { Memento } from '../../../../common/memento.js';
-import { IContextKeyService, IContextKeyServiceTarget } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService, IContextKeyServiceTarget } from '@vswork/platform/contextkey/common/contextkey.js';
 import { EditorPartModalCanMaximizeContext, EditorPartModalVisibleContext } from '../../../../common/contextkeys.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
 import { CLOSE_MODAL_EDITOR_COMMAND_ID } from '../../../../browser/parts/editor/editorCommands.js';
 import { IWorkbenchLayoutService, Parts } from '../../../layout/browser/layoutService.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IEditorOptions, IModalEditorOptions, IModalEditorOptionsProvider } from '../../../../../platform/editor/common/editor.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IEditorOptions, IModalEditorOptions, IModalEditorOptionsProvider } from '@vswork/platform/editor/common/editor.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../../browser/editor.js';
 import { EditorPane } from '../../../../browser/parts/editor/editorPane.js';
 import { IEditorGroupView } from '../../../../browser/parts/editor/editor.js';

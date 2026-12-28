@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { URI } from '../../../../../base/common/uri.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { createChatImageHoverContent } from '../../../../browser/chatImagePreview.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 

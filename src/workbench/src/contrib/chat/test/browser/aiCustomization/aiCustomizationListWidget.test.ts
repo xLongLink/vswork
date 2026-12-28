@@ -5,28 +5,28 @@
 
 import '../../../../../browser/actions/listCommands.js';
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { derived, observableValue } from '../../../../../../base/common/observable.js';
-import { setARIAContainer } from '../../../../../../base/browser/ui/aria/aria.js';
-import { IContextMenuDelegate } from '../../../../../../base/browser/contextmenu.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { CommandsRegistry, ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, observableValue } from '@vswork/core/common/observable.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplaceService
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { IListService, ListService } from '../../../../../../platform/list/browser/listService.js';
-import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import {
 	AICustomizationListWidget,
@@ -62,8 +62,8 @@ import { getChatSessionType } from '../../../common/model/chatUri.js';
 import { IAgentPluginService } from '../../../common/plugins/agentPluginService.js';
 import { IPromptsService, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
 import {
 	focusFirstCustomizationTreeItem,
 	setVirtualizedRowActionsTabbable,
@@ -74,8 +74,8 @@ import {
 	getAICustomizationWorkspaceGroups
 } from '../../../browser/aiCustomization/aiCustomizationWorkspaceGroups.js';
 import { getCustomizationGroupAriaLabel } from '../../../browser/aiCustomization/customizationGroupHeaderRenderer.js';
-import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
-import { testIWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
+import { IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 suite('aiCustomizationListWidget', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

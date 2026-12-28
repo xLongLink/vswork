@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { isUNC } from '../../../../base/common/extpath.js';
-import { StringSHA1 } from '../../../../base/common/hash.js';
-import { IMarkdownString, parseHrefAndDimensions, resolveWithBaseUri } from '../../../../base/common/htmlContent.js';
-import * as marked from '../../../../base/common/marked/marked.js';
-import { getExtensionForMimeType, getMediaMime } from '../../../../base/common/mime.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IReader } from '../../../../base/common/observable.js';
-import { basename, getComparisonKey, isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { isLocation } from '../../../../editor/common/languages.js';
-import { AGENT_HOST_SCHEME, fromAgentHostUri } from '../../../../platform/agentHost/common/agentHostUri.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { isUNC } from '@vswork/core/common/extpath.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { IMarkdownString, parseHrefAndDimensions, resolveWithBaseUri } from '@vswork/core/common/htmlContent.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { getExtensionForMimeType, getMediaMime } from '@vswork/core/common/mime.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { basename, getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { isLocation } from '@vswork/editor/common/languages.js';
+import { AGENT_HOST_SCHEME, fromAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { IChatResponseViewModel, IChatRequestViewModel, isRequestVM } from './model/chatViewModel.js';
 import { ChatResponseResource, getAttachableImageExtension, IResponse } from './model/chatModel.js';
 import {

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { compareBy, concatArrays, numberComparator } from '../../../../../base/common/arrays.js';
-import { findLast } from '../../../../../base/common/arraysFind.js';
-import { assertFn, checkAdjacentItems } from '../../../../../base/common/assert.js';
-import { BugIndicatingError } from '../../../../../base/common/errors.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
+import { compareBy, concatArrays, numberComparator } from '@vswork/core/common/arrays.js';
+import { findLast } from '@vswork/core/common/arraysFind.js';
+import { assertFn, checkAdjacentItems } from '@vswork/core/common/assert.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { LineRangeEdit } from './editing.js';
 import { MergeEditorLineRange } from './lineRange.js';
 import { addLength, lengthBetweenPositions, rangeContainsPosition, rangeIsBeforeOrTouching } from './rangeUtils.js';

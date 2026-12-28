@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import type { IManagedHover } from '../../../../../../base/browser/ui/hover/hover.js';
-import { DeferredPromise, retry, timeout } from '../../../../../../base/common/async.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Color } from '../../../../../../base/common/color.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { asCssVariableName } from '../../../../../../platform/theme/common/colorUtils.js';
-import { focusBorder } from '../../../../../../platform/theme/common/colors/baseColors.js';
-import { buttonSeparator } from '../../../../../../platform/theme/common/colors/inputColors.js';
-import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import type { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { DeferredPromise, retry, timeout } from '@vswork/core/common/async.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Color } from '@vswork/core/common/color.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { asCssVariableName } from '@vswork/platform/theme/common/colorUtils.js';
+import { focusBorder } from '@vswork/platform/theme/common/colors/baseColors.js';
+import { buttonSeparator } from '@vswork/platform/theme/common/colors/inputColors.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
 import { agentsCIBannerButtonBackground, agentsCIBannerButtonForeground, agentsCIBannerButtonHoverBackground } from '../../../../../common/agentsColors.js';
 import { ColorThemeData } from '../../../../../services/themes/common/colorThemeData.js';
 import '../../../../../browser/media/style.css';

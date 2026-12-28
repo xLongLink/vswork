@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../../base/common/arrays.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { autorun, IReader, observableValue } from '../../../../base/common/observable.js';
-import { setTimeout0 } from '../../../../base/common/platform.js';
-import { localize } from '../../../../nls.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun, IReader, observableValue } from '@vswork/core/common/observable.js';
+import { setTimeout0 } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { IQuickTree, IQuickTreeItem, IQuickTreeItemButtonEvent, QuickInputType, QuickPickFocus } from '../../common/quickInput.js';
 import { QuickInput, QuickInputUI, Visibilities } from '../quickInput.js';
 import { getParentNodeState } from './quickInputTree.js';

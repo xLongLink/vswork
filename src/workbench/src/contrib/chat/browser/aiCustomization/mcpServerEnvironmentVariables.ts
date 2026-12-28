@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { findNodeAtLocation, Node, parse, parseTree } from '../../../../../base/common/json.js';
-import { parseConfigurationVariable } from '../../../../../platform/configuration/common/configurationVariables.js';
-import { resolveEnvVars } from '../../../../../platform/mcp/common/envVarResolution.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { findNodeAtLocation, Node, parse, parseTree } from '@vswork/core/common/json.js';
+import { parseConfigurationVariable } from '@vswork/platform/configuration/common/configurationVariables.js';
+import { resolveEnvVars } from '@vswork/platform/mcp/common/envVarResolution.js';
 import { ConfigurationResolverExpression, Replacement } from '../../../../services/configurationResolver/common/configurationResolverExpression.js';
 import {
 	IMcpServerCustomizationMigrationInputDeclaration,

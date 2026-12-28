@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Event } from '../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, IReader } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IPosition } from '../../../../editor/common/core/position.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
 import {
 	CLOUD_SANDBOX_TASK_SCHEME,
 	isCopilotAgentHostSessionType,
@@ -20,10 +20,10 @@ import {
 	parseRemoteAgentHostSessionTypeAuthority,
 	AMBIENT_AGENT_HOST_AUTHORITY,
 	LOCAL_AGENT_HOST_SCHEME_PREFIX
-} from '../../../../platform/agentHost/common/agentHostSessionType.js';
-import type { IAgentModelConfigurationReport } from '../../../../platform/agentHost/common/agentModelConfiguration.js';
-import { createDecorator, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/agents/common/agentHostSessionType.js';
+import type { IAgentModelConfigurationReport } from '@vswork/agents/common/agentModelConfiguration.js';
+import { createDecorator, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IChatAgentAttachmentCapabilities, IChatAgentRequest } from './participants/chatAgents.js';
 import { IChatRequestVariableEntry } from './attachments/chatVariableEntries.js';
 import { IChatSideChatOrigin, IChatSideChatSelection } from './chatSideChatService.js';
@@ -39,9 +39,9 @@ import { IChatRequestOrigin } from './chatRequestOrigin.js';
 import { IChatProgress, IChatResponseErrorDetails, IChatSendRequestOptions, IChatSessionTiming } from './chatService/chatService.js';
 import { ChatAgentLocation } from './constants.js';
 import { Target } from './promptSyntax/promptTypes.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import type { ICanvasContext } from '../../canvases/common/canvas.js';
-import type { IChatSessionHistoryStatus } from '../../../../platform/chat/common/chatSessionHistory.js';
+import type { IChatSessionHistoryStatus } from '@vswork/platform/chat/common/chatSessionHistory.js';
 import { IChatSessionFileChange, IChatSessionFileChange2 } from '../../../common/chatSessionFileChange.js';
 
 export const NEW_SESSION_IN_AGENTS_WINDOW_COMMAND_ID = 'workbench.action.sessions.newChat';

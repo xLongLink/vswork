@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../../../../base/common/arrays.js';
-import { DisposableMap, DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import * as languages from '../../../../../../editor/common/languages.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ICommentService, INotebookCommentInfo } from '../../../../comments/browser/commentService.js';
 import { CommentThreadWidget } from '../../../../comments/browser/commentThreadWidget.js';
 import { ICellViewModel, INotebookEditorDelegate } from '../../notebookBrowser.js';

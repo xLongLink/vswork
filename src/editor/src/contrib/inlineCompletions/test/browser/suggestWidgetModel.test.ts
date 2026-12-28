@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { Range } from '../../../../common/core/range.js';
 import { CompletionItemKind, CompletionItemProvider, InlineCompletionsProvider } from '../../../../common/languages.js';
 import { IEditorWorkerService } from '../../../../common/services/editorWorker.js';
@@ -17,27 +17,27 @@ import { SnippetController2 } from '../../../snippet/browser/snippetController2.
 import { SuggestController } from '../../../suggest/browser/suggestController.js';
 import { ISuggestMemoryService } from '../../../suggest/browser/suggestMemory.js';
 import { ITestCodeEditor, TestCodeEditorInstantiationOptions, withAsyncTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
-import { IMenu, IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { MockKeybindingService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { IMenu, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import assert from 'assert';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { LanguageFeaturesService } from '../../../../common/services/languageFeaturesService.js';
 import { ILanguageFeaturesService } from '../../../../common/services/languageFeatures.js';
 import { InlineCompletionsModel } from '../../browser/model/inlineCompletionsModel.js';
 import { InlineCompletionsController } from '../../browser/controller/inlineCompletionsController.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
-import { IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { ModifierKeyEmitter } from '../../../../../base/browser/dom.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
 import { InlineSuggestionsView } from '../../browser/view/inlineSuggestionsView.js';
 
 suite('Suggest Widget Model', () => {

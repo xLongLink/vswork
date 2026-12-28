@@ -3,39 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../../base/common/assert.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { parse as parseJsonc } from '../../../../base/common/jsonc.js';
-import { mnemonicButtonLabel } from '../../../../base/common/labels.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { autorunSelfDisposable } from '../../../../base/common/observable.js';
-import { basename, isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { parse as parseJsonc } from '@vswork/core/common/jsonc.js';
+import { mnemonicButtonLabel } from '@vswork/core/common/labels.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorunSelfDisposable } from '@vswork/core/common/observable.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import {
 	IMcpRemoteServerConfiguration,
 	IMcpServerConfiguration,
 	IMcpServerVariable,
 	IMcpStdioServerConfiguration,
 	McpServerType
-} from '../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { IAllowedMcpServersService, IGalleryMcpServerConfiguration, RegistryType } from '../../../../platform/mcp/common/mcpManagement.js';
-import { IMcpResourceScannerService } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
-import { getCopilotGlobalMcpConfigurationError } from '../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
-import { McpResourceFormat } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { isWorkspaceFolder, IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+} from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { IAllowedMcpServersService, IGalleryMcpServerConfiguration, RegistryType } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpResourceScannerService } from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
+import { getCopilotGlobalMcpConfigurationError } from '@vswork/platform/mcp/common/mcpCopilotGlobalConfiguration.js';
+import { McpResourceFormat } from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { isWorkspaceFolder, IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import {
@@ -55,7 +55,7 @@ import { allDiscoverySources, ExternalDiscoverySource, mcpDiscoverySection, mcpW
 import { getMcpGenerationSchema, McpGeneratedConfiguration, normalizeMcpGeneratedConfiguration } from '../common/mcpConfigurationGeneration.js';
 import { IMcpRegistry } from '../common/mcpRegistryTypes.js';
 import { IMcpService, McpConnectionState } from '../common/mcpTypes.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkspaceMcpConfigurationTarget, McpConfigurationDestination } from './mcpConfigurationDestination.js';
 import { IMcpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
 

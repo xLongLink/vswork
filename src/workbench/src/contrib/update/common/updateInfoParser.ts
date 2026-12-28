@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey, Mutable } from '../../../../base/common/types.js';
+import { hasKey, Mutable } from '@vswork/core/common/types.js';
 
 const MAX_FEATURES = 5;
 

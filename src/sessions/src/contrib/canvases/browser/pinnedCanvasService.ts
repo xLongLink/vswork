@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, IReference, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IReference, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	derived,
@@ -19,36 +19,36 @@ import {
 	observableValue,
 	subtransaction,
 	transaction
-} from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { CanvasesEnabledSettingId } from '../../../../platform/agentHost/common/agentService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { getCanvasInputResource } from '../../../../workbench/contrib/canvases/common/canvas.js';
+} from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { CanvasesEnabledSettingId } from '@vswork/agents/common/agentService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { getCanvasInputResource } from '@vswork/workbench/contrib/canvases/common/canvas.js';
 import {
 	CanvasExtensionConsentDeniedError,
 	CanvasOpenFailedError,
 	notifyCanvasOpenFailure
-} from '../../../../workbench/contrib/canvases/common/agentHostCanvasConsent.js';
-import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { ICustomViewService } from '../../../../workbench/contrib/sessions/browser/customView.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsListModelService } from '../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionsNavigationService } from '../../../../workbench/contrib/sessions/browser/sessionsNavigationService.js';
+} from '@vswork/workbench/contrib/canvases/common/agentHostCanvasConsent.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionsNavigationService } from '@vswork/workbench/contrib/sessions/browser/sessionsNavigationService.js';
 import {
 	getChatCapabilities,
 	IChat,
 	isActiveSessionStatus,
 	ISession,
 	ISessionCanvasDefinition
-} from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	CanvasesPinnedToSidebarContext,
 	IClosePinnedCanvasOptions,
@@ -60,8 +60,8 @@ import {
 	PINNED_CANVAS_PAGE_ID,
 	PinnedCanvasState,
 	PinnedCanvasTarget
-} from '../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
-import { getCanvasReferenceKey, ICanvas, ICanvasOpenOptions, ICanvasReference } from '../../../../workbench/common/canvasReference.js';
+} from '@vswork/workbench/contrib/sessions/browser/pinnedCanvases.js';
+import { getCanvasReferenceKey, ICanvas, ICanvasOpenOptions, ICanvasReference } from '@vswork/workbench/common/canvasReference.js';
 
 const PINNED_CANVASES_STORAGE_KEY = 'sessions.pinnedCanvases';
 

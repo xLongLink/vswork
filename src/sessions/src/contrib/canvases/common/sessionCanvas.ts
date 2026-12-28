@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../../../base/common/observable.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { ActiveEditorContext, MainEditorAreaVisibleContext } from '../../../../workbench/common/contextkeys.js';
-import { CanvasInput, getCanvasDefinitionInstanceId, getCanvasDefinitionLabels } from '../../../../workbench/contrib/canvases/common/canvas.js';
-import { SessionActiveChatCanvasReferenceKeysContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ActiveEditorContext, MainEditorAreaVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { CanvasInput, getCanvasDefinitionInstanceId, getCanvasDefinitionLabels } from '@vswork/workbench/contrib/canvases/common/canvas.js';
+import { SessionActiveChatCanvasReferenceKeysContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { ActiveSessionCanvasReferenceContext } from '../../../common/agentsWindowContextKeys.js';
-import { IChat, ISession, ISessionCanvas, ISessionCanvasDefinition } from '../../../../workbench/services/sessions/common/session.js';
-import { type ICanvasOwner, type ICanvasReference } from '../../../../workbench/common/canvasReference.js';
+import { IChat, ISession, ISessionCanvas, ISessionCanvasDefinition } from '@vswork/workbench/services/sessions/common/session.js';
+import { type ICanvasOwner, type ICanvasReference } from '@vswork/workbench/common/canvasReference.js';
 
 export const WindowCanvasesAvailableContext = new RawContextKey<boolean>('windowCanvasesAvailable', false);
 export const SessionCanvasActivityBarToggledContext = ContextKeyExpr.and(

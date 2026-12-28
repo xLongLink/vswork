@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../base/common/event.js';
-import { IDisposable, toDisposable } from '../../base/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ITextModel, shouldSynchronizeModel } from './model.js';
 import { LanguageFilter, LanguageSelector, score, selectLanguageIds } from './languageSelector.js';
-import { URI } from '../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 interface Entry<T> {
 	readonly selector: LanguageSelector;

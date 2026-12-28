@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync, promises } from 'fs';
 import { tmpdir } from 'os';
-import { timeout } from '../../../../base/common/async.js';
+import { timeout } from '@vswork/core/common/async.js';
 import {
 	bufferToReadable,
 	bufferToStream,
@@ -15,15 +15,15 @@ import {
 	VSBuffer,
 	VSBufferReadable,
 	VSBufferReadableStream
-} from '../../../../base/common/buffer.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { FileAccess, Schemas } from '../../../../base/common/network.js';
-import { basename, dirname, join, posix } from '../../../../base/common/path.js';
-import { isLinux, isWindows } from '../../../../base/common/platform.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Promises } from '../../../../base/node/pfs.js';
-import { flakySuite, getRandomTestPath } from '../../../../base/test/node/testUtils.js';
+} from '@vswork/core/common/buffer.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { basename, dirname, join, posix } from '@vswork/core/common/path.js';
+import { isLinux, isWindows } from '@vswork/core/common/platform.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { flakySuite, getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
 import {
 	etag,
 	IFileAtomicReadOptions,

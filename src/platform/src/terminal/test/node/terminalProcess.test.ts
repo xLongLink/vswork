@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import type { IPty } from 'node-pty';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { Event } from '../../../../base/common/event.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { IProductService } from '../../../product/common/productService.js';
 import { IShellLaunchConfig, ITerminalProcessOptions } from '../../common/terminal.js';

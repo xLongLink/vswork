@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { createCommandUri, IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { basename } from '../../../../base/common/resources.js';
-import { isBoolean, isNumber, isObject, isString, isStringArray } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { createCommandUri, IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { isBoolean, isNumber, isObject, isString, isStringArray } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IGalleryMcpServer,
 	IMcpGalleryService,
@@ -32,8 +32,8 @@ import {
 	IMcpGalleryServerResolveResult,
 	McpGalleryResolveStatus,
 	replaceMcpServerVariableReferences
-} from '../../../../platform/mcp/common/mcpManagement.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/mcp/common/mcpManagement.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	IMcpDevModeConfig,
 	IMcpRemoteServerConfiguration,
@@ -42,19 +42,19 @@ import {
 	IMcpStdioServerConfiguration,
 	McpServerType,
 	McpServerVariableType
-} from '../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { StorageScope } from '../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IURLService } from '../../../../platform/url/common/url.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { parseConfigurationVariable } from '../../../../platform/configuration/common/configurationVariables.js';
+} from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { parseConfigurationVariable } from '@vswork/platform/configuration/common/configurationVariables.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { MCP_CONFIGURATION_KEY, WORKSPACE_STANDALONE_CONFIGURATIONS } from '../../../services/configuration/common/configuration.js';
-import { IMcpResourceScannerService } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
-import { parseCopilotGlobalMcpConfiguration } from '../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
+import { IMcpResourceScannerService } from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
+import { parseCopilotGlobalMcpConfiguration } from '@vswork/platform/mcp/common/mcpCopilotGlobalConfiguration.js';
 import { IMcpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
 import { ACTIVE_GROUP, IEditorService, MODAL_GROUP } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
@@ -94,21 +94,21 @@ import {
 	McpResourceFormat,
 	WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX,
 	WORKSPACE_ROOT_MCP_CONFIG_FILE
-} from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
+} from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
 import { ContributionEnablementState } from '../../chat/common/enablement.js';
 import { McpServerEditorInput } from './mcpServerEditorInput.js';
-import { IMcpGalleryManifest, IMcpGalleryManifestService } from '../../../../platform/mcp/common/mcpGalleryManifest.js';
-import { IIterativePager, IIterativePage } from '../../../../base/common/paging.js';
+import { IMcpGalleryManifest, IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { IIterativePager, IIterativePage } from '@vswork/core/common/paging.js';
 import {
 	AICustomizationManagementCommands,
 	AICustomizationManagementSection,
 	IAICustomizationMarketplaceOpenTarget
 } from '../../chat/common/aiCustomizationWorkspaceService.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
-import { autorun } from '../../../../base/common/observable.js';
-import Severity from '../../../../base/common/severity.js';
-import { ThrottledDelayer } from '../../../../base/common/async.js';
-import { McpGalleryServerUrlError } from '../../../../platform/mcp/common/mcpGalleryService.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import Severity from '@vswork/core/common/severity.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import { McpGalleryServerUrlError } from '@vswork/platform/mcp/common/mcpGalleryService.js';
 
 interface IMcpServerStateProvider<T> {
 	(mcpWorkbenchServer: McpWorkbenchServer): T;

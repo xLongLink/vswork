@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IGrammarContributions, EmmetEditorAction } from '../../browser/emmetActions.js';
-import { withTestCodeEditor } from '../../../../../editor/test/browser/testCodeEditor.js';
+import { withTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 class MockGrammarContributions implements IGrammarContributions {
 	private scopeName: string;

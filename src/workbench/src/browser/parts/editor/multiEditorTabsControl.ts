@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/multieditortabscontrol.css';
-import { isLinux, isMacintosh, isWindows } from '../../../../base/common/platform.js';
-import { shorten } from '../../../../base/common/labels.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { shorten } from '@vswork/core/common/labels.js';
 import {
 	EditorResourceAccessor,
 	Verbosity,
@@ -21,25 +21,25 @@ import {
 } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { computeEditorAriaLabel } from '../../editor.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { EventType as TouchEventType, GestureEvent, Gesture } from '../../../../base/browser/touch.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { EventType as TouchEventType, GestureEvent, Gesture } from '@vswork/core/browser/touch.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { ResourceLabels, IResourceLabel, DEFAULT_LABELS_CONTAINER } from '../../labels.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
 import { EditorCommandsContextActionRunner, EditorTabsControl } from './editorTabsControl.js';
 import { EditorAddTabControl } from './editorAddTabControl.js';
 import { clearConnectedTabClipping, IConnectedTabBounds, updateConnectedTabClipping } from './connectedTabClipping.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { IDisposable, dispose, DisposableStore, combinedDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
-import { getOrSet } from '../../../../base/common/map.js';
-import { IThemeService, registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IDisposable, dispose, DisposableStore, combinedDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { getOrSet } from '@vswork/core/common/map.js';
+import { IThemeService, registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 import {
 	TAB_INACTIVE_BACKGROUND,
 	TAB_ACTIVE_BACKGROUND,
@@ -67,10 +67,10 @@ import {
 	TAB_LAST_PINNED_BORDER,
 	TAB_SELECTED_BORDER_TOP
 } from '../../../common/theme.js';
-import { activeContrastBorder, contrastBorder, editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
+import { activeContrastBorder, contrastBorder, editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { ResourcesDropHandler, DraggedEditorIdentifier, DraggedEditorGroupIdentifier, extractTreeDropData, isWindowDraggedOver } from '../../dnd.js';
-import { Color } from '../../../../base/common/color.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { Color } from '@vswork/core/common/color.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { MergeGroupMode, IMergeGroupOptions } from '../../../services/editor/common/editorGroupsService.js';
 import {
 	addDisposableListener,
@@ -88,8 +88,8 @@ import {
 	isHTMLElement,
 	getTotalWidth,
 	getContentWidth
-} from '../../../../base/browser/dom.js';
-import { localize } from '../../../../nls.js';
+} from '@vswork/core/browser/dom.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	CONNECTED_EDITOR_TABS_SELECTOR,
 	IEditorGroupMenuIds,
@@ -102,29 +102,29 @@ import {
 } from './editor.js';
 import { PART_GRID_TOP_STRIP_CLASS } from './partGridClass.js';
 import { CloseEditorTabAction, CloseOtherEditorTabsInGroupAction, UnpinEditorAction } from './editorActions.js';
-import { assertReturnsAllDefined, assertReturnsDefined } from '../../../../base/common/types.js';
+import { assertReturnsAllDefined, assertReturnsDefined } from '@vswork/core/common/types.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { basenameOrAuthority } from '../../../../base/common/resources.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
+import { basenameOrAuthority } from '@vswork/core/common/resources.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
-import { IPath, win32, posix } from '../../../../base/common/path.js';
-import { coalesce, insert } from '../../../../base/common/arrays.js';
-import { isHighContrast } from '../../../../platform/theme/common/theme.js';
-import { isSafari } from '../../../../base/browser/browser.js';
-import { equals } from '../../../../base/common/objects.js';
-import { EditorActivation, IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { IPath, win32, posix } from '@vswork/core/common/path.js';
+import { coalesce, insert } from '@vswork/core/common/arrays.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { isSafari } from '@vswork/core/browser/browser.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { EditorActivation, IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { UNLOCK_GROUP_COMMAND_ID } from './editorCommands.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { ITreeViewsDnDService } from '../../../../editor/common/services/treeViewsDndService.js';
-import { DraggedTreeItemsIdentifier } from '../../../../editor/common/services/treeViewsDnd.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { ITreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDndService.js';
+import { DraggedTreeItemsIdentifier } from '@vswork/editor/common/services/treeViewsDnd.js';
 import { IEditorResolverService } from '../../../services/editor/common/editorResolverService.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { IEditorTitleControlDimensions } from './editorTitleControl.js';
 import { StickyEditorGroupModel, UnstickyEditorGroupModel } from '../../../common/editor/filteredEditorGroupModel.js';
 import { IReadonlyEditorGroupModel } from '../../../common/editor/editorGroupModel.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { BugIndicatingError } from '../../../../base/common/errors.js';
-import { applyDragImage } from '../../../../base/browser/ui/dnd/dnd.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { applyDragImage } from '@vswork/core/browser/ui/dnd/dnd.js';
 import { getEditorsTransferVeto, getGroupTransferVeto } from './editorTransferVeto.js';
 
 interface IEditorInputLabel {

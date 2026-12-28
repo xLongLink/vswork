@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { IQuickAccessController } from './quickAccess.js';
-import { IMatch } from '../../../base/common/filters.js';
-import { IItemAccessor } from '../../../base/common/fuzzyScorer.js';
-import { ResolvedKeybinding } from '../../../base/common/keybindings.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { IObservable } from '../../../base/common/observable.js';
-import Severity from '../../../base/common/severity.js';
-import { ThemeColor } from '../../../base/common/themables.js';
-import { URI } from '../../../base/common/uri.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
+import { IMatch } from '@vswork/core/common/filters.js';
+import { IItemAccessor } from '@vswork/core/common/fuzzyScorer.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import Severity from '@vswork/core/common/severity.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 
 export interface IQuickItemHighlights {
 	label?: IMatch[];

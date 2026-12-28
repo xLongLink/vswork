@@ -9,10 +9,10 @@ import { promises as fs } from 'fs';
 import { tmpdir } from 'os';
 import { pathToFileURL } from 'url';
 import { promisify } from 'util';
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { join } from '../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { LocalGitService } from '../../node/localGitService.js';
 

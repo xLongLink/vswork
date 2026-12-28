@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { CharCode } from '../../../../../../base/common/charCode.js';
-import { Position } from '../../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import {
 	CompletionContext,
 	CompletionItem,
@@ -14,14 +14,14 @@ import {
 	CompletionItemKind,
 	CompletionItemProvider,
 	CompletionList
-} from '../../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
+} from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../languageModels.js';
 import { ILanguageModelToolsService } from '../../tools/languageModelToolsService.js';
 import { IChatModeService } from '../../chatModes.js';
 import { getPromptsTypeForLanguageId, PromptsType, Target } from '../promptTypes.js';
 import { IPromptsService } from '../service/promptsService.js';
-import { Iterable } from '../../../../../../base/common/iterator.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
 import { IMapValue, ISequenceValue, IValue, IHeaderAttribute, parseCommaSeparatedList, PromptHeader, PromptHeaderAttributes } from '../promptFileParser.js';
 import {
 	getAttributeDefinition,
@@ -37,13 +37,13 @@ import {
 	IValueEntry,
 	ClaudeHeaderAttributes
 } from './promptFileAttributes.js';
-import { localize } from '../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { formatArrayValue, getQuotePreference } from '../utils/promptEditHelper.js';
 import { getAgentHookMetadata, getCanonicalAgentHookName, getValidAgentHookNames } from '../hookTypes.js';
 import { HOOK_COMMAND_FIELD_DESCRIPTIONS } from '../hookSchema.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 import { ICustomizationHarnessService } from '../../customizationHarnessService.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { getAgentFileModelReasoningEfforts, resolveAgentFileModelIdentifiers, resolveAgentFileModels } from './promptModelResolver.js';
 import { getEffectiveAgentFileToolAvailability, resolveAgentFileTools, type IAgentFileTool } from './promptToolResolver.js';
 import { getAgentFileSkillDetails, getEffectiveAgentFileSkillAvailability, resolveAgentFileSkills, type IAgentFileSkill } from './promptSkillResolver.js';

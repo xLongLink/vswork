@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedExternalError } from '../../../../base/common/errors.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+import { onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ISearchComplete, ISearchConfiguration, ISearchConfigurationProperties } from '../../../services/search/common/search.js';
-import { SymbolKind, Location, ProviderResult, SymbolTag } from '../../../../editor/common/languages.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { URI } from '../../../../base/common/uri.js';
+import { SymbolKind, Location, ProviderResult, SymbolTag } from '@vswork/editor/common/languages.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../common/editor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { isNumber } from '../../../../base/common/types.js';
-import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IMenuService, MenuId, MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { compare } from '../../../../base/common/strings.js';
-import { groupBy } from '../../../../base/common/arrays.js';
-import * as nls from '../../../../nls.js';
-import type { IConfigurationNode } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { AnythingQuickAccessProviderRunOptions } from '../../../../platform/quickinput/common/quickAccess.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { isNumber } from '@vswork/core/common/types.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { groupBy } from '@vswork/core/common/arrays.js';
+import * as nls from '@vswork/core/nls.js';
+import type { IConfigurationNode } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { AnythingQuickAccessProviderRunOptions } from '@vswork/platform/quickinput/common/quickAccess.js';
 
 /**
  * Supplies scoped file candidates while the Anything Quick Access provider retains query handling, scoring, sorting, and rendering.

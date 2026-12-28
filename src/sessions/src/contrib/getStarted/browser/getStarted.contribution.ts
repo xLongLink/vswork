@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { AccessibleViewType } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { bindContextKey } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { onboardingScenarioRegistry } from '../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
-import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
-import { ISessionsListNoticeHost, registerSessionsListNotice } from '../../../../workbench/contrib/sessions/browser/views/sessionsListNotice.js';
-import { SessionsViewId } from '../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
-import { SHOW_AGENTS_GET_STARTED_TOUR_COMMAND_ID } from '../../../../workbench/contrib/chat/common/onboarding/agentsWindowTryouts.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { bindContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { SessionsCategories } from '@vswork/workbench/contrib/sessions/common/categories.js';
+import { ISessionsListNoticeHost, registerSessionsListNotice } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListNotice.js';
+import { SessionsViewId } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
+import { SHOW_AGENTS_GET_STARTED_TOUR_COMMAND_ID } from '@vswork/workbench/contrib/chat/common/onboarding/agentsWindowTryouts.js';
 import {
 	GET_STARTED_CHECKLIST_SETTING,
 	GET_STARTED_DEVELOPER_MODE_ID,

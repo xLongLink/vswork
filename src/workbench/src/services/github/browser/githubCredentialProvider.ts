@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { scopesMatch } from '../../../../base/common/oauth.js';
-import { localize } from '../../../../nls.js';
-import { deriveGitHubEndpoints, GITHUB_DOT_COM_COPILOT_API_BASE_URI, normalizeReadApiBaseUri } from '../../../../platform/github/common/githubEndpoints.js';
-import { COPILOT_INTEGRATION_ID } from '../../../../platform/endpoint/common/licenseAgreement.js';
-import { MissionControlClientOptions } from '../../../../platform/github/common/missionControl/missionControlClient.js';
-import { GitHubAuthorizationContext, GitHubClientOptions, GitHubCredentialChange, GitHubRequestError } from '../../../../platform/github/common/githubTypes.js';
-import { IGitHubCredentialBroker } from '../../../../platform/github/common/remote/ipc.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { scopesMatch } from '@vswork/core/common/oauth.js';
+import { localize } from '@vswork/core/nls.js';
+import { deriveGitHubEndpoints, GITHUB_DOT_COM_COPILOT_API_BASE_URI, normalizeReadApiBaseUri } from '@vswork/platform/github/common/githubEndpoints.js';
+import { COPILOT_INTEGRATION_ID } from '@vswork/platform/endpoint/common/licenseAgreement.js';
+import { MissionControlClientOptions } from '@vswork/platform/github/common/missionControl/missionControlClient.js';
+import { GitHubAuthorizationContext, GitHubClientOptions, GitHubCredentialChange, GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { IGitHubCredentialBroker } from '@vswork/platform/github/common/remote/ipc.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationService } from '../../authentication/common/authentication.js';
 import { toGitHubAuthorizationContext } from '../common/githubService.js';
 

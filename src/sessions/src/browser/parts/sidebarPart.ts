@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../workbench/browser/parts/sidebar/media/sidebarpart.css';
+import '@vswork/workbench/browser/parts/sidebar/media/sidebarpart.css';
 import './media/sidebarPart.css';
-import { IWorkbenchLayoutService, Parts, Position as SideBarPosition } from '../../../workbench/services/layout/browser/layoutService.js';
-import { SidebarFocusContext, ActiveViewletContext } from '../../../workbench/common/contextkeys.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
+import { IWorkbenchLayoutService, Parts, Position as SideBarPosition } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { SidebarFocusContext, ActiveViewletContext } from '@vswork/workbench/common/contextkeys.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
 	SIDE_BAR_TITLE_FOREGROUND,
 	SIDE_BAR_TITLE_BORDER,
@@ -23,33 +23,33 @@ import {
 	ACTIVITY_BAR_TOP_ACTIVE_BORDER,
 	ACTIVITY_BAR_TOP_INACTIVE_FOREGROUND,
 	ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER
-} from '../../../workbench/common/theme.js';
-import { agentsPanelForeground } from '../../../workbench/contrib/sessions/common/theme.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { AnchorAlignment } from '../../../base/browser/ui/contextview/contextview.js';
-import { IExtensionService } from '../../../workbench/services/extensions/common/extensions.js';
-import { LayoutPriority } from '../../../base/browser/ui/grid/grid.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
-import { IViewDescriptorService, ViewContainerLocation } from '../../../workbench/common/views.js';
-import { AbstractPaneCompositePart, CompositeBarPosition } from '../../../workbench/browser/parts/paneCompositePart.js';
-import { ICompositeTitleLabel } from '../../../workbench/browser/parts/compositePart.js';
-import { Part } from '../../../workbench/browser/part.js';
-import { ActionsOrientation } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { HoverPosition } from '../../../base/browser/ui/hover/hoverWidget.js';
-import { IPaneCompositeBarOptions } from '../../../workbench/browser/parts/paneCompositeBar.js';
-import { IMenuService } from '../../../platform/actions/common/actions.js';
-import { Separator } from '../../../base/common/actions.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
-import { Extensions } from '../../../workbench/browser/panecomposite.js';
+} from '@vswork/workbench/common/theme.js';
+import { agentsPanelForeground } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { AnchorAlignment } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { LayoutPriority } from '@vswork/core/browser/ui/grid/grid.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IViewDescriptorService, ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { AbstractPaneCompositePart, CompositeBarPosition } from '@vswork/workbench/browser/parts/paneCompositePart.js';
+import { ICompositeTitleLabel } from '@vswork/workbench/browser/parts/compositePart.js';
+import { Part } from '@vswork/workbench/browser/part.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IPaneCompositeBarOptions } from '@vswork/workbench/browser/parts/paneCompositeBar.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { Extensions } from '@vswork/workbench/browser/panecomposite.js';
 import { AgentsWindowMenus } from '../agentsWindowMenus.js';
-import { $, append, getWindowId, prepend } from '../../../base/browser/dom.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../platform/actions/browser/toolbar.js';
-import { isFullscreen, onDidChangeFullscreen } from '../../../base/browser/browser.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { hasNativeTitlebar, getTitleBarStyle } from '../../../platform/window/common/window.js';
-import { isMacintosh, isNative, isWeb } from '../../../base/common/platform.js';
+import { $, append, getWindowId, prepend } from '@vswork/core/browser/dom.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { isFullscreen, onDidChangeFullscreen } from '@vswork/core/browser/browser.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { hasNativeTitlebar, getTitleBarStyle } from '@vswork/platform/window/common/window.js';
+import { isMacintosh, isNative, isWeb } from '@vswork/core/common/platform.js';
 
 /** Sessions list minimum width; shared with the docked details panel so both snap closed alike. */
 export const SESSIONS_LIST_MINIMUM_WIDTH = isWeb ? 270 : 170;

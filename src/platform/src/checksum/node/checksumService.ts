@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createHash } from 'crypto';
-import { listenStream } from '../../../base/common/stream.js';
-import { URI } from '../../../base/common/uri.js';
+import { listenStream } from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChecksumService } from '../common/checksumService.js';
 import { IFileService } from '../../files/common/files.js';
 

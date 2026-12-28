@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { parse } from '../../../../../base/common/json.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { parse } from '@vswork/core/common/json.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 
 /** A Copilot connector that the Connectors topic can suggest. */
 export interface ILevelUpConnector {

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { compare, compareSubstring, isHighSurrogate } from '../../../../base/common/strings.js';
-import { findLastIdxMonotonous } from '../../../../base/common/arraysFind.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { WeakCachedFunction } from '../../../../base/common/cache.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { ITextModel } from '../../../../editor/common/model.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { compare, compareSubstring, isHighSurrogate } from '@vswork/core/common/strings.js';
+import { findLastIdxMonotonous } from '@vswork/core/common/arraysFind.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { WeakCachedFunction } from '@vswork/core/common/cache.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import {
 	CompletionItem,
 	CompletionItemKind,
@@ -21,18 +21,18 @@ import {
 	CompletionTriggerKind,
 	CompletionItemLabel,
 	Command
-} from '../../../../editor/common/languages.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { SnippetParser } from '../../../../editor/contrib/snippet/browser/snippetParser.js';
-import { localize } from '../../../../nls.js';
+} from '@vswork/editor/common/languages.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
+import { localize } from '@vswork/core/nls.js';
 import { ISnippetsService } from './snippets.js';
 import { Snippet, SnippetSource } from './snippetsFile.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { ILanguageConfigurationService } from '../../../../editor/common/languages/languageConfigurationRegistry.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { getWordAtTextMaxLength, IWordAtPosition } from '../../../../editor/common/core/wordHelper.js';
-import { createScopedLineTokens, getWordAtColumn, ILineWordScope } from '../../../../editor/common/languages/supports.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { getWordAtTextMaxLength, IWordAtPosition } from '@vswork/editor/common/core/wordHelper.js';
+import { createScopedLineTokens, getWordAtColumn, ILineWordScope } from '@vswork/editor/common/languages/supports.js';
 
 const markSnippetAsUsed = '_snippet.markAsUsed';
 

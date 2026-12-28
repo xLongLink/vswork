@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { CopilotServiceKind } from '../../../base/common/defaultAccount.js';
+import type { CopilotServiceKind } from '@vswork/core/common/defaultAccount.js';
 
 export const copilotEntraClientId = 'aebc6443-996d-45c2-90f0-388ff96faa56';
 /**

@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IAgentMergePromptSummary } from '../../../../../../../platform/agentHost/common/agentMergePrompt.js';
-import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { IMarkdownRenderer } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAgentMergePromptSummary } from '@vswork/agents/common/agentMergePrompt.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import {
 	ChatAgentMergeContentPart,
 	describeAgentMergeFileLabels,

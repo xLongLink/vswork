@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { arrayEquals } from '../../../../base/common/equals.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IObservable, IReader } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { getGitHubRepositoryId, getPullRequestUrlKey, parseGitHubIssueUrl, parseGitHubPullRequestUrl } from '../../../../platform/github/common/githubUrls.js';
-import { localize } from '../../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { arrayEquals } from '@vswork/core/common/equals.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getGitHubRepositoryId, getPullRequestUrlKey, parseGitHubIssueUrl, parseGitHubPullRequestUrl } from '@vswork/platform/github/common/githubUrls.js';
+import { localize } from '@vswork/core/nls.js';
 import { getHighestPriorityPullRequestIcon } from '../../../common/chatPullRequest.js';
 import { ISessionChatCustomization } from '../../../common/sessionChatCustomizations.js';
 import { IChatSessionFileChange, IChatSessionFileChange2, isIChatSessionFileChange2 } from '../../../common/chatSessionFileChange.js';

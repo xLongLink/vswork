@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ErrorInfo, RootState } from './state/protocol/state.js';
+import type { ErrorInfo, RootState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 const AGENT_MODEL_CATALOG_STATUS_KEY_PREFIX = 'vscode.agentModelCatalog.status.';
 const AGENT_MODEL_CATALOG_ERROR_KEY_PREFIX = 'vscode.agentModelCatalog.error.';

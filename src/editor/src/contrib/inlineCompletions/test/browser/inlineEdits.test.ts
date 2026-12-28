@@ -5,19 +5,19 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { getColorRegistry } from '../../../../../platform/theme/common/colorRegistry.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IUserInteractionService } from '../../../../../platform/userInteraction/browser/userInteractionService.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { getColorRegistry } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 import { Position } from '../../../../common/core/position.js';
 import { TextModelValueReference } from '../../browser/model/textModelValueReference.js';
 import { InlineSuggestionGutterMenuData, SimpleInlineSuggestModel } from '../../browser/view/inlineEdits/components/gutterIndicatorView.js';
 import { LongDistancePreviewEditor } from '../../browser/view/inlineEdits/inlineEditsViews/longDistanceHint/longDistancePreviewEditor.js';
 import { InlineEditTabAction } from '../../browser/view/inlineEdits/inlineEditsViewInterface.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestColorTheme } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { InlineEditsOnboardingExperience } from '../../browser/view/inlineEdits/inlineEditsNewUsers.js';
 import { InlineSuggestionsView } from '../../browser/view/inlineSuggestionsView.js';
 import {

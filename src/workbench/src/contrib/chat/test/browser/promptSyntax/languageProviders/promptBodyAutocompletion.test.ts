@@ -4,37 +4,37 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { Position } from '../../../../../../../editor/common/core/position.js';
-import { CompletionContext, CompletionTriggerKind } from '../../../../../../../editor/common/languages.js';
-import { ContextKeyService } from '../../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ExtensionIdentifier } from '../../../../../../../platform/extensions/common/extensions.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { CompletionContext, CompletionTriggerKind } from '@vswork/editor/common/languages.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { LanguageModelToolsService } from '../../../../browser/tools/languageModelToolsService.js';
 import { ChatConfiguration } from '../../../../common/constants.js';
 import { ILanguageModelToolsService, IToolData, ToolDataSource } from '../../../../common/tools/languageModelToolsService.js';
 import { PromptBodyAutocompletion } from '../../../../common/promptSyntax/languageProviders/promptBodyAutocompletion.js';
-import { createTextModel } from '../../../../../../../editor/test/common/testTextModel.js';
-import { URI } from '../../../../../../../base/common/uri.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getLanguageIdForPromptsType, PromptsType, Target } from '../../../../common/promptSyntax/promptTypes.js';
 import { getPromptFileExtension } from '../../../../common/promptSyntax/config/promptFileLocations.js';
-import { IFileService } from '../../../../../../../platform/files/common/files.js';
-import { FileService } from '../../../../../../../platform/files/common/fileService.js';
-import { VSBuffer } from '../../../../../../../base/common/buffer.js';
-import { InMemoryFileSystemProvider } from '../../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { ILogService, NullLogService } from '../../../../../../../platform/log/common/log.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { PromptFileParser } from '../../../../common/promptSyntax/promptFileParser.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { IPromptsService } from '../../../../common/promptSyntax/service/promptsService.js';
 import { createVSCodeHarnessDescriptor, ICustomizationHarnessService } from '../../../../common/customizationHarnessService.js';
-import { CompletionModel } from '../../../../../../../editor/contrib/suggest/browser/completionModel.js';
-import { CompletionItem as SuggestCompletionItem } from '../../../../../../../editor/contrib/suggest/browser/suggest.js';
-import { WordDistance } from '../../../../../../../editor/contrib/suggest/browser/wordDistance.js';
-import { EditorOptions } from '../../../../../../../editor/common/config/editorOptions.js';
+import { CompletionModel } from '@vswork/editor/contrib/suggest/browser/completionModel.js';
+import { CompletionItem as SuggestCompletionItem } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { WordDistance } from '@vswork/editor/contrib/suggest/browser/wordDistance.js';
+import { EditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 
 suite('PromptBodyAutocompletion', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

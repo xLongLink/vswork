@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/gettingStarted.css';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IUntypedEditorInput } from '../../../common/editor.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 
 export const gettingStartedInputTypeId = 'workbench.editors.gettingStartedInput';
 

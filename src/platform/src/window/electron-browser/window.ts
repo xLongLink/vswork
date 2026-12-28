@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getZoomLevel, setZoomFactor, setZoomLevel } from '../../../base/browser/browser.js';
-import { getActiveWindow, getWindows } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { ISandboxGlobals, ipcRenderer, webFrame } from '../../../base/parts/sandbox/electron-browser/globals.js';
+import { getZoomLevel, setZoomFactor, setZoomLevel } from '@vswork/core/browser/browser.js';
+import { getActiveWindow, getWindows } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ISandboxGlobals, ipcRenderer, webFrame } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
 import { zoomLevelToZoomFactor } from '../common/window.js';
 
 export enum ApplyZoomTarget {

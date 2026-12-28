@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../../base/common/async.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableSignal, observableValue } from '../../../../../../base/common/observable.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { extUri } from '../../../../../../base/common/resources.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableSignal, observableValue } from '@vswork/core/common/observable.js';
+import { Event } from '@vswork/core/common/event.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { NullAgentsModeService } from '../../../../../services/agentsMode/common/agentsMode.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { IUriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ISession, ISessionWorkspace, SessionStatus } from '../../../../../services/sessions/common/session.js';
 import { NewChatWidget } from '../../../browser/chat/newChatWidget.js';
 import { NewWorktreeChoice } from '../../../browser/chat/newWorktreeChoice.js';

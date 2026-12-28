@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { Event } from '../../../base/common/event.js';
-import { vNumber, vObj, vOptionalProp, vString } from '../../../base/common/validation.js';
-import type { Credentials } from '../../request/common/request.js';
+import type { Event } from '@vswork/core/common/event.js';
+import { vNumber, vObj, vOptionalProp, vString } from '@vswork/core/common/validation.js';
+import type { Credentials } from '@vswork/platform/request/common/request.js';
 
 /** Host → client: the client's raw proxy resolution for a URL; sent only to clients advertising `vscode.clientProxy`. */
 export const ResolveClientProxyExtensionMethod = 'vscode/resolveProxy';

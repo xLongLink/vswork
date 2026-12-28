@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject, isString } from '../../../base/common/types.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
 import { ILocalizedString } from '../../action/common/action.js';
 import { IExtensionManifest } from '../../extensions/common/extensions.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILogger } from '../../log/common/log.js';
 
 export interface ITranslations {

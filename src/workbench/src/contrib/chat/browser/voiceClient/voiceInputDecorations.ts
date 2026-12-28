@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, IReader, autorun } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { isDark } from '../../../../../platform/theme/common/theme.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, IReader, autorun } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
 import { IMicCaptureService } from './micCaptureService.js';
 import { ITtsPlaybackService } from './ttsPlaybackService.js';
 import { readVoiceGlowIntensity, resolveVoiceGlowColors, shouldRenderVoiceInputGlow } from './voiceGlow.js';

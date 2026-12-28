@@ -6,10 +6,10 @@
 import assert from 'assert';
 import { release, hostname } from 'os';
 import { resolveWorkbenchCommonProperties } from '../../common/workbenchCommonProperties.js';
-import { StorageScope, InMemoryStorageService, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { hasKey } from '../../../../../base/common/types.js';
+import { StorageScope, InMemoryStorageService, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { hasKey } from '@vswork/core/common/types.js';
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
 
 suite('Telemetry - common properties', function () {

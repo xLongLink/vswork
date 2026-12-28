@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ILabelService, IWorkspaceLabelDecorator } from '../../../../../platform/label/common/label.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ILabelService, IWorkspaceLabelDecorator } from '@vswork/platform/label/common/label.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import {
 	IWorkspaceContextService,
 	IWorkspaceFoldersChangeEvent,
 	WorkbenchState,
 	Workspace,
 	WorkspaceFolder
-} from '../../../../../platform/workspace/common/workspace.js';
-import { IFolderLocation, IWorkspaceFolderLocationProvider } from '../../../../../platform/workspace/common/folderLocations.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { IFolderLocation, IWorkspaceFolderLocationProvider } from '@vswork/platform/workspace/common/folderLocations.js';
 import { TestContextService } from '../../../../test/common/workbenchTestServices.js';
 import { WorkspaceFolderLocationService } from '../../common/workspaceFolderLocationService.js';
 

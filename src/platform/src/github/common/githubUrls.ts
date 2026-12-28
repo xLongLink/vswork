@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { deriveGitHubEndpoints } from './githubEndpoints.js';
 
 /** Parses a github.com repository name or clone URL into owner/repository. */

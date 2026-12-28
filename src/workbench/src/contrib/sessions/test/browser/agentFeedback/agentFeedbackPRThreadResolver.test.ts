@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ICodeReviewService } from '../../../browser/codeReviewService.js';
 import { AgentFeedbackPRThreadResolverContribution } from '../../../browser/agentFeedback/agentFeedbackPRThreadResolver.js';
 import { IAgentFeedbackChangeEvent, IAgentFeedbackService } from '../../../browser/agentFeedback.js';

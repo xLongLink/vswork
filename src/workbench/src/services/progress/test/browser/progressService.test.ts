@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { NotificationText } from '../../../../../platform/notification/common/notificationMessage.js';
-import { legacyExtensionLinkParsing } from '../../../../../platform/notification/common/notificationLegacy.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IProgress, IProgressIndicator, IProgressRunner, IProgressStep, ProgressLocation } from '../../../../../platform/progress/common/progress.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
+import { legacyExtensionLinkParsing } from '@vswork/platform/notification/common/notificationLegacy.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IProgress, IProgressIndicator, IProgressRunner, IProgressStep, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IViewDescriptor, IViewDescriptorService } from '../../../../common/views.js';
 import { IActivityService } from '../../../activity/common/activity.js';
 import { IHostService } from '../../../host/browser/host.js';
@@ -25,7 +25,7 @@ import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService } from '../
 import { IUserActivityService } from '../../../userActivity/common/userActivityService.js';
 import { IViewsService } from '../../../views/common/viewsService.js';
 import { ProgressService } from '../../browser/progressService.js';
-import { extensionNotificationTelemetry, NotificationTelemetryId } from '../../../../../platform/notification/common/notificationTelemetry.js';
+import { extensionNotificationTelemetry, NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
 import { NotificationActionRunner } from '../../../../browser/parts/notifications/notificationsCommands.js';
 import { logNotificationShown } from '../../../../common/notificationTelemetry.js';
 import { TestNotificationTelemetryService } from '../../../../test/common/testNotificationTelemetry.js';

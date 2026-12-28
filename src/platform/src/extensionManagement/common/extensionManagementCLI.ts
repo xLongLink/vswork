@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { getErrorMessage, isCancellationError } from '../../../base/common/errors.js';
-import { Schemas } from '../../../base/common/network.js';
-import { basename } from '../../../base/common/resources.js';
-import { gt } from '../../../base/common/semver/semver.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { gt } from '@vswork/core/common/semver/semver.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	EXTENSION_IDENTIFIER_REGEX,
 	IExtensionGalleryService,

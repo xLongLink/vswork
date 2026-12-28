@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createTrustedTypesPolicy } from '../../../base/browser/trustedTypes.js';
-import { coalesce } from '../../../base/common/arrays.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { COI } from '../../../base/common/network.js';
-import { IWebWorker, IWebWorkerClient, Message, WebWorkerClient } from '../../../base/common/worker/webWorker.js';
-import { getNLSLanguage, getNLSMessages } from '../../../nls.js';
+import { createTrustedTypesPolicy } from '@vswork/core/browser/trustedTypes.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { COI } from '@vswork/core/common/network.js';
+import { IWebWorker, IWebWorkerClient, Message, WebWorkerClient } from '@vswork/core/common/worker/webWorker.js';
+import { getNLSLanguage, getNLSMessages } from '@vswork/core/nls.js';
 import { WebWorkerDescriptor } from './webWorkerDescriptor.js';
 import { IWebWorkerService } from './webWorkerService.js';
 

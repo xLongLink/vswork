@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../../base/common/types.js';
+import { hasKey } from '@vswork/core/common/types.js';
 import { ActionType, type ActionEnvelope, type ChatErrorAction, type StateAction } from './protocol/actions.js';
 import { ResponsePartKind, TurnState, type ChatState, type ErrorInfo, type Turn } from './protocol/state.js';
 

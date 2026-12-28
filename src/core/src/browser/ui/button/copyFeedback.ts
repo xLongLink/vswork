@@ -5,7 +5,7 @@
 
 import { RunOnceScheduler } from '../../../common/async.js';
 import { Disposable } from '../../../common/lifecycle.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '../../../nls.js';
 import { status } from '../aria/aria.js';
 
 /**

@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../../base/browser/dom.js';
-import { IContextMenuDelegate } from '../../../../../../base/browser/contextmenu.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { DeferredPromise } from '../../../../../../base/common/async.js';
-import { type Action, type IAction } from '../../../../../../base/common/actions.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { CustomizationEnablementKind } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { type Action, type IAction } from '@vswork/core/common/actions.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { CustomizationEnablementKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import {
 	getHarnessPluginMetadata,
 	getRemotePluginDisabledLabel,
@@ -47,21 +47,21 @@ import {
 	ICustomizationPlugin,
 	ICustomizationPluginOperations
 } from '../../../common/customizationHarness/customizationPluginOperations.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { AICustomizationScope, AICustomizationScopes, AICustomizationSources } from '../../../common/aiCustomizationWorkspaceService.js';
 import { ICustomizationHarnessService, ICustomizationItem, ICustomizationPluginUpdateResult } from '../../../common/customizationHarnessService.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { TestNotificationService } from '../../../../../../platform/notification/test/common/testNotificationService.js';
-import { testIWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IPluginUpdatesService, IPluginUpdatesState } from '../../../browser/aiCustomization/pluginUpdatesService.js';
 import { UpdateAgentPluginsCommandId } from '../../../browser/chat.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplaceSourceQuery
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { ICustomizationHarnessOperations } from '../../../common/customizationHarness/customizationHarness.js';
 import {
 	ICustomizationMarketplace,

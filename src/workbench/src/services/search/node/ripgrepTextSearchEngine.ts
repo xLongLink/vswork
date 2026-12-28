@@ -6,16 +6,16 @@
 import * as cp from 'child_process';
 import { EventEmitter } from 'events';
 import { StringDecoder } from 'string_decoder';
-import { coalesce, mapArrayOrNot, asArray } from '../../../../base/common/arrays.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { groupBy } from '../../../../base/common/collections.js';
-import { isEqualOrParent } from '../../../../base/common/extpath.js';
-import { getFoldersSkippedByExcludeExceptions, parseExcludeExpression, splitGlobAware } from '../../../../base/common/glob.js';
-import { relativePath } from '../../../../base/common/resources.js';
-import { createRegExp, escapeRegExpCharacters } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { Progress } from '../../../../platform/progress/common/progress.js';
+import { coalesce, mapArrayOrNot, asArray } from '@vswork/core/common/arrays.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { groupBy } from '@vswork/core/common/collections.js';
+import { isEqualOrParent } from '@vswork/core/common/extpath.js';
+import { getFoldersSkippedByExcludeExceptions, parseExcludeExpression, splitGlobAware } from '@vswork/core/common/glob.js';
+import { relativePath } from '@vswork/core/common/resources.js';
+import { createRegExp, escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
 import {
 	DEFAULT_MAX_SEARCH_RESULTS,
 	ITextSearchPreviewOptions,
@@ -46,7 +46,7 @@ import {
 } from './ripgrepSearchUtils.js';
 import type { RipgrepTextSearchOptions } from '../common/searchExtTypesInternal.js';
 import { newToOldPreviewOptions } from '../common/searchExtConversionTypes.js';
-import { rgDiskPath } from '../../../../base/node/ripgrep.js';
+import { rgDiskPath } from '@vswork/core/node/ripgrep.js';
 
 export class RipgrepTextSearchEngine {
 	readonly supportsExcludeExceptions = true;

@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ListViewTargetSector } from '../../../../../base/browser/ui/list/listView.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { setARIAContainer } from '../../../../../base/browser/ui/aria/aria.js';
-import { scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable, IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ChatMoveSettingId } from '../../../../../platform/agentHost/common/agentHostChatMove.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfirmation, IConfirmationResult, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { ChatInteractivity, ChatOriginKind, IChat, ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionChatMoveTarget, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IChatMovedEvent, ISessionChangeEvent, SessionMoveRefusedError } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { ListViewTargetSector } from '@vswork/core/browser/ui/list/listView.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ChatMoveSettingId } from '@vswork/agents/common/agentHostChatMove.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfirmation, IConfirmationResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ChatInteractivity, ChatOriginKind, IChat, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionChatMoveTarget, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IChatMovedEvent, ISessionChangeEvent, SessionMoveRefusedError } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	canMoveIntoSession,
 	getChatMoveAnchorBefore,
@@ -34,34 +34,34 @@ import {
 	runSessionsListMove,
 	SessionsListChatDrop,
 	SessionsListMove
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListChatMove.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListChatMove.js';
 import { createListHarness, createTestSession, ITestSession, ITestSessionOptions, TestSessionsManagementService } from './sessionsListTestUtils.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { SessionChatItem, SessionsGrouping, SessionsSorting } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { SessionChatItem, SessionsGrouping, SessionsSorting } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import '../../browser/views/sessionsViewActions.js';
-import { KeybindingsRegistry } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { TestSessionsList } from '../../../../../workbench/contrib/sessions/test/browser/views/testSessionsList.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
-import { ISessionsListModelService, SessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionGroupsService, SessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
-import { ISessionSectionOrderService, SessionSectionOrderService } from '../../../../../workbench/services/sessions/browser/sessionSectionOrderService.js';
-import { SessionsView, SessionsViewId, SessionsViewSortingContext } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
-import { registerSessionChatDragEndHandler } from '../../../../../workbench/contrib/sessions/browser/dnd.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { TestSessionsList } from '@vswork/workbench/contrib/sessions/test/browser/views/testSessionsList.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { ISessionsListModelService, SessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionGroupsService, SessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { ISessionSectionOrderService, SessionSectionOrderService } from '@vswork/workbench/services/sessions/browser/sessionSectionOrderService.js';
+import { SessionsView, SessionsViewId, SessionsViewSortingContext } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
+import { registerSessionChatDragEndHandler } from '@vswork/workbench/contrib/sessions/browser/dnd.js';
 import { MOVE_CHAT_TO_SESSION_ACTION_ID, MOVE_SESSION_INTO_SESSION_ACTION_ID, PROMOTE_CHAT_TO_SESSION_ACTION_ID } from '../../browser/sessionsActions.js';
-import { IPickOptions, IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../../platform/quickinput/common/quickInput.js';
-import { isIMenuItem, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { IView } from '../../../../../workbench/common/views.js';
-import { ChatProvidersSettingId } from '../../../../../platform/agentHost/common/agentHostChatProviders.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { IPickOptions, IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
+import { isIMenuItem, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { IView } from '@vswork/workbench/common/views.js';
+import { ChatProvidersSettingId } from '@vswork/agents/common/agentHostChatProviders.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 function multiChatSession(
 	title: string,

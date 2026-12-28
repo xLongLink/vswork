@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Event } from '../../../../base/common/event.js';
-import { OperatingSystem } from '../../../../base/common/platform.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 import {
 	EnvironmentVariableScope,
 	IEnvironmentVariableCollection,
 	IMergedEnvironmentVariableCollection
-} from '../../../../platform/terminal/common/environmentVariable.js';
+} from '@vswork/platform/terminal/common/environmentVariable.js';
 import { ITerminalStatus } from './terminal.js';
 
 export const IEnvironmentVariableService = createDecorator<IEnvironmentVariableService>('environmentVariableService');

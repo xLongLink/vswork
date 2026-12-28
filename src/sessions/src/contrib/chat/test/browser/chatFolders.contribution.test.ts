@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, getActiveElement } from '../../../../../base/browser/dom.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { derived, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
-import { IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { ChatAttachmentModel } from '../../../../../workbench/contrib/chat/browser/attachments/chatAttachmentModel.js';
-import { IChatContextPickService, IChatContextValueItem } from '../../../../../workbench/contrib/chat/browser/attachments/chatContextPickService.js';
-import { ChatInputPart } from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputPart.js';
-import { IChatRequestVariableEntry } from '../../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
-import { ILanguageModelsService } from '../../../../../workbench/contrib/chat/common/languageModels.js';
-import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import { $, append, getActiveElement } from '@vswork/core/browser/dom.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { ChatAttachmentModel } from '@vswork/workbench/contrib/chat/browser/attachments/chatAttachmentModel.js';
+import { IChatContextPickService, IChatContextValueItem } from '@vswork/workbench/contrib/chat/browser/attachments/chatContextPickService.js';
+import { ChatInputPart } from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputPart.js';
+import { IChatRequestVariableEntry } from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import { ILanguageModelsService } from '@vswork/workbench/contrib/chat/common/languageModels.js';
+import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	ChatInteractivity,
 	IChat,
@@ -35,8 +35,8 @@ import {
 	ISessionFolder,
 	ISessionWorkspace,
 	SessionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { ChatFoldersContribution } from '../../browser/chatFolders.contribution.js';
 
 /** Records the payloads of the `agents/sessionFoldersChanged` events logged through it. */

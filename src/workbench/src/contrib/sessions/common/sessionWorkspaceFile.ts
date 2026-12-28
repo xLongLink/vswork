@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isValidBasename } from '../../../../base/common/extpath.js';
-import { parse, ParseError } from '../../../../base/common/json.js';
-import { applyEdits, setProperty } from '../../../../base/common/jsonEdit.js';
-import { FormattingOptions } from '../../../../base/common/jsonFormatter.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { basename, dirname, IExtUri } from '../../../../base/common/resources.js';
-import { hasKey, isObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { WORKSPACE_SUFFIX } from '../../../../platform/workspace/common/workspace.js';
+import { isValidBasename } from '@vswork/core/common/extpath.js';
+import { parse, ParseError } from '@vswork/core/common/json.js';
+import { applyEdits, setProperty } from '@vswork/core/common/jsonEdit.js';
+import { FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { basename, dirname, IExtUri } from '@vswork/core/common/resources.js';
+import { hasKey, isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { WORKSPACE_SUFFIX } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	getStoredWorkspaceFolder,
 	IStoredWorkspaceFolder,
 	isStoredWorkspaceFolder,
 	toWorkspaceFolders
-} from '../../../../platform/workspaces/common/workspaces.js';
+} from '@vswork/platform/workspaces/common/workspaces.js';
 
 /** The name, icon and color stored in a `.code-workspace` file. */
 export interface ISessionWorkspaceFileMetadata {

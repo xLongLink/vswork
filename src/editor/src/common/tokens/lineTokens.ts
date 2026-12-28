@@ -8,7 +8,7 @@ import { FontStyle, ColorId, StandardTokenType, MetadataConsts, ITokenPresentati
 import { IPosition } from '../core/position.js';
 import { ITextModel } from '../model.js';
 import { OffsetRange } from '../core/ranges/offsetRange.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 
 export interface IViewLineTokens {
 	languageIdCodec: ILanguageIdCodec;

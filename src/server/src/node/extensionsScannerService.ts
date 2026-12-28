@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { joinPath } from '../../base/common/resources.js';
-import { URI } from '../../base/common/uri.js';
-import { INativeEnvironmentService } from '../../platform/environment/common/environment.js';
-import { IExtensionsProfileScannerService } from '../../platform/extensionManagement/common/extensionsProfileScannerService.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/common/extensionsProfileScannerService.js';
 import {
 	AbstractExtensionsScannerService,
 	IExtensionsScannerService,
 	Translations
-} from '../../platform/extensionManagement/common/extensionsScannerService.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IProductService } from '../../platform/product/common/productService.js';
-import { IUriIdentityService } from '../../platform/uriIdentity/common/uriIdentity.js';
-import { IUserDataProfilesService } from '../../platform/userDataProfile/common/userDataProfile.js';
+} from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { getNLSConfiguration } from './remoteLanguagePacks.js';
 
 export class ExtensionsScannerService extends AbstractExtensionsScannerService implements IExtensionsScannerService {

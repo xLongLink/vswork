@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event, AsyncEmitter, IWaitUntil, IWaitUntilData } from '../../../base/common/event.js';
-import { GLOBSTAR, GLOB_SPLIT, IRelativePattern, parse } from '../../../base/common/glob.js';
-import { URI } from '../../../base/common/uri.js';
+import { Emitter, Event, AsyncEmitter, IWaitUntil, IWaitUntilData } from '@vswork/core/common/event.js';
+import { GLOBSTAR, GLOB_SPLIT, IRelativePattern, parse } from '@vswork/core/common/glob.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
 import type * as vscode from 'vscode';
 import {
@@ -20,19 +20,19 @@ import {
 } from './extHost.protocol.js';
 import * as typeConverter from './extHostTypeConverters.js';
 import { Disposable, WorkspaceEdit } from './extHostTypes.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { FileChangeFilter, FileOperation, FileSystemProviderCapabilities, IGlobPatterns } from '../../../platform/files/common/files.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { FileChangeFilter, FileOperation, FileSystemProviderCapabilities, IGlobPatterns } from '@vswork/platform/files/common/files.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IExtHostWorkspace } from './extHostWorkspace.js';
-import { getOrSet } from '../../../base/common/map.js';
-import { normalize, sep } from '../../../base/common/path.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
+import { getOrSet } from '@vswork/core/common/map.js';
+import { normalize, sep } from '@vswork/core/common/path.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { ExtHostConfigProvider } from './extHostConfiguration.js';
-import { rtrim } from '../../../base/common/strings.js';
-import { normalizeWatcherPattern } from '../../../platform/files/common/watcher.js';
+import { rtrim } from '@vswork/core/common/strings.js';
+import { normalizeWatcherPattern } from '@vswork/platform/files/common/watcher.js';
 import { ExtHostFileSystemInfo } from './extHostFileSystemInfo.js';
-import { Schemas } from '../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 export interface FileSystemWatcherCreateOptions {
 	readonly ignoreCreateEvents?: boolean;

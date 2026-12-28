@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { shell } from 'electron';
-import { localize } from '../../../nls.js';
-import { isWindows } from '../../../base/common/platform.js';
-import { Emitter } from '../../../base/common/event.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { IFileDeleteOptions, IFileChange, IWatchOptions, createFileSystemProviderError, FileSystemProviderErrorCode } from '../common/files.js';
 import { DiskFileSystemProvider } from '../node/diskFileSystemProvider.js';
-import { basename, normalize } from '../../../base/common/path.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
+import { basename, normalize } from '@vswork/core/common/path.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ILogService } from '../../log/common/log.js';
 import { AbstractDiskFileSystemProviderChannel, AbstractSessionFileWatcher, ISessionFileWatcher } from '../node/diskFileSystemProviderServer.js';
-import { DefaultURITransformer, IURITransformer } from '../../../base/common/uriIpc.js';
+import { DefaultURITransformer, IURITransformer } from '@vswork/core/common/uriIpc.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
 
 export class DiskFileSystemProviderChannel extends AbstractDiskFileSystemProviderChannel<unknown> {
 	constructor(

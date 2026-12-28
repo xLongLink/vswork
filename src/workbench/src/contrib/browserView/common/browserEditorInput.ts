@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { basename, isEqual } from '../../../../base/common/resources.js';
-import { truncate } from '../../../../base/common/strings.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { BrowserViewUri } from '../../../../platform/browserView/common/browserViewUri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { truncate } from '@vswork/core/common/strings.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
 import {
 	BrowserViewSharingState,
 	INavigateOptions,
@@ -21,16 +21,16 @@ import {
 } from './browserView.js';
 import { EditorInputCapabilities, GroupIdentifier, IEditorSerializer, IMoveResult, IUntypedEditorInput, Verbosity } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { TAB_ACTIVE_FOREGROUND } from '../../../common/theme.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { hasKey, isObject, isString } from '../../../../base/common/types.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IntegratedBrowserOpenSource, logBrowserOpen } from '../../../../platform/browserView/common/browserViewTelemetry.js';
-import { LRUCachedFunction } from '../../../../base/common/cache.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { hasKey, isObject, isString } from '@vswork/core/common/types.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IntegratedBrowserOpenSource, logBrowserOpen } from '@vswork/platform/browserView/common/browserViewTelemetry.js';
+import { LRUCachedFunction } from '@vswork/core/common/cache.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import {
 	BrowserViewStorageScope,
 	getBrowserViewPathComparer,
@@ -39,7 +39,7 @@ import {
 	remoteUrlToFileUrl,
 	splitUrlSuffix,
 	toBrowserViewSessionOptions
-} from '../../../../platform/browserView/common/browserView.js';
+} from '@vswork/platform/browserView/common/browserView.js';
 
 const LOADING_SPINNER_SVG = (color: string | undefined) => `
 	<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">

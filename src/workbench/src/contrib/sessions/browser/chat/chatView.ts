@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isLocalAgentHostProviderDisabledByPolicy } from '../../../../../platform/agentHost/common/agentService.js';
+import { isLocalAgentHostProviderDisabledByPolicy } from '@vswork/agents/common/agentService.js';
 import './media/chatView.css';
-import { $, isHTMLElement, size } from '../../../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { IKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import * as aria from '../../../../../base/browser/ui/aria/aria.js';
+import { $, isHTMLElement, size } from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
 import {
 	autorun,
 	constObservable,
@@ -25,26 +25,26 @@ import {
 	observableFromEvent,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../../base/common/observable.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { scrollbarShadow } from '../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+} from '@vswork/core/common/observable.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { scrollbarShadow } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { IMicCaptureService } from '../../../chat/browser/voiceClient/micCaptureService.js';
 import { ITtsPlaybackService } from '../../../chat/browser/voiceClient/ttsPlaybackService.js';
 import { IVoiceSessionController, isVoiceSessionActiveForInput } from '../../../chat/browser/voiceClient/voiceSessionController.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { EDITOR_DRAG_AND_DROP_BACKGROUND } from '../../../../common/theme.js';
 import { ChatContentMarkdownRenderer } from '../../../chat/browser/widget/chatContentMarkdownRenderer.js';
 import { chatPersistentContentVisibleClass, ChatWidget } from '../../../chat/browser/widget/chatWidget.js';
@@ -68,8 +68,8 @@ import { ChatModel, IChatModel, IChatProgressResponseContent, IInputModel } from
 import { isCarouselToolConfirmation } from '../../../chat/browser/widget/chatContentParts/toolInvocationParts/chatToolPartUtilities.js';
 import { isInConversationModelChoice } from '../../../chat/common/modelSelection.js';
 import { ChatRequestTextPart } from '../../../chat/common/requestParser/chatParserTypes.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { IScheduledChatsService } from '../scheduledChatsService.js';
 import { getHarnessPresentationOrDefault, ISendRequestOptions, ISessionsProvider } from '../../common/sessionsProvider.js';
@@ -77,7 +77,7 @@ import { ISessionsProvidersService, observeSessionSandboxToggle } from '../sessi
 import { ChatAgentLocation, ChatConfiguration, ChatModeKind } from '../../../chat/common/constants.js';
 import { getChatSessionType, getNewChatSessionResource } from '../../../chat/common/model/chatUri.js';
 import { IChatSessionsService, localChatSessionType } from '../../../chat/common/chatSessionsService.js';
-import { IChatSessionHistoryStatus } from '../../../../../platform/chat/common/chatSessionHistory.js';
+import { IChatSessionHistoryStatus } from '@vswork/platform/chat/common/chatSessionHistory.js';
 import { isPhoneLayout } from '../../../../browser/parts/sessions/mobileLayout.js';
 import { ISelectNoWorkspaceOptions, ISelectWorkspaceOptions, WorkspaceSelectionResult } from '../../../../services/sessions/common/workspaceSelection.js';
 import {
@@ -107,7 +107,7 @@ import { SessionInputBanners } from '../sessionInputBanners/sessionInputBanners.
 import { SESSION_CHAT_INPUT_TOOLBAR_HEIGHT, SessionChatInputToolbar } from './sessionChatInputToolbar.js';
 import { ResponseSelectionSideChatController } from '../../../chat/browser/responseSelectionSideChatController.js';
 import { logResponseSelectionWidgetAction } from '../../common/sessionsTelemetry.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ISessionChatPillsDebugService } from './sessionChatInputToolbarDebug.js';
 import { AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING } from './sessionsChatHistory.js';
 import {
@@ -126,7 +126,7 @@ import { ISessionArchiveNudgeTarget, SessionArchiveNudge } from './sessionArchiv
 import { SessionComparisonResult } from './sessionComparisonResult.js';
 import { ISessionPickerVisibility, noSessionPickerVisibility } from '../../common/sessionPickerVisibility.js';
 import { ISessionComparison, ISessionComparisonService, SessionComparisonParticipantRole } from '../../common/sessionComparison.js';
-import { IAgentsWindowDraft } from '../../../../../platform/window/common/window.js';
+import { IAgentsWindowDraft } from '@vswork/platform/window/common/window.js';
 import { AGENTS_CENTERED_CONTENT_MAX_WIDTH } from '../../common/layoutConstants.js';
 import { AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING } from '../../common/chatConstants.js';
 

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, EventType } from '../../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
+import { addDisposableListener, EventType } from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import './media/chatActivityLabelTransition.css';
 
 const enum ActivityLabelWipe {

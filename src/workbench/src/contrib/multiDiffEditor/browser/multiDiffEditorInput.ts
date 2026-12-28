@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LazyStatefulPromise, raceTimeout } from '../../../../base/common/async.js';
-import { cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { BugIndicatingError, CancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { Event, ValueWithChangeEvent } from '../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore, IDisposable, IReference } from '../../../../base/common/lifecycle.js';
-import { parse } from '../../../../base/common/marshalling.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { deepClone } from '../../../../base/common/objects.js';
+import { LazyStatefulPromise, raceTimeout } from '@vswork/core/common/async.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { BugIndicatingError, CancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event, ValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { parse } from '@vswork/core/common/marshalling.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { deepClone } from '@vswork/core/common/objects.js';
 import {
 	IObservable,
 	ObservableLazyPromise,
@@ -25,19 +25,19 @@ import {
 	observableValue,
 	recomputeInitiallyAndOnChange,
 	transaction
-} from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { isDefined, isObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { RefCounted } from '../../../../editor/browser/widget/diffEditor/utils.js';
-import { DiffItemSource, IDocumentDiffItem, IMultiDiffEditorModel } from '../../../../editor/browser/widget/multiDiffEditor/model.js';
-import { MultiDiffEditorViewModel } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
-import { IDiffEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { localize } from '../../../../nls.js';
-import { ConfirmResult } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isDefined, isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { RefCounted } from '@vswork/editor/browser/widget/diffEditor/utils.js';
+import { DiffItemSource, IDocumentDiffItem, IMultiDiffEditorModel } from '@vswork/editor/browser/widget/multiDiffEditor/model.js';
+import { MultiDiffEditorViewModel } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
+import { IDiffEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfirmResult } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IEditorConfiguration } from '../../../browser/parts/editor/textEditor.js';
 import {
 	DEFAULT_EDITOR_ASSOCIATION,

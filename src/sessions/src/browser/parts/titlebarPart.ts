@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../workbench/browser/parts/titlebar/media/titlebarpart.css';
+import '@vswork/workbench/browser/parts/titlebar/media/titlebarpart.css';
 import './media/titlebarpart.css';
-import { MultiWindowParts, Part } from '../../../workbench/browser/part.js';
-import { ITitleService } from '../../../workbench/services/title/browser/titleService.js';
-import { getZoomFactor, isWCOEnabled, getWCOTitlebarAreaRect, isFullscreen, onDidChangeFullscreen, setFullscreen } from '../../../base/browser/browser.js';
+import { MultiWindowParts, Part } from '@vswork/workbench/browser/part.js';
+import { ITitleService } from '@vswork/workbench/services/title/browser/titleService.js';
+import { getZoomFactor, isWCOEnabled, getWCOTitlebarAreaRect, isFullscreen, onDidChangeFullscreen, setFullscreen } from '@vswork/core/browser/browser.js';
 import {
 	hasCustomTitlebar,
 	hasNativeTitlebar,
@@ -16,15 +16,15 @@ import {
 	getTitleBarStyle,
 	getWindowControlsStyle,
 	WindowControlsStyle
-} from '../../../platform/window/common/window.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { DisposableStore, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { agentsBackground, agentsPanelForeground } from '../../../workbench/contrib/sessions/common/theme.js';
-import { isLinux, isMacintosh, isWeb, isNative, platformLocale } from '../../../base/common/platform.js';
+} from '@vswork/platform/window/common/window.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { agentsBackground, agentsPanelForeground } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { isLinux, isMacintosh, isWeb, isNative, platformLocale } from '@vswork/core/common/platform.js';
 import {
 	EventType,
 	EventHelper,
@@ -35,27 +35,27 @@ import {
 	getWindow,
 	getWindowId,
 	AnimationFrameScheduler
-} from '../../../base/browser/dom.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { Parts, IWorkbenchLayoutService, LayoutSettings, ModernUIDensity } from '../../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/core/browser/dom.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { Parts, IWorkbenchLayoutService, LayoutSettings, ModernUIDensity } from '@vswork/workbench/services/layout/browser/layoutService.js';
 
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { IHostService } from '../../../workbench/services/host/browser/host.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../platform/actions/browser/toolbar.js';
-import { MenuId } from '../../../platform/actions/common/actions.js';
-import { MenuWorkbenchButtonBar } from '../../../platform/actions/browser/buttonbar.js';
-import { IEditorGroupsContainer } from '../../../workbench/services/editor/common/editorGroupsService.js';
-import { CodeWindow, mainWindow } from '../../../base/browser/window.js';
-import { safeIntl } from '../../../base/common/date.js';
-import { isDefined } from '../../../base/common/types.js';
-import { ITitlebarPart, ITitleProperties, ITitleVariable, IAuxiliaryTitlebarPart } from '../../../workbench/browser/parts/titlebar/titlebarPart.js';
-import { WindowTitle } from '../../../workbench/browser/parts/titlebar/windowTitle.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { MenuWorkbenchButtonBar } from '@vswork/platform/actions/browser/buttonbar.js';
+import { IEditorGroupsContainer } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { CodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { ITitlebarPart, ITitleProperties, ITitleVariable, IAuxiliaryTitlebarPart } from '@vswork/workbench/browser/parts/titlebar/titlebarPart.js';
+import { WindowTitle } from '@vswork/workbench/browser/parts/titlebar/windowTitle.js';
 import { AgentsWindowMenus } from '../agentsWindowMenus.js';
-import { IsNewChatSessionContext } from '../../../workbench/contrib/sessions/common/contextkeys.js';
-import { createInstantHoverDelegate } from '../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { createMainWindowInstantiationService } from '../../../workbench/services/sessions/browser/sessionHost.js';
+import { IsNewChatSessionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { createMainWindowInstantiationService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { ApplicationMenu } from './applicationMenu.js';
 
 const commandCenterContextKeys = new Set([IsNewChatSessionContext.key]);

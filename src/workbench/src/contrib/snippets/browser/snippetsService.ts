@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { combinedDisposable, IDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import * as resources from '../../../../base/common/resources.js';
-import { isFalsyOrWhitespace } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { setSnippetSuggestSupport } from '../../../../editor/contrib/suggest/browser/suggest.js';
-import { localize } from '../../../../nls.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { FileChangeType, IFileService } from '../../../../platform/files/common/files.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { combinedDisposable, IDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { setSnippetSuggestSupport } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { FileChangeType, IFileService } from '@vswork/platform/files/common/files.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IWorkspace, IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspace, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { ISnippetGetOptions, ISnippetsService } from './snippets.js';
 import { Snippet, SnippetFile, SnippetSource } from './snippetsFile.js';
 import { ExtensionsRegistry, IExtensionPointUser } from '../../../services/extensions/common/extensionsRegistry.js';
 import { languagesExtPoint } from '../../../services/language/common/languageService.js';
 import { SnippetCompletionProvider } from './snippetCompletionProvider.js';
-import { IExtensionResourceLoaderService } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { isStringArray } from '../../../../base/common/types.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { isStringArray } from '@vswork/core/common/types.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
-import { ILanguageConfigurationService } from '../../../../editor/common/languages/languageConfigurationRegistry.js';
+import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { insertInto } from '../../../../base/common/arrays.js';
+import { insertInto } from '@vswork/core/common/arrays.js';
 
 namespace snippetExt {
 	export interface ISnippetsExtensionPoint {

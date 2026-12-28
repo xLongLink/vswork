@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { TextModel } from '../../../../../editor/common/model/textModel.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { EditSources, TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { TextModel } from '@vswork/editor/common/model/textModel.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { EditSources, TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
 import { ITypedCharactersEntry, MAX_TYPED_CHARACTERS_RETRIES, SessionsTypedCharactersTracker } from '../../browser/sessionsTypedCharactersTracker.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 const FILE = URI.file('/repo/worktree/file.ts');
 

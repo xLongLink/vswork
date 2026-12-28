@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ISessionPullRequestAgentMergeOptions, ISessionPullRequestAutopilotOptions, SessionPullRequestMergeMethod } from './pullRequestCreation.js';
 
 export type CreatePullRequestAction = 'create' | 'sendToChat';

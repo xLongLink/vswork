@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { Button, unthemedButtonStyles } from '../../../../../../base/browser/ui/button/button.js';
-import { DeferredPromise } from '../../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../../base/common/errors.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Action, IAction, Separator } from '../../../../../../base/common/actions.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable, DisposableStore, isDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button, unthemedButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, isDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -21,11 +21,11 @@ import {
 	IReader,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../../../base/common/observable.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { IManagedHoverContent } from '../../../../../../base/browser/ui/hover/hover.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
+} from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IManagedHoverContent } from '@vswork/core/browser/ui/hover/hover.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import {
 	CustomizationEnablementKind,
 	CustomizationLoadStatus,
@@ -34,28 +34,28 @@ import {
 	McpServerStatus,
 	type Customization,
 	type CustomizationEnablement
-} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IOpenerService, OpenOptions } from '../../../../../../platform/opener/common/opener.js';
-import { COPILOT_COMMUNICATION_SUPPORT_URL_KEY, IManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
+import { COPILOT_COMMUNICATION_SUPPORT_URL_KEY, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import {
 	CustomizationMarketplaceMediaType,
 	getCustomizationMarketplaceIconUri,
 	ICustomizationMarketplaceResource
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { ContributionEnablementState, EnablementModel } from '../../../common/enablement.js';
 import {
 	createCustomizationMarketplaceInstallationSnapshot,
 	emptyCustomizationMarketplaceInstallationSnapshot,
 	ICustomizationMarketplaceInstallService
 } from '../../../common/customizationMarketplaceInstallService.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import {
@@ -63,9 +63,9 @@ import {
 	McpAccessValue,
 	mcpGalleryServiceEnablementConfig,
 	mcpGalleryServiceUrlConfig
-} from '../../../../../../platform/mcp/common/mcpManagement.js';
-import { McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
+} from '@vswork/platform/mcp/common/mcpManagement.js';
+import { McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IExtensionsWorkbenchService } from '../../../../extensions/common/extensions.js';
 import { IAuthenticationQueryService } from '../../../../../services/authentication/common/authenticationQuery.js';
 import { IAuthenticationService } from '../../../../../services/authentication/common/authentication.js';
@@ -152,8 +152,8 @@ import {
 	getRuntimeServerMatchKeys
 } from '../../../browser/aiCustomization/mcpServerCount.js';
 import { ICopilotConnector, ICopilotConnectorsService } from '../../../browser/aiCustomization/copilotConnectorsService.js';
-import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
-import { testIWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
+import { IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 function createAgentHostServer(overrides: Partial<AgentHostMcpServer> = {}): AgentHostMcpServer {
 	return {

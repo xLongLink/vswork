@@ -5,27 +5,27 @@
 
 import '../../../browser/parts/mobile/contributions/media/mobileOverlayViews.css';
 import './media/mobileImageViewer.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { Gesture, EventType as TouchEventType } from '../../../../base/browser/touch.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2 } from '../../../../platform/actions/common/actions.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import {
 	IOpenImageCarouselCollectionArgs,
 	OPEN_IMAGE_CAROUSEL_COMMAND_ID,
 	toImageCarouselCollectionArgs
-} from '../../../../workbench/contrib/imageCarousel/browser/imageCarouselCommand.js';
-import { ICarouselImage, isVideoMimeType } from '../../../../workbench/contrib/imageCarousel/browser/imageCarouselTypes.js';
-import { trackMobileSheetNavigation } from '../../../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
+} from '@vswork/workbench/contrib/imageCarousel/browser/imageCarouselCommand.js';
+import { ICarouselImage, isVideoMimeType } from '@vswork/workbench/contrib/imageCarousel/browser/imageCarouselTypes.js';
+import { trackMobileSheetNavigation } from '@vswork/workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
 // Chat skips the Images Preview unless its setting is registered.
-import '../../../../workbench/contrib/imageCarousel/common/imageCarouselConfiguration.js';
+import '@vswork/workbench/contrib/imageCarousel/common/imageCarouselConfiguration.js';
 
 const $ = DOM.$;
 

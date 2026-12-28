@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IInputOptions, IQuickInputService } from '../../../../../../../platform/quickinput/common/quickInput.js';
-import { IUrlApprovalSettings } from '../../../../../../../platform/url/common/urlApprovalPatterns.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IInputOptions, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IUrlApprovalSettings } from '@vswork/platform/url/common/urlApprovalPatterns.js';
 import { IPreferencesService } from '../../../../../../services/preferences/common/preferences.js';
 import { ChatConfiguration } from '../../../../common/constants.js';
 import { ChatUrlFetchingConfirmationContribution } from '../../../../common/tools/builtinTools/chatUrlFetchingConfirmation.js';

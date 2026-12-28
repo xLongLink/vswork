@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable, derived, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { TerminalLocation } from '../../../../../platform/terminal/common/terminal.js';
-import { GroupModelChangeKind } from '../../../../../workbench/common/editor.js';
-import { IGroupModelChangeEvent } from '../../../../../workbench/common/editor/editorGroupModel.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { IChatWindow, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { GroupModelChangeKind } from '@vswork/workbench/common/editor.js';
+import { IGroupModelChangeEvent } from '@vswork/workbench/common/editor/editorGroupModel.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
 import {
 	ICreateTerminalOptions,
 	ITerminalGroup,
@@ -25,14 +25,14 @@ import {
 	ITerminalInstance,
 	ITerminalLocationOptions,
 	ITerminalService
-} from '../../../../../workbench/contrib/terminal/browser/terminal.js';
-import { TerminalEditorInput } from '../../../../../workbench/contrib/terminal/browser/terminalEditorInput.js';
-import { IContentPart, IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { ISessionHost, ISessionHostService, SessionHostKind } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChat, ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { TerminalEditorInput } from '@vswork/workbench/contrib/terminal/browser/terminalEditorInput.js';
+import { IContentPart, IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { ISessionHost, ISessionHostService, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { ChatWindowTerminals, IChatWindowTerminalsSource } from '../../browser/chatWindowTerminals.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 /** The id of the chat window of the tests, not the main window's. */
 const CHAT_WINDOW_ID = mainWindow.vscodeWindowId + 1;

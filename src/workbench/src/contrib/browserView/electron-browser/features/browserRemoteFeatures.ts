@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { $ } from '../../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { matchesScheme, Schemas } from '../../../../../base/common/network.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { matchesScheme, Schemas } from '@vswork/core/common/network.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, IBrowserEditorWidget } from '../browserEditor.js';
 import { BrowserRemoteProxyEnabledSettingId, IBrowserViewModel, IBrowserViewWorkbenchService } from '../../common/browserView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
-import product from '../../../../../platform/product/common/product.js';
-import { BrowserViewStorageScope, IBrowserViewNetwork } from '../../../../../platform/browserView/common/browserView.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
+import product from '@vswork/platform/product/common/product.js';
+import { BrowserViewStorageScope, IBrowserViewNetwork } from '@vswork/platform/browserView/common/browserView.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
 
 class BrowserRemoteIndicatorContribution extends BrowserEditorContribution {
 	private readonly _container: HTMLElement;

@@ -3,40 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../../base/browser/dom.js';
-import { Direction, ISerializableView } from '../../../../../base/browser/ui/grid/grid.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { assert } from '../../../../../base/common/assert.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { autorun, constObservable, derived, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IChatWidgetFixtureHandle, renderChatWidget } from '../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
-import { renderEditorTabsFixture } from '../../../../../workbench/test/browser/componentFixtures/editor/tabs.fixture.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Direction, ISerializableView } from '@vswork/core/browser/ui/grid/grid.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { assert } from '@vswork/core/common/assert.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { autorun, constObservable, derived, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IChatWidgetFixtureHandle, renderChatWidget } from '@vswork/workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
+import { renderEditorTabsFixture } from '@vswork/workbench/test/browser/componentFixtures/editor/tabs.fixture.js';
 import {
 	ComponentFixtureContext,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { AgentsPartCard, getAgentsPartCardContentSize, getSidePaneBottomFrameInset } from '../../../../../workbench/browser/parts/sessions/agentsPartCard.js';
-import { AbstractChatView, ChatViewKind } from '../../../../../workbench/contrib/sessions/browser/parts/chatView.js';
-import { GRID_GAP_SASH_CLASS } from '../../../../../workbench/browser/parts/partGrid/partGridGap.js';
-import { ISessionsChatBackground } from '../../../../../workbench/contrib/sessions/browser/chatBackgroundService.js';
-import { IChatViewFactory } from '../../../../../workbench/contrib/sessions/browser/chatViewFactory.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionHost } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ChatOriginKind, IChat, ISession, ISessionWorkspace } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionGridPane, SessionGridPaneKind } from '../../../../../workbench/services/sessions/browser/sessionGridPane.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { AgentsPartCard, getAgentsPartCardContentSize, getSidePaneBottomFrameInset } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { AbstractChatView, ChatViewKind } from '@vswork/workbench/contrib/sessions/browser/parts/chatView.js';
+import { GRID_GAP_SASH_CLASS } from '@vswork/workbench/browser/parts/partGrid/partGridGap.js';
+import { ISessionsChatBackground } from '@vswork/workbench/contrib/sessions/browser/chatBackgroundService.js';
+import { IChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chatViewFactory.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionHost } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ChatOriginKind, IChat, ISession, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionGridPane, SessionGridPaneKind } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
 import { createTestActiveSession, renderTestPanes } from '../../../../test/browser/sessionViewTestUtils.js';
-import { AGENTS_FLOATING_PANEL_GAP } from '../../../../../workbench/contrib/sessions/common/layoutConstants.js';
-import { SessionsChatTabsMode } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
+import { AGENTS_FLOATING_PANEL_GAP } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
+import { SessionsChatTabsMode } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import { createSessionsWorkbenchFixture } from './sessionsWorkbenchFixtureUtils.js';
 
 import '../../../../browser/media/style.css';
 import '../../../../browser/parts/media/editorPart.css';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatView.css';
-import { ITestSessionWithChat, testGridPanes } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatView.css';
+import { ITestSessionWithChat, testGridPanes } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 class FixtureChatView extends AbstractChatView {
 	private chat: IChat | undefined;

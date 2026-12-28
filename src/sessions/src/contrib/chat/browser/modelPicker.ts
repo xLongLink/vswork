@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { localize2 } from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { COMPARE_SESSION_MODELS_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { COMPARE_SESSION_MODELS_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import {
 	ModelComparisonAvailableContext,
 	ModelComparisonPickerFocusedContext
-} from '../../../../workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerComparison.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { resolveGridCommandView } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { ModelPickerToolbarsContribution, registerModelPickerAction } from '../../../../workbench/contrib/sessions/browser/chat/modelPicker.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerComparison.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { resolveGridCommandView } from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
+import { ModelPickerToolbarsContribution, registerModelPickerAction } from '@vswork/workbench/contrib/sessions/browser/chat/modelPicker.js';
 
 registerModelPickerAction();
 

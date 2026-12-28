@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../base/browser/window.js';
-import { getRecentDisposableResizeObserverContextForLoopError } from '../../../base/browser/dom.js';
-import { ErrorNoTelemetry } from '../../../base/common/errors.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { getRecentDisposableResizeObserverContextForLoopError } from '@vswork/core/browser/dom.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
 import BaseErrorTelemetry, { ErrorEvent } from '../common/errorTelemetry.js';
 
 export default class ErrorTelemetry extends BaseErrorTelemetry {

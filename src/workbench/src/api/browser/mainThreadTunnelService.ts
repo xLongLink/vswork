@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import {
 	MainThreadTunnelServiceShape,
 	MainContext,
@@ -33,17 +33,17 @@ import {
 	ProvidedPortAttributes,
 	PortAttributesProvider,
 	TunnelProtocol
-} from '../../../platform/tunnel/common/tunnel.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import type { TunnelDescription } from '../../../platform/remote/common/remoteAuthorityResolver.js';
-import { INotificationService, Severity } from '../../../platform/notification/common/notification.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+} from '@vswork/platform/tunnel/common/tunnel.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import type { TunnelDescription } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IRemoteAgentService } from '../../services/remote/common/remoteAgentService.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../platform/configuration/common/configurationRegistry.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { CandidatePort, TunnelCloseReason, TunnelSource, forwardedPortsFeaturesEnabled, makeAddress } from '../../services/remote/common/tunnelModel.js';
 
 @extHostNamedCustomer(MainContext.MainThreadTunnelService)

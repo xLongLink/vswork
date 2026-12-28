@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { parse } from '../../../../base/common/json.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { parse } from '@vswork/core/common/json.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IFileDeleteOptions,
 	IFileOverwriteOptions,
@@ -17,13 +17,13 @@ import {
 	IStat,
 	IWatchOptions,
 	IFileSystemProviderWithFileReadWriteCapability
-} from '../../../../platform/files/common/files.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/files/common/files.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { readTrustedDomains, TRUSTED_DOMAINS_CONTENT_STORAGE_KEY, TRUSTED_DOMAINS_STORAGE_KEY } from './trustedDomains.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
 const TRUSTED_DOMAINS_SCHEMA = 'trustedDomains';
 

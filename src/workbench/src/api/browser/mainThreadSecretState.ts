@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostContext, ExtHostSecretStateShape, MainContext, MainThreadSecretStateShape } from '../common/extHost.protocol.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { SequencerByKey } from '../../../base/common/async.js';
-import { ISecretStorageService } from '../../../platform/secrets/common/secrets.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { SequencerByKey } from '@vswork/core/common/async.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../services/environment/browser/environmentService.js';
 
 @extHostNamedCustomer(MainContext.MainThreadSecretState)

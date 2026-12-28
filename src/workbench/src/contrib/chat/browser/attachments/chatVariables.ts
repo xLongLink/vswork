@@ -7,8 +7,8 @@ import { IChatVariablesService, IDynamicVariable } from '../../common/attachment
 import { ToolAndToolSetEnablementMap } from '../../common/tools/languageModelToolsService.js';
 import { IChatWidget, IChatWidgetService } from '../chat.js';
 import { ChatDynamicVariableModel } from './chatDynamicVariables.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 /**
  * The references in the prompt that the widget's input represents, including

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { mark } from '../../../../../base/common/performance.js';
-import { assertReturnsDefined } from '../../../../../base/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
-import { IAction, toAction } from '../../../../../base/common/actions.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
 import { VIEWLET_ID, TEXT_FILE_EDITOR_ID, BINARY_TEXT_FILE_MODE } from '../../common/files.js';
 import { ITextFileService, TextFileOperationError, TextFileOperationResult } from '../../../../services/textfile/common/textfiles.js';
 import { AbstractTextCodeEditor } from '../../../../browser/parts/editor/textCodeEditor.js';
@@ -32,26 +32,26 @@ import {
 	FileOperation,
 	ByteSize,
 	TooLargeFileOperationError
-} from '../../../../../platform/files/common/files.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { ICodeEditorViewState, ScrollType } from '../../../../../editor/common/editorCommon.js';
+} from '@vswork/platform/files/common/files.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ICodeEditorViewState, ScrollType } from '@vswork/editor/common/editorCommon.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { EditorActivation, ITextEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { EditorActivation, ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IExplorerService } from '../files.js';
 import { IPaneCompositePartService } from '../../../../services/panecomposite/browser/panecomposite.js';
 import { ViewContainerLocation } from '../../../../common/views.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IPreferencesService } from '../../../../services/preferences/common/preferences.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
-import { IEditorOptions as ICodeEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
+import { IEditorOptions as ICodeEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 import { IFilesConfigurationService } from '../../../../services/filesConfiguration/common/filesConfigurationService.js';
 
 /**

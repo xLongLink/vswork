@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../../../base/common/arrays.js';
-import { IMatch, IFilter, or, matchesCamelCase, matchesWords, matchesBaseContiguousSubString } from '../../../../../base/common/filters.js';
-import { Emitter } from '../../../../../base/common/event.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { IMatch, IFilter, or, matchesCamelCase, matchesWords, matchesBaseContiguousSubString } from '@vswork/core/common/filters.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import {
 	canHideModel,
 	getLanguageModelProviderDisplayName,
 	ILanguageModelsService,
 	ILanguageModelProviderDescriptor,
 	ILanguageModelChatMetadataAndIdentifier
-} from '../../../chat/common/languageModels.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+} from '../../common/languageModels.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ILanguageModelsProviderGroup } from '../../common/languageModelsConfiguration.js';
-import Severity from '../../../../../base/common/severity.js';
+import Severity from '@vswork/core/common/severity.js';
 import { ILanguageModelSourcePresentation, languageModelSourcePresentationRegistry } from '../../common/languageModelSourcePresentation.js';
-import { isCopilotAgentHostSessionType } from '../../../../../platform/agentHost/common/agentHostSessionType.js';
+import { isCopilotAgentHostSessionType } from '@vswork/agents/common/agentHostSessionType.js';
 
 export const MODEL_ENTRY_TEMPLATE_ID = 'model.entry.template';
 export const VENDOR_ENTRY_TEMPLATE_ID = 'vendor.entry.template';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	INotificationService,
 	INotification,
@@ -22,14 +22,14 @@ import {
 	INotificationSourceFilter,
 	isNotificationSource,
 	IStatusHandle
-} from '../../../../platform/notification/common/notification.js';
+} from '@vswork/platform/notification/common/notification.js';
 import { NotificationsModel, ChoiceAction, NotificationChangeType } from '../../../common/notifications.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IAction, Action } from '../../../../base/common/actions.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { NotificationActionTelemetryId, withNotificationActionTelemetry } from '../../../../platform/notification/common/notificationTelemetry.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IAction, Action } from '@vswork/core/common/actions.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { NotificationActionTelemetryId, withNotificationActionTelemetry } from '@vswork/platform/notification/common/notificationTelemetry.js';
 
 export class NotificationService extends Disposable implements INotificationService {
 	declare readonly _serviceBrand: undefined;

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { ISessionTaskRunner, SessionTaskRunnerRegistry } from '../../browser/sessionTaskRunner.js';
 
 function makeRunner(id: string, priority: number, canRun: (session: ISession) => boolean = () => true): ISessionTaskRunner {

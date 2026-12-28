@@ -18,18 +18,18 @@ import {
 	InstallExtensionEvent,
 	UninstallExtensionEvent,
 	IAllowedExtensionsService
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ExtensionIdentifier, ExtensionType, IExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { ExtensionManagementChannelClient as BaseExtensionManagementChannelClient } from '../../../../platform/extensionManagement/common/extensionManagementIpc.js';
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier, ExtensionType, IExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ExtensionManagementChannelClient as BaseExtensionManagementChannelClient } from '@vswork/platform/extensionManagement/common/extensionManagementIpc.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { DidChangeUserDataProfileEvent, IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { delta } from '../../../../base/common/arrays.js';
-import { compare } from '../../../../base/common/strings.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { delta } from '@vswork/core/common/arrays.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { DidChangeProfileEvent, IProfileAwareExtensionManagementService } from './extensionManagement.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 export abstract class ProfileAwareExtensionManagementChannelClient
 	extends BaseExtensionManagementChannelClient

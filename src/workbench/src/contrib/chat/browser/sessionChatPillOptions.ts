@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toAction, type IAction } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { localize } from '../../../../nls.js';
+import { toAction, type IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { localize } from '@vswork/core/nls.js';
 import { ChatPillSingleEntry, type IChatDropdownPillOptions } from '../../../browser/chatDropdownPill.js';
 import { computePullRequestIcon } from '../../../common/chatPullRequest.js';
 import { type ISessionChatPillFilter, SessionChatPillKind } from '../common/sessionChatPills.js';

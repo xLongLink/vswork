@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IReader } from '../../../../../base/common/observable.js';
-import { getCustomizationScopeEnablement, type CustomizationDisabledReason } from '../../../../../platform/agentHost/common/customizationEnablement.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { getCustomizationScopeEnablement, type CustomizationDisabledReason } from '@vswork/agents/common/customizationEnablement.js';
 import { isContributionEnabled } from '../../common/enablement.js';
-import { McpServerStatus } from '../../../../../platform/agentHost/common/state/protocol/state.js';
+import { McpServerStatus } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { customizationSearchMatchesAny } from '../../common/aiCustomizationSearch.js';
 import { IAgentHostCustomizationService } from '../agentSessions/agentHost/agentHostCustomizationService.js';
 import { IMcpServer } from '../../../mcp/common/mcpTypes.js';

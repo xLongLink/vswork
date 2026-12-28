@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BroadcastDataChannel } from '../../../base/browser/broadcast.js';
-import { revive } from '../../../base/common/marshalling.js';
-import { UriDto } from '../../../base/common/uri.js';
+import { BroadcastDataChannel } from '@vswork/core/browser/broadcast.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { UriDto } from '@vswork/core/common/uri.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { IFileService } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';

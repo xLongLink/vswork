@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { decodeBase64 } from '../../../../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../../../../base/common/cancellation.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import {
 	createFileDataTransferItem,
 	createStringDataTransferItem,
 	IDataTransferFile,
 	VSDataTransfer
-} from '../../../../../../../../base/common/dataTransfer.js';
-import { Mimes } from '../../../../../../../../base/common/mime.js';
-import { Schemas } from '../../../../../../../../base/common/network.js';
-import { URI } from '../../../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { IRange, Range } from '../../../../../../../../editor/common/core/range.js';
-import { DocumentPasteTriggerKind, ICustomEdit } from '../../../../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../../../../editor/common/services/model.js';
-import { TestInstantiationService } from '../../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IConfigurationService } from '../../../../../../../../platform/configuration/common/configuration.js';
-import { IEnvironmentService } from '../../../../../../../../platform/environment/common/environment.js';
-import { IExtensionDescription } from '../../../../../../../../platform/extensions/common/extensions.js';
-import { IFileService, IFileStatWithMetadata } from '../../../../../../../../platform/files/common/files.js';
-import { ILogService, NullLogService } from '../../../../../../../../platform/log/common/log.js';
+} from '@vswork/core/common/dataTransfer.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { DocumentPasteTriggerKind, ICustomEdit } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { IExtensionService } from '../../../../../../../services/extensions/common/extensions.js';
 import { IChatPasteTarget, IChatPasteTargetService } from '../../../../../browser/chat.js';
 import { IChatUserImageAttachmentEvent, IChatUserImageAttachmentService } from '../../../../../browser/attachments/chatUserImageAttachments.js';

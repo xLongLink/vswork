@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StringSHA1 } from '../../../base/common/hash.js';
-import { localize } from '../../../nls.js';
-import type { ProtectedResourceMetadata } from './state/protocol/state.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { localize } from '@vswork/core/nls.js';
+import type { ProtectedResourceMetadata } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * The definition format of a BYOK provider group that VS Code registers with an

@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../../../../base/common/codicons.js';
-import { IStringDictionary } from '../../../../../../../../base/common/collections.js';
-import { ThemeIcon } from '../../../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	IModelConfigurationAccess,
 	getModelConfigDescription,

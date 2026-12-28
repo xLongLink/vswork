@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IMcpRemoteServerConfiguration, IMcpStdioServerConfiguration, McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMcpRemoteServerConfiguration, IMcpStdioServerConfiguration, McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { convertBareEnvVarsToVsCodeSyntax as convertBareEnvVarsToVsCodeSyntaxRaw } from '../../../common/plugins/agentPluginServiceImpl.js';
-import { CustomizationType, McpServerStatus, type McpServerCustomization } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import type { IMcpServerDefinition } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
+import { CustomizationType, McpServerStatus, type McpServerCustomization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { IMcpServerDefinition } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 
 function stubMcpCustomization(): McpServerCustomization {
 	return { type: CustomizationType.McpServer, id: 'stub', uri: 'file:///test', name: 'test', state: { kind: McpServerStatus.Starting } };

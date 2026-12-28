@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IJSONSchema, TypeFromJsonSchema } from '../../../base/common/jsonSchema.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { localize } from '../../../nls.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { IJSONSchema, TypeFromJsonSchema } from '@vswork/core/common/jsonSchema.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { ExtensionsRegistry } from '../../services/extensions/common/extensionsRegistry.js';
 import {
@@ -18,19 +18,19 @@ import {
 	IStatusbarEntryPriority,
 	StatusbarEntryKind
 } from '../../services/statusbar/browser/statusbar.js';
-import { ThemeColor } from '../../../base/common/themables.js';
-import { Command } from '../../../editor/common/languages.js';
-import { IAccessibilityInformation, isAccessibilityInformation } from '../../../platform/accessibility/common/accessibility.js';
-import { IMarkdownString, isMarkdownString } from '../../../base/common/htmlContent.js';
-import { getCodiconAriaLabel } from '../../../base/common/iconLabels.js';
-import { hash } from '../../../base/common/hash.js';
-import { Event, Emitter } from '../../../base/common/event.js';
-import { InstantiationType, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
-import { Iterable } from '../../../base/common/iterator.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
+import { Command } from '@vswork/editor/common/languages.js';
+import { IAccessibilityInformation, isAccessibilityInformation } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IMarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { getCodiconAriaLabel } from '@vswork/core/common/iconLabels.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { asStatusBarItemIdentifier } from '../common/extHostTypes.js';
 import { STATUS_BAR_ERROR_ITEM_BACKGROUND, STATUS_BAR_WARNING_ITEM_BACKGROUND } from '../../common/theme.js';
-import { IManagedHoverTooltipMarkdownString } from '../../../base/browser/ui/hover/hover.js';
+import { IManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
 
 // --- service
 

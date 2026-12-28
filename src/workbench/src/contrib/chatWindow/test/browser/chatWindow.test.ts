@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { DeepPartial } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { DeepPartial } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	EditorCloseContext,
 	EditorExtensions,
@@ -34,7 +34,7 @@ import {
 } from '../../../../common/editor.js';
 import { IGroupModelChangeEvent } from '../../../../common/editor/editorGroupModel.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
 import { IContentPart, IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../services/editor/common/editorGroupsService.js';
 import { createEditorParts, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { IChatWindow, IChatWindowChat, IChatWindowContent, IChatWindowOpenOptions, IChatWindowProvider } from '../../browser/chatWindow.js';

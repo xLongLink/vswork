@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
 import { getReplCompletionRange, getReplHistoryCompletion } from '../../common/replCompletions.js';
 
 suite('Debug - REPL completions', () => {

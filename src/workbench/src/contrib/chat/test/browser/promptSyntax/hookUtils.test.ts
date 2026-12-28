@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { findHookCommandSelection } from '../../../browser/promptSyntax/hookUtils.js';
-import { ITextEditorSelection } from '../../../../../../platform/editor/common/editor.js';
+import { ITextEditorSelection } from '@vswork/platform/editor/common/editor.js';
 import { buildNewHookEntry, HookSourceFormat } from '../../../common/promptSyntax/hookCompatibility.js';
 
 /**

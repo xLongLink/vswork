@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import * as childProcess from 'child_process';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import * as path from '../../../../../base/common/path.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IFileQuery, QueryType } from '../../common/search.js';
 import { FileWalker } from '../../node/fileSearch.js';
 

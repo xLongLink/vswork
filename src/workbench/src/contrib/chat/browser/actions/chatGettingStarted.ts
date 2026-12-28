@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { IExtensionManagementService, InstallOperation } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IDefaultChatAgent } from '../../../../../base/common/product.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IExtensionManagementService, InstallOperation } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IDefaultChatAgent } from '@vswork/core/common/product.js';
 import { IChatWidgetService } from '../chat.js';
 
 export class ChatGettingStartedContribution extends Disposable implements IWorkbenchContribution {

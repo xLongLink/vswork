@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { derived, IObservable } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { derived, IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
 import { type IChatPillEntry, type IChatPillSection } from '../../../browser/chatPills.js';
 import { type ISessionChatPillFilter, SessionChatPillKind } from '../common/sessionChatPills.js';
 import type { IStandardChatInputPillSections } from './chatInputPills.js';

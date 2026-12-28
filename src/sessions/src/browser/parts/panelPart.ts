@@ -3,52 +3,52 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../workbench/browser/parts/panel/media/panelpart.css';
+import '@vswork/workbench/browser/parts/panel/media/panelpart.css';
 import './media/panelPart.css';
-import { localize } from '../../../nls.js';
-import { IAction, SubmenuAction } from '../../../base/common/actions.js';
-import { ActionsOrientation } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { ActivePanelContext, PanelFocusContext } from '../../../workbench/common/contextkeys.js';
-import { IWorkbenchLayoutService, Parts, Position } from '../../../workbench/services/layout/browser/layoutService.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAction, SubmenuAction } from '@vswork/core/common/actions.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { ActivePanelContext, PanelFocusContext } from '@vswork/workbench/common/contextkeys.js';
+import { IWorkbenchLayoutService, Parts, Position } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
 	PANEL_TITLE_BORDER,
 	PANEL_ACTIVE_TITLE_FOREGROUND,
 	PANEL_INACTIVE_TITLE_FOREGROUND,
 	PANEL_ACTIVE_TITLE_BORDER,
 	PANEL_DRAG_AND_DROP_BORDER
-} from '../../../workbench/common/theme.js';
+} from '@vswork/workbench/common/theme.js';
 import {
 	agentsBadgeBackground,
 	agentsBadgeForeground,
 	agentsBottomPanelBorder,
 	agentsPanelBackground,
 	agentsPanelForeground
-} from '../../../workbench/contrib/sessions/common/theme.js';
-import { AGENTS_FLOATING_PANEL_GAP } from '../../../workbench/contrib/sessions/common/layoutConstants.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
-import { IExtensionService } from '../../../workbench/services/extensions/common/extensions.js';
-import { IViewDescriptorService, ViewContainerLocation } from '../../../workbench/common/views.js';
-import { HoverPosition } from '../../../base/browser/ui/hover/hoverWidget.js';
-import { IMenuService, MenuId } from '../../../platform/actions/common/actions.js';
-import { getContextMenuActions } from '../../../platform/actions/browser/menuEntryActionViewItem.js';
+} from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { AGENTS_FLOATING_PANEL_GAP } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { IViewDescriptorService, ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { getContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import { AgentsWindowMenus } from '../agentsWindowMenus.js';
-import { AbstractPaneCompositePart, CompositeBarPosition } from '../../../workbench/browser/parts/paneCompositePart.js';
-import { Part } from '../../../workbench/browser/part.js';
-import { IPaneCompositeBarOptions } from '../../../workbench/browser/parts/paneCompositeBar.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { Extensions } from '../../../workbench/browser/panecomposite.js';
-import { isPhoneLayout } from '../../../workbench/browser/parts/sessions/mobileLayout.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { getSessionsPartFrameInset } from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
-import { EditorHeaderControl } from '../../../workbench/browser/parts/editor/editorHeaderControl.js';
+import { AbstractPaneCompositePart, CompositeBarPosition } from '@vswork/workbench/browser/parts/paneCompositePart.js';
+import { Part } from '@vswork/workbench/browser/part.js';
+import { IPaneCompositeBarOptions } from '@vswork/workbench/browser/parts/paneCompositeBar.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions } from '@vswork/workbench/browser/panecomposite.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { getSessionsPartFrameInset } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { EditorHeaderControl } from '@vswork/workbench/browser/parts/editor/editorHeaderControl.js';
 
 function getPanelTabBarHeight(showLabels: boolean, compact: boolean): number | undefined {
 	if (!showLabels) {

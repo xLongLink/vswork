@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { onUnexpectedExternalError } from '../../../../base/common/errors.js';
-import { URI } from '../../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITextModel } from '../../../common/model.js';
 import {
 	DocumentSemanticTokensProvider,
@@ -15,9 +15,9 @@ import {
 	DocumentRangeSemanticTokensProvider
 } from '../../../common/languages.js';
 import { IModelService } from '../../../common/services/model.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { assertType } from '../../../../base/common/types.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { encodeSemanticTokensDto } from '../../../common/services/semanticTokensDto.js';
 import { Range } from '../../../common/core/range.js';
 import { LanguageFeatureRegistry } from '../../../common/languageFeatureRegistry.js';

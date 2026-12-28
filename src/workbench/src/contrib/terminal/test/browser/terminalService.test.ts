@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, fail, strictEqual } from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
 import {
 	TerminalLocation,
 	TitleEventSource,
 	type IShellLaunchConfig,
 	type ITerminalBackend,
 	type TerminalIcon
-} from '../../../../../platform/terminal/common/terminal.js';
-import { URI } from '../../../../../base/common/uri.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import type { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import type { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

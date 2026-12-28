@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Emitter } from '../../../base/common/event.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { ExtHostQuickDiffShape, IMainContext, ITextEditorDiffInformation, MainContext, MainThreadQuickDiffShape } from './extHost.protocol.js';
-import { asPromise } from '../../../base/common/async.js';
+import { asPromise } from '@vswork/core/common/async.js';
 import { DocumentSelector } from './extHostTypeConverters.js';
 import { TextEditorChangeKind } from './extHostTypes.js';
 import { ExtHostDocuments } from './extHostDocuments.js';
-import { IURITransformer } from '../../../base/common/uriIpc.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 
 class ExtHostSourceControlDiffInformation implements vscode.SourceControlDiffInformationProvider {
 	private readonly _onDidChange = new Emitter<void>();

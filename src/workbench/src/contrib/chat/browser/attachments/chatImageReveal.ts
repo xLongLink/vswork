@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ColorScheme, isHighContrast } from '../../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ColorScheme, isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { GlyphSurface } from './chatImageGlyphSurface.js';
 import { ImageSamples, ITextureRevealTiming } from './chatImageTextures.js';
 import './chatImageReveal.css';

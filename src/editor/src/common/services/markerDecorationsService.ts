@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IMarkerService, IMarker, MarkerSeverity, MarkerTag } from '../../../platform/markers/common/markers.js';
-import { Disposable, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { URI } from '../../../base/common/uri.js';
+import { IMarkerService, IMarker, MarkerSeverity, MarkerTag } from '@vswork/platform/markers/common/markers.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IModelDeltaDecoration,
 	ITextModel,
@@ -17,18 +17,18 @@ import {
 	IModelDecorationMinimapOptions
 } from '../model.js';
 import { ClassName } from '../model/intervalTree.js';
-import { themeColorFromId } from '../../../platform/theme/common/themeService.js';
-import { ThemeColor } from '../../../base/common/themables.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
 import { overviewRulerWarning, overviewRulerInfo, overviewRulerError } from '../core/editorColorRegistry.js';
 import { IModelService } from './model.js';
 import { Range } from '../core/range.js';
 import { IMarkerLimit, IMarkerDecorationsService } from './markerDecorations.js';
-import { Schemas } from '../../../base/common/network.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { minimapInfo, minimapWarning, minimapError } from '../../../platform/theme/common/colorRegistry.js';
-import { BidirectionalMap, ResourceMap } from '../../../base/common/map.js';
-import { diffSets } from '../../../base/common/collections.js';
-import { Iterable } from '../../../base/common/iterator.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { minimapInfo, minimapWarning, minimapError } from '@vswork/platform/theme/common/colorRegistry.js';
+import { BidirectionalMap, ResourceMap } from '@vswork/core/common/map.js';
+import { diffSets } from '@vswork/core/common/collections.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
 
 export class MarkerDecorationsService extends Disposable implements IMarkerDecorationsService {
 	declare readonly _serviceBrand: undefined;

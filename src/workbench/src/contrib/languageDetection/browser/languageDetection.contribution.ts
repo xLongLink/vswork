@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { getCodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { localize, localize2 } from '../../../../nls.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { getCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
@@ -14,19 +14,19 @@ import {
 	LanguageDetectionHintConfig,
 	LanguageDetectionLanguageEventSource
 } from '../../../services/languageDetection/common/languageDetectionWorkerService.js';
-import { ThrottledDelayer } from '../../../../base/common/async.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { registerAction2, Action2 } from '../../../../platform/actions/common/actions.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { NOTEBOOK_EDITOR_EDITABLE } from '../../notebook/common/notebookContextKeys.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 
 const detectLanguageCommandId = 'editor.detectLanguage';
 

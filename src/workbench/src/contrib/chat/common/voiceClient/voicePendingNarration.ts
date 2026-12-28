@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IVoicePendingQuestion } from './voiceClientService.js';
 
 export function formatQuestionPromptTitle(question: IVoicePendingQuestion, context?: string, questionIndex = 0, questionCount = 1): string {

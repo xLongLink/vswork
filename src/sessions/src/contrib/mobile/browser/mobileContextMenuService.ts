@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IContextMenuDelegate } from '../../../../base/browser/contextmenu.js';
-import { IAction, Separator, SubmenuAction } from '../../../../base/common/actions.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { ContextMenuMenuDelegate } from '../../../../platform/contextview/browser/contextMenuService.js';
-import { IContextMenuMenuDelegate, IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IMenuService, MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { IMobilePickerSheetItem, showMobilePickerSheet } from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { IAction, Separator, SubmenuAction } from '@vswork/core/common/actions.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextMenuMenuDelegate } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { IContextMenuMenuDelegate, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IMenuService, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IMobilePickerSheetItem, showMobilePickerSheet } from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 
 /**
  * Phone presentation of {@link IContextMenuService}: every context menu — from

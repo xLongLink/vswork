@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, debouncedObservable, derived, observableSignalFromEvent, observableValue, runOnChange } from '../../../../base/common/observable.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { observableCodeEditor } from '../../../../editor/browser/observableCodeEditor.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, debouncedObservable, derived, observableSignalFromEvent, observableValue, runOnChange } from '@vswork/core/common/observable.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { observableCodeEditor } from '@vswork/editor/browser/observableCodeEditor.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { InlineChatConfigKeys, CTX_INLINE_CHAT_AFFORDANCE_VISIBLE } from '../common/inlineChat.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
 import { InlineChatAffordanceWidget } from './inlineChatAffordanceWidget.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { CursorChangeReason } from '../../../../editor/common/cursorEvents.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { CursorChangeReason } from '@vswork/editor/common/cursorEvents.js';
 import { IInlineChatSessionService } from './inlineChatSessionService.js';
-import { CodeActionController } from '../../../../editor/contrib/codeAction/browser/codeActionController.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { CodeActionController } from '@vswork/editor/contrib/codeAction/browser/codeActionController.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 
 type InlineChatAffordanceEvent = {
 	mode: string;

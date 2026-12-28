@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceTimeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -16,10 +16,10 @@ import {
 	observableSignal,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { extUri, isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
+} from '@vswork/core/common/observable.js';
+import { extUri, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatService } from '../../../chat/common/chatService/chatService.js';
 import { IChat, ISession, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { ISessionPaneContent } from '../../../../services/sessions/common/sessionPane.js';

@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { dirname, isEqual } from '../../../../../../base/common/resources.js';
-import { parseFrontMatter, YamlParseError } from '../../../../../../base/common/yaml.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { FileService } from '../../../../../../platform/files/common/fileService.js';
-import { InMemoryFileSystemProvider } from '../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { dirname, isEqual } from '@vswork/core/common/resources.js';
+import { parseFrontMatter, YamlParseError } from '@vswork/core/common/yaml.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
 import {
 	FileType,
 	IFileDeleteOptions,
 	IFileWriteOptions,
 	createFileSystemProviderError,
 	FileSystemProviderErrorCode
-} from '../../../../../../platform/files/common/files.js';
-import { createInMemoryFileService } from '../../../../../../platform/files/test/common/inMemoryFileService.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
+} from '@vswork/platform/files/common/files.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { PromptsConfig } from '../../../common/promptSyntax/config/config.js';
 import { PromptFileSource, PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import {

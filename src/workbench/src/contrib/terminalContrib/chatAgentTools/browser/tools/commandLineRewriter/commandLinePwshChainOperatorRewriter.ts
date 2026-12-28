@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { QueryCapture } from '@vscode/tree-sitter-wasm';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { isPowerShell } from '../../runInTerminalHelpers.js';
 import type { TreeSitterCommandParser } from '../../treeSitterCommandParser.js';
 import type { ICommandLineRewriter, ICommandLineRewriterOptions, ICommandLineRewriterResult } from './commandLineRewriter.js';

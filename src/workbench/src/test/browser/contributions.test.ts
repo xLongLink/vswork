@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../base/common/async.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { isCI } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
-import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isCI } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { EditorPart } from '../../browser/parts/editor/editorPart.js';
 import { WorkbenchPhase, WorkbenchContributionsRegistry } from '../../common/contributions.js';
 import { EditorService } from '../../services/editor/browser/editorService.js';

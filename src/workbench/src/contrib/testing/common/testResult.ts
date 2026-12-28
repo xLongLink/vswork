@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, observableValue } from '../../../../base/common/observable.js';
-import { language } from '../../../../base/common/platform.js';
-import { WellDefinedPrefixTree } from '../../../../base/common/prefixTree.js';
-import { removeAnsiEscapeCodes } from '../../../../base/common/strings.js';
-import { localize } from '../../../../nls.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { language } from '@vswork/core/common/platform.js';
+import { WellDefinedPrefixTree } from '@vswork/core/common/prefixTree.js';
+import { removeAnsiEscapeCodes } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ComputedStateCache, IComputedStateAccessor, refreshComputedState } from './getComputedState.js';
 import { TestCoverage } from './testCoverage.js';
 import { TestId } from './testId.js';

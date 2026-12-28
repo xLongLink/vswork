@@ -191,23 +191,23 @@ suite('build-fast planning', () => {
 	test('regenerates changed or deleted generated metadata', () => {
 		assert.deepStrictEqual([
 			createBuildFastPrerequisites(false, ['src/vscode-dts/vscode.proposed.example.d.ts']),
-			createBuildFastPrerequisites(false, ['src/vs/platform/extensions/common/extensionsApiProposals.ts']),
-			createBuildFastPrerequisites(false, ['src/vs/workbench/services/extensions/common/extensionPoints.json']),
+			createBuildFastPrerequisites(false, ['src/platform/src/extensions/common/extensionsApiProposals.ts']),
+			createBuildFastPrerequisites(false, ['src/workbench/src/services/extensions/common/extensionPoints.json']),
 		], [
 			{
 				tasks: ['compile-api-proposal-names'],
 				clientChangedPaths: [
 					'src/vscode-dts/vscode.proposed.example.d.ts',
-					'src/vs/platform/extensions/common/extensionsApiProposals.ts',
+					'src/platform/src/extensions/common/extensionsApiProposals.ts',
 				],
 			},
 			{
 				tasks: ['compile-api-proposal-names'],
-				clientChangedPaths: ['src/vs/platform/extensions/common/extensionsApiProposals.ts'],
+				clientChangedPaths: ['src/platform/src/extensions/common/extensionsApiProposals.ts'],
 			},
 			{
 				tasks: ['compile-extension-point-names'],
-				clientChangedPaths: ['src/vs/workbench/services/extensions/common/extensionPoints.json'],
+				clientChangedPaths: ['src/workbench/src/services/extensions/common/extensionPoints.json'],
 			},
 		]);
 	});

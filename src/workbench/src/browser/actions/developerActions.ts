@@ -5,12 +5,12 @@
 
 import './media/actions.css';
 
-import { localize, localize2 } from '../../../nls.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { DomEmitter } from '../../../base/browser/event.js';
-import { Color } from '../../../base/common/color.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { getErrorMessage } from '../../../base/common/errors.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { DomEmitter } from '@vswork/core/browser/event.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
 import {
 	IDisposable,
 	toDisposable,
@@ -19,48 +19,48 @@ import {
 	setDisposableTracker,
 	DisposableTracker,
 	DisposableInfo
-} from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { getDomNodePagePosition, append, $, getActiveDocument, onDidRegisterWindow, getWindows } from '../../../base/browser/dom.js';
-import { createCSSRule, createStyleSheet } from '../../../base/browser/domStylesheets.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../platform/contextkey/common/contextkey.js';
-import { Context } from '../../../platform/contextkey/browser/contextKeyService.js';
-import { StandardKeyboardEvent } from '../../../base/browser/keyboardEvent.js';
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { ILayoutService } from '../../../platform/layout/browser/layoutService.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { registerAction2, Action2, MenuRegistry } from '../../../platform/actions/common/actions.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
-import { clamp } from '../../../base/common/numbers.js';
-import { KeyCode } from '../../../base/common/keyCodes.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../platform/configuration/common/configurationRegistry.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+} from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { getDomNodePagePosition, append, $, getActiveDocument, onDidRegisterWindow, getWindows } from '@vswork/core/browser/dom.js';
+import { createCSSRule, createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Context } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { registerAction2, Action2, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkingCopyService } from '../../services/workingCopy/common/workingCopyService.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { Categories } from '../../../platform/action/common/actionCommonCategories.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { IWorkingCopyBackupService } from '../../services/workingCopy/common/workingCopyBackup.js';
-import { ResolutionResult, ResultKind } from '../../../platform/keybinding/common/keybindingResolver.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
+import { ResolutionResult, ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IOutputService } from '../../services/output/common/output.js';
 import { windowLogId } from '../../services/log/common/logConstants.js';
-import { ByteSize } from '../../../platform/files/common/files.js';
-import { IQuickInputService, IQuickPickItem } from '../../../platform/quickinput/common/quickInput.js';
+import { ByteSize } from '@vswork/platform/files/common/files.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IUserDataProfileService } from '../../services/userDataProfile/common/userDataProfile.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
-import product from '../../../platform/product/common/product.js';
-import { CommandsRegistry, ICommandService } from '../../../platform/commands/common/commands.js';
-import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { IDefaultAccountService } from '../../../platform/defaultAccount/common/defaultAccount.js';
-import { isManagedSettingsFreshnessBlocking } from '../../../platform/policy/common/managedSettingsFreshness.js';
+import product from '@vswork/platform/product/common/product.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { isManagedSettingsFreshnessBlocking } from '@vswork/platform/policy/common/managedSettingsFreshness.js';
 import { IAuthenticationService } from '../../services/authentication/common/authentication.js';
 import { IAuthenticationAccessService } from '../../services/authentication/browser/authenticationAccessService.js';
-import { IPolicyService, PolicyValueSource } from '../../../platform/policy/common/policy.js';
-import { IWorkspaceContextService } from '../../../platform/workspace/common/workspace.js';
-import { isVirtualWorkspace } from '../../../platform/workspace/common/virtualWorkspace.js';
+import { IPolicyService, PolicyValueSource } from '@vswork/platform/policy/common/policy.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { isVirtualWorkspace } from '@vswork/platform/workspace/common/virtualWorkspace.js';
 import {
 	COPILOT_ENABLED_PLUGINS_KEY,
 	COPILOT_EXTRA_MARKETPLACES_KEY,
@@ -74,16 +74,16 @@ import {
 	normalizeManagedSettings,
 	projectManagedSettings,
 	pickManagedSettings
-} from '../../../platform/policy/common/copilotManagedSettings.js';
-import { IManagedSettingPolicyDefinition, ManagedSettingsData } from '../../../base/common/policy.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IManagedSettingPolicyDefinition, ManagedSettingsData } from '@vswork/core/common/policy.js';
 import { APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME, IAccountPolicyGateService } from '../../services/policies/common/accountPolicyService.js';
 import { adaptManagedSettings, appendManagedSettingsClientIdentity, IManagedSettingsResponse } from '../../services/accounts/browser/managedSettings.js';
-import { isObject } from '../../../base/common/types.js';
-import * as json from '../../../base/common/json.js';
-import { getParseErrorMessage } from '../../../base/common/jsonErrorMessages.js';
-import { IAgentHostEnablementService } from '../../../platform/agentHost/common/agentHostEnablementService.js';
-import { IProgressService, ProgressLocation } from '../../../platform/progress/common/progress.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
+import { isObject } from '@vswork/core/common/types.js';
+import * as json from '@vswork/core/common/json.js';
+import { getParseErrorMessage } from '@vswork/core/common/jsonErrorMessages.js';
+import { IAgentHostEnablementService } from '@vswork/agents/common/agentHostEnablementService.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	agentHostPolicyReadiness,
 	markdownDetails,
@@ -92,8 +92,8 @@ import {
 	markdownText,
 	policyDiagnosticsReport
 } from './policyDiagnosticsMarkdown.js';
-import { agentHostPolicySupport } from '../../../platform/agentHost/common/agentHostPolicySupport.js';
-import { getAgentHostPolicyGaps } from '../../../platform/agentHost/common/agentHostPolicyReadiness.js';
+import { agentHostPolicySupport } from '@vswork/agents/common/agentHostPolicySupport.js';
+import { getAgentHostPolicyGaps } from '@vswork/agents/common/agentHostPolicyReadiness.js';
 
 class InspectContextKeysAction extends Action2 {
 	constructor() {

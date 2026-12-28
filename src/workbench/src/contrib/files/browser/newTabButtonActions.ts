@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { localize2 } from '../../../../nls.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { NewTabButtonEntryAction } from '../../../browser/parts/editor/newTabButton.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../common/editor.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';

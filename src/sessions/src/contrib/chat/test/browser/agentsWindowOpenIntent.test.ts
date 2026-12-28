@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { encodeHex, VSBuffer } from '../../../../../base/common/buffer.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { RemoteAgentHostConnection, RemoteAgentHostEntryType } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { resolveRemoteAgentHostEntryAuthority } from '../../../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
-import { DevContainerAgentHostEnabledSettingId } from '../../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
+import { encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { RemoteAgentHostConnection, RemoteAgentHostEntryType } from '@vswork/agents/common/remoteAgentHostService.js';
+import { resolveRemoteAgentHostEntryAuthority } from '@vswork/workbench/contrib/sessions/browser/openInVSCodeUtils.js';
+import { DevContainerAgentHostEnabledSettingId } from '@vswork/workbench/contrib/sessions/common/devContainerAgentHostService.js';
 import {
 	getAgentsWindowWorkspaceArgumentKind,
 	getAgentsWindowWorkspaceArgumentRemoteKind,

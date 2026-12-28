@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { LogLevel } from '../../../../../platform/log/common/log.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { LogLevel } from '@vswork/platform/log/common/log.js';
 import { BrowserWorkbenchEnvironmentService } from '../../browser/environmentService.js';
 import { TestProductService } from '../../../../test/common/workbenchTestServices.js';
 

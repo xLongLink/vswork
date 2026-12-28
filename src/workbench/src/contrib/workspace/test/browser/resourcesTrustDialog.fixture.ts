@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Dialog } from '../../../../../base/browser/ui/dialog/dialog.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IDialogService, IPrompt } from '../../../../../platform/dialogs/common/dialogs.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IWorkspaceTrustRequestService, ResourceTrustRequestOptions } from '../../../../../platform/workspace/common/workspaceTrust.js';
+import { Dialog } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IDialogService, IPrompt } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IWorkspaceTrustRequestService, ResourceTrustRequestOptions } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultDialogStyles, defaultInputBoxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { defaultButtonStyles, defaultCheckboxStyles, defaultDialogStyles, defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { TestContextService, TestWorkspaceTrustManagementService } from '../../../../test/common/workbenchTestServices.js';
 import {
 	ComponentFixtureContext,

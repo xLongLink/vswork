@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { OpenerService } from '../../../browser/services/openerService.js';
 import { TestCodeEditorService } from '../editorTestServices.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { NullCommandService } from '../../../../platform/commands/test/common/nullCommandService.js';
-import { ITextEditorOptions, ViewColumn } from '../../../../platform/editor/common/editor.js';
-import { matchesScheme, matchesSomeScheme } from '../../../../base/common/network.js';
-import { TestThemeService } from '../../../../platform/theme/test/common/testThemeService.js';
-import { defaultExternalUriOpenerId, IExternalOpener } from '../../../../platform/opener/common/opener.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { NullCommandService } from '@vswork/platform/commands/test/common/nullCommandService.js';
+import { ITextEditorOptions, ViewColumn } from '@vswork/platform/editor/common/editor.js';
+import { matchesScheme, matchesSomeScheme } from '@vswork/core/common/network.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { defaultExternalUriOpenerId, IExternalOpener } from '@vswork/platform/opener/common/opener.js';
 
 suite('OpenerService', function () {
 	const themeService = new TestThemeService();

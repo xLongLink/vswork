@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Separator } from '../../../../../base/common/actions.js';
-import { posix as pathPosix, win32 as pathWin32 } from '../../../../../base/common/path.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { escapeRegExpCharacters } from '../../../../../base/common/strings.js';
-import { localize } from '../../../../../nls.js';
-import { suggestAutoApproveRuleKeys } from '../../../../../platform/terminal/common/autoApprove/suggestAutoApproveRules.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { posix as pathPosix, win32 as pathWin32 } from '@vswork/core/common/path.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
+import { suggestAutoApproveRuleKeys } from '@vswork/platform/terminal/common/autoApprove/suggestAutoApproveRules.js';
 import type { TerminalNewAutoApproveButtonData } from '../../../chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolConfirmationSubPart.js';
 import type { ToolConfirmationAction } from '../../../chat/common/tools/languageModelToolsService.js';
 import type { ICommandApprovalResultWithReason } from './tools/commandLineAnalyzer/autoApprove/commandLineAutoApprover.js';

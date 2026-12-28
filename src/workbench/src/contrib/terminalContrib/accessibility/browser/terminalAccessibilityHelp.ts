@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ShellIntegrationStatus, TerminalSettingId, WindowsShellType } from '../../../../../platform/terminal/common/terminal.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ShellIntegrationStatus, TerminalSettingId, WindowsShellType } from '@vswork/platform/terminal/common/terminal.js';
 import { AccessibilityCommandId } from '../../../accessibility/common/accessibilityCommands.js';
 import { ITerminalInstance, IXtermTerminal } from '../../../terminal/browser/terminal.js';
 import { TerminalCommandId } from '../../../terminal/common/terminal.js';
 import type { Terminal } from '@xterm/xterm';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { TerminalAccessibilitySettingId } from '../common/terminalAccessibilityConfiguration.js';
 import { TerminalAccessibilityCommandId } from '../common/terminal.accessibility.js';
 import { TerminalLinksCommandId } from '../../links/common/terminal.links.js';
@@ -21,7 +21,7 @@ import {
 	AccessibleViewProviderId,
 	IAccessibleViewOptions,
 	AccessibleViewType
-} from '../../../../../platform/accessibility/browser/accessibleView.js';
+} from '@vswork/platform/accessibility/browser/accessibleView.js';
 import {
 	accessibleViewIsShown,
 	accessibleViewCurrentProviderId,

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../../../base/common/errors.js';
-import { CheckRun } from '../../../../../../platform/github/common/core/checks.js';
-import { ApiRequestOptions } from '../../../../../../platform/github/common/client/request.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { CheckRun } from '@vswork/platform/github/common/core/checks.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { GitHubCheckConclusion, GitHubCheckStatus, IGitHubCICheck } from '../../../common/github/types.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 

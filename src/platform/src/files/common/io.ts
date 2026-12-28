@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { canceled } from '../../../base/common/errors.js';
-import { IDataTransformer, IErrorTransformer, WriteableStream } from '../../../base/common/stream.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { canceled } from '@vswork/core/common/errors.js';
+import { IDataTransformer, IErrorTransformer, WriteableStream } from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	createFileSystemProviderError,
 	ensureFileSystemProviderError,

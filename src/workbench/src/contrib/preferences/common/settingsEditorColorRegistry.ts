@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Color, RGBA } from '../../../../base/common/color.js';
-import { localize } from '../../../../nls.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	editorWidgetBorder,
 	focusBorder,
@@ -20,7 +20,7 @@ import {
 	checkboxBorder,
 	checkboxForeground,
 	transparent
-} from '../../../../platform/theme/common/colorRegistry.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
 import { PANEL_BORDER } from '../../../common/theme.js';
 
 // General setting colors

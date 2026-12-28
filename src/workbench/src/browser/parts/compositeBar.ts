@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { IAction, toAction } from '../../../base/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
 import { IActivity } from '../../services/activity/common/activity.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ActionBar, ActionsOrientation } from '../../../base/browser/ui/actionbar/actionbar.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ActionBar, ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import {
 	CompositeActionViewItem,
 	CompositeOverflowActivityAction,
@@ -17,13 +17,13 @@ import {
 	ICompositeBarColors,
 	IActivityHoverOptions
 } from './compositeBarActions.js';
-import { Dimension, $, addDisposableListener, EventType, EventHelper, isAncestor, getWindow } from '../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { Widget } from '../../../base/browser/ui/widget.js';
-import { isUndefinedOrNull } from '../../../base/common/types.js';
-import { IColorTheme } from '../../../platform/theme/common/themeService.js';
-import { Emitter } from '../../../base/common/event.js';
+import { Dimension, $, addDisposableListener, EventType, EventHelper, isAncestor, getWindow } from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { Widget } from '@vswork/core/browser/ui/widget.js';
+import { isUndefinedOrNull } from '@vswork/core/common/types.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { ViewContainerLocation, IViewDescriptorService } from '../../common/views.js';
 import { IPaneComposite } from '../../common/panecomposite.js';
 import { IComposite } from '../../common/composite.js';
@@ -36,8 +36,8 @@ import {
 	toggleDropEffect,
 	ICompositeDragAndDropObserverCallbacks
 } from '../dnd.js';
-import { Gesture, EventType as TouchEventType, GestureEvent } from '../../../base/browser/touch.js';
-import { MutableDisposable } from '../../../base/common/lifecycle.js';
+import { Gesture, EventType as TouchEventType, GestureEvent } from '@vswork/core/browser/touch.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
 
 export interface ICompositeBarItem {
 	readonly id: string;

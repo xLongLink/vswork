@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../../../base/common/arrays.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { FindMatch } from '../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { FindMatch } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import {
 	ISearchRange,
 	ITextSearchMatch,

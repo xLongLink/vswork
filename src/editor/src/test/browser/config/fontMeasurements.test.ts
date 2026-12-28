@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { getWindowId, registerWindow } from '../../../../base/browser/dom.js';
-import { ensureCodeWindow, mainWindow } from '../../../../base/browser/window.js';
-import { timeout } from '../../../../base/common/async.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { getWindowId, registerWindow } from '@vswork/core/browser/dom.js';
+import { ensureCodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CharWidthRequest } from '../../../browser/config/charWidthReader.js';
 import { FontMeasurementsImpl, ISerializedFontInfo } from '../../../browser/config/fontMeasurements.js';
 import { EditorFontLigatures } from '../../../common/config/editorOptions.js';

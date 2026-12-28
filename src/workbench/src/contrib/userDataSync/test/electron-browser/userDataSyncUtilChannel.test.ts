@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IStringDictionary } from '../../../../../base/common/collections.js';
-import { FormattingOptions } from '../../../../../base/common/jsonFormatter.js';
-import { IChannel, IServerChannel } from '../../../../../base/parts/ipc/common/ipc.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ISharedProcessService } from '../../../../../platform/ipc/electron-browser/services.js';
-import { IUserDataSyncUtilService } from '../../../../../platform/userDataSync/common/userDataSync.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { IUserDataSyncUtilService } from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { UserDataSyncUtilChannelContribution } from '../../electron-browser/userDataSyncUtilChannel.contribution.js';
 
 class TestUserDataSyncUtilService implements IUserDataSyncUtilService {

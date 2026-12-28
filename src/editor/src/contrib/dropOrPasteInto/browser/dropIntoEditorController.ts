@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction } from '../../../../base/common/actions.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { CancelablePromise, createCancelablePromise, raceCancellation } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { VSDataTransfer } from '../../../../base/common/dataTransfer.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { HierarchicalKind } from '../../../../base/common/hierarchicalKind.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { LocalSelectionTransfer } from '../../../../platform/dnd/browser/dnd.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { CancelablePromise, createCancelablePromise, raceCancellation } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { toExternalVSDataTransfer } from '../../../browser/dataTransfer.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';

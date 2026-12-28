@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stringDiff } from '../../../base/common/diff/diff.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { isHighSurrogate } from '../../../base/common/strings.js';
-import { URI } from '../../../base/common/uri.js';
-import { IWebWorkerServerRequestHandler } from '../../../base/common/worker/webWorker.js';
+import { stringDiff } from '@vswork/core/common/diff/diff.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { isHighSurrogate } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IWebWorkerServerRequestHandler } from '@vswork/core/common/worker/webWorker.js';
 import { Position } from '../core/position.js';
 import { IRange, Range } from '../core/range.js';
 import { EndOfLineSequence, ITextModel } from '../model.js';
@@ -17,7 +17,7 @@ import { computeLinks } from '../languages/linkComputer.js';
 import { BasicInplaceReplace } from '../languages/supports/inplaceReplaceSupport.js';
 import { DiffAlgorithmName, IDiffComputationResult, ILineChange, IStringDiffOptions, IStringEditFromDiff, IUnicodeHighlightsResult } from './editorWorker.js';
 import { createMonacoBaseAPI } from './editorBaseApi.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import { UnicodeTextModelHighlighter, UnicodeHighlighterOptions } from './unicodeTextModelHighlighter.js';
 import { DiffComputer, IChange } from '../diff/legacyLinesDiffComputer.js';
 import { ILinesDiffComputer, ILinesDiffComputerOptions } from '../diff/linesDiffComputer.js';
@@ -25,7 +25,7 @@ import { DetailedLineRangeMapping, lineRangeMappingToChange } from '../diff/rang
 import { linesDiffComputers } from '../diff/linesDiffComputers.js';
 import { IDocumentDiffProviderOptions } from '../diff/documentDiffProvider.js';
 import { ILinesDiffWithFallback, resolveLinesDiffComputerWithFallback } from '../diff/linesDiffWithFallback.js';
-import { BugIndicatingError, onUnexpectedError } from '../../../base/common/errors.js';
+import { BugIndicatingError, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { computeDefaultDocumentColors } from '../languages/defaultDocumentColorsComputer.js';
 import { FindSectionHeaderOptions, SectionHeader, findSectionHeaders } from './findSectionHeaders.js';
 import { IRawModelData, IWorkerTextModelSyncChannelServer } from './textModelSync/textModelSync.protocol.js';

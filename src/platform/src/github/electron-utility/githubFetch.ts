@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { ProxyAgentParams } from '@vscode/proxy-agent';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { getErrorMessage } from '../../../base/common/errors.js';
-import { CancellableFetch, createCancellableFetch } from '../../../base/parts/request/common/fetch.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { CancellableFetch, createCancellableFetch } from '@vswork/core/parts/request/common/fetch.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { INativeEnvironmentService } from '../../environment/common/environment.js';
 import { ILogService } from '../../log/common/log.js';

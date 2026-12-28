@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { type ILocalCustomizationFile } from '../../../browser/agentSessions/agentHost/agentHostClientCustomizationsService.js';
 import { AICustomizationSources, BUILTIN_STORAGE } from '../../../common/aiCustomizationWorkspaceService.js';
 import { type ICustomizationSyncProvider } from '../../../common/customizationHarnessService.js';
@@ -16,11 +16,11 @@ import { PromptFileSource, PromptsType } from '../../../common/promptSyntax/prom
 import { type IPromptPath, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { createClientCustomizationsService, type ILocalCustomizationSources, makeLocalCustomizationSources } from './localCustomizationSourcesTestUtils.js';
 import { SessionType } from '../../../common/chatSessionsService.js';
-import { constObservable, derived, observableValue } from '../../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { InMemoryStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { constObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IMcpServer, IMcpService, McpCollectionDefinition, McpCollectionProvenance, McpServerDefinition } from '../../../../mcp/common/mcpTypes.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { IExtensionService } from '../../../../../services/extensions/common/extensions.js';
 import { type IAgentPlugin, type IAgentPluginService } from '../../../common/plugins/agentPluginService.js';
 import { ContributionEnablementState, EnablementModel, IEnablementModel } from '../../../common/enablement.js';

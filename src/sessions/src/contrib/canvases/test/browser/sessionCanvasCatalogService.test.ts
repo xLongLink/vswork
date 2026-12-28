@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ISessionCanvasDefinition } from '../../../../../workbench/services/sessions/common/session.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ISessionCanvasDefinition } from '@vswork/workbench/services/sessions/common/session.js';
 import { SessionCanvasCatalogService } from '../../browser/sessionCanvasCatalogService.js';
 
 function canvas(canvasId: string, overrides: Partial<ISessionCanvasDefinition> = {}): ISessionCanvasDefinition {

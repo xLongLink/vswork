@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
 import * as sinon from 'sinon';
-import * as arrays from '../../../../../base/common/arrays.js';
-import { DeferredPromise, raceCancellationError, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ModelService } from '../../../../../editor/common/services/modelService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { DeferredPromise, raceCancellationError, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ModelService } from '@vswork/editor/common/services/modelService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import {
 	IAITextQuery,
 	IFileMatch,
@@ -31,16 +31,16 @@ import {
 	QueryType,
 	TextSearchMatch
 } from '../../../../services/search/common/search.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { SearchModelImpl } from '../../browser/searchTreeModel/searchModel.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { INotebookEditorService } from '../../../notebook/browser/services/notebookEditorService.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { TestEditorGroupsService, TestEditorService } from '../../../../test/browser/workbenchTestServices.js';
@@ -54,14 +54,14 @@ import {
 } from '../../browser/notebookSearch/searchNotebookHelpers.js';
 import { CellKind } from '../../../notebook/common/notebookCommon.js';
 import { ICellViewModel } from '../../../notebook/browser/notebookBrowser.js';
-import { FindMatch, IReadonlyTextBuffer } from '../../../../../editor/common/model.js';
-import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
+import { FindMatch, IReadonlyTextBuffer } from '@vswork/editor/common/model.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
 import { INotebookService } from '../../../notebook/common/notebookService.js';
 import { INotebookSearchService } from '../../common/notebookSearch.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CellMatch, MatchInNotebook } from '../../browser/notebookSearch/notebookSearchModel.js';
 
 const nullEvent = new (class {

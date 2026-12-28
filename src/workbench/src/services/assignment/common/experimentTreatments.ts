@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../../base/common/arrays.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchAssignmentService } from './assignmentService.js';
 
 /**

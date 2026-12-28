@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IWebviewManagerService } from '../../../../platform/webview/common/webviewManagerService.js';
-import { hasNativeTitlebar } from '../../../../platform/window/common/window.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IWebviewManagerService } from '@vswork/platform/webview/common/webviewManagerService.js';
+import { hasNativeTitlebar } from '@vswork/platform/window/common/window.js';
 
 export class WindowIgnoreMenuShortcutsManager {
 	private readonly _isUsingNativeTitleBars: boolean;

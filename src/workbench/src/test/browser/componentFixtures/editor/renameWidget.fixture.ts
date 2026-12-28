@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ComponentFixtureContext, createEditorServices, createTextModel, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { RenameWidget } from '../../../../../editor/contrib/rename/browser/renameWidget.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { RenameWidget } from '@vswork/editor/contrib/rename/browser/renameWidget.js';
 
-import '../../../../../editor/contrib/rename/browser/renameWidget.css';
-import '../../../../../base/browser/ui/codicons/codiconStyles.js';
+import '@vswork/editor/contrib/rename/browser/renameWidget.css';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
 
 const SAMPLE_CODE = `class UserService {
 	private _users: Map<string, User> = new Map();

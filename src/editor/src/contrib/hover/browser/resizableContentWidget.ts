@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResizableHTMLElement } from '../../../../base/browser/ui/resizable/resizable.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { ResizableHTMLElement } from '@vswork/core/browser/ui/resizable/resizable.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition } from '../../../browser/editorBrowser.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { IPosition, Position } from '../../../common/core/position.js';
-import * as dom from '../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 
 const TOP_HEIGHT = 30;
 const BOTTOM_HEIGHT = 24;

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../../base/common/arrays.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { IDataTransferFile, IReadonlyVSDataTransfer } from '../../../../base/common/dataTransfer.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IDataTransferFile, IReadonlyVSDataTransfer } from '@vswork/core/common/dataTransfer.js';
 
 export class DataTransferFileCache {
 	private requestIdPool = 0;

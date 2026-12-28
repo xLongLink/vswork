@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { DisposableStore, dispose, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { DisposableStore, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ICellViewModel, INotebookEditorDelegate, KERNEL_EXTENSIONS } from '../notebookBrowser.js';
 import {
 	KERNEL_HAS_VARIABLE_PROVIDER,

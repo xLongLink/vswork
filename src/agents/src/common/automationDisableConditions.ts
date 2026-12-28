@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	AutomationDisableConditionKind,
 	type AutomationAfterDateCondition,
 	type AutomationDisableCondition
-} from './state/protocol/channels-automation/state.js';
+} from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
 
 export function isAutomationAfterDate(value: unknown): value is string {
 	if (typeof value !== 'string') {

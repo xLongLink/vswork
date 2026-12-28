@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, dispose, IDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import { DisposableStore, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IUntitledFileWorkingCopy,
 	IUntitledFileWorkingCopyInitialContents,
@@ -13,15 +13,15 @@ import {
 	IUntitledFileWorkingCopySaveDelegate,
 	UntitledFileWorkingCopy
 } from './untitledFileWorkingCopy.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IWorkingCopyService } from './workingCopyService.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkingCopyBackupService } from './workingCopyBackup.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { BaseFileWorkingCopyManager, IBaseFileWorkingCopyManager } from './abstractFileWorkingCopyManager.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 
 export interface IUntitledFileWorkingCopySaveEvent {
 	/**

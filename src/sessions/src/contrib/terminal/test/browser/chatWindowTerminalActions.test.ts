@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { ActionRunner, IAction } from '../../../../../base/common/actions.js';
-import { KeyCodeChord } from '../../../../../base/common/keybindings.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
+import { KeyCodeChord } from '@vswork/core/common/keybindings.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	IMenuService,
 	isIMenuItem,
@@ -22,37 +22,37 @@ import {
 	MenuItemAction,
 	MenuRegistry,
 	SubmenuItemAction
-} from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { MockKeybindingService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ActiveEditorContext, IsSessionsWindowContext, LayoutModeContext, ResourceContextKey } from '../../../../../workbench/common/contextkeys.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { IChatWindow, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { bindWindowLayoutContext, bindWindowTerminalsContext } from '../../../../../workbench/contrib/chatWindow/browser/chatWindowContextKeys.js';
+} from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ActiveEditorContext, IsSessionsWindowContext, LayoutModeContext, ResourceContextKey } from '@vswork/workbench/common/contextkeys.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { bindWindowLayoutContext, bindWindowTerminalsContext } from '@vswork/workbench/contrib/chatWindow/browser/chatWindowContextKeys.js';
 import {
 	ChatWindowLayoutMode,
 	ChatWindowSplitLayout,
 	ChatWindowTerminalPosition
-} from '../../../../../workbench/contrib/chatWindow/common/chatWindowLayout.js';
-import { terminalEditorId } from '../../../../../workbench/contrib/terminal/browser/terminal.js';
-import { MoveTerminalEditorToPanelWhen } from '../../../../../workbench/contrib/terminal/browser/terminalMenus.js';
-import { DEFAULT_COMMANDS_TO_SKIP_SHELL } from '../../../../../workbench/contrib/terminal/common/terminal.js';
-import { TOGGLE_SIDE_PANEL_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { IContentPart, IEditorGroup, IEditorPart } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
+} from '@vswork/workbench/contrib/chatWindow/common/chatWindowLayout.js';
+import { terminalEditorId } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { MoveTerminalEditorToPanelWhen } from '@vswork/workbench/contrib/terminal/browser/terminalMenus.js';
+import { DEFAULT_COMMANDS_TO_SKIP_SHELL } from '@vswork/workbench/contrib/terminal/common/terminal.js';
+import { TOGGLE_SIDE_PANEL_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { IContentPart, IEditorGroup, IEditorPart } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import {
 	ADD_CHAT_WINDOW_TERMINAL_COMMAND_ID,
 	ChatWindowTerminalPositionMenu,
 	TOGGLE_CHAT_WINDOW_TERMINAL_COMMAND_ID
 } from '../../browser/chatWindowTerminalActions.js';
 import { IChatWindowTerminalsService } from '../../browser/chatWindowTerminals.js';
-import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('Chat window terminal actions', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

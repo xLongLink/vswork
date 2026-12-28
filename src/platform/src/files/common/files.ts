@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { IExpression, IRelativePattern } from '../../../base/common/glob.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
-import { sep } from '../../../base/common/path.js';
-import { ReadableStreamEvents } from '../../../base/common/stream.js';
-import { startsWithIgnoreCase } from '../../../base/common/strings.js';
-import { isNumber } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { VSBuffer, VSBufferReadable, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IExpression, IRelativePattern } from '@vswork/core/common/glob.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { sep } from '@vswork/core/common/path.js';
+import { ReadableStreamEvents } from '@vswork/core/common/stream.js';
+import { startsWithIgnoreCase } from '@vswork/core/common/strings.js';
+import { isNumber } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { isWeb } from '../../../base/common/platform.js';
-import { Schemas } from '../../../base/common/network.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { Lazy } from '../../../base/common/lazy.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
 
 //#region file service & providers
 

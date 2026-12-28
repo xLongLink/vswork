@@ -6,17 +6,17 @@
 import { IEnvironmentVariableInfo } from '../common/environmentVariable.js';
 import { ITerminalStatus, ITerminalStatusHoverAction, TerminalCommandId } from '../common/terminal.js';
 import { ITerminalService } from './terminal.js';
-import { localize } from '../../../../nls.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { localize } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import {
 	EnvironmentVariableScope,
 	IExtensionOwnedEnvironmentVariableMutator,
 	IMergedEnvironmentVariableCollection,
 	IMergedEnvironmentVariableCollectionDiff
-} from '../../../../platform/terminal/common/environmentVariable.js';
+} from '@vswork/platform/terminal/common/environmentVariable.js';
 import { TerminalStatus } from './terminalStatusList.js';
-import Severity from '../../../../base/common/severity.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import Severity from '@vswork/core/common/severity.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 
 export class EnvironmentVariableInfoStale implements IEnvironmentVariableInfo {

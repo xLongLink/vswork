@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../../../base/common/async.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { renderFileAnchor, renderFileWidgets } from '../../../../browser/widget/chatContentParts/chatInlineAnchorWidget.js';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
-import { Disposable, DisposableStore } from '../../../../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IChatMarkdownAnchorService } from '../../../../browser/widget/chatContentParts/chatMarkdownAnchorService.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { ChatQueryTitlePart } from '../../../../browser/widget/chatContentParts/chatConfirmationWidget.js';
 import { getChatMarkdownRenderOptions } from '../../../../browser/widget/chatContentMarkdownRenderer.js';
 import { ChatPetAchievementId, ChatPetAchievementIds } from '../../../../browser/chatPetAchievements.js';
 import { IChatPetService } from '../../../../browser/chatPetService.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { ILabelService } from '../../../../../../../platform/label/common/label.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { rewriteAgentHostLinkTarget } from '../../../../browser/agentSessions/agentHost/stateToProgressAdapter.js';
 import { ChatEditPillElement } from '../../../../browser/widget/chatContentParts/chatEditPillElement.js';
 

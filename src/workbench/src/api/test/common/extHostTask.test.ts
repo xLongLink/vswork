@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { URI } from '../../../../base/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { TaskHandleDTO } from '../../common/extHostTask.js';
 import * as types from '../../common/extHostTypes.js';
 

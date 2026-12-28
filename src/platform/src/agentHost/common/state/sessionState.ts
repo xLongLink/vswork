@@ -10,13 +10,13 @@
 // (synced from the agent-host-protocol repo). This file adds VS Code-specific
 // helpers and re-exports.
 
-import { distinct } from '../../../../base/common/arrays.js';
-import { decodeBase64, encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { ExtUri, extUriBiasedIgnorePathCase, extUriIgnorePathCase, type IExtUri } from '../../../../base/common/resources.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { isUUID } from '../../../../base/common/uuid.js';
-import { URI as ResourceURI } from '../../../../base/common/uri.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ExtUri, extUriBiasedIgnorePathCase, extUriIgnorePathCase, type IExtUri } from '@vswork/core/common/resources.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { isUUID } from '@vswork/core/common/uuid.js';
+import { URI as ResourceURI } from '@vswork/core/common/uri.js';
 import { getPullRequestUrlKey } from '../../../github/common/githubUrls.js';
 import type { IProductService } from '../../../product/common/productService.js';
 import { getWorkingDirectoryKey, getWorkingDirectoryScopeId } from '../agentHostWorkingDirectories.js';

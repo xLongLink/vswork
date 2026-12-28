@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { autorun, constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ChatSessionAttentionService } from '../../../../../workbench/contrib/chat/browser/sessionObserver/chatSessionAttentionService.js';
-import { SessionChatItem, SessionsGrouping } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { ISessionRowConfig, SessionsAccessibilityProvider } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
-import { IChat, ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ChatSessionAttentionService } from '@vswork/workbench/contrib/chat/browser/sessionObserver/chatSessionAttentionService.js';
+import { SessionChatItem, SessionsGrouping } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { ISessionRowConfig, SessionsAccessibilityProvider } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
+import { IChat, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { createTestSession } from './sessionsListTestUtils.js';
 
 suite('Sessions attention accessibility', () => {

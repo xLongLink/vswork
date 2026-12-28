@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { hashAsync } from '../../../../../base/common/hash.js';
-import { dirname, getComparisonKey } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { hashAsync } from '@vswork/core/common/hash.js';
+import { dirname, getComparisonKey } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { PromptsStorage } from '../../common/promptSyntax/service/promptsService.js';
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';
 

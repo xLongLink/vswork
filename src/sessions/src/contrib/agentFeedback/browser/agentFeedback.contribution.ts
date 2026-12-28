@@ -3,42 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AGENTS_WINDOW_PR_COMMENTS_SETTING } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorUtils.js';
+import { AGENTS_WINDOW_PR_COMMENTS_SETTING } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorUtils.js';
 import {
 	AgentFeedbackEditorInputContribution,
 	registerAgentFeedbackEditorInputActions
-} from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.js';
-import { AgentFeedbackEditorCommentButtonContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorCommentButton.js';
-import { AgentFeedbackEditorWidgetContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorWidgetContribution.js';
-import { AgentFeedbackOverviewRulerContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackOverviewRulerContribution.js';
-import { EditorContributionInstantiation, registerEditorContribution } from '../../../../editor/browser/editorExtensions.js';
-import { localize } from '../../../../nls.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { AgentFeedbackService } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackService.js';
-import { IAgentFeedbackService } from '../../../../workbench/contrib/sessions/browser/agentFeedback.js';
-import { AgentFeedbackAttachmentContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackAttachment.js';
-import { AgentEditorCommentsProviderContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentEditorCommentsProvider.js';
-import { AgentFeedbackPRThreadResolverContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackPRThreadResolver.js';
-import { AgentFeedbackPRReviewSeederContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackPRReviewSeeder.js';
-import { AgentFeedbackAttachmentWidgetContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackAttachmentWidget.js';
-import { AgentFeedbackEditorOverlay } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorOverlay.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.js';
+import { AgentFeedbackEditorCommentButtonContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorCommentButton.js';
+import { AgentFeedbackEditorWidgetContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorWidgetContribution.js';
+import { AgentFeedbackOverviewRulerContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackOverviewRulerContribution.js';
+import { EditorContributionInstantiation, registerEditorContribution } from '@vswork/editor/browser/editorExtensions.js';
+import { localize } from '@vswork/core/nls.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { AgentFeedbackService } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackService.js';
+import { IAgentFeedbackService } from '@vswork/workbench/contrib/sessions/browser/agentFeedback.js';
+import { AgentFeedbackAttachmentContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackAttachment.js';
+import { AgentEditorCommentsProviderContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentEditorCommentsProvider.js';
+import { AgentFeedbackPRThreadResolverContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackPRThreadResolver.js';
+import { AgentFeedbackPRReviewSeederContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackPRReviewSeeder.js';
+import { AgentFeedbackAttachmentWidgetContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackAttachmentWidget.js';
+import { AgentFeedbackEditorOverlay } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorOverlay.js';
 import {
 	ActiveSessionFeedbackContextContribution,
 	registerAgentFeedbackEditorActions
-} from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.js';
-import { registerAgentFeedbackReviewCommands } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.js';
+import { registerAgentFeedbackReviewCommands } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	AgentFeedbackWorkbenchCommentsContribution,
 	registerAgentFeedbackWorkbenchCommentActions
-} from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackWorkbenchComments.js';
-import { AGENTS_WINDOW_EDITOR_COMMENTS_SETTING } from '../../../../workbench/contrib/comments/common/commentsConfiguration.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackWorkbenchComments.js';
+import { AGENTS_WINDOW_EDITOR_COMMENTS_SETTING } from '@vswork/workbench/contrib/comments/common/commentsConfiguration.js';
 
 registerEditorContribution(AgentFeedbackEditorWidgetContribution.ID, AgentFeedbackEditorWidgetContribution, EditorContributionInstantiation.Eventually);
 // Registered here rather than next to the class, so that a test can load the class without adding it to every editor.

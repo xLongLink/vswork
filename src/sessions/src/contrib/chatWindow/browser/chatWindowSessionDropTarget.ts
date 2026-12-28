@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow, getWindowId } from '../../../../base/browser/dom.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { SessionChatDropTarget } from '../../../../workbench/contrib/sessions/browser/parts/sessionChatDropTarget.js';
+import { getWindow, getWindowId } from '@vswork/core/browser/dom.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { SessionChatDropTarget } from '@vswork/workbench/contrib/sessions/browser/parts/sessionChatDropTarget.js';
 
 /**
  * Makes the chat of a chat window take the chats and sessions dragged onto it, such as a session of the sessions list or

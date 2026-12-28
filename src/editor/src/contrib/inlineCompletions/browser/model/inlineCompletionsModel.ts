@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mapFindFirst } from '../../../../../base/common/arraysFind.js';
-import { arrayEqualsC } from '../../../../../base/common/equals.js';
-import { BugIndicatingError, onUnexpectedExternalError } from '../../../../../base/common/errors.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { mapFindFirst } from '@vswork/core/common/arraysFind.js';
+import { arrayEqualsC } from '@vswork/core/common/equals.js';
+import { BugIndicatingError, onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	IObservableWithChange,
@@ -25,15 +25,15 @@ import {
 	recomputeInitiallyAndOnChange,
 	subtransaction,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { firstNonWhitespaceIndex } from '../../../../../base/common/strings.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/core/common/observable.js';
+import { firstNonWhitespaceIndex } from '@vswork/core/common/strings.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { observableCodeEditor } from '../../../../browser/observableCodeEditor.js';
-import product from '../../../../../platform/product/common/product.js';
+import product from '@vswork/platform/product/common/product.js';
 import { EditorOption } from '../../../../common/config/editorOptions.js';
 import { CursorColumns } from '../../../../common/core/cursorColumns.js';
 import { LineRange } from '../../../../common/core/ranges/lineRange.js';
@@ -60,7 +60,7 @@ import { ILanguageFeaturesService } from '../../../../common/services/languageFe
 import { IModelContentChangedEvent } from '../../../../common/textModelEvents.js';
 import { SnippetController2 } from '../../../snippet/browser/snippetController2.js';
 import { getEndPositionsAfterApplying, removeTextReplacementCommonSuffixPrefix } from '../utils.js';
-import { AnimatedValue, easeOutCubic, ObservableAnimatedValue } from '../../../../../base/browser/animatedValue.js';
+import { AnimatedValue, easeOutCubic, ObservableAnimatedValue } from '@vswork/core/browser/animatedValue.js';
 import { computeGhostText } from './computeGhostText.js';
 import { GhostText, GhostTextOrReplacement, ghostTextOrReplacementEquals, ghostTextsOrReplacementsEqual } from './ghostText.js';
 import { InlineCompletionsSource } from './inlineCompletionsSource.js';
@@ -75,10 +75,10 @@ import { IInlineCompletionsService } from '../../../../browser/services/inlineCo
 import { TypingInterval } from './typingSpeed.js';
 import { StringReplacement } from '../../../../common/core/edits/stringEdit.js';
 import { OffsetRange } from '../../../../common/core/ranges/offsetRange.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { getInlineCompletionsController } from '../controller/common.js';
 
 export class InlineCompletionsModel extends Disposable {

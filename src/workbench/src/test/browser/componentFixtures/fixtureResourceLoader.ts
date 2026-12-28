@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../base/browser/window.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { isNative } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { isNative } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export function fixtureResourceUri(path: string): URI {
 	return isNative ? URI.joinPath(FileAccess.asFileUri(''), '..', path) : URI.parse(new URL(`/${path}`, mainWindow.document.baseURI).href);

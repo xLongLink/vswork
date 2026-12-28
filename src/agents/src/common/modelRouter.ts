@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { equals } from '../../../base/common/objects.js';
-import { joinPath } from '../../../base/common/resources.js';
-import { isDefined } from '../../../base/common/types.js';
-import type { URI } from '../../../base/common/uri.js';
-import { parse, type YamlMapNode, type YamlNode, type YamlParseError, type YamlScalarNode } from '../../../base/common/yaml.js';
-import type { IAgentModelInfo } from './agent.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import { parse, type YamlMapNode, type YamlNode, type YamlParseError, type YamlScalarNode } from '@vswork/core/common/yaml.js';
+import type { IAgentModelInfo } from '@vswork/platform/agentHost/common/agent.js';
 import { readAgentModelByokIdentifier } from './agentModelByokMeta.js';
 import { ContextSizeConfigKey } from './agentModelConfiguration.js';
 import { readAgentModelNoticesMeta } from './agentModelNotices.js';
 import { isAgentModelExperimental, type IAgentModelRouterRoute } from './meta/agentModelMeta.js';
-import { readUsageInfoMeta } from './meta/agentUsageMeta.js';
+import { readUsageInfoMeta } from '@vswork/platform/agentHost/common/meta/agentUsageMeta.js';
 import { isCopilotHydraFusionModelId } from './copilotCliConfig.js';
 import { ReasoningEffortConfigKey, reasoningEffortLevels } from './reasoningEffort.js';
-import { PolicyState } from './state/protocol/channels-root/state.js';
-import type { ChatState, ModelSelection } from './state/protocol/state.js';
+import { PolicyState } from '@vswork/platform/agentHost/common/state/protocol/channels-root/state.js';
+import type { ChatState, ModelSelection } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /*
  * A model router picks the model for each turn of a chat from models the user chose, by asking a

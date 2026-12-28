@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import type { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 export function logAutomationViewShown(telemetryService: ITelemetryService): void {
 	type AutomationViewShownEvent = {

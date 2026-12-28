@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../../../../../../base/common/observable.js';
-import { IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { RawContextKey } from '../../../../../../../platform/contextkey/common/contextkey.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 
 export const ModelComparisonAvailableContext = new RawContextKey<boolean>('chatModelComparisonAvailable', false);
 export const ModelComparisonPickerFocusedContext = new RawContextKey<boolean>('chatModelComparisonPickerFocused', false);

@@ -5,17 +5,17 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { MockContextKeyService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { NullTelemetryService } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { TreeProjection } from '../../../browser/explorerProjections/treeProjection.js';
 import { TestId } from '../../../common/testId.js';
 import { TestResultItemChange, TestResultItemChangeReason } from '../../../common/testResult.js';
 import { TestDiffOpType, TestItemExpandState, TestResultItem, TestResultState, TestRunProfileBitset } from '../../../common/testTypes.js';
 import { TestTreeTestHarness } from '../testObjectTree.js';
 import { TestTestItem } from '../../common/testStubs.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ITestResultService, TestResultService } from '../../../common/testResultService.js';
 import { ITestResultStorage } from '../../../common/testResultStorage.js';
 import { ITestProfileService } from '../../../common/testProfileService.js';

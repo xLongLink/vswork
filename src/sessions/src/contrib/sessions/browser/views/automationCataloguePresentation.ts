@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { groupByMap } from '../../../../../base/common/collections.js';
-import { localize } from '../../../../../nls.js';
+import { groupByMap } from '@vswork/core/common/collections.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	type IAutomationDescriptor,
 	type IAutomationRun,
 	type IAutomationSchedule,
 	isAutomationVisible
-} from '../../../../../workbench/contrib/chat/common/automations/automation.js';
-import type { IAutomationProviderDescriptor } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { automationTriggerSummary } from '../../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
-import { automationScheduleToLocal, DAYS_OF_WEEK } from '../../../../../workbench/contrib/chat/common/automations/schedule.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import type { IAutomationProviderDescriptor } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { automationTriggerSummary } from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
+import { automationScheduleToLocal, DAYS_OF_WEEK } from '@vswork/workbench/contrib/chat/common/automations/schedule.js';
 
 export function formatAutomationRunStatus(run: IAutomationRun): string {
 	if (run.statusDescription) {

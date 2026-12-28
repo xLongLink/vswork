@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { bindContextKey } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { bindContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { observableSessionWorkspacesEnabled } from '../common/sessionConfig.js';
 import { SessionWorkspacesEnabledContext } from '../common/contextkeys.js';

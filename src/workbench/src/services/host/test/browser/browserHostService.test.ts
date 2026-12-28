@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IResourceEditorInput, ITextEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IResourceEditorInput, ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { EditorCloseContext, IEditorCloseEvent, IUntypedEditorInput } from '../../../../common/editor.js';
 import { BrowserHostService } from '../../browser/browserHostService.js';
 import { TestEditorService, TestFileEditorInput, TestLayoutService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

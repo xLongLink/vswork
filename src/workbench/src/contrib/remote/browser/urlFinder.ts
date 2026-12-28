@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ITerminalInstance, ITerminalService } from '../../terminal/browser/terminal.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, IDisposable } from '../../../../base/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IDebugService, IDebugSession, IReplElement } from '../../debug/common/debug.js';
-import { removeAnsiEscapeCodes } from '../../../../base/common/strings.js';
-import { RunOnceWorker } from '../../../../base/common/async.js';
+import { removeAnsiEscapeCodes } from '@vswork/core/common/strings.js';
+import { RunOnceWorker } from '@vswork/core/common/async.js';
 
 export class UrlFinder extends Disposable {
 	/**

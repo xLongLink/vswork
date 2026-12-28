@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as platform from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITextResourcePropertiesService } from '../../../common/services/textResourceConfiguration.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 
 export class TestTextResourcePropertiesService implements ITextResourcePropertiesService {
 	declare readonly _serviceBrand: undefined;

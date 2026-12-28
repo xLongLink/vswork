@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../nls.js';
-import { MenuId, Action2, registerAction2 } from '../../../platform/actions/common/actions.js';
-import { KeyMod, KeyCode } from '../../../base/common/keyCodes.js';
-import { KeybindingsRegistry, KeybindingWeight, IKeybindingRule } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IQuickInputService, ItemActivation, QuickInputHideReason } from '../../../platform/quickinput/common/quickInput.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { MenuId, Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { KeybindingsRegistry, KeybindingWeight, IKeybindingRule } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IQuickInputService, ItemActivation, QuickInputHideReason } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { inQuickPickContext, defaultQuickAccessContext, getQuickNavigateHandler } from '../quickaccess.js';
-import { ILocalizedString } from '../../../platform/action/common/action.js';
-import { AnythingQuickAccessProviderRunOptions } from '../../../platform/quickinput/common/quickAccess.js';
-import { Codicon } from '../../../base/common/codicons.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { AnythingQuickAccessProviderRunOptions } from '@vswork/platform/quickinput/common/quickAccess.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 //#region Quick access management commands and keys
 

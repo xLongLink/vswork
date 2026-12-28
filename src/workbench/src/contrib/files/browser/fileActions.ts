@@ -3,68 +3,68 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { isWindows, OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { extname, basename, isAbsolute } from '../../../../base/common/path.js';
-import * as resources from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { Action } from '../../../../base/common/actions.js';
-import { dispose, IDisposable } from '../../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { isWindows, OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { extname, basename, isAbsolute } from '@vswork/core/common/path.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { VIEWLET_ID, IFilesConfiguration, UndoConfirmLevel } from '../common/files.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../common/editor.js';
-import { IQuickInputService, ItemActivation } from '../../../../platform/quickinput/common/quickInput.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITextModel } from '../../../../editor/common/model.js';
+import { IQuickInputService, ItemActivation } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { REVEAL_IN_EXPLORER_COMMAND_ID, SAVE_ALL_IN_GROUP_COMMAND_ID, NEW_UNTITLED_FILE_COMMAND_ID } from './fileConstants.js';
-import { ITextModelService, ITextModelContentProvider } from '../../../../editor/common/services/resolverService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ICommandService, CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IDialogService, IConfirmationResult, getFileNamesMessage } from '../../../../platform/dialogs/common/dialogs.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import { ITextModelService, ITextModelContentProvider } from '@vswork/editor/common/services/resolverService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ICommandService, CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IDialogService, IConfirmationResult, getFileNamesMessage } from '@vswork/platform/dialogs/common/dialogs.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { Constants } from '../../../../base/common/uint.js';
+import { Constants } from '@vswork/core/common/uint.js';
 import { CLOSE_EDITORS_AND_GROUP_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
-import { coalesce } from '../../../../base/common/arrays.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
 import { ExplorerItem, NewExplorerItem } from '../common/explorerModel.js';
-import { triggerUpload } from '../../../../base/browser/dom.js';
+import { triggerUpload } from '@vswork/core/browser/dom.js';
 import { IFilesConfigurationService } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
 import { IWorkingCopy } from '../../../services/workingCopy/common/workingCopy.js';
-import { timeout } from '../../../../base/common/async.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { IWorkingCopyFileService } from '../../../services/workingCopy/common/workingCopyFileService.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ViewContainerLocation } from '../../../common/views.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { trim, rtrim } from '../../../../base/common/strings.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ResourceFileEdit } from '../../../../editor/browser/services/bulkEditService.js';
+import { trim, rtrim } from '@vswork/core/common/strings.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ResourceFileEdit } from '@vswork/editor/browser/services/bulkEditService.js';
 import { IExplorerService } from './files.js';
 import { BrowserFileUpload, FileDownload } from './fileImportExport.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
-import { Action2 } from '../../../../platform/actions/common/actions.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	ActiveEditorCanToggleReadonlyContext,
 	ActiveEditorContext,
 	EmptyWorkspaceSupportContext,
 	IsSessionsWindowContext
 } from '../../../common/contextkeys.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { getPathForFile } from '../../../../platform/dnd/browser/dnd.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { getPathForFile } from '@vswork/platform/dnd/browser/dnd.js';
 
 export const NEW_FILE_COMMAND_ID = 'explorer.newFile';
 export const NEW_FILE_LABEL = nls.localize2('newFile', 'New File...');

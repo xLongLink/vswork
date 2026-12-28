@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import './anchorSelect.css';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import {
@@ -20,9 +20,9 @@ import { Selection } from '../../../common/core/selection.js';
 import { IEditorContribution, ScrollType } from '../../../common/editorCommon.js';
 import { EditorContextKeys } from '../../../common/editorContextKeys.js';
 import { TrackedRangeStickiness } from '../../../common/model.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 
 export const SelectionAnchorSet = new RawContextKey('selectionAnchorSet', false);
 

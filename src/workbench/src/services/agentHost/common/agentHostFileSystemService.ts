@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { AgentHostFileSystemProvider, type IRemoteFilesystemConnection } from '../../../../platform/agentHost/common/agentHostFileSystemProvider.js';
-import { SYNCED_CUSTOMIZATION_DISPLAY_NAME, SYNCED_CUSTOMIZATION_SCHEME } from '../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { AGENT_HOST_LABEL_FORMATTER, AGENT_HOST_SCHEME } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { InMemoryFileSystemProvider } from '../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { IBrowserResourceService } from '../../../../platform/files/common/browserResourceService.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { AgentHostFileSystemProvider, type IRemoteFilesystemConnection } from '@vswork/agents/common/agentHostFileSystemProvider.js';
+import { SYNCED_CUSTOMIZATION_DISPLAY_NAME, SYNCED_CUSTOMIZATION_SCHEME } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { AGENT_HOST_LABEL_FORMATTER, AGENT_HOST_SCHEME } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { IBrowserResourceService } from '@vswork/platform/files/common/browserResourceService.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { ISearchService, SearchProviderType } from '../../search/common/search.js';
 import { FileSystemFileSearchProvider } from '../../search/common/fileSystemFileSearchProvider.js';
 

@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Separator } from '../../../../../base/common/actions.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuMenuDelegate, IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IsSessionsWindowContext } from '../../../../../workbench/common/contextkeys.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ISessionGroup, ISessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
-import { ISessionsListModelService, SessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { SessionsList, SessionsListSnapshotNode } from '../../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuMenuDelegate, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ISessionGroup, ISessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { ISessionsListModelService, SessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { SessionsList, SessionsListSnapshotNode } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
 import {
 	ISessionGroupItem,
 	ISessionSection,
@@ -29,13 +29,13 @@ import {
 	NEW_SESSION_IN_GROUP_ACTION_ID,
 	SessionsGrouping,
 	SessionsSorting
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { SessionWorkspaceEditorAvailableContext } from '../../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
-import { SessionWorkspaceRenamePlacementContribution } from '../../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceRenamePlacement.js';
-import { SessionWorkspacesEnabledContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { SESSIONS_WORKSPACES_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionSectionOrderService } from '../../../../../workbench/services/sessions/browser/sessionSectionOrderService.js';
-import { IRecentSessionWorkspace } from '../../../../../workbench/services/sessions/common/sessionWorkspaces.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { SessionWorkspaceEditorAvailableContext } from '@vswork/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
+import { SessionWorkspaceRenamePlacementContribution } from '@vswork/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceRenamePlacement.js';
+import { SessionWorkspacesEnabledContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { SESSIONS_WORKSPACES_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ISessionSectionOrderService } from '@vswork/workbench/services/sessions/browser/sessionSectionOrderService.js';
+import { IRecentSessionWorkspace } from '@vswork/workbench/services/sessions/common/sessionWorkspaces.js';
 import { createListHarness, createTestSession, IListHarness, IListHarnessOptions } from './sessionsListTestUtils.js';
 import '../../browser/views/sessionsViewActions.js';
 

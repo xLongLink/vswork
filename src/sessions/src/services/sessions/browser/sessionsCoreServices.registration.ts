@@ -3,40 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISessionAgentMergeService, SessionAgentMergeService } from '../../../../workbench/contrib/sessions/browser/sessionAgentMerge.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ISessionsNavigationService } from '../../../../workbench/contrib/sessions/browser/sessionsNavigationService.js';
-import { SessionsServiceNavigationService } from '../../../../workbench/contrib/sessions/browser/sessionsServiceNavigationService.js';
-import { IAgentHostCustomizationService } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
-import { AgentHostCustomizationService } from '../../../../workbench/contrib/sessions/browser/agentHostCustomizationService.js';
-import { ISessionsService, SessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionHostService, IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { SessionHostService, FocusedSessionHostService } from '../../../../workbench/contrib/sessions/browser/sessionHostService.js';
-import { IChatHostOpenerService, ChatHostOpenerService } from '../../../../workbench/services/sessions/browser/chatHostOpener.js';
-import { ISessionsListModelService, SessionsListModelService } from '../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionsListUndoService, SessionsListUndoService } from '../../../../workbench/contrib/sessions/browser/sessionsListUndoService.js';
-import { ISessionGroupsService, SessionGroupsService } from '../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
-import { ISessionComparisonService } from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { SessionComparisonService } from '../../../../workbench/contrib/sessions/browser/sessionComparisonService.js';
-import { ISessionSectionOrderService, SessionSectionOrderService } from '../../../../workbench/services/sessions/browser/sessionSectionOrderService.js';
-import { ISessionOpenTelemetryService, SessionOpenTelemetryService } from '../../../../workbench/contrib/sessions/browser/sessionOpenTelemetryService.js';
-import { ISessionsProvidersService, SessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionAgentMergeService, SessionAgentMergeService } from '@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ISessionsNavigationService } from '@vswork/workbench/contrib/sessions/browser/sessionsNavigationService.js';
+import { SessionsServiceNavigationService } from '@vswork/workbench/contrib/sessions/browser/sessionsServiceNavigationService.js';
+import { IAgentHostCustomizationService } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
+import { AgentHostCustomizationService } from '@vswork/workbench/contrib/sessions/browser/agentHostCustomizationService.js';
+import { ISessionsService, SessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionHostService, IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { SessionHostService, FocusedSessionHostService } from '@vswork/workbench/contrib/sessions/browser/sessionHostService.js';
+import { IChatHostOpenerService, ChatHostOpenerService } from '@vswork/workbench/services/sessions/browser/chatHostOpener.js';
+import { ISessionsListModelService, SessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionsListUndoService, SessionsListUndoService } from '@vswork/workbench/contrib/sessions/browser/sessionsListUndoService.js';
+import { ISessionGroupsService, SessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { ISessionComparisonService } from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { SessionComparisonService } from '@vswork/workbench/contrib/sessions/browser/sessionComparisonService.js';
+import { ISessionSectionOrderService, SessionSectionOrderService } from '@vswork/workbench/services/sessions/browser/sessionSectionOrderService.js';
+import { ISessionOpenTelemetryService, SessionOpenTelemetryService } from '@vswork/workbench/contrib/sessions/browser/sessionOpenTelemetryService.js';
+import { ISessionsProvidersService, SessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import {
 	ISessionsRecentWorkspacesService,
 	SessionsRecentWorkspacesService
-} from '../../../../workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
-import { ISessionWorkspacesService } from '../../../../workbench/services/sessions/common/sessionWorkspaces.js';
-import { SessionWorkspacesService } from '../../../../workbench/contrib/sessions/browser/sessionWorkspacesService.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { SessionsManagementService } from '../../../../workbench/contrib/sessions/browser/sessionsManagementService.js';
-import { ISessionChangesStatsCache, SessionChangesStatsCache } from '../../../../workbench/services/sessions/common/sessionChangesStatsCache.js';
-import { ISessionDraftsService, SessionDraftsService } from '../../../../workbench/contrib/sessions/browser/sessionDraftsService.js';
-import { IScheduledChatsService, ScheduledChatsService } from '../../../../workbench/contrib/sessions/browser/scheduledChatsService.js';
-import { ISideChatPlacementService, SideChatPlacementService } from '../../../../workbench/contrib/sessions/browser/sideChatPlacement.js';
-import { IWorkspaceFolderRepositories, WorkspaceFolderRepositories } from '../../../../workbench/contrib/sessions/browser/workspaceFolderRepositories.js';
+} from '@vswork/workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
+import { ISessionWorkspacesService } from '@vswork/workbench/services/sessions/common/sessionWorkspaces.js';
+import { SessionWorkspacesService } from '@vswork/workbench/contrib/sessions/browser/sessionWorkspacesService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { SessionsManagementService } from '@vswork/workbench/contrib/sessions/browser/sessionsManagementService.js';
+import { ISessionChangesStatsCache, SessionChangesStatsCache } from '@vswork/workbench/services/sessions/common/sessionChangesStatsCache.js';
+import { ISessionDraftsService, SessionDraftsService } from '@vswork/workbench/contrib/sessions/browser/sessionDraftsService.js';
+import { IScheduledChatsService, ScheduledChatsService } from '@vswork/workbench/contrib/sessions/browser/scheduledChatsService.js';
+import { ISideChatPlacementService, SideChatPlacementService } from '@vswork/workbench/contrib/sessions/browser/sideChatPlacement.js';
+import { IWorkspaceFolderRepositories, WorkspaceFolderRepositories } from '@vswork/workbench/contrib/sessions/browser/workspaceFolderRepositories.js';
 
-import { IAgentHostFilterService } from '../../../../workbench/contrib/sessions/common/agentHostFilter.js';
-import { AgentHostFilterService } from '../../../../workbench/contrib/sessions/browser/agentHostFilterService.js';
+import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
+import { AgentHostFilterService } from '@vswork/workbench/contrib/sessions/browser/agentHostFilterService.js';
 
 // The session services are implemented in modules that do not register themselves, so that a window loads them only
 // when its entry point imports this module.

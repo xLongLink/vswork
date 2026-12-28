@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/review.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, dispose, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as languages from '../../../../editor/common/languages.js';
-import { IMarkdownRendererExtraOptions } from '../../../../platform/markdown/browser/markdownRenderer.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, dispose, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { IMarkdownRendererExtraOptions } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { CommentMenus } from './commentMenus.js';
 import { CommentReply } from './commentReply.js';
 import { ICommentService } from './commentService.js';
@@ -22,18 +22,18 @@ import { CommentThreadHeader, ICommentThreadCollapseActionPresentation } from '.
 import { CommentThreadAdditionalActions } from './commentThreadAdditionalActions.js';
 import { CommentContextKeys } from '../common/commentContextKeys.js';
 import { ICommentThreadWidget } from '../common/commentThreadWidget.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
 import { ICellRange } from '../../notebook/common/notebookRange.js';
-import { FontInfo } from '../../../../editor/common/config/fontInfo.js';
+import { FontInfo } from '@vswork/editor/common/config/fontInfo.js';
 import { registerNavigableContainer } from '../../../browser/actions/widgetNavigationCommands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { COMMENTS_SECTION, ICommentsConfiguration } from '../common/commentsConfiguration.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
 import { LayoutableEditor } from './simpleCommentEditor.js';
-import { isCodeEditor } from '../../../../editor/browser/editorBrowser.js';
+import { isCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 
 export const COMMENTEDITOR_DECORATION_KEY = 'commenteditordecoration';
 

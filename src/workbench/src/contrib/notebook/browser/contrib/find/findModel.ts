@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findFirstIdxMonotonousOrArrLen } from '../../../../../../base/common/arraysFind.js';
-import { CancelablePromise, createCancelablePromise, Delayer } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { FindMatch } from '../../../../../../editor/common/model.js';
-import { PrefixSumComputer } from '../../../../../../editor/common/model/prefixSumComputer.js';
-import { FindReplaceState, FindReplaceStateChangedEvent } from '../../../../../../editor/contrib/find/browser/findState.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { findFirstIdxMonotonousOrArrLen } from '@vswork/core/common/arraysFind.js';
+import { CancelablePromise, createCancelablePromise, Delayer } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { FindMatch } from '@vswork/editor/common/model.js';
+import { PrefixSumComputer } from '@vswork/editor/common/model/prefixSumComputer.js';
+import { FindReplaceState, FindReplaceStateChangedEvent } from '@vswork/editor/contrib/find/browser/findState.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { NotebookFindFilters } from './findFilters.js';
 import { FindMatchDecorationModel } from './findMatchDecorationModel.js';
 import { CellEditState, CellFindMatchWithIndex, CellWebviewFindMatch, ICellViewModel, INotebookEditor } from '../../notebookBrowser.js';
 import { NotebookViewModel } from '../../viewModel/notebookViewModelImpl.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { CellKind, INotebookFindOptions, NotebookCellsChangeType } from '../../../common/notebookCommon.js';
-import { hasKey } from '../../../../../../base/common/types.js';
+import { hasKey } from '@vswork/core/common/types.js';
 
 export class CellFindMatchModel implements CellFindMatchWithIndex {
 	readonly cell: ICellViewModel;

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Issue } from '../../../../../../platform/github/common/core/issues.js';
-import { ApiRequestOptions } from '../../../../../../platform/github/common/client/request.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Issue } from '@vswork/platform/github/common/core/issues.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
 import { GitHubIssueState, GitHubIssueStateReason, IGitHubIssue } from '../../../common/github/types.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 

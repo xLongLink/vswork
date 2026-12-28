@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { CursorChangeReason } from '../../../../../editor/common/cursorEvents.js';
-import { CursorState } from '../../../../../editor/common/cursorCommon.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { instantiateTestCodeEditor, ITestCodeEditor } from '../../../../../editor/test/browser/testCodeEditor.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { CursorChangeReason } from '@vswork/editor/common/cursorEvents.js';
+import { CursorState } from '@vswork/editor/common/cursorCommon.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { instantiateTestCodeEditor, ITestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IInlineChatSessionService } from '../../browser/inlineChatSessionService.js';
-import { Event } from '../../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { InlineChatAffordance } from '../../browser/inlineChatAffordance.js';
 
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { InlineChatConfigKeys } from '../../common/inlineChat.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 
 suite('InlineChatAffordance - Telemetry', () => {
 	const store = new DisposableStore();

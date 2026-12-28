@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { OperatingSystem } from '../../../../base/common/platform.js';
-import Severity from '../../../../base/common/severity.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IMessagePassingProtocol } from '../../../../base/parts/ipc/common/ipc.js';
-import { getExtensionId, getGalleryExtensionId } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { ImplicitActivationEvents } from '../../../../platform/extensionManagement/common/implicitActivationEvents.js';
+import { Event } from '@vswork/core/common/event.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IMessagePassingProtocol } from '@vswork/core/parts/ipc/common/ipc.js';
+import { getExtensionId, getGalleryExtensionId } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { ImplicitActivationEvents } from '@vswork/platform/extensionManagement/common/implicitActivationEvents.js';
 import {
 	ExtensionIdentifier,
 	ExtensionIdentifierMap,
@@ -19,10 +19,10 @@ import {
 	IExtensionContributions,
 	IExtensionDescription,
 	TargetPlatform
-} from '../../../../platform/extensions/common/extensions.js';
-import { ApiProposalName } from '../../../../platform/extensions/common/extensionsApiProposals.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IV8Profile } from '../../../../platform/profiling/common/profiling.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { ApiProposalName } from '@vswork/platform/extensions/common/extensionsApiProposals.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IV8Profile } from '@vswork/platform/profiling/common/profiling.js';
 import { ExtensionHostKind } from './extensionHostKind.js';
 import { IExtensionDescriptionDelta, IExtensionDescriptionSnapshot } from './extensionHostProtocol.js';
 import { ExtensionRunningLocation } from './extensionRunningLocation.js';

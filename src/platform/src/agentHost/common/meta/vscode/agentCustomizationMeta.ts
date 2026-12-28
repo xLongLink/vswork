@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { Mutable } from '../../../../../base/common/types.js';
-import { isEqualOrParent, joinPath, relativePath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
+import type { Mutable } from '@vswork/core/common/types.js';
+import { isEqualOrParent, joinPath, relativePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { CustomizationType, type AgentCustomization, type ChildCustomization } from '../../state/protocol/state.js';
 
 /**

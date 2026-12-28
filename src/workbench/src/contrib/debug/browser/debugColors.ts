@@ -16,13 +16,13 @@ import {
 	contrastBorder,
 	inputBorder,
 	toolbarHoverBackground
-} from '../../../../platform/theme/common/colorRegistry.js';
-import { registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Color } from '../../../../base/common/color.js';
-import { localize } from '../../../../nls.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Color } from '@vswork/core/common/color.js';
+import { localize } from '@vswork/core/nls.js';
 import * as icons from './debugIcons.js';
-import { isHighContrast } from '../../../../platform/theme/common/theme.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
 
 export const debugToolBarBackground = registerColor(
 	'debugToolBar.background',

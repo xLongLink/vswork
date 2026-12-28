@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { McpServerCustomization } from '../../state/protocol/state.js';
+import type { McpServerCustomization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 const sourceKey = 'agentHost.mcpServerSource';
 const displayNameKey = 'vscode.mcpServerDisplayName';

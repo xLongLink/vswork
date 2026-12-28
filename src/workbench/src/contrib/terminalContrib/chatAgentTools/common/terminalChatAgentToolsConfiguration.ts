@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IStringDictionary } from '../../../../../base/common/collections.js';
-import type { IJSONSchema } from '../../../../../base/common/jsonSchema.js';
-import { localize } from '../../../../../nls.js';
-import { type IConfigurationPropertySchema } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { AgentSandboxEnabledValue, AgentSandboxSettingId, IAgentSandboxUserConfiguredPaths } from '../../../../../platform/sandbox/common/settings.js';
-import { SandboxSettingsResolutionHelper } from '../../../../../platform/sandbox/common/sandboxSettingsResolutionHelper.js';
+import type { IStringDictionary } from '@vswork/core/common/collections.js';
+import type { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { localize } from '@vswork/core/nls.js';
+import { type IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { AgentSandboxEnabledValue, AgentSandboxSettingId, IAgentSandboxUserConfiguredPaths } from '@vswork/platform/sandbox/common/settings.js';
+import { SandboxSettingsResolutionHelper } from '@vswork/platform/sandbox/common/sandboxSettingsResolutionHelper.js';
 import {
 	COPILOT_SANDBOX_ALLOW_BYPASS_KEY,
 	COPILOT_SANDBOX_ALLOW_DEV_TOOL_ACCESS_KEY,
@@ -22,13 +22,13 @@ import {
 	COPILOT_SANDBOX_MCP_SERVERS_KEY,
 	COPILOT_SANDBOX_READONLY_PATHS_KEY,
 	COPILOT_SANDBOX_READWRITE_PATHS_KEY
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { isStringArray } from '../../../../../base/common/types.js';
-import { defaultTerminalAutoApproveRules } from '../../../../../platform/terminal/common/autoApprove/defaultAutoApproveRules.js';
-import { TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
-import { terminalProfileBaseProperties } from '../../../../../platform/terminal/common/terminalPlatformConfiguration.js';
-import { PolicyCategory } from '../../../../../base/common/policy.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { isStringArray } from '@vswork/core/common/types.js';
+import { defaultTerminalAutoApproveRules } from '@vswork/platform/terminal/common/autoApprove/defaultAutoApproveRules.js';
+import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
+import { terminalProfileBaseProperties } from '@vswork/platform/terminal/common/terminalPlatformConfiguration.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ConfigurationMigration, Extensions as WorkbenchExtensions, IConfigurationMigrationRegistry } from '../../../../common/configuration.js';
 
 export const sandboxAllowNetworkMigration: ConfigurationMigration = {

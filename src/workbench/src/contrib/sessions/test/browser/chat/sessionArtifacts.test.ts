@@ -5,41 +5,41 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { ActionBar } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, observableValue, type IReader } from '../../../../../../base/common/observable.js';
-import { isMacintosh, isWeb, isWindows } from '../../../../../../base/common/platform.js';
-import { basename, extname } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { LOCAL_AGENT_HOST_AUTHORITY, toAgentHostUri } from '../../../../../../platform/agentHost/common/agentHostUri.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, derived, observableValue, type IReader } from '@vswork/core/common/observable.js';
+import { isMacintosh, isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { basename, extname } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { LOCAL_AGENT_HOST_AUTHORITY, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import {
 	ArtifactIntegrationsSettingId,
 	ArtifactRun,
 	ArtifactSnapshot,
 	IArtifactModel
-} from '../../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IClipboardService } from '../../../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService, TestExperimentConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { IFileContent, IFileService, IFileStatWithMetadata } from '../../../../../../platform/files/common/files.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { GitHubCommit } from '../../../../../../platform/github/common/githubQueryService.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
-import { NullSharedWebContentExtractorService } from '../../../../../../platform/webContentExtractor/common/webContentExtractor.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService, TestExperimentConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileContent, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { GitHubCommit } from '@vswork/platform/github/common/githubQueryService.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { NullSharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { getChatPillEntryHoverActions, type IChatPillEntry } from '../../../../../browser/chatPills.js';
 import { ChatPillHoverCache } from '../../../../../browser/chatPillHover.js';
 import { FileDownload } from '../../../../files/browser/fileImportExport.js';

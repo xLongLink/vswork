@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IExtUri } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { IFileService } from '../../files/common/files.js';
 import { getServiceMachineId } from '../../externalServices/common/serviceMachineId.js';
@@ -39,8 +39,8 @@ import { LocalExtensionsProvider, parseExtensions, stringify as stringifyExtensi
 import { LocalGlobalStateProvider, stringify as stringifyGlobalState } from './globalStateSync.js';
 import { IInstantiationService } from '../../instantiation/common/instantiation.js';
 import { parseUserDataProfilesManifest, stringifyLocalProfiles } from './userDataProfilesManifestSync.js';
-import { toFormattedString } from '../../../base/common/jsonFormatter.js';
-import { trim } from '../../../base/common/strings.js';
+import { toFormattedString } from '@vswork/core/common/jsonFormatter.js';
+import { trim } from '@vswork/core/common/strings.js';
 import { IMachinesData, IUserDataSyncMachine } from './userDataSyncMachines.js';
 import { parsePrompts } from './promptsSync/promptsSync.js';
 

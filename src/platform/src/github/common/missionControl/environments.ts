@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ApiQueryOptions, ApiRequestOptions } from '../client/request.js';
 import type { ActivationContext, EnvironmentKind } from './missionControl.js';
 

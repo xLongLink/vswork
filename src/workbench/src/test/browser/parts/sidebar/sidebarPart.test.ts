@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Orientation, Sash } from '../../../../../base/browser/ui/sash/sash.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { Orientation, Sash } from '@vswork/core/browser/ui/sash/sash.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../common/views.js';
 import { SidebarPart } from '../../../../browser/parts/sidebar/sidebarPart.js';
 import { IWorkbenchLayoutService, Position } from '../../../../services/layout/browser/layoutService.js';

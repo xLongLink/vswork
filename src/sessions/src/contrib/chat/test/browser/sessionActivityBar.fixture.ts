@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../../base/browser/dom.js';
-import { Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { autorun, constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { PromptTimelineRulerRail } from '../../../../../workbench/contrib/chat/browser/promptTimeline/promptTimelineRulerRail.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { autorun, constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { PromptTimelineRulerRail } from '@vswork/workbench/contrib/chat/browser/promptTimeline/promptTimelineRulerRail.js';
 import {
 	ComponentFixtureAdditionalTheme,
 	ComponentFixtureContext,
@@ -27,32 +27,32 @@ import {
 	defineThemedFixtureGroup,
 	registerWorkbenchServices,
 	waitForFixtureCondition
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import type { IChatWidgetFixtureHandle, IFixtureMessage } from '../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
-import { AbstractChatView } from '../../../../../workbench/contrib/sessions/browser/parts/chatView.js';
-import { ChatViewSessionActivityBar } from '../../../../../workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import type { IChatWidgetFixtureHandle, IFixtureMessage } from '@vswork/workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
+import { AbstractChatView } from '@vswork/workbench/contrib/sessions/browser/parts/chatView.js';
+import { ChatViewSessionActivityBar } from '@vswork/workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { AGENTS_CENTERED_CONTENT_MAX_WIDTH, AGENTS_FLOATING_PANEL_GAP } from '../../../../../workbench/contrib/sessions/common/layoutConstants.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AGENTS_CENTERED_CONTENT_MAX_WIDTH, AGENTS_FLOATING_PANEL_GAP } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
 import {
 	registerSessionActivityBarExternalHost,
 	SessionActivityBarColumn,
 	setSessionActivityBarSize
-} from '../../../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
-import { MenuActivityBarSize } from '../../../../../workbench/browser/parts/activitybar/menuActivityBar.js';
-import { IStorageService, InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { Direction } from '../../../../../base/browser/ui/grid/grid.js';
-import { IPartGridView, PartGrid } from '../../../../../workbench/browser/parts/partGrid/partGrid.js';
-import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { SESSION_ACTIVITY_BAR_SETTING, SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
+} from '@vswork/workbench/browser/parts/sessions/sessionActivityBarHost.js';
+import { MenuActivityBarSize } from '@vswork/workbench/browser/parts/activitybar/menuActivityBar.js';
+import { IStorageService, InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
+import { IPartGridView, PartGrid } from '@vswork/workbench/browser/parts/partGrid/partGrid.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { SESSION_ACTIVITY_BAR_SETTING, SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import {
 	ISessionActivityBarActivityService,
 	SessionActivityBarActivityService
-} from '../../../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { IconBadge } from '../../../../../workbench/services/activity/common/activity.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { IconBadge } from '@vswork/workbench/services/activity/common/activity.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import {
 	FixtureContextViewService,
 	FixtureKeybindingService,
@@ -66,15 +66,15 @@ import {
 	fixtureToggleSidePanel,
 	IFixtureEntry
 } from '../../../../test/browser/addTabFixtureUtils.js';
-import { SessionActivityBarGroup } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { OPEN_PULL_REQUEST_ACTION_ID } from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { ExternalSessionBanner } from '../../../../../workbench/contrib/sessions/browser/chat/externalSessionBanner.js';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatView.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/chatGroupsView.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/sessionView.css';
-import '../../../../../workbench/browser/parts/sessions/media/sessionsPart.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
+import { SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { OPEN_PULL_REQUEST_ACTION_ID } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { ExternalSessionBanner } from '@vswork/workbench/contrib/sessions/browser/chat/externalSessionBanner.js';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatView.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatGroupsView.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionView.css';
+import '@vswork/workbench/browser/parts/sessions/media/sessionsPart.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
 import '../../../chatWindow/browser/media/chatWindow.css';
 
 interface IFixtureOptions {
@@ -224,7 +224,7 @@ class FixtureChatView extends AbstractChatView {
 
 async function renderActivityBar(context: ComponentFixtureContext, options: IFixtureOptions): Promise<void> {
 	const { container, disposableStore, theme } = context;
-	const { renderChatWidget } = await import('../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js');
+	const { renderChatWidget } = await import('@vswork/workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js');
 	const width = options.width ?? 640;
 	const githubEntries: readonly IFixtureEntry[] = options.githubReferenceCount
 		? [{ id: OPEN_PULL_REQUEST_ACTION_ID, title: 'Open Pull Request', icon: Codicon.gitPullRequest, group: SessionActivityBarGroup.SidePanel }]

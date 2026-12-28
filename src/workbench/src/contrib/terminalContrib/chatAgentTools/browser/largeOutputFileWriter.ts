@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ITerminalLogService } from '../../../../../platform/terminal/common/terminal.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { MAX_OUTPUT_LENGTH, truncateLargeOutput } from './outputHelpers.js';
 import { getTerminalOutputDirectory } from '../common/terminalOutput.js';
 

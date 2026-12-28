@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';
 import {
@@ -16,9 +16,9 @@ import {
 import { IWindowsMainService } from '../../windows/electron-main/windows.js';
 import { WindowUtilityProcess } from './utilityProcess.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
-import { hash } from '../../../base/common/hash.js';
-import { Event, Emitter } from '../../../base/common/event.js';
-import { DeferredPromise } from '../../../base/common/async.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService.js';
 
 export const IUtilityProcessWorkerMainService = createDecorator<IUtilityProcessWorkerMainService>('utilityProcessWorker');

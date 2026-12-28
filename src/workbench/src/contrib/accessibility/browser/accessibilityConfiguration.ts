@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ConfigurationScope,
 	Extensions,
 	IConfigurationNode,
 	IConfigurationPropertySchema,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	workbenchConfigurationNodeBase,
 	Extensions as WorkbenchExtensions,
@@ -20,12 +20,12 @@ import {
 	ConfigurationKeyValuePairs,
 	ConfigurationMigration
 } from '../../../common/configuration.js';
-import { AccessibilitySignal } from '../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { AccessibilitySignal } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
 import { AccessibilityVoiceSettingId, ISpeechService, SPEECH_LANGUAGES } from '../../speech/common/speechService.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { Event } from '../../../../base/common/event.js';
-import { isDefined } from '../../../../base/common/types.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isDefined } from '@vswork/core/common/types.js';
 
 export const accessibilityHelpIsShown = new RawContextKey<boolean>('accessibilityHelpIsShown', false, true);
 export const accessibleViewIsShown = new RawContextKey<boolean>('accessibleViewIsShown', false, true);

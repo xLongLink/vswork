@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../../base/browser/keyboardEvent.js';
-import { SimpleIconLabel } from '../../../../../../base/browser/ui/iconLabel/simpleIconLabel.js';
-import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../../../../base/common/actions.js';
-import { toErrorMessage } from '../../../../../../base/common/errorMessage.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { stripIcons } from '../../../../../../base/common/iconLabels.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, dispose } from '../../../../../../base/common/lifecycle.js';
-import { MarshalledId } from '../../../../../../base/common/marshallingIds.js';
-import { ICodeEditor } from '../../../../../../editor/browser/editorBrowser.js';
-import { isThemeColor } from '../../../../../../editor/common/editorCommon.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { ThemeColor } from '../../../../../../base/common/themables.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { SimpleIconLabel } from '@vswork/core/browser/ui/iconLabel/simpleIconLabel.js';
+import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, dispose } from '@vswork/core/common/lifecycle.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { isThemeColor } from '@vswork/editor/common/editorCommon.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
 import { INotebookCellActionContext } from '../../controller/coreActions.js';
 import { CellFocusMode, ICellViewModel, INotebookEditorDelegate } from '../../notebookBrowser.js';
 import { CellContentPart } from '../cellPart.js';
 import { ClickTargetType, IClickTarget } from './cellWidgets.js';
 import { CodeCellViewModel } from '../../viewModel/codeCellViewModel.js';
 import { CellStatusbarAlignment, INotebookCellStatusBarItem } from '../../../common/notebookCommon.js';
-import { IHoverDelegate, IHoverDelegateOptions } from '../../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { HoverPosition } from '../../../../../../base/browser/ui/hover/hoverWidget.js';
-import type { IManagedHoverTooltipMarkdownString } from '../../../../../../base/browser/ui/hover/hover.js';
+import { IHoverDelegate, IHoverDelegateOptions } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import type { IManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
 
 const $ = DOM.$;
 

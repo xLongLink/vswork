@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals as arraysEqual } from '../../../../base/common/arrays.js';
-import { assertNever } from '../../../../base/common/assert.js';
-import { Throttler } from '../../../../base/common/async.js';
-import * as glob from '../../../../base/common/glob.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { equals as objectsEqual } from '../../../../base/common/objects.js';
-import { autorun, autorunDelta, derivedOpts } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { FileSystemProviderCapabilities, IFileService } from '../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { equals as arraysEqual } from '@vswork/core/common/arrays.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { Throttler } from '@vswork/core/common/async.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { equals as objectsEqual } from '@vswork/core/common/objects.js';
+import { autorun, autorunDelta, derivedOpts } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { FileSystemProviderCapabilities, IFileService } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IConfig, IDebugService, IDebugSessionOptions } from '../../debug/common/debug.js';
 import { IMcpRegistry } from './mcpRegistryTypes.js';
 import { IMcpServer, McpServerDefinition, McpServerLaunch, McpServerTransportType } from './mcpTypes.js';

@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING } from '../../../../editor/common/multiDiffEditor.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILocalizedString, localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ITextEditorOptions, TextEditorSelectionRevealType } from '../../../../platform/editor/common/editor.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IListService } from '../../../../platform/list/browser/listService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING } from '@vswork/editor/common/multiDiffEditor.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILocalizedString, localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITextEditorOptions, TextEditorSelectionRevealType } from '@vswork/platform/editor/common/editor.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IListService } from '@vswork/platform/list/browser/listService.js';
 import { resolveCommandsContext } from '../../../browser/parts/editor/editorCommandsContext.js';
 import { MultiDiffEditor } from './multiDiffEditor.js';
 import { MultiDiffEditorInput } from './multiDiffEditorInput.js';
@@ -44,7 +44,7 @@ import {
 	setMultiDiffEditorFileListViewMode,
 	toggleMultiDiffEditorFileList
 } from '../common/multiDiffEditor.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	submenu: MenuId.DiffEditorViewSubmenu,

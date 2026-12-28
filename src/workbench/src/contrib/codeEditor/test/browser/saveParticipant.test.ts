@@ -4,38 +4,38 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { Progress } from '../../../../../platform/progress/common/progress.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	CodeActionOnSaveParticipant,
 	FinalNewLineParticipant,
 	TrimFinalNewLinesParticipant,
 	TrimWhitespaceParticipant
 } from '../../browser/saveParticipants.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { workbenchInstantiationService, TestServiceAccessor } from '../../../../test/browser/workbenchTestServices.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ISelection, Selection } from '../../../../../editor/common/core/selection.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ISelection, Selection } from '@vswork/editor/common/core/selection.js';
 import { TextFileEditorModel } from '../../../../services/textfile/common/textFileEditorModel.js';
 import { IResolvedTextFileEditorModel, snapshotToString } from '../../../../services/textfile/common/textfiles.js';
 import { IVisibleEditorPane, SaveReason } from '../../../../common/editor.js';
 import { TextFileEditorModelManager } from '../../../../services/textfile/common/textFileEditorModelManager.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { Event } from '../../../../../base/common/event.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { Event } from '@vswork/core/common/event.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { CustomEditorInput } from '../../../customEditor/browser/customEditorInput.js';
 import { ICustomTextEditorNavigation } from '../../../customEditor/common/customTextEditorNavigation.js';
 import { IOverlayWebview } from '../../../webview/browser/webview.js';
 import { SideBySideEditor } from '../../../../browser/parts/editor/sideBySideEditor.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
 suite('Save Participants', function () {
 	const disposables = new DisposableStore();

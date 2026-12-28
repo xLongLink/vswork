@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceTimeout } from '../../../../../../base/common/async.js';
-import { toErrorMessage } from '../../../../../../base/common/errorMessage.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import type { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
-import { isAhpChatChannel, StateComponents } from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import type { ILogService } from '../../../../../../platform/log/common/log.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { isAhpChatChannel, StateComponents } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import type { ILogService } from '@vswork/platform/log/common/log.js';
 
 /** The parts of an agent host connection that record which session owns a chat. */
 export type AgentHostChatOwnerSource = Pick<IAgentConnection, 'getActiveSubscriptions' | 'getSubscriptionUnmanaged' | 'listSessions'>;

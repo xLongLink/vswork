@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isNonEmptyArray } from '../../../../base/common/arrays.js';
-import { localize } from '../../../../nls.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ExtensionIdentifier, IExtensionDescription, IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
-import { allApiProposals, ApiProposalName } from '../../../../platform/extensions/common/extensionsApiProposals.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { localize } from '@vswork/core/nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ExtensionIdentifier, IExtensionDescription, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { allApiProposals, ApiProposalName } from '@vswork/platform/extensions/common/extensionsApiProposals.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import {
 	Extensions,
@@ -19,8 +19,8 @@ import {
 	IExtensionFeaturesRegistry,
 	IRenderedData
 } from '../../extensionManagement/common/extensionFeatures.js';
-import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Mutable } from '../../../../base/common/types.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Mutable } from '@vswork/core/common/types.js';
 import { extensionsAllowedAnyApiProposal } from './extensionsProposedApiExceptions.js';
 
 export class ExtensionsProposedApi {

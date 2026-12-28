@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SequencerByKey } from '../../../../../../../base/common/async.js';
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { formatTokenCount } from '../../../../../../../base/common/numbers.js';
-import { localize } from '../../../../../../../nls.js';
+import { SequencerByKey } from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { formatTokenCount } from '@vswork/core/common/numbers.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	getModelContextWindowTotal,
 	ILanguageModelChatMetadata,

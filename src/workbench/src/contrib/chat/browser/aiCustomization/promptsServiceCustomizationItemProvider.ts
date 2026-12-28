@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { basename, dirname, extname, isEqual, joinPath } from '../../../../../base/common/resources.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { FileOperationEvent, IFileService } from '../../../../../platform/files/common/files.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename, dirname, extname, isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { FileOperationEvent, IFileService } from '@vswork/platform/files/common/files.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IAICustomizationWorkspaceService, AICustomizationSources } from '../../common/aiCustomizationWorkspaceService.js';
 import { HookType, HOOK_METADATA } from '../../common/promptSyntax/hookTypes.js';
 import { formatHookCommandLabel } from '../../common/promptSyntax/hookSchema.js';

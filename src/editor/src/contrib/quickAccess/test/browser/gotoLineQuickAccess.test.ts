@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IEditor } from '../../../../common/editorCommon.js';
 import { withTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
 import { AbstractGotoLineQuickAccessProvider } from '../../browser/gotoLineQuickAccess.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 
 class TestGotoLineQuickAccessProvider extends AbstractGotoLineQuickAccessProvider {
 	protected override onDidActiveTextEditorControlChange = Event.None;

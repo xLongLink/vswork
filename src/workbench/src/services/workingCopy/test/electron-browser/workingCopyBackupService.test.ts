@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { insert } from '../../../../../base/common/arrays.js';
-import { hash } from '../../../../../base/common/hash.js';
-import { isEqual, joinPath, dirname } from '../../../../../base/common/resources.js';
-import { join } from '../../../../../base/common/path.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { insert } from '@vswork/core/common/arrays.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { isEqual, joinPath, dirname } from '@vswork/core/common/resources.js';
+import { join } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { WorkingCopyBackupsModel, hashIdentifier } from '../../common/workingCopyBackupService.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { LogLevel, NullLogService } from '../../../../../platform/log/common/log.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { LogLevel, NullLogService } from '@vswork/platform/log/common/log.js';
 import { NativeWorkbenchEnvironmentService } from '../../../environment/electron-browser/environmentService.js';
 import { ITextFileService, toBufferOrReadable } from '../../../textfile/common/textfiles.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { NativeWorkingCopyBackupService } from '../../electron-browser/workingCopyBackupService.js';
-import { FileUserDataProvider } from '../../../../../platform/userData/common/fileUserDataProvider.js';
-import { bufferToReadable, bufferToStream, streamToBuffer, VSBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../../../base/common/buffer.js';
+import { FileUserDataProvider } from '@vswork/platform/userData/common/fileUserDataProvider.js';
+import { bufferToReadable, bufferToStream, streamToBuffer, VSBuffer, VSBufferReadable, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
 import {
 	TestLifecycleService,
 	TestServiceAccessor,
@@ -28,18 +28,18 @@ import {
 	toUntypedWorkingCopyId,
 	workbenchInstantiationService
 } from '../../../../test/browser/workbenchTestServices.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { IWorkingCopyBackupMeta, IWorkingCopyIdentifier } from '../../common/workingCopy.js';
-import { consumeStream } from '../../../../../base/common/stream.js';
+import { consumeStream } from '@vswork/core/common/stream.js';
 import { TestProductService } from '../../../../test/common/workbenchTestServices.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { INativeWindowConfiguration } from '../../../../../platform/window/common/window.js';
-import product from '../../../../../platform/product/common/product.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { UserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { INativeWindowConfiguration } from '@vswork/platform/window/common/window.js';
+import product from '@vswork/platform/product/common/product.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { UserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { NativeTextFileService } from '../../../textfile/electron-browser/nativeTextFileService.js';
 
 const homeDir = URI.file('home').with({ scheme: Schemas.inMemory });

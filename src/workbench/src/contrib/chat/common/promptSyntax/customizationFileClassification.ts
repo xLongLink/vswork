@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../../base/common/network.js';
-import { basename, IExtUri } from '../../../../../base/common/resources.js';
-import { equalsIgnoreCase } from '../../../../../base/common/strings.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, IExtUri } from '@vswork/core/common/resources.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { AGENT_MD_FILENAME, CLAUDE_LOCAL_MD_FILENAME, CLAUDE_MD_FILENAME, getPromptFileType } from './config/promptFileLocations.js';
 import { PromptsType } from './promptTypes.js';
 

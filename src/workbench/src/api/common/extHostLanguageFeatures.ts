@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { asArray, coalesce, isFalsyOrEmpty, isNonEmptyArray } from '../../../base/common/arrays.js';
-import { raceCancellationError } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { CancellationError, NotImplementedError, isCancellationError } from '../../../base/common/errors.js';
-import { IdGenerator } from '../../../base/common/idGenerator.js';
-import { DisposableStore, Disposable as CoreDisposable } from '../../../base/common/lifecycle.js';
-import { equals, mixin } from '../../../base/common/objects.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
-import { regExpLeadsToEndlessLoop } from '../../../base/common/strings.js';
-import { assertType, isObject } from '../../../base/common/types.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { IURITransformer } from '../../../base/common/uriIpc.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { IPosition } from '../../../editor/common/core/position.js';
-import { Range as EditorRange, IRange } from '../../../editor/common/core/range.js';
-import { ISelection, Selection } from '../../../editor/common/core/selection.js';
-import * as languages from '../../../editor/common/languages.js';
-import { encodeSemanticTokensDto } from '../../../editor/common/services/semanticTokensDto.js';
-import { localize } from '../../../nls.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { asArray, coalesce, isFalsyOrEmpty, isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, NotImplementedError, isCancellationError } from '@vswork/core/common/errors.js';
+import { IdGenerator } from '@vswork/core/common/idGenerator.js';
+import { DisposableStore, Disposable as CoreDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals, mixin } from '@vswork/core/common/objects.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { regExpLeadsToEndlessLoop } from '@vswork/core/common/strings.js';
+import { assertType, isObject } from '@vswork/core/common/types.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { Range as EditorRange, IRange } from '@vswork/editor/common/core/range.js';
+import { ISelection, Selection } from '@vswork/editor/common/core/selection.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { encodeSemanticTokensDto } from '@vswork/editor/common/services/semanticTokensDto.js';
+import { localize } from '@vswork/core/nls.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { Cache } from './cache.js';
 import * as extHostProtocol from './extHost.protocol.js';
@@ -56,7 +56,7 @@ import {
 	SymbolInformation,
 	SyntaxTokenType
 } from './extHostTypes.js';
-import { Emitter } from '../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { IInlineCompletionsUnificationState } from '../../services/inlineCompletions/common/inlineCompletionsUnification.js';
 
 // --- adapter

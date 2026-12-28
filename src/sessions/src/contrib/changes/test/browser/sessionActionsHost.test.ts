@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AgentHostPullRequestOperationId } from '../../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { SessionPrimaryPullRequestOperationContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ISessionChangeset, ISessionChangesetOperation } from '../../../../../workbench/services/sessions/common/session.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { ActiveSessionState, IChangesSessionObservables, IChangesSessionScope } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { createSessionActionsInstantiationService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionActionsHost.js';
-import { hasWorktreeAndRepositoryContextKey } from '../../../../../workbench/contrib/sessions/browser/sessionScopedContextKeys.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AgentHostPullRequestOperationId } from '@vswork/agents/common/agentHostChangesetOperationService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { SessionPrimaryPullRequestOperationContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ISessionChangeset, ISessionChangesetOperation } from '@vswork/workbench/services/sessions/common/session.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { ActiveSessionState, IChangesSessionObservables, IChangesSessionScope } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { createSessionActionsInstantiationService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionActionsHost.js';
+import { hasWorktreeAndRepositoryContextKey } from '@vswork/workbench/contrib/sessions/browser/sessionScopedContextKeys.js';
 
 suite('Session Actions Host', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

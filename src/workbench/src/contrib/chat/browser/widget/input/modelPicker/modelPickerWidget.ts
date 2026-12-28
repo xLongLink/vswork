@@ -5,38 +5,38 @@
 
 import './media/modelPicker.css';
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../../../base/browser/keyboardEvent.js';
-import { EventType as TouchEventType, Gesture } from '../../../../../../../base/browser/touch.js';
-import { renderIcon } from '../../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { getBaseLayerHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { getDefaultHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { KeyCode } from '../../../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { disposableTimeout } from '../../../../../../../base/common/async.js';
-import { autorun, IObservable } from '../../../../../../../base/common/observable.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { EventType as TouchEventType, Gesture } from '@vswork/core/browser/touch.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { getBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
 import { getChatSessionTelemetryIds } from '../../../../common/chatService/chatServiceTelemetry.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../../nls.js';
-import { IActionListHeaderLink } from '../../../../../../../platform/actionWidget/browser/actionList.js';
-import { IAgentConnection } from '../../../../../../../platform/agentHost/common/agentService.js';
-import { LocalModelEnabledSettingId } from '../../../../../../../platform/agentHost/common/localModel.js';
-import { ModelRouterEnabledSettingId } from '../../../../../../../platform/agentHost/common/modelRouterConfig.js';
-import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { getManagedSupportUrl, IManagedSettingsService } from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IProductService } from '../../../../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IActionListHeaderLink } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { LocalModelEnabledSettingId } from '@vswork/platform/agentHost/common/localModel.js';
+import { ModelRouterEnabledSettingId } from '@vswork/agents/common/modelRouterConfig.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { getManagedSupportUrl, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	COPILOT_HYDRA_FUSION_MAX_MODEL_ID,
 	COPILOT_HYDRA_FUSION_MODEL_ID,
 	isCopilotHydraFusionModelId
-} from '../../../../../../../platform/agentHost/common/copilotCliConfig.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../../platform/storage/common/storage.js';
+} from '@vswork/agents/common/copilotCliConfig.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import {
 	COPILOT_VENDOR_ID,
 	getLanguageModelProviderDisplayName,
@@ -54,11 +54,11 @@ import { ChatEntitlement, IChatEntitlementService } from '../../../../../../serv
 import { IModelPickerDelegate } from './modelPickerActionItem.js';
 import { CHAT_SETUP_ACTION_ID } from '../../../actions/chatActions.js';
 import { hasModelRoutersEditor } from '../../../chatManagement/modelRoutersEditorInput.js';
-import { IUriIdentityService } from '../../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { GitHubPaths, IDefaultAccountService } from '../../../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IUpdateService } from '../../../../../../../platform/update/common/update.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '../../../../../../../platform/workspace/common/workspaceTrust.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { GitHubPaths, IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IUpdateService } from '@vswork/platform/update/common/update.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchEnvironmentService } from '../../../../../../services/environment/common/environmentService.js';
 import { getOrganizationSupportActionTooltip, openOrganizationSupport } from '../../../../../../services/policies/common/organizationSupport.js';
 import { getCompactCodicon } from '../../../chatIcons.js';

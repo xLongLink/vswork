@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import {
 	ToggleAutoSaveAction,
 	FocusFilesExplorer,
@@ -38,9 +38,9 @@ import {
 	ResetActiveEditorReadonlyInSession
 } from './fileActions.js';
 import { revertLocalChangesCommand, acceptLocalChangesCommand, CONFLICT_RESOLUTION_CONTEXT } from './editors/textFileSaveErrorHandler.js';
-import { MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandAction } from '../../../../platform/action/common/action.js';
-import { KeyMod, KeyCode } from '../../../../base/common/keyCodes.js';
+import { MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandAction } from '@vswork/platform/action/common/action.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
 import { openWindowCommand, newWindowCommand } from './fileCommands.js';
 import {
 	COPY_PATH_COMMAND_ID,
@@ -72,9 +72,9 @@ import {
 	SAVE_ALL_COMMAND_ID,
 	OpenEditorsSelectedFileOrUntitledContext
 } from './fileConstants.js';
-import { CommandsRegistry, ICommandHandler } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { CommandsRegistry, ICommandHandler } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import {
 	FilesExplorerFocusCondition,
 	ExplorerRootContext,
@@ -94,8 +94,8 @@ import {
 	REOPEN_WITH_COMMAND_ID
 } from '../../../browser/parts/editor/editorCommands.js';
 import { AutoSaveAfterShortDelayContext } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
-import { WorkbenchListDoubleSelection } from '../../../../platform/list/browser/listService.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { WorkbenchListDoubleSelection } from '@vswork/platform/list/browser/listService.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import {
 	DirtyWorkingCopiesContext,
 	EnterMultiRootWorkspaceSupportContext,
@@ -114,12 +114,12 @@ import {
 	TwoEditorsSelectedInGroupContext,
 	SelectedEditorsInGroupFileOrUntitledResourceContextKey
 } from '../../../common/contextkeys.js';
-import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IExplorerService } from './files.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { NewMarkdownDocumentFromNewTabButtonAction, NewUntitledFileFromNewTabButtonAction } from './newTabButtonActions.js';
 
 // Contribute Global Actions

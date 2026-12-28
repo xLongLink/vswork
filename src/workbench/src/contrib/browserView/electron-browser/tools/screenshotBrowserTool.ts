@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { isAuxiliaryWindow, type CodeWindow } from '../../../../../base/browser/window.js';
-import { getWindowById } from '../../../../../base/browser/dom.js';
-import { getZoomFactor } from '../../../../../base/browser/browser.js';
-import { localize } from '../../../../../nls.js';
-import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { matchesBrowserViewSandboxSession } from '../../../../../platform/browserView/common/browserViewGroup.js';
-import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
-import { readImageDimensions } from '../../../../../base/common/image.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import type { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { isAuxiliaryWindow, type CodeWindow } from '@vswork/core/browser/window.js';
+import { getWindowById } from '@vswork/core/browser/dom.js';
+import { getZoomFactor } from '@vswork/core/browser/browser.js';
+import { localize } from '@vswork/core/nls.js';
+import { IPlaywrightService } from '@vswork/platform/browserView/common/playwrightService.js';
+import { matchesBrowserViewSandboxSession } from '@vswork/platform/browserView/common/browserViewGroup.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { readImageDimensions } from '@vswork/core/common/image.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { GroupsOrder, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import {
 	ToolDataSource,
@@ -30,7 +30,7 @@ import {
 import { BrowserViewSharingState, IBrowserViewModel, IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
 import { errorResult, getBrowserNetworkPolicyError, getSessionId, playwrightInvokeRaw } from './browserToolHelpers.js';
-import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
+import { BrowserChatToolReferenceName } from '@vswork/platform/browserView/common/browserChatToolReferenceNames.js';
 import { OpenPageToolId } from './openBrowserTool.js';
 import { ReadBrowserToolData } from './readBrowserTool.js';
 

@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IRenderedMarkdown } from '../../../../../../base/browser/markdownRenderer.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IMarkdownRendererService } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
+import { IRenderedMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { CustomizationMarketplaceWelcome } from '../../../browser/aiCustomization/customizationMarketplaceWelcome.js';
 import { AICustomizationManagementCommands, AICustomizationManagementSection } from '../../../common/aiCustomizationWorkspaceService.js';
 

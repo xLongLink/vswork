@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	ITransaction,
@@ -17,21 +17,21 @@ import {
 	observableValue,
 	transaction,
 	waitForState
-} from '../../../../base/common/observable.js';
-import { rejectIfNotCanceled, timeout } from '../../../../base/common/async.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ContextKeyValue } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/core/common/observable.js';
+import { rejectIfNotCanceled, timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ContextKeyValue } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IDiffEditorOptions } from '../../../common/config/editorOptions.js';
 import { Selection } from '../../../common/core/selection.js';
 import { ITextModelService } from '../../../common/services/resolverService.js';
 import { ITextModel } from '../../../common/model.js';
-import { isDefined } from '../../../../base/common/types.js';
+import { isDefined } from '@vswork/core/common/types.js';
 import { DiffEditorOptions } from '../diffEditor/diffEditorOptions.js';
 import { DiffEditorViewModel } from '../diffEditor/diffEditorViewModel.js';
 import { RefCounted } from '../diffEditor/utils.js';
 import { IDocumentDiffItem, IMultiDiffEditorModel } from './model.js';
-import { cancelOnDispose } from '../../../../base/common/cancellation.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
 
 export class MultiDiffEditorViewModel extends Disposable {
 	private readonly _documents: IObservable<readonly RefCounted<IDocumentDiffItem>[] | 'loading'>;

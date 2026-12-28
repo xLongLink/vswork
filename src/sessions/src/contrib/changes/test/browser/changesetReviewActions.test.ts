@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { constObservable, IObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IChat, ISessionChangeset, ISessionFileChange } from '../../../../../workbench/services/sessions/common/session.js';
-import { ChangesetReviewAction } from '../../../../../workbench/contrib/sessionChanges/browser/changesEditorActions.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IChat, ISessionChangeset, ISessionFileChange } from '@vswork/workbench/services/sessions/common/session.js';
+import { ChangesetReviewAction } from '@vswork/workbench/contrib/sessionChanges/browser/changesEditorActions.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	ITestSessionWithChat,
 	stubSessionHostsFromSessionsService,
 	testGridPanes
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { IChangesSessionObservables, IChangesSessionScope, IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { SessionChangesEditor } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { IChangesSessionObservables, IChangesSessionScope, IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { SessionChangesEditor } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
 
 suite('ChangesetReviewAction', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

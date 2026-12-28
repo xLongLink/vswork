@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { renderMarkdown } from '../../../../../../base/browser/markdownRenderer.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { IMarkdownString, isMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
-import { Separator } from '../../../../../../base/common/actions.js';
+import { renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IMarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { Separator } from '@vswork/core/common/actions.js';
 import { ILanguageModelChatMetadata, ILanguageModelProviderDescriptor } from '../../../common/languageModels.js';
 import {
 	buildAddModelsDropdownActions,
@@ -19,10 +19,10 @@ import {
 } from '../../../browser/chatManagement/chatModelsWidget.js';
 import { ILanguageModel, ILanguageModelEntry } from '../../../browser/chatManagement/chatModelsViewModel.js';
 import { ChatAgentLocation } from '../../../common/constants.js';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
 
 function createModel(overrides: Partial<ILanguageModelChatMetadata> = {}): ILanguageModel {
 	return {

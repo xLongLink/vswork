@@ -5,8 +5,8 @@
 
 import assert from 'assert';
 import { EventEmitter } from 'events';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import type { BrowserView } from '../../electron-main/browserView.js';
 import { BrowserViewEmulator } from '../../electron-main/browserViewEmulator.js';

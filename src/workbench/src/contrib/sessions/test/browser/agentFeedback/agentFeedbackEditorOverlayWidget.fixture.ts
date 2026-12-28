@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { toAction } from '../../../../../../base/common/actions.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../../../../../../platform/actions/common/actions.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,

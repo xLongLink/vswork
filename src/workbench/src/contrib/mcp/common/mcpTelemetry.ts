@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { encodeHex, VSBuffer } from '../../../../base/common/buffer.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { FileOperationError, FileOperationResult } from '../../../../platform/files/common/files.js';
-import { McpGalleryServerUrlError, UnsupportedMcpGalleryPackageError } from '../../../../platform/mcp/common/mcpGalleryService.js';
+import { encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { FileOperationError, FileOperationResult } from '@vswork/platform/files/common/files.js';
+import { McpGalleryServerUrlError, UnsupportedMcpGalleryPackageError } from '@vswork/platform/mcp/common/mcpGalleryService.js';
 
 export async function hashMcpTelemetryValue(
 	value: string,

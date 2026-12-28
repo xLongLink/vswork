@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILocalizedString, localize, localize2 } from '../../../nls.js';
-import { MenuId, MenuRegistry, registerAction2, Action2 } from '../../../platform/actions/common/actions.js';
-import { Categories } from '../../../platform/action/common/actionCommonCategories.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { alert } from '../../../base/browser/ui/aria/aria.js';
+import { ILocalizedString, localize, localize2 } from '@vswork/core/nls.js';
+import { MenuId, MenuRegistry, registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
 import {
 	EditorActionsLocation,
 	EditorTabsMode,
@@ -19,19 +19,19 @@ import {
 	ZenModeSettings,
 	positionToString
 } from '../../services/layout/browser/layoutService.js';
-import { ServicesAccessor, IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { KeyMod, KeyCode } from '../../../base/common/keyCodes.js';
-import { isWindows, isLinux, isWeb, isMacintosh, isNative } from '../../../base/common/platform.js';
-import { KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
+import { ServicesAccessor, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { isWindows, isLinux, isWeb, isMacintosh, isNative } from '@vswork/core/common/platform.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IViewDescriptorService, ViewContainerLocation, IViewDescriptor, ViewContainerLocationToString } from '../../common/views.js';
 import { IViewsService } from '../../services/views/common/viewsService.js';
-import { QuickPickItem, IQuickInputService, IQuickPickItem, IQuickPickSeparator, IQuickPick } from '../../../platform/quickinput/common/quickInput.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
+import { QuickPickItem, IQuickInputService, IQuickPickItem, IQuickPickSeparator, IQuickPick } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IPaneCompositePartService } from '../../services/panecomposite/browser/panecomposite.js';
 import { ToggleAuxiliaryBarAction } from '../parts/auxiliarybar/auxiliaryBarActions.js';
 import { TogglePanelAction } from '../parts/panel/panelActions.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	AuxiliaryBarVisibleContext,
 	PanelAlignmentContext,
@@ -54,16 +54,16 @@ import {
 	CustomMenuBarVisibleContext,
 	LayoutModeContext
 } from '../../common/contextkeys.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { registerIcon } from '../../../platform/theme/common/iconRegistry.js';
-import { ICommandActionTitle } from '../../../platform/action/common/action.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { TitlebarStyle } from '../../../platform/window/common/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { ICommandActionTitle } from '@vswork/platform/action/common/action.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { TitlebarStyle } from '@vswork/platform/window/common/window.js';
 import { IPreferencesService } from '../../services/preferences/common/preferences.js';
-import { QuickInputAlignmentContextKey } from '../../../platform/quickinput/browser/quickInput.js';
+import { QuickInputAlignmentContextKey } from '@vswork/platform/quickinput/browser/quickInput.js';
 import { IEditorGroupsService } from '../../services/editor/common/editorGroupsService.js';
 
 // Register Icons

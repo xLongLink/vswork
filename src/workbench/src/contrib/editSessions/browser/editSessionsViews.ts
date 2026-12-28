@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { TreeView, TreeViewPane } from '../../../browser/parts/views/treeView.js';
 import {
 	Extensions,
@@ -28,19 +28,19 @@ import {
 	EditSession,
 	IEditSessionsStorageService
 } from '../common/editSessions.js';
-import { URI } from '../../../../base/common/uri.js';
-import { fromNow } from '../../../../base/common/date.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { API_OPEN_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
-import { registerAction2, Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { basename } from '../../../../base/common/path.js';
-import { createCommandUri } from '../../../../base/common/htmlContent.js';
+import { registerAction2, Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { basename } from '@vswork/core/common/path.js';
+import { createCommandUri } from '@vswork/core/common/htmlContent.js';
 
 const EDIT_SESSIONS_COUNT_KEY = 'editSessionsCount';
 const EDIT_SESSIONS_COUNT_CONTEXT_KEY = new RawContextKey<number>(EDIT_SESSIONS_COUNT_KEY, 0);

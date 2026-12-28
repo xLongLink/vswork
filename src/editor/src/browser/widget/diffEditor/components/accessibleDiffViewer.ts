@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, addStandardDisposableListener, reset } from '../../../../../base/browser/dom.js';
-import { createTrustedTypesPolicy } from '../../../../../base/browser/trustedTypes.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { forEachAdjacent, groupAdjacentBy } from '../../../../../base/common/arrays.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { addDisposableListener, addStandardDisposableListener, reset } from '@vswork/core/browser/dom.js';
+import { createTrustedTypesPolicy } from '@vswork/core/browser/trustedTypes.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { forEachAdjacent, groupAdjacentBy } from '@vswork/core/common/arrays.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	ITransaction,
@@ -20,8 +20,8 @@ import {
 	observableValue,
 	subtransaction,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+} from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { applyFontInfo } from '../../../config/domFontInfo.js';
 import { applyStyle } from '../utils.js';
 import { EditorFontLigatures, EditorOption, IComputedEditorOptions } from '../../../../common/config/editorOptions.js';
@@ -36,13 +36,13 @@ import { ITextModel, TextModelResolvedOptions } from '../../../../common/model.j
 import { LineTokens } from '../../../../common/tokens/lineTokens.js';
 import { RenderLineInput, renderViewLine2 } from '../../../../common/viewLayout/viewLineRenderer.js';
 import { ViewLineRenderingData } from '../../../../common/viewModel.js';
-import { localize } from '../../../../../nls.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import './accessibleDiffViewer.css';
 import { DiffEditorEditors } from './diffEditorEditors.js';
-import { toAction } from '../../../../../base/common/actions.js';
+import { toAction } from '@vswork/core/common/actions.js';
 
 const accessibleDiffViewerInsertIcon = registerIcon(
 	'diff-review-insert',

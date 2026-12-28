@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MenuId } from '../../platform/actions/common/actions.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
 
 /**
  * Menu IDs of the Agents window shell: title bar, part titles, account and Go

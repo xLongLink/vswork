@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { Position } from '../../../../../../../editor/common/core/position.js';
-import { CompletionContext, CompletionTriggerKind } from '../../../../../../../editor/common/languages.js';
-import { ContextKeyService } from '../../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ExtensionIdentifier } from '../../../../../../../platform/extensions/common/extensions.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { CompletionContext, CompletionTriggerKind } from '@vswork/editor/common/languages.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { LanguageModelToolsService } from '../../../../browser/tools/languageModelToolsService.js';
 import { ChatAgentLocation, ChatConfiguration } from '../../../../common/constants.js';
@@ -21,12 +21,12 @@ import { IChatModeService } from '../../../../common/chatModes.js';
 import { PromptHeaderAutocompletion } from '../../../../common/promptSyntax/languageProviders/promptHeaderAutocompletion.js';
 import { ICustomAgent, IPromptsService, PromptsStorage } from '../../../../common/promptSyntax/service/promptsService.js';
 import { getLanguageIdForPromptsType, PromptsType, Target } from '../../../../common/promptSyntax/promptTypes.js';
-import { createTextModel } from '../../../../../../../editor/test/common/testTextModel.js';
-import { URI } from '../../../../../../../base/common/uri.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { PromptFileParser } from '../../../../common/promptSyntax/promptFileParser.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { getPromptFileExtension } from '../../../../common/promptSyntax/config/promptFileLocations.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { MockChatModeService } from '../../../common/mockChatModeService.js';
 import {
 	createVSCodeHarnessDescriptor,
@@ -34,8 +34,8 @@ import {
 	type IAgentFileToolInventoryEntry,
 	type ICustomizationItem
 } from '../../../../common/customizationHarnessService.js';
-import { constObservable } from '../../../../../../../base/common/observable.js';
-import { Event } from '../../../../../../../base/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { Event } from '@vswork/core/common/event.js';
 import { AICustomizationSources } from '../../../../common/aiCustomizationWorkspaceService.js';
 
 suite('PromptHeaderAutocompletion', () => {

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { assertType } from '../../../../base/common/types.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { assertType } from '@vswork/core/common/types.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { EditorCommand, EditorContributionInstantiation, registerEditorCommand, registerEditorContribution } from '../../../browser/editorExtensions.js';
 import { Position } from '../../../common/core/position.js';
@@ -19,13 +19,13 @@ import { ILanguageFeaturesService } from '../../../common/services/languageFeatu
 import { Choice } from './snippetParser.js';
 import { showSimpleSuggestions } from '../../suggest/browser/suggest.js';
 import { OvertypingCapturer } from '../../suggest/browser/suggestOvertypingCapturer.js';
-import { localize } from '../../../../nls.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ISnippetEdit, SnippetSession } from './snippetSession.js';
 import { TextModelEditSource } from '../../../common/textModelEditSource.js';
-import { IObservable, observableValue } from '../../../../base/common/observable.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
 
 export interface ISnippetInsertOptions {
 	overwriteBefore: number;

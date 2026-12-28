@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../nls.js';
-import product from '../../platform/product/common/product.js';
-import { INativeWindowConfiguration, IWindowsConfiguration } from '../../platform/window/common/window.js';
+import { localize } from '@vswork/core/nls.js';
+import product from '@vswork/platform/product/common/product.js';
+import { INativeWindowConfiguration, IWindowsConfiguration } from '@vswork/platform/window/common/window.js';
 import { Workbench } from '../browser/workbench.js';
 import { NativeWindow } from './window.js';
-import { setFullscreen } from '../../base/browser/browser.js';
-import { domContentLoaded } from '../../base/browser/dom.js';
-import { onUnexpectedError } from '../../base/common/errors.js';
-import { URI } from '../../base/common/uri.js';
+import { setFullscreen } from '@vswork/core/browser/browser.js';
+import { domContentLoaded } from '@vswork/core/browser/dom.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { WorkspaceService } from '../services/configuration/browser/configurationService.js';
 import { INativeWorkbenchEnvironmentService, NativeWorkbenchEnvironmentService } from '../services/environment/electron-browser/environmentService.js';
-import { ServiceCollection } from '../../platform/instantiation/common/serviceCollection.js';
-import { ILoggerService, ILogService, LogLevel } from '../../platform/log/common/log.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILoggerService, ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
 import { NativeWorkbenchStorageService } from '../services/storage/electron-browser/storageService.js';
 import {
 	IWorkspaceContextService,
@@ -24,63 +24,63 @@ import {
 	IAnyWorkspaceIdentifier,
 	reviveIdentifier,
 	toWorkspaceIdentifier
-} from '../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchConfigurationService } from '../services/configuration/common/configuration.js';
-import { IStorageService } from '../../platform/storage/common/storage.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { ISharedProcessService } from '../../platform/ipc/electron-browser/services.js';
-import { IMainProcessService } from '../../platform/ipc/common/mainProcessService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
 import { SharedProcessService } from '../services/sharedProcess/electron-browser/sharedProcessService.js';
-import { RemoteAuthorityResolverService } from '../../platform/remote/electron-browser/remoteAuthorityResolverService.js';
-import { IRemoteAuthorityResolverService, RemoteConnectionType } from '../../platform/remote/common/remoteAuthorityResolver.js';
+import { RemoteAuthorityResolverService } from '@vswork/platform/remote/electron-browser/remoteAuthorityResolverService.js';
+import { IRemoteAuthorityResolverService, RemoteConnectionType } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { RemoteAgentService } from '../services/remote/electron-browser/remoteAgentService.js';
 import { IRemoteAgentService } from '../services/remote/common/remoteAgentService.js';
-import { FileService } from '../../platform/files/common/fileService.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { BrowserResourceService, IBrowserResourceService } from '../../platform/files/browser/browserResourceService.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { BrowserResourceService, IBrowserResourceService } from '@vswork/platform/files/browser/browserResourceService.js';
 import { RemoteFileSystemProviderClient } from '../services/remote/common/remoteFileSystemProviderClient.js';
 import { ConfigurationCache } from '../services/configuration/common/configurationCache.js';
-import { ISignService } from '../../platform/sign/common/sign.js';
-import { IProductService } from '../../platform/product/common/productService.js';
-import { IUriIdentityService } from '../../platform/uriIdentity/common/uriIdentity.js';
-import { UriIdentityService } from '../../platform/uriIdentity/common/uriIdentityService.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { INativeKeyboardLayoutService, NativeKeyboardLayoutService } from '../services/keybinding/electron-browser/nativeKeyboardLayoutService.js';
-import { ElectronIPCMainProcessService } from '../../platform/ipc/electron-browser/mainProcessService.js';
-import { LoggerChannelClient } from '../../platform/log/common/logIpc.js';
-import { ProxyChannel } from '../../base/parts/ipc/common/ipc.js';
+import { ElectronIPCMainProcessService } from '@vswork/platform/ipc/electron-browser/mainProcessService.js';
+import { LoggerChannelClient } from '@vswork/platform/log/common/logIpc.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { NativeLogService } from '../services/log/electron-browser/logService.js';
 import { WorkspaceTrustEnablementService, WorkspaceTrustManagementService } from '../services/workspaces/common/workspaceTrust.js';
-import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../platform/workspace/common/workspaceTrust.js';
+import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { CanonicalUriService } from '../services/workspaces/common/canonicalUriService.js';
-import { ICanonicalUriService } from '../../platform/workspace/common/canonicalUri.js';
-import { safeStringify } from '../../base/common/objects.js';
+import { ICanonicalUriService } from '@vswork/platform/workspace/common/canonicalUri.js';
+import { safeStringify } from '@vswork/core/common/objects.js';
 import {
 	IUtilityProcessWorkerWorkbenchService,
 	UtilityProcessWorkerWorkbenchService
 } from '../services/utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
-import { isCI, isMacintosh, isTahoeOrNewer } from '../../base/common/platform.js';
-import { Schemas } from '../../base/common/network.js';
+import { isCI, isMacintosh, isTahoeOrNewer } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { DiskFileSystemProvider } from '../services/files/electron-browser/diskFileSystemProvider.js';
-import { FileUserDataProvider } from '../../platform/userData/common/fileUserDataProvider.js';
-import { IUserDataProfilesService, reviveProfile } from '../../platform/userDataProfile/common/userDataProfile.js';
-import { UserDataProfilesService } from '../../platform/userDataProfile/common/userDataProfileIpc.js';
-import { PolicyChannelClient } from '../../platform/policy/common/policyIpc.js';
-import { NativeManagedSettingsChannelClient } from '../../platform/policy/common/nativeManagedSettingsIpc.js';
-import { INativeManagedSettingsService, IFileManagedSettingsService, IManagedSettingsService } from '../../platform/policy/common/copilotManagedSettings.js';
-import { FileManagedSettingsChannelClient } from '../../platform/policy/common/fileManagedSettingsIpc.js';
-import { IPolicyService } from '../../platform/policy/common/policy.js';
+import { FileUserDataProvider } from '@vswork/platform/userData/common/fileUserDataProvider.js';
+import { IUserDataProfilesService, reviveProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { UserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfileIpc.js';
+import { PolicyChannelClient } from '@vswork/platform/policy/common/policyIpc.js';
+import { NativeManagedSettingsChannelClient } from '@vswork/platform/policy/common/nativeManagedSettingsIpc.js';
+import { INativeManagedSettingsService, IFileManagedSettingsService, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { FileManagedSettingsChannelClient } from '@vswork/platform/policy/common/fileManagedSettingsIpc.js';
+import { IPolicyService } from '@vswork/platform/policy/common/policy.js';
 import { UserDataProfileService } from '../services/userDataProfile/common/userDataProfileService.js';
 import { IUserDataProfileService } from '../services/userDataProfile/common/userDataProfile.js';
-import { BrowserSocketFactory } from '../../platform/remote/browser/browserSocketFactory.js';
-import { RemoteSocketFactoryService, IRemoteSocketFactoryService } from '../../platform/remote/common/remoteSocketFactoryService.js';
-import { createBrowserResourceUriProvider, ElectronRemoteResourceLoader } from '../../platform/remote/electron-browser/electronRemoteResourceLoader.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { applyZoom } from '../../platform/window/electron-browser/window.js';
-import { mainWindow } from '../../base/browser/window.js';
-import { IDefaultAccountService } from '../../platform/defaultAccount/common/defaultAccount.js';
+import { BrowserSocketFactory } from '@vswork/platform/remote/browser/browserSocketFactory.js';
+import { RemoteSocketFactoryService, IRemoteSocketFactoryService } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
+import { createBrowserResourceUriProvider, ElectronRemoteResourceLoader } from '@vswork/platform/remote/electron-browser/electronRemoteResourceLoader.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { applyZoom } from '@vswork/platform/window/electron-browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import { DefaultAccountService } from '../services/accounts/browser/defaultAccount.js';
 import { AccountPolicyService, IAccountPolicyGateService } from '../services/policies/common/accountPolicyService.js';
-import { MultiplexPolicyService } from '../../platform/policy/common/multiplexPolicyService.js';
+import { MultiplexPolicyService } from '@vswork/platform/policy/common/multiplexPolicyService.js';
 
 export class DesktopMain extends Disposable {
 	constructor(private readonly configuration: INativeWindowConfiguration) {

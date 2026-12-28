@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IInstantiationService, IConstructorSignature, ServicesAccessor, BrandedService } from '../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService, IConstructorSignature, ServicesAccessor, BrandedService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILifecycleService, LifecyclePhase } from '../services/lifecycle/common/lifecycle.js';
-import { Registry } from '../../platform/registry/common/platform.js';
-import { IdleDeadline, DeferredPromise, runWhenGlobalIdle } from '../../base/common/async.js';
-import { mark } from '../../base/common/performance.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IEnvironmentService } from '../../platform/environment/common/environment.js';
-import { getOrSet } from '../../base/common/map.js';
-import { Disposable, DisposableStore, isDisposable } from '../../base/common/lifecycle.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IdleDeadline, DeferredPromise, runWhenGlobalIdle } from '@vswork/core/common/async.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { getOrSet } from '@vswork/core/common/map.js';
+import { Disposable, DisposableStore, isDisposable } from '@vswork/core/common/lifecycle.js';
 import { IEditorPaneService } from '../services/editor/common/editorPaneService.js';
 
 /**

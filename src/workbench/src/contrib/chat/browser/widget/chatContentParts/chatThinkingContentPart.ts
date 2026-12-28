@@ -17,11 +17,11 @@ import {
 	isHTMLElement,
 	scheduleAtNextAnimationFrame,
 	setVisibility
-} from '../../../../../../base/browser/dom.js';
-import { alert } from '../../../../../../base/browser/ui/aria/aria.js';
-import { HoverStyle } from '../../../../../../base/browser/ui/hover/hover.js';
-import { DomScrollableElement } from '../../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ScrollbarVisibility } from '../../../../../../base/common/scrollable.js';
+} from '@vswork/core/browser/dom.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 import {
 	IChatExternalEdit,
 	IChatMarkdownContent,
@@ -35,39 +35,39 @@ import { aggregateChatEditDiffs, ChatEditStatsButton } from './chatEditStatsButt
 import { IChatRendererContent } from '../../../common/model/chatViewModel.js';
 import { ChatConfiguration, ChatProgressVerbosity, ThinkingDisplayMode } from '../../../common/constants.js';
 import { ChatTreeItem } from '../../chat.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { AccessibilityWorkbenchSettingId } from '../../../../accessibility/browser/accessibilityConfiguration.js';
-import { IMarkdownString, MarkdownString, markdownStringEqual } from '../../../../../../base/common/htmlContent.js';
-import { deepClone, equals } from '../../../../../../base/common/objects.js';
-import { IRenderedMarkdown, renderAsPlaintext } from '../../../../../../base/browser/markdownRenderer.js';
-import { marked, type Token, type Tokens, type TokensList } from '../../../../../../base/common/marked/marked.js';
-import { IMarkdownRenderer } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
+import { IMarkdownString, MarkdownString, markdownStringEqual } from '@vswork/core/common/htmlContent.js';
+import { deepClone, equals } from '@vswork/core/common/objects.js';
+import { IRenderedMarkdown, renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { marked, type Token, type Tokens, type TokensList } from '@vswork/core/common/marked/marked.js';
+import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { extractCodeblockUrisFromText, extractEditCodeblockUrisFromText } from '../../../common/widget/annotations.js';
-import { basename } from '../../../../../../base/common/resources.js';
+import { basename } from '@vswork/core/common/resources.js';
 import { ChatThinkingStyleContentPart, createThinkingIcon, setThinkingIcon } from './chatThinkingStyleContentPart.js';
 export { createThinkingIcon };
 import { renderFileWidgets } from './chatInlineAnchorWidget.js';
-import { localize } from '../../../../../../nls.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { Lazy } from '../../../../../../base/common/lazy.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, IObservable, IReader, observableValue, runOnChange } from '../../../../../../base/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, IReader, observableValue, runOnChange } from '@vswork/core/common/observable.js';
 import { IChatMarkdownAnchorService } from './chatMarkdownAnchorService.js';
 import './media/chatThinkingContent.css';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { getCompactCodicon } from '../../chatIcons.js';
 import { extractImagesFromToolInvocationOutputDetails } from '../../../common/chatImageExtraction.js';
 import { IChatCollapsibleIODataPart } from './chatToolInputOutputContentPart.js';
 import { ChatThinkingExternalResourceWidget } from './chatThinkingExternalResourcesWidget.js';
 import { IEditSessionDiffStats } from '../../../common/editing/chatEditingService.js';
 import { getToolInvocationIcon, hasToolInvocationError } from './toolInvocationParts/chatToolPartUtilities.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IUriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { getToolGroupSummary } from './chatToolGroupSummary.js';
 import { ChatActivityLabelTransition } from './chatActivityLabelTransition.js';
 import { ChatConversationReasoningPart } from './chatConversationReasoningPart.js';

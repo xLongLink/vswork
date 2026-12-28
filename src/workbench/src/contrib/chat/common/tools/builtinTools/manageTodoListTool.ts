@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../../../../base/common/jsonSchema.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	IToolData,
 	IToolImpl,
@@ -18,12 +18,12 @@ import {
 	IPreparedToolInvocation,
 	ToolInvocationPresentation
 } from '../languageModelToolsService.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IChatTodo, IChatTodoListService } from '../chatTodoListService.js';
-import { localize } from '../../../../../../nls.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export const ManageTodoListToolToolId = 'manage_todo_list';
 

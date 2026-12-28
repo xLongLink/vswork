@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { IListVirtualDelegate } from '../../../../../../base/browser/ui/list/list.js';
-import { IListAccessibilityProvider } from '../../../../../../base/browser/ui/list/listWidget.js';
-import { ITreeNode, ITreeRenderer } from '../../../../../../base/browser/ui/tree/tree.js';
-import { FuzzyScore } from '../../../../../../base/common/filters.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { ILocalizedString, localize, localize2 } from '../../../../../../nls.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchObjectTree } from '../../../../../../platform/list/browser/listService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { ILocalizedString, localize, localize2 } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
 import { DebugExpressionRenderer } from '../../../../debug/browser/debugExpressionRenderer.js';
 import { INotebookVariableElement } from './notebookVariablesDataSource.js';
 

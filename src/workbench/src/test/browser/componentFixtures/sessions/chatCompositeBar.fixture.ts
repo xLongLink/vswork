@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { $, getWindow } from '../../../../../base/browser/dom.js';
-import { assert } from '../../../../../base/common/assert.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { themeColorFromId } from '../../../../../platform/theme/common/themeService.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { derived, IObservable, observableValue } from '../../../../../base/common/observable.js';
+import { Event } from '@vswork/core/common/event.js';
+import { $, getWindow } from '@vswork/core/browser/dom.js';
+import { assert } from '@vswork/core/common/assert.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
 import { DEFAULT_EDITOR_PART_OPTIONS } from '../../../../browser/parts/editor/editor.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { ChatInteractivity, ChatOriginKind, IChat, ISessionCapabilities, SessionStatus } from '../../../../services/sessions/common/session.js';
@@ -31,7 +31,7 @@ import { IChatWidgetFixtureHandle, renderChatWidget } from '../chat/chatWidget.f
 import '../../../../contrib/modernUI/browser/media/tabs.css';
 import '../../../../contrib/modernUI/browser/connectedEditorTabs.js';
 import '../../../../contrib/sessions/browser/parts/media/chatCompositeBar.css';
-import '../../../../../sessions/browser/media/workbench.css';
+import '@vswork/sessions/browser/media/workbench.css';
 import '../../../../browser/parts/sessions/media/sessionsPart.css';
 import '../../../../contrib/sessions/browser/parts/media/sessionsGridContent.css';
 import '../../../../contrib/sessions/browser/parts/media/chatGroupsView.css';

@@ -4,34 +4,34 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IEditorPane, IVisibleEditorPane } from '../../../../../workbench/common/editor.js';
-import { SessionChangesEditor } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
+import { Event } from '@vswork/core/common/event.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IEditorPane, IVisibleEditorPane } from '@vswork/workbench/common/editor.js';
+import { SessionChangesEditor } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
 import {
 	sessionsEditorWordWrapConfiguration,
 	SessionsDiffEditorCommandsService,
 	SessionsDiffEditorLayoutContribution
 } from '../../browser/diffEditor.sessions.contribution.js';
-import { TextDiffEditor } from '../../../../../workbench/browser/parts/editor/textDiffEditor.js';
-import { DiffEditorViewMode, IDiffEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { ICodeEditor, IDiffEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorType } from '../../../../../editor/common/editorCommon.js';
+import { TextDiffEditor } from '@vswork/workbench/browser/parts/editor/textDiffEditor.js';
+import { DiffEditorViewMode, IDiffEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { ICodeEditor, IDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorType } from '@vswork/editor/common/editorCommon.js';
 import {
 	IDiffEditorOptionsService,
 	SESSIONS_DIFF_EDITOR_WORD_WRAP_SETTING,
 	SESSIONS_EDITOR_WORD_WRAP_SETTING,
 	SessionsWordWrap
-} from '../../../../../workbench/services/editor/common/diffEditorOptionsService.js';
-import { MultiDiffEditor } from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffEditor.js';
-import { IConfigurationPropertySchema } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { sessionsDiffEditorWordWrapConfiguration } from '../../../../../workbench/contrib/sessionChanges/browser/changesEditorActions.js';
+} from '@vswork/workbench/services/editor/common/diffEditorOptionsService.js';
+import { MultiDiffEditor } from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffEditor.js';
+import { IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { sessionsDiffEditorWordWrapConfiguration } from '@vswork/workbench/contrib/sessionChanges/browser/changesEditorActions.js';
 
 suite('SessionsDiffEditorCommandsService', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { SyncDescriptor0 } from '../../../../../platform/instantiation/common/descriptors.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { SyncDescriptor0 } from '@vswork/platform/instantiation/common/descriptors.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	type INamedPluginResource,
 	type IMcpServerDefinition,
 	type IParsedHookCommand,
 	type PluginFormat
-} from '../../../../../platform/agentPlugins/common/pluginParsers.js';
+} from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import { ContributionEnablementState, IEnablementModel, isContributionEnabled } from '../enablement.js';
 import { IAutomationBlueprint } from '../automations/automationBlueprint.js';
 import { HookType } from '../promptSyntax/hookTypes.js';
 import { IMarketplacePlugin } from './pluginMarketplaceService.js';
 import { ICopilotCliPluginInstallation } from './copilotCliPluginInstallation.js';
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 export const IAgentPluginService = createDecorator<IAgentPluginService>('agentPluginService');
 

@@ -5,11 +5,11 @@
 
 import type * as vscode from 'vscode';
 import { IExtHostConsumerFileSystem } from '../common/extHostFileSystemConsumer.js';
-import { Schemas } from '../../../base/common/network.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { DiskFileSystemProvider } from '../../../platform/files/node/diskFileSystemProvider.js';
-import { FilePermission } from '../../../platform/files/common/files.js';
-import { isLinux } from '../../../base/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { DiskFileSystemProvider } from '@vswork/platform/files/node/diskFileSystemProvider.js';
+import { FilePermission } from '@vswork/platform/files/common/files.js';
+import { isLinux } from '@vswork/core/common/platform.js';
 
 export class ExtHostDiskFileSystemProvider {
 	constructor(@IExtHostConsumerFileSystem extHostConsumerFileSystem: IExtHostConsumerFileSystem, @ILogService logService: ILogService) {

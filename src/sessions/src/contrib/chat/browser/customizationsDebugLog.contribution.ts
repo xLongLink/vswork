@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { ILogger, ILoggerService } from '../../../../platform/log/common/log.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IAICustomizationWorkspaceService } from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { IPromptsService, PromptsStorage, IPromptPath } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
-import { PromptsType } from '../../../../workbench/contrib/chat/common/promptSyntax/promptTypes.js';
-import { AICustomizationManagementSection } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.js';
-import { IMcpService } from '../../../../workbench/contrib/mcp/common/mcpTypes.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ILogger, ILoggerService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IAICustomizationWorkspaceService } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { IPromptsService, PromptsStorage, IPromptPath } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { PromptsType } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptTypes.js';
+import { AICustomizationManagementSection } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.js';
+import { IMcpService } from '@vswork/workbench/contrib/mcp/common/mcpTypes.js';
 
 const PROMPT_SECTIONS: { section: AICustomizationManagementSection; type: PromptsType }[] = [
 	{ section: AICustomizationManagementSection.Agents, type: PromptsType.agent },

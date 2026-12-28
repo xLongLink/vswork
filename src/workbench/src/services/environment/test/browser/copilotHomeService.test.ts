@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { resolve } from '../../../../../base/common/path.js';
-import { env } from '../../../../../base/common/process.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IPathService } from '../../../../../platform/path/common/pathService.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { resolve } from '@vswork/core/common/path.js';
+import { env } from '@vswork/core/common/process.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IPathService } from '@vswork/platform/path/common/pathService.js';
 import { TestPathService } from '../../../../test/browser/workbenchTestServices.js';
 import { WorkbenchCopilotHomeService } from '../../common/copilotHomeService.js';
 

@@ -12,22 +12,22 @@ import { PromptHeaderDefinitionProvider } from '../../common/promptSyntax/langua
 import { MARKERS_OWNER_ID, PromptValidator } from '../../common/promptSyntax/languageProviders/promptValidator.js';
 import { PromptDocumentSemanticTokensProvider } from '../../common/promptSyntax/languageProviders/promptDocumentSemanticTokensProvider.js';
 import { PromptCodeActionProvider } from '../../common/promptSyntax/languageProviders/promptCodeActions.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ALL_PROMPTS_LANGUAGE_SELECTOR, getPromptsTypeForLanguageId, PromptsType } from '../../common/promptSyntax/promptTypes.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { IMarkerData, IMarkerService } from '../../../../../platform/markers/common/markers.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IMarkerData, IMarkerService } from '@vswork/platform/markers/common/markers.js';
 import { ILanguageModelsService } from '../../common/languageModels.js';
 import { ILanguageModelToolsService } from '../../common/tools/languageModelToolsService.js';
 import { IChatModeService } from '../../common/chatModes.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
-import { Delayer } from '../../../../../base/common/async.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { autorun } from '../../../../../base/common/observable.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { autorun } from '@vswork/core/common/observable.js';
 import { ICustomizationHarnessService } from '../../common/customizationHarnessService.js';
 
 export class PromptLanguageFeaturesProvider extends Disposable implements IWorkbenchContribution {

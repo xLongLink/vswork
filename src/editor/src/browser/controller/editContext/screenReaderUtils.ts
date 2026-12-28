@@ -8,9 +8,9 @@ import { Position } from '../../../common/core/position.js';
 import { Range } from '../../../common/core/range.js';
 import { Selection, SelectionDirection } from '../../../common/core/selection.js';
 import { EditorOption, IComputedEditorOptions } from '../../../common/config/editorOptions.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { AccessibilitySupport } from '../../../../platform/accessibility/common/accessibility.js';
-import * as nls from '../../../../nls.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { AccessibilitySupport } from '@vswork/platform/accessibility/common/accessibility.js';
+import * as nls from '@vswork/core/nls.js';
 import { ISimpleModel } from '../../../common/viewModel/screenReaderSimpleModel.js';
 
 export interface IPagedScreenReaderStrategy<T> {

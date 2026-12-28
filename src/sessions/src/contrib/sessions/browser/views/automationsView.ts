@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Gesture, GestureEvent, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Button, ButtonBar, IButton } from '../../../../../base/browser/ui/button/button.js';
-import { HoverStyle } from '../../../../../base/browser/ui/hover/hover.js';
-import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { equals } from '../../../../../base/common/objects.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Gesture, GestureEvent, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button, ButtonBar, IButton } from '@vswork/core/browser/ui/button/button.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
 import {
 	autorun,
 	constObservable,
@@ -26,61 +26,61 @@ import {
 	ISettableObservable,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../../base/common/observable.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { IActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
-import { SubmenuEntryActionViewItem } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { MenuItemAction, MenuRegistry, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { getAutomationAfterDate } from '../../../../../platform/agentHost/common/automationDisableConditions.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { Link } from '../../../../../platform/opener/browser/link.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { logUnconfiguredSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import type { AutomationTarget, IAutomationDescriptor } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
+} from '@vswork/core/common/observable.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { SubmenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { MenuItemAction, MenuRegistry, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { getAutomationAfterDate } from '@vswork/agents/common/automationDisableConditions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { logUnconfiguredSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import type { AutomationTarget, IAutomationDescriptor } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	type AutomationDialogCreateInitialValues,
 	IAutomationDialogService
-} from '../../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
-import { IAutomationRunner } from '../../../../../workbench/contrib/chat/common/automations/automationRunner.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationDialogService.js';
+import { IAutomationRunner } from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
 import {
 	type AutomationCatalogueState,
 	type IAutomationProviderDescriptor,
 	IAutomationService
-} from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { automationTriggerSummary, hasAutomationEventTrigger } from '../../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { automationTriggerSummary, hasAutomationEventTrigger } from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
 import {
 	getShowDisabledAutomations,
 	observableShowSharedAutomationsByOthers,
 	setShowDisabledAutomations
-} from '../../../../../workbench/contrib/chat/common/automations/automationViewState.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationViewState.js';
 import {
 	CHAT_AUTOMATIONS_ENABLED_SETTING,
 	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
 	ChatAutomationsEnabledContext
-} from '../../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { IAgentPluginService } from '../../../../../workbench/contrib/chat/common/plugins/agentPluginService.js';
-import { markOnboardingTarget } from '../../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
-import { AUTOMATIONS_CUSTOM_VIEW_ID } from '../../../../../workbench/contrib/sessions/browser/automationsConstants.js';
-import { AbstractCustomView, ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
-import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ChatEntitlementContextKeys } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { IAgentPluginService } from '@vswork/workbench/contrib/chat/common/plugins/agentPluginService.js';
+import { markOnboardingTarget } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
+import { AUTOMATIONS_CUSTOM_VIEW_ID } from '@vswork/workbench/contrib/sessions/browser/automationsConstants.js';
+import { AbstractCustomView, ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ChatEntitlementContextKeys } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import {
 	AutomationsCustomViewFocusContext,
@@ -101,7 +101,7 @@ import { isLocalAutomationRunStarting } from './automationRunProgress.js';
 import { IAutomationTemplate, readAutomationTemplates } from './automationTemplates.js';
 import { AUTOMATIONS_MODAL_SETTING } from '../../../automations/browser/automationsEditorInput.js';
 
-import '../../../../../workbench/contrib/sessions/browser/media/disclosure.css';
+import '@vswork/workbench/contrib/sessions/browser/media/disclosure.css';
 import '../media/automationsCards.css';
 
 import { AutomationHeaderButtonActionViewItem, AutomationHeaderSplitButtonActionViewItem } from '../../../automations/browser/automationActionViewItems.js';
@@ -113,7 +113,7 @@ import {
 	showAutomationEditDialog,
 	showAutomationsDisabled
 } from '../../../automations/browser/automationCommands.js';
-import { ChatAIDisabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
 import { AutomationImportDropTarget } from '../../../automations/browser/automationImportDropTarget.js';
 
 import { AutomationHistorySection, resolveAutomationRunSessions } from '../../../automations/browser/automationRunHistory.js';

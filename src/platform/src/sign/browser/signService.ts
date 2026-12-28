@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { importAMDNodeModule, resolveAmdNodeModulePath } from '../../../amdX.js';
-import { WindowIntervalTimer } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { memoize } from '../../../base/common/decorators.js';
+import { importAMDNodeModule, resolveAmdNodeModulePath } from '@vswork/core/amdX.js';
+import { WindowIntervalTimer } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { memoize } from '@vswork/core/common/decorators.js';
 import { IProductService } from '../../product/common/productService.js';
 import { AbstractSignService, IVsdaValidator } from '../common/abstractSignService.js';
 import { ISignService } from '../common/sign.js';

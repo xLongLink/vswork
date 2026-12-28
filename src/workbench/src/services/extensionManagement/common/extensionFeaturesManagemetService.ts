@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import Severity from '../../../../base/common/severity.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
 import { Extensions, IExtensionFeatureAccessData, IExtensionFeaturesManagementService, IExtensionFeaturesRegistry } from './extensionFeatures.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Mutable, isBoolean } from '../../../../base/common/types.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { localize } from '../../../../nls.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Mutable, isBoolean } from '@vswork/core/common/types.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { localize } from '@vswork/core/nls.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { IStorageChangeEvent } from '../../../../base/parts/storage/common/storage.js';
-import { distinct } from '../../../../base/common/arrays.js';
-import { equals } from '../../../../base/common/objects.js';
+import { IStorageChangeEvent } from '@vswork/core/parts/storage/common/storage.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { equals } from '@vswork/core/common/objects.js';
 
 interface IExtensionFeatureState {
 	disabled?: boolean;

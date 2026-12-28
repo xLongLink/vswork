@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/pullRequestPicker.css';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { fromNow } from '../../../../base/common/date.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IChatRequestTranscriptContextVariableEntry } from '../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
-import { localize } from '../../../../nls.js';
-import { IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { GITHUB_REMOTE_FILE_SCHEME, ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { IGitHubPullRequestContext, IGitHubPullRequestSummary } from '../../../../workbench/contrib/sessions/common/github/types.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IChatRequestTranscriptContextVariableEntry } from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import { localize } from '@vswork/core/nls.js';
+import { IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { GITHUB_REMOTE_FILE_SCHEME, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { IGitHubPullRequestContext, IGitHubPullRequestSummary } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 
 export interface IPullRequestQuickPickItem extends IQuickPickItem {
 	readonly pullRequest: IGitHubPullRequestSummary;

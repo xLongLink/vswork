@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../../../../base/common/async.js';
-import { IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { derived, IObservable, observableValue } from '../../../../../../base/common/observable.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
 import { IChatQuestion, IChatQuestionAnswers, IChatQuestionCarousel } from '../../chatService/chatService.js';
 import { ToolDataSource } from '../../tools/languageModelToolsService.js';
 

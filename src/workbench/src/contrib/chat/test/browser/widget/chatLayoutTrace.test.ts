@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { LogLevel, NullLogService } from '../../../../../../platform/log/common/log.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { LogLevel, NullLogService } from '@vswork/platform/log/common/log.js';
 import { ChatLayoutTrace } from '../../../browser/widget/chatLayoutTrace.js';
 
 suite('ChatLayoutTrace', () => {

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, strictEqual, ok } from 'assert';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { IChannel } from '../../../../../../base/parts/ipc/common/ipc.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { TestLifecycleService, workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { TestProductService } from '../../../../../test/common/workbenchTestServices.js';
 import {
@@ -16,21 +16,21 @@ import {
 	TerminalSandboxService,
 	type ISandboxDependencyInstallTerminal
 } from '../../common/terminalSandboxService.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { IEnvironmentService } from '../../../../../../platform/environment/common/environment.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IRemoteAgentConnection, IRemoteAgentService } from '../../../../../services/remote/common/remoteAgentService.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { TerminalChatAgentToolsSettingId } from '../../common/terminalChatAgentToolsConfiguration.js';
-import { AgentNetworkDomainSettingId } from '../../../../../../platform/networkFilter/common/settings.js';
-import { AgentSandboxEnabledValue, AgentSandboxSettingId } from '../../../../../../platform/sandbox/common/settings.js';
-import { Event, Emitter } from '../../../../../../base/common/event.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { isWindows, OperatingSystem, OS } from '../../../../../../base/common/platform.js';
-import { IRemoteAgentEnvironment } from '../../../../../../platform/remote/common/remoteAgentEnvironment.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { AgentSandboxEnabledValue, AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { isWindows, OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 import {
 	IWorkspace,
 	IWorkspaceContextService,
@@ -41,12 +41,12 @@ import {
 	WorkbenchState,
 	WorkbenchMode,
 	getWorkspaceScope
-} from '../../../../../../platform/workspace/common/workspace.js';
-import { testWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { ILifecycleService } from '../../../../../services/lifecycle/common/lifecycle.js';
-import { ISandboxDependencyStatus, ISandboxHelperService } from '../../../../../../platform/sandbox/common/sandboxHelperService.js';
-import { getTerminalSandboxReadAllowListForCommands } from '../../../../../../platform/sandbox/common/terminalSandboxReadAllowList.js';
-import { getTerminalSandboxRuntimeConfigurationForCommands } from '../../../../../../platform/sandbox/common/terminalSandboxRuntimeConfigurationPerOperation.js';
+import { ISandboxDependencyStatus, ISandboxHelperService } from '@vswork/platform/sandbox/common/sandboxHelperService.js';
+import { getTerminalSandboxReadAllowListForCommands } from '@vswork/platform/sandbox/common/terminalSandboxReadAllowList.js';
+import { getTerminalSandboxRuntimeConfigurationForCommands } from '@vswork/platform/sandbox/common/terminalSandboxRuntimeConfigurationPerOperation.js';
 
 suite('TerminalSandboxService - network domains', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

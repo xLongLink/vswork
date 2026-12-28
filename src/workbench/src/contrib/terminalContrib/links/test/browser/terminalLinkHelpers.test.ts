@@ -6,10 +6,10 @@
 import assert from 'assert';
 import * as sinon from 'sinon';
 import type { Terminal } from '@xterm/xterm';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
 import { TerminalLinkLine } from '../../browser/terminalLinkHelpers.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestXtermLogger } from '../../../../../../platform/terminal/test/common/terminalTestHelpers.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestXtermLogger } from '@vswork/platform/terminal/test/common/terminalTestHelpers.js';
 
 suite('Workbench - Terminal Link Helpers', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AutomationDisableConditionKind } from '../../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
-import { IAutomationDescriptor, IAutomationRun, IAutomationSchedule } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AutomationDisableConditionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { IAutomationDescriptor, IAutomationRun, IAutomationSchedule } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	AutomationSortColumn,
 	compareAutomationSortItems,

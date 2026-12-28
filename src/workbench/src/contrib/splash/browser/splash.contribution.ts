@@ -5,9 +5,9 @@
 
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { ISplashStorageService } from './splash.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { PartsSplash } from './partsSplash.js';
-import { IPartsSplash } from '../../../../platform/theme/common/themeService.js';
+import { IPartsSplash } from '@vswork/platform/theme/common/themeService.js';
 
 registerSingleton(
 	ISplashStorageService,

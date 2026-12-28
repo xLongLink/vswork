@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getSingletonServiceDescriptors } from '../../../instantiation/common/extensions.js';
 import { INACTIVE_TUNNEL_MODE, IRemoteTunnelService } from '../../common/remoteTunnel.js';
 import { BrowserRemoteTunnelService } from '../../browser/remoteTunnelService.js';

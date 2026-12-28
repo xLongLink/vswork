@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { clamp } from '../../../../base/common/numbers.js';
-import { deepClone } from '../../../../base/common/objects.js';
-import { Mutable } from '../../../../base/common/types.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { Mutable } from '@vswork/core/common/types.js';
 
 export type ChatPetJumpDirection = -1 | 0 | 1;
 

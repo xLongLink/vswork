@@ -4,49 +4,49 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { addDisposableListener, Dimension } from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { CancellationError } from '../../../../../../base/common/errors.js';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { extUri, extUriIgnorePathCase } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { CommandsRegistry, ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { ConfirmResult, IDialogService, IFileDialogService, IOpenDialogOptions } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IAccessibleViewService } from '../../../../../../platform/accessibility/browser/accessibleView.js';
-import { IDelayedHoverOptions } from '../../../../../../base/browser/ui/hover/hover.js';
-import { IListService, ListService } from '../../../../../../platform/list/browser/listService.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
-import { TestColorTheme, TestThemeService } from '../../../../../../platform/theme/test/common/testThemeService.js';
+import { addDisposableListener, Dimension } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { extUri, extUriIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfirmResult, IDialogService, IFileDialogService, IOpenDialogOptions } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IDelayedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import {
 	IQuickInputHideEvent,
 	IQuickInputService,
 	IQuickPickItem,
 	IQuickWidget,
 	QuickInputHideReason
-} from '../../../../../../platform/quickinput/common/quickInput.js';
-import { setARIAContainer } from '../../../../../../base/browser/ui/aria/aria.js';
-import { Emitter, Event as BaseEvent } from '../../../../../../base/common/event.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { Emitter, Event as BaseEvent } from '@vswork/core/common/event.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { createEditorPart, workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { EditorInputCapabilities } from '../../../../../common/editor.js';
 import { ISessionsManagementService } from '../../../common/sessionsManagement.js';
 import { ISessionsNavigationService } from '../../../browser/sessionsNavigationService.js';
-import { isIMenuItem, MenuId, MenuRegistry } from '../../../../../../platform/actions/common/actions.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { AppearanceCustomizationSettings } from '../../../../../browser/appearanceCustomization/appearanceCustomizationModel.js';
 import { ChatContextKeys } from '../../../../chat/common/actions/chatContextKeys.js';
 import { SessionWorkspaceEditorColorsVisibleContext, SessionWorkspacesEnabledContext } from '../../../common/contextkeys.js';
 import { WorkbenchModeContext } from '../../../../../common/contextkeys.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { Menus } from '../../../browser/menus.js';
 import { IHostService } from '../../../../../services/host/browser/host.js';
 import {
@@ -55,7 +55,7 @@ import {
 	isFolderToOpen,
 	isWorkspaceToOpen,
 	IWindowOpenable
-} from '../../../../../../platform/window/common/window.js';
+} from '@vswork/platform/window/common/window.js';
 import {
 	SessionSectionToolbarMenuId,
 	SessionSectionTypeContext,
@@ -74,7 +74,7 @@ import { TestSessionWorkspacesService } from '../testSessionWorkspacesService.js
 import { findWorkspaceWithSameFolders, SessionWorkspaceDraftModel } from '../../../browser/workspaceEditor/sessionWorkspaceDraft.js';
 import { SessionWorkspaceEditor, SessionWorkspaceEditorWidget } from '../../../browser/workspaceEditor/sessionWorkspaceEditor.js';
 import { SessionGroupEditorAccessibilityHelp } from '../../../browser/workspaceEditor/sessionWorkspaceEditorAccessibilityHelp.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../../services/editor/common/editorGroupsService.js';
 import { EditorService } from '../../../../../services/editor/browser/editorService.js';
 import { CloseAllEditorsAction } from '../../../../../browser/parts/editor/editorActions.js';
@@ -88,12 +88,12 @@ import {
 	SessionWorkspaceEditorAvailableContext
 } from '../../../browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
 import { SessionWorkspaceEditorInput, SessionWorkspaceEditorTarget } from '../../../browser/workspaceEditor/sessionWorkspaceEditorInput.js';
-import { isWindows } from '../../../../../../base/common/platform.js';
+import { isWindows } from '@vswork/core/common/platform.js';
 import { EditorWindowSessionsContext, ISessionsViewLocator, SessionsView } from '../../../browser/views/sessionsView.js';
 import { SessionsList } from '../../../browser/views/sessionsList.js';
 import { IViewsService } from '../../../../../services/views/common/viewsService.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryServiceShape } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 
 /** Records the payloads of the `agents/sessionWorkspaceAction` events logged through it. */
 class WorkspaceActionTelemetryService extends NullTelemetryServiceShape {

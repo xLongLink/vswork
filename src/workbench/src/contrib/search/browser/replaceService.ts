@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as network from '../../../../base/common/network.js';
-import { Disposable, IReference } from '../../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as network from '@vswork/core/common/network.js';
+import { Disposable, IReference } from '@vswork/core/common/lifecycle.js';
 import { IReplaceService } from './replace.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { ISearchViewModelWorkbenchService } from './searchTreeModel/searchViewModelWorkbenchService.js';
-import { IProgress, IProgressStep } from '../../../../platform/progress/common/progress.js';
-import { ITextModelService, ITextModelContentProvider } from '../../../../editor/common/services/resolverService.js';
+import { IProgress, IProgressStep } from '@vswork/platform/progress/common/progress.js';
+import { ITextModelService, ITextModelContentProvider } from '@vswork/editor/common/services/resolverService.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { ScrollType } from '../../../../editor/common/editorCommon.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { createTextBufferFactoryFromSnapshot } from '../../../../editor/common/model/textModel.js';
+import { ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { createTextBufferFactoryFromSnapshot } from '@vswork/editor/common/model/textModel.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
-import { IBulkEditService, ResourceTextEdit } from '../../../../editor/browser/services/bulkEditService.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { EditOperation, ISingleEditOperation } from '../../../../editor/common/core/editOperation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { dirname } from '../../../../base/common/resources.js';
-import { Promises } from '../../../../base/common/async.js';
+import { IBulkEditService, ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { EditOperation, ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { dirname } from '@vswork/core/common/resources.js';
+import { Promises } from '@vswork/core/common/async.js';
 import { SaveSourceRegistry } from '../../../common/editor.js';
 import { CellUri, IResolvedNotebookEditorModel } from '../../notebook/common/notebookCommon.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';

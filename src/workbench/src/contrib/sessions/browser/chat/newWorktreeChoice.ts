@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	getSessionIsolationProperty,
 	ISessionConfigProperty,
 	isSessionConfigWritable,
 	readSessionIsolation,
 	writeSessionIsolation
-} from '../../../../../platform/agentHost/common/sessionConfigProperties.js';
+} from '@vswork/agents/common/sessionConfigProperties.js';
 import { ISession, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { IAgentHostSessionsProvider, isAgentHostProvider } from '../../common/agentHostSessionsProvider.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';

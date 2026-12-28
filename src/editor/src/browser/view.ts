@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../base/common/types.js';
-import * as dom from '../../base/browser/dom.js';
-import { FastDomNode, createFastDomNode } from '../../base/browser/fastDomNode.js';
-import { IMouseWheelEvent } from '../../base/browser/mouseEvent.js';
-import { inputLatency } from '../../base/browser/performance.js';
-import { CodeWindow } from '../../base/browser/window.js';
-import { BugIndicatingError, onUnexpectedError } from '../../base/common/errors.js';
-import { coalesce } from '../../base/common/arrays.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../base/common/lifecycle.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { FastDomNode, createFastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { inputLatency } from '@vswork/core/browser/performance.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { BugIndicatingError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { IPointerHandlerHelper } from './controller/mouseHandler.js';
 import { PointerHandlerLastRenderData } from './controller/mouseTarget.js';
 import { PointerHandler } from './controller/pointerHandler.js';
@@ -68,8 +68,8 @@ import * as viewEvents from '../common/viewEvents.js';
 import { ViewportData } from '../common/viewLayout/viewLinesViewportData.js';
 import { IViewModel } from '../common/viewModel.js';
 import { ViewContext } from '../common/viewModel/viewContext.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { IColorTheme, getThemeTypeSelector } from '../../platform/theme/common/themeService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IColorTheme, getThemeTypeSelector } from '@vswork/platform/theme/common/themeService.js';
 import { ViewGpuContext } from './gpu/viewGpuContext.js';
 import { ViewLinesGpu } from './viewParts/viewLinesGpu/viewLinesGpu.js';
 import { EditorViewGpu, EDITOR_VIEW_GPU_CAPABILITIES, type EditorViewGpuCapabilities } from './viewParts/editorViewGpu/editorViewGpu.js';
@@ -79,9 +79,9 @@ import { IVisibleRangeProvider, TextAreaEditContext } from './controller/editCon
 import { NativeEditContext } from './controller/editContext/native/nativeEditContext.js';
 import { RulersGpu } from './viewParts/rulersGpu/rulersGpu.js';
 import { GpuMarkOverlay } from './viewParts/gpuMark/gpuMark.js';
-import { AccessibilitySupport } from '../../platform/accessibility/common/accessibility.js';
-import { Event, Emitter } from '../../base/common/event.js';
-import { IUserInteractionService } from '../../platform/userInteraction/browser/userInteractionService.js';
+import { AccessibilitySupport } from '@vswork/platform/accessibility/common/accessibility.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 
 export interface IContentWidgetData {
 	widget: IContentWidget;

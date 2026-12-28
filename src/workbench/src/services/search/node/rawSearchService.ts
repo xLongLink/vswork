@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as arrays from '../../../../base/common/arrays.js';
-import { CancelablePromise, createCancelablePromise } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { canceled } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { createItemsByFuzzyScoreComparator, IItemAccessor, prepareQuery } from '../../../../base/common/fuzzyScorer.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { revive } from '../../../../base/common/marshalling.js';
-import { basename, dirname, join, sep } from '../../../../base/common/path.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { ByteSize } from '../../../../platform/files/common/files.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { CancelablePromise, createCancelablePromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { canceled } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { createItemsByFuzzyScoreComparator, IItemAccessor, prepareQuery } from '@vswork/core/common/fuzzyScorer.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { basename, dirname, join, sep } from '@vswork/core/common/path.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ByteSize } from '@vswork/platform/files/common/files.js';
 import {
 	DEFAULT_MAX_SEARCH_RESULTS,
 	ICachedSearchStats,

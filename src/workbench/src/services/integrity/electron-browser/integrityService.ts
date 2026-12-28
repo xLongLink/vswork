@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import Severity from '../../../../base/common/severity.js';
-import { URI } from '../../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ChecksumPair, IIntegrityService, IntegrityTestResult } from '../common/integrity.js';
 import { ILifecycleService, LifecyclePhase } from '../../lifecycle/common/lifecycle.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { INotificationService, NotificationPriority } from '../../../../platform/notification/common/notification.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { FileAccess, AppResourcePath } from '../../../../base/common/network.js';
-import { IChecksumService } from '../../../../platform/checksum/common/checksumService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { INotificationService, NotificationPriority } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { FileAccess, AppResourcePath } from '@vswork/core/common/network.js';
+import { IChecksumService } from '@vswork/platform/checksum/common/checksumService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 interface IStorageData {
 	readonly dontShowPrompt: boolean;

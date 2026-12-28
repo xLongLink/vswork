@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWindows, OperatingSystem } from '../../../../../../base/common/platform.js';
-import { format } from '../../../../../../base/common/strings.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { isWindows, OperatingSystem } from '@vswork/core/common/platform.js';
+import { format } from '@vswork/core/common/strings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { TerminalBuiltinLinkType } from '../../browser/links.js';
 import { assertLinkHelper } from './linkTestUtils.js';
 import type { Terminal } from '@xterm/xterm';
-import { timeout } from '../../../../../../base/common/async.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { strictEqual } from 'assert';
 import { TerminalLinkResolver } from '../../browser/terminalLinkResolver.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { createFileStat } from '../../../../../test/common/workbenchTestServices.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { ITerminalLogService } from '../../../../../../platform/terminal/common/terminal.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
 import { TerminalMultiLineLinkDetector } from '../../browser/terminalMultiLineLinkDetector.js';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { isString } from '../../../../../../base/common/types.js';
-import { TestXtermLogger } from '../../../../../../platform/terminal/test/common/terminalTestHelpers.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { isString } from '@vswork/core/common/types.js';
+import { TestXtermLogger } from '@vswork/platform/terminal/test/common/terminalTestHelpers.js';
 
 const unixLinks: (string | { link: string; resource: URI })[] = [
 	// Absolute

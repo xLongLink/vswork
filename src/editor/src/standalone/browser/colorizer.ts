@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createTrustedTypesPolicy } from '../../../base/browser/trustedTypes.js';
-import * as strings from '../../../base/common/strings.js';
+import { createTrustedTypesPolicy } from '@vswork/core/browser/trustedTypes.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { ColorId, FontStyle, MetadataConsts } from '../../common/encodedTokenAttributes.js';
 import { ILanguageIdCodec, ITokenizationSupport, TokenizationRegistry } from '../../common/languages.js';
 import { ILanguageService } from '../../common/languages/language.js';

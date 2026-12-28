@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { IExpression, parse, ParsedExpression } from '../../../../base/common/glob.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, IReader, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { extUriBiasedIgnorePathCase } from '../../../../base/common/resources.js';
-import { isObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { parseChangesetUri } from '../../../../platform/agentHost/common/changesetUri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IExpression, parse, ParsedExpression } from '@vswork/core/common/glob.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, IReader, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { parseChangesetUri } from '@vswork/agents/common/changesetUri.js';
 import {
 	GITHUB_REMOTE_FILE_SCHEME,
 	IChat,

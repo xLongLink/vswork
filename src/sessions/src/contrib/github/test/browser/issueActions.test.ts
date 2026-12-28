@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { isIMenuItem, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IOpenURLOptions, IURLService } from '../../../../../platform/url/common/url.js';
-import { IExtensionService } from '../../../../../workbench/services/extensions/common/extensions.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISession, ISessionWorkspace } from '../../../../../workbench/services/sessions/common/session.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { isIMenuItem, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IOpenURLOptions, IURLService } from '@vswork/platform/url/common/url.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISession, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
 import '../../browser/issueActions.js';
-import { ITestSessionWithChat, stubSessionHostsFromSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionWithChat, stubSessionHostsFromSessionsService } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 function createSessionWithIssue(
 	issueUri: URI,

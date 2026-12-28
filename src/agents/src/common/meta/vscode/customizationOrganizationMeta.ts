@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../../../base/common/types.js';
+import { isObject } from '@vswork/core/common/types.js';
 
 const key = 'vscode.customizationOrganization';
 

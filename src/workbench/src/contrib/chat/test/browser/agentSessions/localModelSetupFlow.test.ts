@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { computeLocalModelConsentScope, type ILocalModelFamilyV1, type ILocalModelStatusV1 } from '../../../../../../platform/agentHost/common/localModel.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { computeLocalModelConsentScope, type ILocalModelFamilyV1, type ILocalModelStatusV1 } from '@vswork/platform/agentHost/common/localModel.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { LocalModelService } from '../../../../../services/agentHost/browser/localModelService.js';
 import { buildLocalModelSetUpConsent, getLocalModelSetUpAgreement, LocalModelSetupFlow } from '../../../browser/agentSessions/agentHost/localModelSetupFlow.js';
 import { createStatus, installedFamily, offeredFamily, otherFamily, ScriptedDialogService, TestLocalModelConnection } from './localModelTestUtils.js';

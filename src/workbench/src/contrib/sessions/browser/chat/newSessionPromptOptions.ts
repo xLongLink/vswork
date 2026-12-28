@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/newSessionPromptOptions.css';
-import * as dom from '../../../../../base/browser/dom.js';
-import * as aria from '../../../../../base/browser/ui/aria/aria.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { Button, IButtonStyles } from '../../../../../base/browser/ui/button/button.js';
-import { HoverStyle } from '../../../../../base/browser/ui/hover/hover.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { localize } from '../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Button, IButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
 import { ChatInputStackSlot, setChatInputStackSlot } from '../../../chat/browser/widget/input/chatInputStack.js';
 import {
 	INewSessionPromptOption,

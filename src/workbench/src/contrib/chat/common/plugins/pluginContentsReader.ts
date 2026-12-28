@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { CancellationError, getErrorMessage } from '../../../../../base/common/errors.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError, getErrorMessage } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	detectPluginFormat,
 	getPluginManifestComponent,
@@ -16,9 +16,9 @@ import {
 	readPluginHooks,
 	readPluginManifest,
 	resolvePluginComponentDirs
-} from '../../../../../platform/agentPlugins/common/pluginParsers.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+} from '@vswork/platform/agentPlugins/common/pluginParsers.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { AUTOMATION_BLUEPRINT_FILE_SUFFIX, parseAutomationBlueprint } from '../automations/automationBlueprint.js';
 import {
 	ICustomizationPluginContent,

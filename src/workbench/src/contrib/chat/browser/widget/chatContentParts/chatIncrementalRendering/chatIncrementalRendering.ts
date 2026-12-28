@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatIncrementalRendering.css';
-import { getWindow } from '../../../../../../../base/browser/dom.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ChatConfiguration } from '../../../../common/constants.js';
 import { IIncrementalRenderingBuffer } from './buffers/buffer.js';
 import { WordBuffer } from './buffers/wordBuffer.js';

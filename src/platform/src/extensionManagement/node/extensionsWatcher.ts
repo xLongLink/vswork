@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getErrorMessage } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { combinedDisposable, Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../base/common/map.js';
-import { URI } from '../../../base/common/uri.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { combinedDisposable, Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getIdAndVersion } from '../common/extensionManagementUtil.js';
 import {
 	DidAddProfileExtensionsEvent,

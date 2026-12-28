@@ -42,7 +42,7 @@ export const RULES: IRule[] = [
 
 	// Common: vs/platform services that can access native types
 	{
-		target: `**/vs/platform/{${[
+		target: `**/platform/src/{${[
 			'environment/common/*.ts',
 			'window/common/window.ts',
 			'native/common/native.ts',
@@ -54,19 +54,19 @@ export const RULES: IRule[] = [
 
 	// Common: vs/base/parts/sandbox/electron-browser/preload{,-aux}.ts
 	{
-		target: '**/vs/base/parts/sandbox/electron-browser/preload{,-aux}.ts',
+		target: '**/core/src/parts/sandbox/electron-browser/preload{,-aux}.ts',
 		disallowedTypes: NATIVE_TYPES,
 	},
 
 	// Browser view preload script
 	{
-		target: '**/vs/platform/browserView/electron-browser/preload-browserView.ts',
+		target: '**/platform/src/browserView/electron-browser/preload-browserView.ts',
 		disallowedTypes: NATIVE_TYPES,
 	},
 
 	// Validated IPC wrapper
 	{
-		target: '**/vs/base/parts/ipc/electron-main/ipcMain.ts',
+		target: '**/core/src/parts/ipc/electron-main/ipcMain.ts',
 		disallowedTypes: [],
 	},
 
@@ -97,7 +97,7 @@ export const RULES: IRule[] = [
 	}
 ];
 
-const TS_CONFIG_PATH = join(import.meta.dirname, '../../', 'src', 'tsconfig.json');
+const TS_CONFIG_PATH = join(import.meta.dirname, '../../', 'build', 'config', 'tsconfig.json');
 
 /**
  * Upper bound on how many nodes are sent to the checker in a single request.

@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createTrustedTypesPolicy } from '../../../../../../base/browser/trustedTypes.js';
-import { Disposable, DisposableStore, dispose, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { splitLines } from '../../../../../../base/common/strings.js';
-import { EditorOption } from '../../../../../../editor/common/config/editorOptions.js';
-import { ILanguageService } from '../../../../../../editor/common/languages/language.js';
-import { tokenizeToString } from '../../../../../../editor/common/languages/textToHtmlTokenizer.js';
+import { createTrustedTypesPolicy } from '@vswork/core/browser/trustedTypes.js';
+import { Disposable, DisposableStore, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { splitLines } from '@vswork/core/common/strings.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { tokenizeToString } from '@vswork/editor/common/languages/textToHtmlTokenizer.js';
 import { NotebookCellTextModel } from '../../../common/model/notebookCellTextModel.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { DefaultLineHeight } from '../diffElementViewModel.js';
 import { CellDiffInfo } from '../notebookDiffViewModel.js';
 import { INotebookEditor, NotebookOverviewRulerLane } from '../../notebookBrowser.js';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { MenuWorkbenchToolBar, HiddenItemStrategy } from '../../../../../../platform/actions/browser/toolbar.js';
-import { MenuId } from '../../../../../../platform/actions/common/actions.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../../platform/instantiation/common/serviceCollection.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { MenuWorkbenchToolBar, HiddenItemStrategy } from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { overviewRulerDeletedForeground } from '../../../../scm/common/quickDiff.js';
-import { IActionViewItemProvider } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
+import { IActionViewItemProvider } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 
 const ttPolicy = createTrustedTypesPolicy('notebookRenderer', { createHTML: value => value });
 

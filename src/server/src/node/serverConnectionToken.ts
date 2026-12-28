@@ -6,11 +6,11 @@
 import * as cookie from 'cookie';
 import * as fs from 'fs';
 import type * as http from 'http';
-import * as path from '../../base/common/path.js';
-import { generateUuid } from '../../base/common/uuid.js';
-import { connectionTokenCookieName, connectionTokenQueryName } from '../../base/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { connectionTokenCookieName, connectionTokenQueryName } from '@vswork/core/common/network.js';
 import { ServerParsedArgs } from './serverEnvironmentService.js';
-import { Promises } from '../../base/node/pfs.js';
+import { Promises } from '@vswork/core/node/pfs.js';
 
 const connectionTokenRegex = /^[0-9A-Za-z_-]+$/;
 

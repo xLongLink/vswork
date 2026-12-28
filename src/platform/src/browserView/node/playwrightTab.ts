@@ -5,10 +5,10 @@
 
 // eslint-disable-next-line local/code-import-patterns
 import type * as playwright from 'playwright-core';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { createCancelablePromise, raceCancellablePromises, timeout } from '../../../base/common/async.js';
-import { URI } from '../../../base/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { createCancelablePromise, raceCancellablePromises, timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IAgentNetworkFilterService } from '../../networkFilter/common/networkFilterService.js';
 import { IPlaywrightActionScope } from './playwrightService.js';
 

@@ -8,10 +8,10 @@ import {
 	fetchResourceMetadata,
 	IAuthorizationProtectedResourceMetadata,
 	IAuthorizationServerMetadata
-} from '../../../base/common/oauth.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { asText, IRequestService } from '../../request/common/request.js';
+} from '@vswork/core/common/oauth.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { asText, IRequestService } from '@vswork/platform/request/common/request.js';
 
 export const agentHostMcpOAuthMetadataChannelName = 'agentHostMcpOAuthMetadata';
 

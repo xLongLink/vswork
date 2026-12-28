@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { ResolvedKeybinding } from '../../../../../../base/common/keybindings.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { OperatingSystem } from '../../../../../../base/common/platform.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { ResolvedKeybindingItem } from '../../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { createUSLayoutResolvedKeybinding } from '../../../../../../platform/keybinding/test/common/keybindingsTestUtils.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { NotificationMessage } from '../../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../../platform/notification/test/common/testNotificationService.js';
-import { InMemoryStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { createUSLayoutResolvedKeybinding } from '@vswork/platform/keybinding/test/common/keybindingsTestUtils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { NotificationMessage } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IKeybindingEditingService } from '../../../../../services/keybinding/common/keybindingEditing.js';
 import { IAppWindowScreenshotService } from '../../../../screenshotTool/electron-browser/appWindowScreenshot.js';
 import { IChatTipProvider, IChatTipService } from '../../../browser/chatTipService.js';

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ICustomViewDescriptor } from '../../../../workbench/contrib/sessions/browser/customView.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ICustomViewDescriptor } from '@vswork/workbench/contrib/sessions/browser/customView.js';
 
 export const ICustomViewGridPartService = createDecorator<ICustomViewGridPartService>('customViewGridPartService');
 

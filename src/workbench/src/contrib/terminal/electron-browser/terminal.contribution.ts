@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { registerMainProcessRemoteService } from '../../../../platform/ipc/electron-browser/services.js';
-import { ILocalPtyService, TerminalIpcChannels } from '../../../../platform/terminal/common/terminal.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { registerMainProcessRemoteService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { ILocalPtyService, TerminalIpcChannels } from '@vswork/platform/terminal/common/terminal.js';
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { ITerminalProfileResolverService } from '../common/terminal.js';
 import { TerminalNativeContribution } from './terminalNativeContribution.js';

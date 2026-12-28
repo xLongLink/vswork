@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AgentsWindowOpenSource } from '../../../../../platform/window/common/window.js';
-import { TestLifecycleService } from '../../../../../workbench/test/common/workbenchTestServices.js';
-import { ShutdownReason } from '../../../../../workbench/services/lifecycle/common/lifecycle.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AgentsWindowOpenSource } from '@vswork/platform/window/common/window.js';
+import { TestLifecycleService } from '@vswork/workbench/test/common/workbenchTestServices.js';
+import { ShutdownReason } from '@vswork/workbench/services/lifecycle/common/lifecycle.js';
 import {
 	FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS,
 	ISessionsWindowOpenViewState,
 	SessionsWindowOpenTelemetry,
 	SessionsWindowSessionStartTelemetry
 } from '../../browser/sessionsWindowOpenTelemetry.js';
-import { IWorkspaceSelectionSnapshot, WorkspaceSelectionOrigin } from '../../../../../workbench/services/sessions/common/workspaceSelection.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { EditorChatUsage } from '../../../../../workbench/contrib/chat/common/editorChatUsage.js';
-import { TestDataTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
+import { IWorkspaceSelectionSnapshot, WorkspaceSelectionOrigin } from '@vswork/workbench/services/sessions/common/workspaceSelection.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { EditorChatUsage } from '@vswork/workbench/contrib/chat/common/editorChatUsage.js';
+import { TestDataTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
 
 suite('SessionsWindowOpenTelemetry', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

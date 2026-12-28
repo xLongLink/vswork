@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindowById } from '../../../../../base/browser/dom.js';
-import { isAuxiliaryWindow } from '../../../../../base/browser/window.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { cancelOnDispose } from '../../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { basename } from '../../../../../base/common/path.js';
-import { isString } from '../../../../../base/common/types.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TelemetryTrustedValue } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalLocation, type IShellLaunchConfig, type ShellIntegrationInjectionFailureReason } from '../../../../../platform/terminal/common/terminal.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { getWindowById } from '@vswork/core/browser/dom.js';
+import { isAuxiliaryWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/path.js';
+import { isString } from '@vswork/core/common/types.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalLocation, type IShellLaunchConfig, type ShellIntegrationInjectionFailureReason } from '@vswork/platform/terminal/common/terminal.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import type { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
 import { ITerminalEditorService, ITerminalService, type ITerminalInstance } from '../../../terminal/browser/terminal.js';

@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { pushMany } from '../../../base/common/arrays.js';
-import { VSBuffer, VSBufferReadableStream } from '../../../base/common/buffer.js';
-import { CharCode } from '../../../base/common/charCode.js';
-import { SetWithKey } from '../../../base/common/collections.js';
-import { Color } from '../../../base/common/color.js';
-import { BugIndicatingError, illegalArgument, onUnexpectedError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { listenStream } from '../../../base/common/stream.js';
-import * as strings from '../../../base/common/strings.js';
-import { ThemeColor } from '../../../base/common/themables.js';
-import { Constants } from '../../../base/common/uint.js';
-import { URI } from '../../../base/common/uri.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { isDark } from '../../../platform/theme/common/theme.js';
-import { IColorTheme } from '../../../platform/theme/common/themeService.js';
-import { IUndoRedoService, ResourceEditStackSnapshot, UndoRedoGroup } from '../../../platform/undoRedo/common/undoRedo.js';
+import { pushMany } from '@vswork/core/common/arrays.js';
+import { VSBuffer, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { SetWithKey } from '@vswork/core/common/collections.js';
+import { Color } from '@vswork/core/common/color.js';
+import { BugIndicatingError, illegalArgument, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { listenStream } from '@vswork/core/common/stream.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
+import { Constants } from '@vswork/core/common/uint.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { IUndoRedoService, ResourceEditStackSnapshot, UndoRedoGroup } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { ISingleEditOperation } from '../core/editOperation.js';
 import { TextEdit } from '../core/edits/textEdit.js';
 import { countEOL } from '../core/misc/eolCounter.js';

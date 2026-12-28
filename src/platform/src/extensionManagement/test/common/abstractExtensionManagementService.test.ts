@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { marked } from '../../../../base/common/marked/marked.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { marked } from '@vswork/core/common/marked/marked.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TargetPlatform } from '../../../extensions/common/extensions.js';
 import { IProductService } from '../../../product/common/productService.js';
 import { CommontExtensionManagementService } from '../../common/abstractExtensionManagementService.js';

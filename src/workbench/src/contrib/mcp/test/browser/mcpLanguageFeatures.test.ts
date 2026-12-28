@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { LanguageFeaturesService } from '../../../../../editor/common/services/languageFeaturesService.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IMarkerService } from '../../../../../platform/markers/common/markers.js';
-import { MarkerService } from '../../../../../platform/markers/common/markerService.js';
-import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { LanguageFeaturesService } from '@vswork/editor/common/services/languageFeaturesService.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';
 import { IAgentHostCustomizationService } from '../../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { IChatWidgetService } from '../../../chat/browser/chat.js';

@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { createTextModel } from '../../../../../../../editor/test/common/testTextModel.js';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { TestPathService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { PromptLinkProvider } from '../../../../common/promptSyntax/languageProviders/promptLinkProvider.js';
 import { ParsedPromptFile, PromptFileParser } from '../../../../common/promptSyntax/promptFileParser.js';

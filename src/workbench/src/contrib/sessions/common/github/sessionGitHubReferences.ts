@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResourceSet } from '../../../../../base/common/map.js';
-import { IReader } from '../../../../../base/common/observable.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { parseGitHubIssueUrl, parseGitHubPullRequestUrl } from '../../../../../platform/github/common/githubUrls.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { parseGitHubIssueUrl, parseGitHubPullRequestUrl } from '@vswork/platform/github/common/githubUrls.js';
 import { linkKey } from '../sessionLinks.js';
 import {
 	getChatSessionArtifacts,

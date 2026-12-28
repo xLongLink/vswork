@@ -3,49 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../platform/update/common/update.config.contribution.js';
+import '@vswork/platform/update/common/update.config.contribution.js';
 
 import { app, dialog } from 'electron';
 import { unlinkSync, promises } from 'fs';
-import { URI } from '../../base/common/uri.js';
-import { coalesce, distinct } from '../../base/common/arrays.js';
-import { Promises, retry } from '../../base/common/async.js';
-import { toErrorMessage } from '../../base/common/errorMessage.js';
-import { ExpectedError, setUnexpectedErrorHandler } from '../../base/common/errors.js';
-import { IPathWithLineAndColumn, isValidBasename, parseLineAndColumnAware, sanitizeFilePath } from '../../base/common/extpath.js';
-import { Event } from '../../base/common/event.js';
-import { getPathLabel } from '../../base/common/labels.js';
-import { Schemas } from '../../base/common/network.js';
-import { basename, resolve } from '../../base/common/path.js';
-import { mark } from '../../base/common/performance.js';
-import { IProcessEnvironment, isLinux, isMacintosh, isWindows, OS } from '../../base/common/platform.js';
-import { cwd } from '../../base/common/process.js';
-import { rtrim, trim } from '../../base/common/strings.js';
-import { Promises as FSPromises } from '../../base/node/pfs.js';
-import { ProxyChannel } from '../../base/parts/ipc/common/ipc.js';
-import { Client as NodeIPCClient } from '../../base/parts/ipc/common/ipc.net.js';
-import { connect as nodeIPCConnect, serve as nodeIPCServe, Server as NodeIPCServer, XDG_RUNTIME_DIR } from '../../base/parts/ipc/node/ipc.net.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { coalesce, distinct } from '@vswork/core/common/arrays.js';
+import { Promises, retry } from '@vswork/core/common/async.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { ExpectedError, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { IPathWithLineAndColumn, isValidBasename, parseLineAndColumnAware, sanitizeFilePath } from '@vswork/core/common/extpath.js';
+import { Event } from '@vswork/core/common/event.js';
+import { getPathLabel } from '@vswork/core/common/labels.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, resolve } from '@vswork/core/common/path.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { IProcessEnvironment, isLinux, isMacintosh, isWindows, OS } from '@vswork/core/common/platform.js';
+import { cwd } from '@vswork/core/common/process.js';
+import { rtrim, trim } from '@vswork/core/common/strings.js';
+import { Promises as FSPromises } from '@vswork/core/node/pfs.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { Client as NodeIPCClient } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { connect as nodeIPCConnect, serve as nodeIPCServe, Server as NodeIPCServer, XDG_RUNTIME_DIR } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import { CodeApplication } from './app.js';
-import { localize } from '../../nls.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { ConfigurationService } from '../../platform/configuration/common/configurationService.js';
-import { IDiagnosticsMainService } from '../../platform/diagnostics/electron-main/diagnosticsMainService.js';
-import { DiagnosticsService } from '../../platform/diagnostics/node/diagnosticsService.js';
-import { NativeParsedArgs } from '../../platform/environment/common/argv.js';
-import { EnvironmentMainService, IEnvironmentMainService } from '../../platform/environment/electron-main/environmentMainService.js';
-import { addArg, parseMainProcessArgv } from '../../platform/environment/node/argvHelper.js';
-import { createWaitMarkerFileSync } from '../../platform/environment/node/wait.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { FileService } from '../../platform/files/common/fileService.js';
-import { DiskFileSystemProvider } from '../../platform/files/node/diskFileSystemProvider.js';
-import { GPUProcessMainService, IGPUProcessMainService } from '../../platform/gpu/electron-main/gpuProcessMainService.js';
-import { SyncDescriptor } from '../../platform/instantiation/common/descriptors.js';
-import { IInstantiationService, ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
-import { InstantiationService } from '../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../platform/instantiation/common/serviceCollection.js';
-import { ILaunchMainService } from '../../platform/launch/electron-main/launchMainService.js';
-import { ILifecycleMainService, LifecycleMainService } from '../../platform/lifecycle/electron-main/lifecycleMainService.js';
-import { BufferLogger } from '../../platform/log/common/bufferLog.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationService } from '@vswork/platform/configuration/common/configurationService.js';
+import { IDiagnosticsMainService } from '@vswork/platform/diagnostics/electron-main/diagnosticsMainService.js';
+import { DiagnosticsService } from '@vswork/platform/diagnostics/node/diagnosticsService.js';
+import { NativeParsedArgs } from '@vswork/platform/environment/common/argv.js';
+import { EnvironmentMainService, IEnvironmentMainService } from '@vswork/platform/environment/electron-main/environmentMainService.js';
+import { addArg, parseMainProcessArgv } from '@vswork/platform/environment/node/argvHelper.js';
+import { createWaitMarkerFileSync } from '@vswork/platform/environment/node/wait.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { DiskFileSystemProvider } from '@vswork/platform/files/node/diskFileSystemProvider.js';
+import { GPUProcessMainService, IGPUProcessMainService } from '@vswork/platform/gpu/electron-main/gpuProcessMainService.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILaunchMainService } from '@vswork/platform/launch/electron-main/launchMainService.js';
+import { ILifecycleMainService, LifecycleMainService } from '@vswork/platform/lifecycle/electron-main/lifecycleMainService.js';
+import { BufferLogger } from '@vswork/platform/log/common/bufferLog.js';
 import {
 	ConsoleMainLogger,
 	getLogLevel,
@@ -53,43 +53,43 @@ import {
 	ILogService,
 	isDevConsoleLogForwardingEnabled,
 	registerDevConsoleLogForwarder
-} from '../../platform/log/common/log.js';
-import product from '../../platform/product/common/product.js';
-import { IProductService } from '../../platform/product/common/productService.js';
-import { IProtocolMainService } from '../../platform/protocol/electron-main/protocol.js';
-import { ProtocolMainService } from '../../platform/protocol/electron-main/protocolMainService.js';
-import { ITunnelService } from '../../platform/tunnel/common/tunnel.js';
-import { TunnelService } from '../../platform/tunnel/node/tunnelService.js';
-import { IRequestService } from '../../platform/request/common/request.js';
-import { RequestService } from '../../platform/request/electron-utility/requestService.js';
-import { ISignService } from '../../platform/sign/common/sign.js';
-import { SignService } from '../../platform/sign/node/signService.js';
-import { IStateReadService, IStateService } from '../../platform/state/node/state.js';
-import { NullTelemetryService } from '../../platform/telemetry/common/telemetryUtils.js';
-import { IThemeMainService } from '../../platform/theme/electron-main/themeMainService.js';
-import { IUserDataProfilesMainService, UserDataProfilesMainService } from '../../platform/userDataProfile/electron-main/userDataProfile.js';
-import { isInnoSetupInstall } from '../../platform/update/electron-main/win32UpdateType.js';
-import { IPolicyService, NullPolicyService } from '../../platform/policy/common/policy.js';
-import { NativePolicyService } from '../../platform/policy/node/nativePolicyService.js';
-import { FilePolicyService } from '../../platform/policy/common/filePolicyService.js';
-import { MultiplexPolicyService } from '../../platform/policy/common/multiplexPolicyService.js';
+} from '@vswork/platform/log/common/log.js';
+import product from '@vswork/platform/product/common/product.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IProtocolMainService } from '@vswork/platform/protocol/electron-main/protocol.js';
+import { ProtocolMainService } from '@vswork/platform/protocol/electron-main/protocolMainService.js';
+import { ITunnelService } from '@vswork/platform/tunnel/common/tunnel.js';
+import { TunnelService } from '@vswork/platform/tunnel/node/tunnelService.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
+import { RequestService } from '@vswork/platform/request/electron-utility/requestService.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
+import { SignService } from '@vswork/platform/sign/node/signService.js';
+import { IStateReadService, IStateService } from '@vswork/platform/state/node/state.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IThemeMainService } from '@vswork/platform/theme/electron-main/themeMainService.js';
+import { IUserDataProfilesMainService, UserDataProfilesMainService } from '@vswork/platform/userDataProfile/electron-main/userDataProfile.js';
+import { isInnoSetupInstall } from '@vswork/platform/update/electron-main/win32UpdateType.js';
+import { IPolicyService, NullPolicyService } from '@vswork/platform/policy/common/policy.js';
+import { NativePolicyService } from '@vswork/platform/policy/node/nativePolicyService.js';
+import { FilePolicyService } from '@vswork/platform/policy/common/filePolicyService.js';
+import { MultiplexPolicyService } from '@vswork/platform/policy/common/multiplexPolicyService.js';
 import {
 	INativeManagedSettingsService,
 	IFileManagedSettingsService,
 	NullNativeManagedSettingsService,
 	NullFileManagedSettingsService
-} from '../../platform/policy/common/copilotManagedSettings.js';
-import { DisposableStore } from '../../base/common/lifecycle.js';
-import { IUriIdentityService } from '../../platform/uriIdentity/common/uriIdentity.js';
-import { UriIdentityService } from '../../platform/uriIdentity/common/uriIdentityService.js';
-import { ILoggerMainService, LoggerMainService } from '../../platform/log/electron-main/loggerService.js';
-import { LogService } from '../../platform/log/common/logService.js';
-import { massageMessageBoxOptions } from '../../platform/dialogs/electron-main/dialogMainUtils.js';
-import { SaveStrategy, StateService } from '../../platform/state/node/stateService.js';
-import { FileUserDataProvider } from '../../platform/userData/common/fileUserDataProvider.js';
-import { addUNCHostToAllowlist, getUNCHost } from '../../base/node/unc.js';
-import { ThemeMainService } from '../../platform/theme/electron-main/themeMainServiceImpl.js';
-import { LINUX_SYSTEM_POLICY_FILE_PATH } from '../../base/common/policy.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { ILoggerMainService, LoggerMainService } from '@vswork/platform/log/electron-main/loggerService.js';
+import { LogService } from '@vswork/platform/log/common/logService.js';
+import { massageMessageBoxOptions } from '@vswork/platform/dialogs/electron-main/dialogMainUtils.js';
+import { SaveStrategy, StateService } from '@vswork/platform/state/node/stateService.js';
+import { FileUserDataProvider } from '@vswork/platform/userData/common/fileUserDataProvider.js';
+import { addUNCHostToAllowlist, getUNCHost } from '@vswork/core/node/unc.js';
+import { ThemeMainService } from '@vswork/platform/theme/electron-main/themeMainServiceImpl.js';
+import { LINUX_SYSTEM_POLICY_FILE_PATH } from '@vswork/core/common/policy.js';
 
 /**
  * The main VS Code entry point.

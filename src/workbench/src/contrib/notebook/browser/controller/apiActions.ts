@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as glob from '../../../../../base/common/glob.js';
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { isDocumentExcludePattern, TransientCellMetadata, TransientDocumentMetadata } from '../../common/notebookCommon.js';
 import { INotebookKernelService } from '../../common/notebookKernelService.js';
 import { INotebookService } from '../../common/notebookService.js';

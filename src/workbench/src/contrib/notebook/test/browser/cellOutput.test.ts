@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CellOutputContainer } from '../../browser/view/cellParts/cellOutput.js';
 import { CodeCellRenderTemplate } from '../../browser/view/notebookRenderingCommon.js';
 import { CodeCellViewModel } from '../../browser/viewModel/codeCellViewModel.js';
 import { CellKind, INotebookRendererInfo, IOutputDto } from '../../common/notebookCommon.js';
 import { setupInstantiationService, withTestNotebook } from './testNotebookEditor.js';
-import { FastDomNode } from '../../../../../base/browser/fastDomNode.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { INotebookService } from '../../common/notebookService.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IMenu, IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { Event } from '../../../../../base/common/event.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IMenu, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { getAllOutputsText } from '../../browser/viewModel/cellOutputTextHelper.js';
 
 suite('CellOutput', () => {

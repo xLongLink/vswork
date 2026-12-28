@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { DidEnterWorkspaceEvent } from '../../browser/abstractWorkspaceEditingService.js';
 import { BrowserWorkspaceEditingService } from '../../browser/workspaceEditingService.js';
-import { UNKNOWN_EMPTY_WINDOW_WORKSPACE, WorkbenchState } from '../../../../../platform/workspace/common/workspace.js';
-import { IResolvedFolderLocation } from '../../../../../platform/workspace/common/folderLocations.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
+import { UNKNOWN_EMPTY_WINDOW_WORKSPACE, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { IResolvedFolderLocation } from '@vswork/platform/workspace/common/folderLocations.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
 
 suite('WorkspaceEditingService', () => {
 	suite('DidEnterWorkspaceEvent', () => {

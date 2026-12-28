@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { Event } from '../../../base/common/event.js';
-import { IProcessEnvironment, OperatingSystem } from '../../../base/common/platform.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IProcessEnvironment, OperatingSystem } from '@vswork/core/common/platform.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import {
 	IPtyHostProcessReplayEvent,
@@ -15,15 +15,15 @@ import {
 	type ITerminalCommand
 } from './capabilities/capabilities.js';
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from './terminalProcess.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ISerializableEnvironmentVariableCollections } from './environmentVariable.js';
 import { IWorkspaceFolder } from '../../workspace/common/workspace.js';
 import { Registry } from '../../registry/common/platform.js';
-import type * as performance from '../../../base/common/performance.js';
+import type * as performance from '@vswork/core/common/performance.js';
 import { ILogService } from '../../log/common/log.js';
-import type { IAction } from '../../../base/common/actions.js';
-import type { IDisposable } from '../../../base/common/lifecycle.js';
-import type { SingleOrMany } from '../../../base/common/types.js';
+import type { IAction } from '@vswork/core/common/actions.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { SingleOrMany } from '@vswork/core/common/types.js';
 
 export const enum TerminalSettingPrefix {
 	AutomationProfile = 'terminal.integrated.automationProfile.',

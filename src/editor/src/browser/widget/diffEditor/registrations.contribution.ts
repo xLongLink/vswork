@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ModelDecorationOptions } from '../../../common/model/textModel.js';
-import { localize } from '../../../../nls.js';
-import { registerColor } from '../../../../platform/theme/common/colorRegistry.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 
 export const diffMoveBorder = registerColor(
 	'diffEditor.move.border',

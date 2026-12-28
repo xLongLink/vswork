@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { VSBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../../base/common/buffer.js';
-import { randomPath } from '../../../../base/common/extpath.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IFileService, IFileStatWithMetadata, IWriteFileOptions } from '../../../../platform/files/common/files.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IWorkspaceTrustRequestService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { localize } from '@vswork/core/nls.js';
+import { VSBuffer, VSBufferReadable, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { randomPath } from '@vswork/core/common/extpath.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService, IFileStatWithMetadata, IWriteFileOptions } from '@vswork/platform/files/common/files.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
 import { IElevatedFileService } from '../common/elevatedFileService.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 export class NativeElevatedFileService implements IElevatedFileService {
 	readonly _serviceBrand: undefined;
 

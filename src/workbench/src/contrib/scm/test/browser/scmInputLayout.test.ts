@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import { ObjectTree } from '../../../../../base/browser/ui/tree/objectTree.js';
-import { ITreeNode, ITreeRenderer } from '../../../../../base/browser/ui/tree/tree.js';
-import { retry } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IUserInteractionService, MockUserInteractionService } from '../../../../../platform/userInteraction/browser/userInteractionService.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { ObjectTree } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { retry } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IUserInteractionService, MockUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { SCMInputWidget } from '../../browser/scmInput.js';
 import { ISCMInput, ISCMProvider, ISCMRepository, ISCMViewService } from '../../common/scm.js';

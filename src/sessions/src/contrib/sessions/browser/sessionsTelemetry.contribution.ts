@@ -3,51 +3,51 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { hash } from '../../../../base/common/hash.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import {
 	AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID,
 	AGENT_HOST_MERGE_CHANGESET_OPERATION_ID,
 	AGENT_HOST_SYNC_CHANGESET_OPERATION_ID,
 	AgentHostCreatePullRequestOperationId,
 	AgentHostPullRequestOperationId
-} from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
-import { readPullRequestChatMeta, readPullRequestOperationMeta } from '../../../../platform/agentHost/common/meta/agentPullRequestOperationMeta.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
-import { logUnconfiguredSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { isChatRequestFileEntry, isImageVariableEntry } from '../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
-import { EditorChatUsage } from '../../../../workbench/contrib/chat/common/editorChatUsage.js';
-import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { getExcludes, ISearchConfiguration, ISearchService, QueryType } from '../../../../workbench/services/search/common/search.js';
+} from '@vswork/agents/common/agentHostChangesetOperationService.js';
+import { readPullRequestChatMeta, readPullRequestOperationMeta } from '@vswork/agents/common/meta/agentPullRequestOperationMeta.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { logUnconfiguredSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { isChatRequestFileEntry, isImageVariableEntry } from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import { EditorChatUsage } from '@vswork/workbench/contrib/chat/common/editorChatUsage.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { getExcludes, ISearchConfiguration, ISearchService, QueryType } from '@vswork/workbench/services/search/common/search.js';
 import {
 	IAgentFeedbackAddedEvent,
 	IAgentFeedbackConvertedEvent,
 	IAgentFeedbackReplyAddedEvent,
 	IAgentFeedbackService,
 	IAgentFeedbackSubmittedEvent
-} from '../../../../workbench/contrib/sessions/browser/agentFeedback.js';
-import { AgentFeedbackKind } from '../../../../workbench/contrib/sessions/browser/agentFeedbackModel.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentFeedback.js';
+import { AgentFeedbackKind } from '@vswork/workbench/contrib/sessions/browser/agentFeedbackModel.js';
 import { ISessionsTasksService } from '../../chat/browser/sessionsTasksService.js';
-import { IChat, ISession, ISessionWorkspace, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
-import { ISendRequestSentEvent, ISessionsChangeEvent, ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
+import { IChat, ISession, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISendRequestSentEvent, ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import {
 	ISendRequestOptions,
 	ISessionChangesetOperationInvokedEvent,
 	ISessionsProvider
-} from '../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import {
 	classifySessionWorkspaceTopology,
 	getNonArchivedSessionListCount,
@@ -55,10 +55,10 @@ import {
 	getSessionWorkspaceKind,
 	hashSessionIdForTelemetry,
 	SessionWorkspaceKind
-} from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { IWorkbenchAssignmentService } from '../../../../workbench/services/assignment/common/assignmentService.js';
-import { SESSIONS_WORKSPACES_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionsTelemetry.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
+import { SESSIONS_WORKSPACES_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import { ISessionsWindowUsageService } from '../../../services/sessions/browser/sessionsWindowUsageService.js';
 import { getSessionsTelemetryCopilotSku } from './sessionsAccountTelemetry.js';
 import { ISessionLifecycleSummary, SessionDoneReason, SessionsLifecycleTracker } from './sessionsLifecycleTracker.js';

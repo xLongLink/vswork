@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Action } from '../../../../../../base/common/actions.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { Context } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { MockContextKeyService, MockKeybindingService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Context } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { MockContextKeyService, MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import {
 	FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING,
 	FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN,

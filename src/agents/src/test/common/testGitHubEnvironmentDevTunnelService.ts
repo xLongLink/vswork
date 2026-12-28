@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { constObservable, IObservable } from '../../../../base/common/observable.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
 import type { IAgentHostDevTunnel } from '../../common/meta/agentHostDevTunnelMeta.js';
 import type { IGitHubEnvironmentDevTunnelService } from '../../common/missionControlEnvironment.js';
 

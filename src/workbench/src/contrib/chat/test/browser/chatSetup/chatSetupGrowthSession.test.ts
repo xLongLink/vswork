@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILifecycleService } from '../../../../../services/lifecycle/common/lifecycle.js';
 import { TestLifecycleService, workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { ChatSessionStatus } from '../../../common/chatSessionsService.js';
@@ -18,7 +18,7 @@ import { IAgentSession } from '../../../browser/agentSessions/agentSessionsModel
 import { GrowthSessionController, GrowthSessionOpenerParticipant } from '../../../browser/chatSetup/chatSetupGrowthSession.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { MockChatWidgetService } from '../widget/mockChatWidget.js';
-import { ServicesAccessor } from '../../../../../../editor/browser/editorExtensions.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
 
 class TestMockChatWidgetService extends MockChatWidgetService {
 	private readonly _onDidAddWidget = new Emitter<IChatWidget>();

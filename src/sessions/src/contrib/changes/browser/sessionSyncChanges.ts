@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, getActiveElement, reset } from '../../../../base/browser/dom.js';
-import { ActionViewItem, IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IReader } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
-import { Action2, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { AGENT_HOST_SYNC_CHANGESET_OPERATION_ID } from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { getNewSessionRepositoryConfigGroup, Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
-import { SessionActiveChatResourceContext, SessionIdContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { getWindowHost, ISessionHost, SessionHostKind } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { resolveSessionCommandTarget } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
+import { $, getActiveElement, reset } from '@vswork/core/browser/dom.js';
+import { ActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IReader } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { Action2, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { AGENT_HOST_SYNC_CHANGESET_OPERATION_ID } from '@vswork/agents/common/agentHostChangesetOperationService.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { getNewSessionRepositoryConfigGroup, Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { SessionActiveChatResourceContext, SessionIdContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { getWindowHost, ISessionHost, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { resolveSessionCommandTarget } from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
 import {
 	getSessionWorkspaceKind,
 	IChat,
@@ -37,10 +37,10 @@ import {
 	SessionChangesetOperationStatus,
 	SessionWorkspaceKind,
 	UNCOMMITTED_CHANGES_CHANGESET_ID
-} from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionInputPickerVisibility } from '../../../../workbench/contrib/sessions/common/sessionPickerVisibility.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { FOCUS_SESSION_SYNC_ACTION_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionInputPickerVisibility } from '@vswork/workbench/contrib/sessions/common/sessionPickerVisibility.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { FOCUS_SESSION_SYNC_ACTION_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 
 function getSyncChangesOperation(
 	chat: IChat | undefined,

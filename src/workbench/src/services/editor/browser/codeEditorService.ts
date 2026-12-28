@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ICodeEditor, isCodeEditor, isDiffEditor, isCompositeEditor, getCodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { AbstractCodeEditorService } from '../../../../editor/browser/services/abstractCodeEditorService.js';
-import { ScrollType } from '../../../../editor/common/editorCommon.js';
-import { IResourceEditorInput } from '../../../../platform/editor/common/editor.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { ICodeEditor, isCodeEditor, isDiffEditor, isCompositeEditor, getCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { AbstractCodeEditorService } from '@vswork/editor/browser/services/abstractCodeEditorService.js';
+import { ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IWorkbenchEditorConfiguration } from '../../../common/editor.js';
 import { ACTIVE_GROUP, IEditorService, MODAL_GROUP, SIDE_GROUP } from '../common/editorService.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { applyTextEditorOptions } from '../../../common/editor/editorOptions.js';
 
 export class CodeEditorService extends AbstractCodeEditorService {

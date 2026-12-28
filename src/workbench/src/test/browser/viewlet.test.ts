@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Registry } from '../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { PaneCompositeDescriptor, Extensions, PaneCompositeRegistry, PaneComposite } from '../../browser/panecomposite.js';
-import { isFunction } from '../../../base/common/types.js';
-import { IBoundarySashes } from '../../../base/browser/ui/sash/sash.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { isFunction } from '@vswork/core/common/types.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Viewlets', () => {
 	class TestViewlet extends PaneComposite {

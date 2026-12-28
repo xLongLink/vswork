@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResourceMap } from '../../../../base/common/map.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChatLayoutOwner, getChatLayoutOwnerAfterReplacement } from '../../../common/chatLayout.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 const CHAT_LAYOUT_OWNER_KEY_SCHEME = 'vscode-chat-layout-owner';
 

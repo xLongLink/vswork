@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import assert from 'assert';
 import sinon from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { asGitHubAccount, IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { GitHubClientOptions } from '../../../../../platform/github/common/githubTypes.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { ITelemetryService, TELEMETRY_SETTING_ID, TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { asGitHubAccount, IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { GitHubClientOptions } from '@vswork/platform/github/common/githubTypes.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ITelemetryService, TELEMETRY_SETTING_ID, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	AuthenticationSession,
 	AuthenticationSessionsChangeEvent,
@@ -31,7 +31,7 @@ import {
 	IAuthenticationService
 } from '../../../authentication/common/authentication.js';
 import { WorkbenchGitHubService } from '../../browser/githubService.js';
-import { getGitHubClientInternals } from '../../../../../platform/github/test/common/githubClientTestUtils.js';
+import { getGitHubClientInternals } from '@vswork/platform/github/test/common/githubClientTestUtils.js';
 
 suite('Workbench GitHub service', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

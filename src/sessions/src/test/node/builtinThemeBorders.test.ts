@@ -5,18 +5,18 @@
 
 import assert from 'assert';
 import { promises as fs } from 'fs';
-import { Color } from '../../../base/common/color.js';
-import { FileAccess } from '../../../base/common/network.js';
-import { join } from '../../../base/common/path.js';
-import { URI } from '../../../base/common/uri.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IExtensionResourceLoaderService } from '../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { contrastBorder, editorBackground } from '../../../platform/theme/common/colorRegistry.js';
-import { isHighContrast } from '../../../platform/theme/common/theme.js';
-import { EDITOR_GROUP_HEADER_TABS_BORDER, TAB_BORDER } from '../../../workbench/common/theme.js';
-import { ColorThemeData } from '../../../workbench/services/themes/common/colorThemeData.js';
-import { ExtensionData, IThemeExtensionPoint } from '../../../workbench/services/themes/common/workbenchThemeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { contrastBorder, editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { EDITOR_GROUP_HEADER_TABS_BORDER, TAB_BORDER } from '@vswork/workbench/common/theme.js';
+import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
+import { ExtensionData, IThemeExtensionPoint } from '@vswork/workbench/services/themes/common/workbenchThemeService.js';
 import {
 	activeSessionViewBackground,
 	agentsBottomPanelBorder,
@@ -25,7 +25,7 @@ import {
 	agentsPanelBackground,
 	agentsPanelBorder,
 	inactiveSessionViewBackground
-} from '../../../workbench/contrib/sessions/common/theme.js';
+} from '@vswork/workbench/contrib/sessions/common/theme.js';
 
 interface IBuiltinThemeManifest {
 	readonly name: string;

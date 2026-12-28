@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAsyncDataSource } from '../../../../../../base/browser/ui/tree/tree.js';
-import { CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { localize } from '../../../../../../nls.js';
+import { IAsyncDataSource } from '@vswork/core/browser/ui/tree/tree.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { INotebookKernel, INotebookKernelService, VariablesResult, variablePageSize } from '../../../common/notebookKernelService.js';
 

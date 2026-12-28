@@ -4,49 +4,49 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/automationDialog.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { Button, IButton } from '../../../../base/browser/ui/button/button.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { equals } from '../../../../base/common/objects.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceTrustRequestService } from '../../../../platform/workspace/common/workspaceTrust.js';
-import { getAutomationAfterDate } from '../../../../platform/agentHost/common/automationDisableConditions.js';
-import { AutomationDisableConditionKind } from '../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
-import { defaultButtonStyles, defaultProgressBarStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IAutomationDescriptor, IAutomationSchedule } from '../../../../workbench/contrib/chat/common/automations/automation.js';
-import { automationScheduleToLocal, automationScheduleToUTC } from '../../../../workbench/contrib/chat/common/automations/schedule.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button, IButton } from '@vswork/core/browser/ui/button/button.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { getAutomationAfterDate } from '@vswork/agents/common/automationDisableConditions.js';
+import { AutomationDisableConditionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { defaultButtonStyles, defaultProgressBarStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IAutomationDescriptor, IAutomationSchedule } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { automationScheduleToLocal, automationScheduleToUTC } from '@vswork/workbench/contrib/chat/common/automations/schedule.js';
 import {
 	IAutomationDialogResult,
 	IAutomationDialogService,
 	IShowAutomationDialogOptions
-} from '../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationDialogService.js';
 import {
 	AutomationRepositoryOwnershipUnavailableError,
 	IAutomationService,
 	ICreateAutomationOptions,
 	IUpdateAutomationOptions
-} from '../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { IHostService } from '../../../../workbench/services/host/browser/host.js';
-import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IChatViewFactory } from '../../../../workbench/contrib/sessions/browser/chatViewFactory.js';
-import { IAutomationSessionConfiguration } from '../../../../workbench/contrib/sessions/common/sessionsProvider.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chatViewFactory.js';
+import { IAutomationSessionConfiguration } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import {
 	AutomationDialogMessageSource,
 	AutomationSessionConfigurationCapture,

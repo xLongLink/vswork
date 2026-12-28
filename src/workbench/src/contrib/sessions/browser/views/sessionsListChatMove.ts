@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { ListViewTargetSector } from '../../../../../base/browser/ui/list/listView.js';
-import { localize } from '../../../../../nls.js';
-import { ChatMoveSettingId } from '../../../../../platform/agentHost/common/agentHostChatMove.js';
-import { ChatProvidersSettingId } from '../../../../../platform/agentHost/common/agentHostChatProviders.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { ListViewTargetSector } from '@vswork/core/browser/ui/list/listView.js';
+import { localize } from '@vswork/core/nls.js';
+import { ChatMoveSettingId } from '@vswork/agents/common/agentHostChatMove.js';
+import { ChatProvidersSettingId } from '@vswork/agents/common/agentHostChatProviders.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { ChatInteractivity, ChatOriginKind, getChatHarness, IChat, ISession, SessionStatus } from '../../../../services/sessions/common/session.js';
 import { ISessionChatMoveTarget, ISessionsManagementService } from '../../common/sessionsManagement.js';

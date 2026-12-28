@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { dirname, join } from '../../../base/common/path.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { dirname, join } from '@vswork/core/common/path.js';
 import { ensureFoundryLocalRuntime, type IFoundryLocalRuntimeDownload } from './foundryLocalRuntime.js';
 import {
 	ILocalTranscriptionModelStatus,

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import type { AutomationDisableCondition, JsonPrimitive, Message } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import type { AutomationTrigger } from '../../../../../platform/github/common/missionControl/automations.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import type { AutomationDisableCondition, JsonPrimitive, Message } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { AutomationTrigger } from '@vswork/platform/github/common/missionControl/automations.js';
 
 /**
  * How often an automation runs. `hourly` fires every hour from creation/update;

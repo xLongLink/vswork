@@ -32,24 +32,24 @@ import './sessions.core.web.main.js';
 // constructor even though the phone never shows the corresponding UI. Each is a
 // coupling to break with a seam later; keeping them listed makes the debt visible.
 
-import { InstantiationType, registerSingleton } from '../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 
 // chatEditingService and agentSessionProjectionService query INotebookService to
 // tell notebook URIs apart from text files. The notebook editor is not shipped.
-import { INotebookService } from '../workbench/contrib/notebook/common/notebookService.js';
-import { NotebookService } from '../workbench/contrib/notebook/browser/services/notebookServiceImpl.js';
-import { INotebookEditorModelResolverService } from '../workbench/contrib/notebook/common/notebookEditorModelResolverService.js';
-import { NotebookModelResolverServiceImpl } from '../workbench/contrib/notebook/common/notebookEditorModelResolverServiceImpl.js';
-import { INotebookLoggingService } from '../workbench/contrib/notebook/common/notebookLoggingService.js';
-import { NotebookLoggingService } from '../workbench/contrib/notebook/browser/services/notebookLoggingServiceImpl.js';
+import { INotebookService } from '@vswork/workbench/contrib/notebook/common/notebookService.js';
+import { NotebookService } from '@vswork/workbench/contrib/notebook/browser/services/notebookServiceImpl.js';
+import { INotebookEditorModelResolverService } from '@vswork/workbench/contrib/notebook/common/notebookEditorModelResolverService.js';
+import { NotebookModelResolverServiceImpl } from '@vswork/workbench/contrib/notebook/common/notebookEditorModelResolverServiceImpl.js';
+import { INotebookLoggingService } from '@vswork/workbench/contrib/notebook/common/notebookLoggingService.js';
+import { NotebookLoggingService } from '@vswork/workbench/contrib/notebook/browser/services/notebookLoggingServiceImpl.js';
 registerSingleton(INotebookService, NotebookService, InstantiationType.Delayed);
 registerSingleton(INotebookEditorModelResolverService, NotebookModelResolverServiceImpl, InstantiationType.Delayed);
 registerSingleton(INotebookLoggingService, NotebookLoggingService, InstantiationType.Delayed);
 
 // The telemetry contribution opens its log channel through IOutputService. The
 // Output view is not shipped; showing a channel is a no-op on the phone.
-import { IOutputService } from '../workbench/services/output/common/output.js';
-import { OutputService } from '../workbench/contrib/output/browser/outputServices.js';
+import { IOutputService } from '@vswork/workbench/services/output/common/output.js';
+import { OutputService } from '@vswork/workbench/contrib/output/browser/outputServices.js';
 registerSingleton(IOutputService, OutputService, InstantiationType.Delayed);
 
 // chatEditingService resolves multi-file edits through IMultiDiffSourceResolverService.
@@ -57,19 +57,19 @@ registerSingleton(IOutputService, OutputService, InstantiationType.Delayed);
 import {
 	IMultiDiffSourceResolverService,
 	MultiDiffSourceResolverService
-} from '../workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
+} from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
 registerSingleton(IMultiDiffSourceResolverService, MultiDiffSourceResolverService, InstantiationType.Delayed);
 
 // The chat outline creator requires IOutlineService.
-import '../workbench/services/outline/browser/outlineService.js';
+import '@vswork/workbench/services/outline/browser/outlineService.js';
 
 // Agent-host sessions (AgentHostSessionHandler) and the transcript parts that
 // show a command the agent ran (ChatTerminalToolProgressPart and its
 // confirmation) require ITerminalChatService. It tracks tool sessions and
 // the read-only output sources that feed the command card; it creates no
 // terminal. The terminal inline chat it was written for is not shipped.
-import { ITerminalChatService } from '../workbench/contrib/terminal/browser/terminal.js';
-import { TerminalChatService } from '../workbench/contrib/terminalContrib/chat/browser/terminalChatService.js';
+import { ITerminalChatService } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { TerminalChatService } from '@vswork/workbench/contrib/terminalContrib/chat/browser/terminalChatService.js';
 registerSingleton(ITerminalChatService, TerminalChatService, InstantiationType.Delayed);
 
 //#endregion
@@ -85,19 +85,19 @@ registerSingleton(ITerminalChatService, TerminalChatService, InstantiationType.D
 // here; the editors, views, and actions of these features stay out of the bundle.
 
 // MainThreadNotebook*, MainThreadNotebooksAndEditors, MainThreadNotebookRenderers
-import { INotebookEditorService } from '../workbench/contrib/notebook/browser/services/notebookEditorService.js';
-import { NotebookEditorWidgetService } from '../workbench/contrib/notebook/browser/services/notebookEditorServiceImpl.js';
-import { INotebookCellStatusBarService } from '../workbench/contrib/notebook/common/notebookCellStatusBarService.js';
-import { NotebookCellStatusBarService } from '../workbench/contrib/notebook/browser/services/notebookCellStatusBarServiceImpl.js';
-import { INotebookRendererMessagingService } from '../workbench/contrib/notebook/common/notebookRendererMessagingService.js';
-import { NotebookRendererMessagingService } from '../workbench/contrib/notebook/browser/services/notebookRendererMessagingServiceImpl.js';
-import { INotebookKernelService, INotebookKernelHistoryService } from '../workbench/contrib/notebook/common/notebookKernelService.js';
-import { NotebookKernelService } from '../workbench/contrib/notebook/browser/services/notebookKernelServiceImpl.js';
-import { NotebookKernelHistoryService } from '../workbench/contrib/notebook/browser/services/notebookKernelHistoryServiceImpl.js';
-import { INotebookExecutionService } from '../workbench/contrib/notebook/common/notebookExecutionService.js';
-import { NotebookExecutionService } from '../workbench/contrib/notebook/browser/services/notebookExecutionServiceImpl.js';
-import { INotebookExecutionStateService } from '../workbench/contrib/notebook/common/notebookExecutionStateService.js';
-import { NotebookExecutionStateService } from '../workbench/contrib/notebook/browser/services/notebookExecutionStateServiceImpl.js';
+import { INotebookEditorService } from '@vswork/workbench/contrib/notebook/browser/services/notebookEditorService.js';
+import { NotebookEditorWidgetService } from '@vswork/workbench/contrib/notebook/browser/services/notebookEditorServiceImpl.js';
+import { INotebookCellStatusBarService } from '@vswork/workbench/contrib/notebook/common/notebookCellStatusBarService.js';
+import { NotebookCellStatusBarService } from '@vswork/workbench/contrib/notebook/browser/services/notebookCellStatusBarServiceImpl.js';
+import { INotebookRendererMessagingService } from '@vswork/workbench/contrib/notebook/common/notebookRendererMessagingService.js';
+import { NotebookRendererMessagingService } from '@vswork/workbench/contrib/notebook/browser/services/notebookRendererMessagingServiceImpl.js';
+import { INotebookKernelService, INotebookKernelHistoryService } from '@vswork/workbench/contrib/notebook/common/notebookKernelService.js';
+import { NotebookKernelService } from '@vswork/workbench/contrib/notebook/browser/services/notebookKernelServiceImpl.js';
+import { NotebookKernelHistoryService } from '@vswork/workbench/contrib/notebook/browser/services/notebookKernelHistoryServiceImpl.js';
+import { INotebookExecutionService } from '@vswork/workbench/contrib/notebook/common/notebookExecutionService.js';
+import { NotebookExecutionService } from '@vswork/workbench/contrib/notebook/browser/services/notebookExecutionServiceImpl.js';
+import { INotebookExecutionStateService } from '@vswork/workbench/contrib/notebook/common/notebookExecutionStateService.js';
+import { NotebookExecutionStateService } from '@vswork/workbench/contrib/notebook/browser/services/notebookExecutionStateServiceImpl.js';
 registerSingleton(INotebookEditorService, NotebookEditorWidgetService, InstantiationType.Delayed);
 registerSingleton(INotebookCellStatusBarService, NotebookCellStatusBarService, InstantiationType.Delayed);
 registerSingleton(INotebookRendererMessagingService, NotebookRendererMessagingService, InstantiationType.Delayed);
@@ -107,56 +107,56 @@ registerSingleton(INotebookExecutionService, NotebookExecutionService, Instantia
 registerSingleton(INotebookExecutionStateService, NotebookExecutionStateService, InstantiationType.Delayed);
 
 // MainThreadWebviewPanels, MainThreadEditorInsets, MainThreadWebviewsViews (and chat attachment widgets)
-import '../workbench/contrib/webview/browser/webview.web.contribution.js';
-import { IWebviewWorkbenchService, WebviewEditorService } from '../workbench/contrib/webviewPanel/browser/webviewWorkbenchService.js';
-import { IWebviewViewService, WebviewViewService } from '../workbench/contrib/webviewView/browser/webviewViewService.js';
+import '@vswork/workbench/contrib/webview/browser/webview.web.contribution.js';
+import { IWebviewWorkbenchService, WebviewEditorService } from '@vswork/workbench/contrib/webviewPanel/browser/webviewWorkbenchService.js';
+import { IWebviewViewService, WebviewViewService } from '@vswork/workbench/contrib/webviewView/browser/webviewViewService.js';
 registerSingleton(IWebviewWorkbenchService, WebviewEditorService, InstantiationType.Delayed);
 registerSingleton(IWebviewViewService, WebviewViewService, InstantiationType.Delayed);
 
 // MainThreadInteractive
-import { IInteractiveDocumentService, InteractiveDocumentService } from '../workbench/contrib/interactive/browser/interactiveDocumentService.js';
+import { IInteractiveDocumentService, InteractiveDocumentService } from '@vswork/workbench/contrib/interactive/browser/interactiveDocumentService.js';
 registerSingleton(IInteractiveDocumentService, InteractiveDocumentService, InstantiationType.Delayed);
 
 // MainThreadCustomEditors
-import { ICustomEditorService } from '../workbench/contrib/customEditor/common/customEditor.js';
-import { CustomEditorService } from '../workbench/contrib/customEditor/browser/customEditors.js';
+import { ICustomEditorService } from '@vswork/workbench/contrib/customEditor/common/customEditor.js';
+import { CustomEditorService } from '@vswork/workbench/contrib/customEditor/browser/customEditors.js';
 registerSingleton(ICustomEditorService, CustomEditorService, InstantiationType.Delayed);
 
 // MainThreadComments
-import { ICommentService, CommentService } from '../workbench/contrib/comments/browser/commentService.js';
+import { ICommentService, CommentService } from '@vswork/workbench/contrib/comments/browser/commentService.js';
 registerSingleton(ICommentService, CommentService, InstantiationType.Delayed);
 
 // MainThreadSCM, MainThreadQuickDiff, MainThreadDocumentsAndEditors
-import '../workbench/contrib/scm/browser/quickDiff.contribution.js';
+import '@vswork/workbench/contrib/scm/browser/quickDiff.contribution.js';
 
 // MainThreadTimeline, MainThreadShare
-import '../workbench/contrib/timeline/browser/timeline.service.contribution.js';
-import '../workbench/contrib/share/browser/share.contribution.js';
+import '@vswork/workbench/contrib/timeline/browser/timeline.service.contribution.js';
+import '@vswork/workbench/contrib/share/browser/share.contribution.js';
 
 // MainThreadBrowsers, MainThreadBrowserTunnelProxy (and chat attachment resolution)
-import '../workbench/contrib/browserView/browser/browserView.contribution.js';
+import '@vswork/workbench/contrib/browserView/browser/browserView.contribution.js';
 
 // MainThreadTerminalService, MainThreadTerminalShellIntegration, MainThreadTask.
 // The terminal service layer and the three terminal features the API customer
 // injects. No xterm instance is created unless a terminal is opened, and the
 // phone's IAgentHostTerminalService never opens one.
-import '../workbench/contrib/terminal/browser/terminal.contribution.js';
-import '../workbench/contrib/terminal/browser/terminal.web.contribution.js';
-import '../workbench/contrib/terminal/common/environmentVariable.contribution.js';
-import '../workbench/contrib/terminal/common/terminalExtensionPoints.contribution.js';
-import '../workbench/contrib/terminalContrib/links/browser/terminal.links.contribution.js';
-import '../workbench/contrib/terminalContrib/suggest/browser/terminal.suggest.contribution.js';
-import '../workbench/contrib/terminalContrib/quickFix/browser/terminal.quickFix.contribution.js';
-import '../workbench/contrib/tasks/browser/taskService.js';
+import '@vswork/workbench/contrib/terminal/browser/terminal.contribution.js';
+import '@vswork/workbench/contrib/terminal/browser/terminal.web.contribution.js';
+import '@vswork/workbench/contrib/terminal/common/environmentVariable.contribution.js';
+import '@vswork/workbench/contrib/terminal/common/terminalExtensionPoints.contribution.js';
+import '@vswork/workbench/contrib/terminalContrib/links/browser/terminal.links.contribution.js';
+import '@vswork/workbench/contrib/terminalContrib/suggest/browser/terminal.suggest.contribution.js';
+import '@vswork/workbench/contrib/terminalContrib/quickFix/browser/terminal.quickFix.contribution.js';
+import '@vswork/workbench/contrib/tasks/browser/taskService.js';
 
 //#endregion
 
 //#region --- workbench actions
 
-import '../workbench/browser/actions/textInputActions.js';
-import '../workbench/browser/actions/listCommands.js';
-import '../workbench/browser/actions/navigationActions.js';
-import '../workbench/browser/actions/widgetNavigationCommands.js';
+import '@vswork/workbench/browser/actions/textInputActions.js';
+import '@vswork/workbench/browser/actions/listCommands.js';
+import '@vswork/workbench/browser/actions/navigationActions.js';
+import '@vswork/workbench/browser/actions/widgetNavigationCommands.js';
 
 //#endregion
 
@@ -176,63 +176,63 @@ import './contrib/layout/browser/sessions.mobile.layout.contribution.js';
 //#region --- workbench contributions the phone needs
 
 // Default Account
-import '../workbench/services/accounts/browser/defaultAccount.js';
+import '@vswork/workbench/services/accounts/browser/defaultAccount.js';
 
 // Telemetry (chat markdown parts report AI edits through IAiEditTelemetryService)
-import '../workbench/contrib/telemetry/browser/telemetry.contribution.js';
-import '../workbench/contrib/editTelemetry/browser/editTelemetry.contribution.js';
+import '@vswork/workbench/contrib/telemetry/browser/telemetry.contribution.js';
+import '@vswork/workbench/contrib/editTelemetry/browser/editTelemetry.contribution.js';
 
 // Chat
-import '../workbench/contrib/chat/browser/chat.shared.contribution.js';
-import '../workbench/contrib/mcp/browser/mcp.contribution.js';
-import '../workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.js';
-import '../workbench/contrib/chat/browser/contextContrib/chatContext.contribution.js';
+import '@vswork/workbench/contrib/chat/browser/chat.shared.contribution.js';
+import '@vswork/workbench/contrib/mcp/browser/mcp.contribution.js';
+import '@vswork/workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.js';
+import '@vswork/workbench/contrib/chat/browser/contextContrib/chatContext.contribution.js';
 // "Add Context" opens the file picker through the anything quick-access
 // provider; without this registration the action runs and shows nothing.
-import '../workbench/contrib/search/browser/searchQuickAccess.contribution.js';
+import '@vswork/workbench/contrib/search/browser/searchQuickAccess.contribution.js';
 
 // Voice: speech-to-text is a first-class phone input
-import '../workbench/contrib/speech/browser/speech.contribution.js';
-import '../workbench/contrib/agentsVoice/browser/agentsVoice.contribution.js';
+import '@vswork/workbench/contrib/speech/browser/speech.contribution.js';
+import '@vswork/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.js';
 import './contrib/chat/browser/voiceBridge.contribution.js';
 
 // Text files and editors (chat opens files and diffs through the editor service)
-import '../workbench/contrib/files/browser/files.contribution.js';
-import '../workbench/contrib/bulkEdit/browser/bulkEditService.js';
-import '../workbench/contrib/codeEditor/browser/codeEditor.contribution.js';
-import '../workbench/contrib/markdown/browser/markdown.contribution.js';
+import '@vswork/workbench/contrib/files/browser/files.contribution.js';
+import '@vswork/workbench/contrib/bulkEdit/browser/bulkEditService.js';
+import '@vswork/workbench/contrib/codeEditor/browser/codeEditor.contribution.js';
+import '@vswork/workbench/contrib/markdown/browser/markdown.contribution.js';
 
 // Editor services the chat input editors instantiate through editor contributions
-import '../workbench/contrib/snippets/browser/snippets.service.contribution.js';
-import '../workbench/contrib/inlineCompletions/browser/renameSymbolTrackerService.js';
+import '@vswork/workbench/contrib/snippets/browser/snippets.service.contribution.js';
+import '@vswork/workbench/contrib/inlineCompletions/browser/renameSymbolTrackerService.js';
 
 // Onboarding scenarios back the session archive suggestion shown in the chat view
-import '../workbench/contrib/onboarding/browser/onboarding.contribution.js';
+import '@vswork/workbench/contrib/onboarding/browser/onboarding.contribution.js';
 
 // Source control services (session changes are computed against git)
-import '../workbench/contrib/git/browser/git.contributions.js';
-import '../workbench/contrib/scm/browser/scm.service.contribution.js';
+import '@vswork/workbench/contrib/git/browser/git.contributions.js';
+import '@vswork/workbench/contrib/scm/browser/scm.service.contribution.js';
 
 // Links
-import '../workbench/contrib/url/browser/url.contribution.js';
-import '../workbench/contrib/opener/browser/opener.contribution.js';
-import '../workbench/contrib/externalUriOpener/common/externalUriOpener.contribution.js';
+import '@vswork/workbench/contrib/url/browser/url.contribution.js';
+import '@vswork/workbench/contrib/opener/browser/opener.contribution.js';
+import '@vswork/workbench/contrib/externalUriOpener/common/externalUriOpener.contribution.js';
 
 // Authentication (sign-in flows and the `contributes.authentication` extension point)
-import '../workbench/contrib/authentication/browser/authentication.contribution.js';
+import '@vswork/workbench/contrib/authentication/browser/authentication.contribution.js';
 
 // Accessibility (accessible view and signals are injected by the chat widget)
-import '../workbench/contrib/accessibility/browser/accessibility.contribution.js';
-import '../workbench/contrib/accessibilitySignals/browser/accessibilitySignal.contribution.js';
+import '@vswork/workbench/contrib/accessibility/browser/accessibility.contribution.js';
+import '@vswork/workbench/contrib/accessibilitySignals/browser/accessibilitySignal.contribution.js';
 
 // Lists
-import '../workbench/contrib/list/browser/list.contribution.js';
+import '@vswork/workbench/contrib/list/browser/list.contribution.js';
 
 // Paste and drop into the chat input (images, files)
-import '../workbench/contrib/dropOrPasteInto/browser/dropOrPasteInto.contribution.js';
+import '@vswork/workbench/contrib/dropOrPasteInto/browser/dropOrPasteInto.contribution.js';
 
 // Extension host debugging service required by the web extension host
-import '../workbench/contrib/debug/browser/extensionHostDebugService.js';
+import '@vswork/workbench/contrib/debug/browser/extensionHostDebugService.js';
 
 //#endregion
 
@@ -289,7 +289,7 @@ import './contrib/workspace/browser/workspace.contribution.js';
 // Settings and policy
 import './contrib/configuration/browser/configuration.contribution.js';
 import './contrib/policyBlocked/browser/policyBlocked.contribution.js';
-import '../workbench/services/policies/browser/managedSettingsUpdate.contribution.js';
+import '@vswork/workbench/services/policies/browser/managedSettingsUpdate.contribution.js';
 
 // Agent feedback is not supported on web
 import './contrib/agentFeedback/browser/nullAgentFeedbackService.contribution.js';

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { derived, IObservable, observableValue } from '../../../base/common/observable.js';
-import { InstantiationType, registerSingleton } from '../../instantiation/common/extensions.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
-import { normalizeRemoteAgentHostAddress } from './agentHostUri.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { normalizeRemoteAgentHostAddress } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { RemoteAgentHostEntryType, type IRemoteAgentHostEntry } from './remoteAgentHostService.js';
 
 /** A remote agent host that a running extension registered. */

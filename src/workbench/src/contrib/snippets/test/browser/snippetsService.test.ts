@@ -6,8 +6,8 @@
 import assert from 'assert';
 import { spy } from 'sinon';
 import { SnippetCompletion, SnippetCompletionProvider } from '../../browser/snippetCompletionProvider.js';
-import { IPosition, Position } from '../../../../../editor/common/core/position.js';
-import { createModelServices, instantiateTextModel } from '../../../../../editor/test/common/testTextModel.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { createModelServices, instantiateTextModel } from '@vswork/editor/test/common/testTextModel.js';
 import { ISnippetsService } from '../../browser/snippets.js';
 import { Snippet, SnippetSource } from '../../browser/snippetsFile.js';
 import {
@@ -17,24 +17,24 @@ import {
 	CompletionTriggerKind,
 	EncodedTokenizationResult,
 	TokenizationRegistry
-} from '../../../../../editor/common/languages.js';
-import { NullState } from '../../../../../editor/common/languages/nullTokenize.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { TestLanguageConfigurationService } from '../../../../../editor/test/common/modes/testLanguageConfigurationService.js';
-import { ILanguageConfigurationService } from '../../../../../editor/common/languages/languageConfigurationRegistry.js';
-import { EditOperation } from '../../../../../editor/common/core/editOperation.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { CompletionModel } from '../../../../../editor/contrib/suggest/browser/completionModel.js';
-import { CompletionItem } from '../../../../../editor/contrib/suggest/browser/suggest.js';
-import { WordDistance } from '../../../../../editor/contrib/suggest/browser/wordDistance.js';
-import { EditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+} from '@vswork/editor/common/languages.js';
+import { NullState } from '@vswork/editor/common/languages/nullTokenize.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { TestLanguageConfigurationService } from '@vswork/editor/test/common/modes/testLanguageConfigurationService.js';
+import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
+import { EditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { CompletionModel } from '@vswork/editor/contrib/suggest/browser/completionModel.js';
+import { CompletionItem } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { WordDistance } from '@vswork/editor/contrib/suggest/browser/wordDistance.js';
+import { EditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 
 class SimpleSnippetService implements ISnippetsService {
 	declare readonly _serviceBrand: undefined;

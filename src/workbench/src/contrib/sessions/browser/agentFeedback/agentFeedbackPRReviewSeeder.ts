@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { isAgentHostProviderId } from '../../common/agentHostSessionsProvider.js';
 import { IFocusedSessionHostService } from '../../../../services/sessions/browser/sessionHost.js';

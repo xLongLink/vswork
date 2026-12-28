@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ISizeService } from '../../../../../platform/theme/common/sizeService.js';
-import { IColorTheme, IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestColorTheme } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
+import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
 import { BrowserEditor } from '../../electron-browser/browserEditor.js';
 import { WebContentsViewRendererFeature } from '../../electron-browser/features/webContentsViewRendererFeature.js';

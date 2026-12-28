@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { Barrier } from '../../../../../base/common/async.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { extname } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { extname } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
 import { DEFAULT_EDITOR_ASSOCIATION, IUntypedEditorInput } from '../../../../common/editor.js';
 import { DiffEditorInput } from '../../../../common/editor/diffEditorInput.js';
@@ -31,7 +31,7 @@ import {
 	markdownDefaultEditorAgentsWindowSettingId,
 	MarkdownDefaultEditorMode
 } from '../../common/editorResolverService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import {
 	createEditorPart,
 	ITestInstantiationService,
@@ -40,12 +40,12 @@ import {
 	workbenchInstantiationService
 } from '../../../../test/browser/workbenchTestServices.js';
 import { TestExtensionService, TestFileService } from '../../../../test/common/workbenchTestServices.js';
-import { FileOperationError, FileOperationResult } from '../../../../../platform/files/common/files.js';
-import { NotificationPriority } from '../../../../../platform/notification/common/notification.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
+import { FileOperationError, FileOperationResult } from '@vswork/platform/files/common/files.js';
+import { NotificationPriority } from '@vswork/platform/notification/common/notification.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
 import { ConfigurationMigration, Extensions as WorkbenchExtensions, IConfigurationMigrationRegistry } from '../../../../common/configuration.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 
 suite('EditorResolverService', () => {
 	test('Agents window editor defaults use the Integrated Browser for HTML when available and follow the Markdown editor setting', () => {

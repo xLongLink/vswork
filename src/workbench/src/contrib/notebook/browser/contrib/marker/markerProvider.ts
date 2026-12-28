@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../../../common/contributions.js';
-import { IMarkerListProvider, MarkerList, IMarkerNavigationService } from '../../../../../../editor/contrib/gotoError/browser/markerNavigationService.js';
+import { IMarkerListProvider, MarkerList, IMarkerNavigationService } from '@vswork/editor/contrib/gotoError/browser/markerNavigationService.js';
 import { CellUri } from '../../../common/notebookCommon.js';
-import { IMarkerService, MarkerSeverity } from '../../../../../../platform/markers/common/markers.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
+import { IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { INotebookDeltaDecoration, INotebookEditor, INotebookEditorContribution, NotebookOverviewRulerLane } from '../../notebookBrowser.js';
 import { registerNotebookContribution } from '../../notebookEditorExtensions.js';
-import { throttle } from '../../../../../../base/common/decorators.js';
-import { editorErrorForeground, editorWarningForeground } from '../../../../../../platform/theme/common/colorRegistry.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
+import { throttle } from '@vswork/core/common/decorators.js';
+import { editorErrorForeground, editorWarningForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 
 class MarkerListProvider implements IMarkerListProvider {
 	static readonly ID = 'workbench.contrib.markerListProvider';

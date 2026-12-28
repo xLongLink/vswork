@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as Objects from '../../../../base/common/objects.js';
+import * as nls from '@vswork/core/nls.js';
+import * as Objects from '@vswork/core/common/objects.js';
 import { Task, ContributedTask, CustomTask, ConfiguringTask, TaskSorter, KeyedTaskIdentifier } from '../common/tasks.js';
-import { IWorkspace, IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
-import * as Types from '../../../../base/common/types.js';
+import { IWorkspace, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import * as Types from '@vswork/core/common/types.js';
 import { ITaskService, IWorkspaceFolderTaskResult } from '../common/taskService.js';
-import { IQuickPickItem, QuickPickInput, IQuickPick, IQuickInputButton, IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { Event } from '../../../../base/common/event.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IQuickPickItem, QuickPickInput, IQuickPick, IQuickInputButton, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { getColorClass, createColorStyleElement } from '../../terminal/browser/terminalIcon.js';
 import { TaskQuickPickEntryType } from './abstractTaskService.js';
-import { showWithPinnedItems } from '../../../../platform/quickinput/browser/quickPickPin.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { showWithPinnedItems } from '@vswork/platform/quickinput/browser/quickPickPin.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 
 export const QUICKOPEN_DETAIL_CONFIG = 'task.quickOpen.detail';
 export const QUICKOPEN_SKIP_CONFIG = 'task.quickOpen.skip';

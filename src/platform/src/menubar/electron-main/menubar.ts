@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { app, BrowserWindow, BaseWindow, KeyboardEvent, Menu, MenuItem, MenuItemConstructorOptions, WebContents } from 'electron';
-import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../base/common/actions.js';
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { mnemonicMenuLabel } from '../../../base/common/labels.js';
-import { isMacintosh, language } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import * as nls from '../../../nls.js';
+import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { mnemonicMenuLabel } from '@vswork/core/common/labels.js';
+import { isMacintosh, language } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
 import { IAuxiliaryWindowsMainService } from '../../auxiliaryWindow/electron-main/auxiliaryWindows.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
@@ -36,7 +36,7 @@ import { INativeRunActionInWindowRequest, INativeRunKeybindingInWindowRequest, I
 import { IWindowsCountChangedEvent, IWindowsMainService, OpenContext } from '../../windows/electron-main/windows.js';
 import { IWorkspacesHistoryMainService } from '../../workspaces/electron-main/workspacesHistoryMainService.js';
 import { isFocusInFrameNestedInWebview } from '../../webview/electron-main/webviewFrames.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 const telemetryFrom = 'menu';
 

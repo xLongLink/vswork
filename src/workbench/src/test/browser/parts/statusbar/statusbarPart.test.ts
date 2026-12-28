@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { TestColorTheme, TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { TestContextService, TestStorageService } from '../../../common/workbenchTestServices.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MainStatusbarPart } from '../../../../browser/parts/statusbar/statusbarPart.js';
 import { ActivityBarPosition, LayoutSettings } from '../../../../services/layout/browser/layoutService.js';
 import { TestContextMenuService, TestHostService, TestLayoutService, workbenchInstantiationService } from '../../workbenchTestServices.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import {
 	MODERN_UI_INACTIVE_SHELL_BACKGROUND,
 	MODERN_UI_SHELL_BACKGROUND,
@@ -23,11 +23,11 @@ import {
 	STATUS_BAR_INACTIVE_BACKGROUND,
 	STATUS_BAR_NO_FOLDER_BACKGROUND
 } from '../../../../common/theme.js';
-import { WorkbenchState } from '../../../../../platform/workspace/common/workspace.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { IManagedHoverOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { $ } from '../../../../../base/browser/dom.js';
+import { WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IManagedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { $ } from '@vswork/core/browser/dom.js';
 import { StatusbarEntryItem } from '../../../../browser/parts/statusbar/statusbarItem.js';
 import { ShowTooltipCommand } from '../../../../services/statusbar/browser/statusbar.js';
 

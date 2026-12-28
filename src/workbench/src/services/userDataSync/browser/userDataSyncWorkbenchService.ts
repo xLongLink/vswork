@@ -15,8 +15,8 @@ import {
 	IResourcePreview,
 	USER_DATA_SYNC_SCHEME,
 	USER_DATA_SYNC_LOG_ID
-} from '../../../../platform/userDataSync/common/userDataSync.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import {
 	IUserDataSyncWorkbenchService,
 	IUserDataSyncAccount,
@@ -34,44 +34,44 @@ import {
 	IUserDataSyncConflictsView,
 	getSyncAreaLabel
 } from '../common/userDataSync.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { getCurrentAuthenticationSessionInfo } from '../../authentication/browser/authenticationService.js';
 import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationService } from '../../authentication/common/authentication.js';
-import { IUserDataSyncAccountService } from '../../../../platform/userDataSync/common/userDataSyncAccount.js';
-import { IQuickInputService, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IUserDataSyncAccountService } from '@vswork/platform/userDataSync/common/userDataSyncAccount.js';
+import { IQuickInputService, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { localize } from '../../../../nls.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { URI } from '../../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IViewDescriptorService } from '../../../common/views.js';
 import { IViewsService } from '../../views/common/viewsService.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
 import { IUnattendedRestartService } from '../../lifecycle/common/unattendedRestart.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { UserDataSyncStoreClient } from '../../../../platform/userDataSync/common/userDataSyncStoreService.js';
-import { UserDataSyncStoreTypeSynchronizer } from '../../../../platform/userDataSync/common/globalStateSync.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { raceCancellationError } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { UserDataSyncStoreClient } from '@vswork/platform/userDataSync/common/userDataSyncStoreService.js';
+import { UserDataSyncStoreTypeSynchronizer } from '@vswork/platform/userDataSync/common/globalStateSync.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { IEditorService } from '../../editor/common/editorService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { isDiffEditorInput } from '../../../common/editor.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { IUserDataInitializationService } from '../../userData/browser/userDataInit.js';
-import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { escapeRegExpCharacters } from '../../../../base/common/strings.js';
-import { IUserDataSyncMachinesService } from '../../../../platform/userDataSync/common/userDataSyncMachines.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { env } from '../../../../base/common/process.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { IUserDataSyncMachinesService } from '@vswork/platform/userDataSync/common/userDataSyncMachines.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { env } from '@vswork/core/common/process.js';
 
 type AccountQuickPickItem = { label: string; authenticationProvider: IAuthenticationProvider; account?: UserDataSyncAccount; description?: string };
 

@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, getActiveElement } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { timeout } from '../../../base/common/async.js';
-import { ActionRunner, toAction } from '../../../base/common/actions.js';
-import { KeyCode } from '../../../base/common/keyCodes.js';
-import { AnchorAlignment, layout2d } from '../../../base/common/layout.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { runWithFakedTimers } from '../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IContextViewService } from '../../../platform/contextview/browser/contextView.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { SubmenuFlyout } from '../../../workbench/browser/parts/sessions/submenuFlyout.js';
+import { $, append, getActiveElement } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ActionRunner, toAction } from '@vswork/core/common/actions.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { AnchorAlignment, layout2d } from '@vswork/core/common/layout.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { SubmenuFlyout } from '@vswork/workbench/browser/parts/sessions/submenuFlyout.js';
 import { TestContextViewService } from './testContextViewService.js';
 
 suite('Sessions - Submenu flyout', () => {

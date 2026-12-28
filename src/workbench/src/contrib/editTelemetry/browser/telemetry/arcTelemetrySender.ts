@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, runOnChange } from '../../../../../base/common/observable.js';
-import { AnnotatedStringEdit } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { EditDeltaInfo, EditSuggestionId, ITextModelEditSourceMetadata } from '../../../../../editor/common/textModelEditSource.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, runOnChange } from '@vswork/core/common/observable.js';
+import { AnnotatedStringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { EditDeltaInfo, EditSuggestionId, ITextModelEditSourceMetadata } from '@vswork/editor/common/textModelEditSource.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { EditSourceData, IDocumentWithAnnotatedEdits, createDocWithJustReason } from '../helpers/documentWithAnnotatedEdits.js';
 import { IAiEditTelemetryService } from './aiEditTelemetry/aiEditTelemetryService.js';
 import type { IScmRepoAdapter } from './scmAdapter.js';
-import { forwardToChannelIf, isCopilotLikeExtension } from '../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
-import { ProviderId } from '../../../../../editor/common/languages.js';
+import { forwardToChannelIf, isCopilotLikeExtension } from '@vswork/platform/dataChannel/browser/forwardingTelemetryService.js';
+import { ProviderId } from '@vswork/editor/common/languages.js';
 import { ArcTelemetryReporter } from './arcTelemetryReporter.js';
 import { IRandomService } from '../randomService.js';
-import { IEditArcTelemetryClassification, IEditArcTelemetryEvent } from '../../../../../platform/telemetry/common/editArcTelemetry.js';
+import { IEditArcTelemetryClassification, IEditArcTelemetryEvent } from '@vswork/platform/telemetry/common/editArcTelemetry.js';
 
 export class EditTelemetryReportInlineEditArcSender extends Disposable {
 	constructor(

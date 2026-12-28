@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Mutable } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService, MODAL_GROUP } from '../../../services/editor/common/editorService.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { equals } from '../../../../base/common/objects.js';
-import { IRange } from '../../../../editor/common/core/range.js';
-import { JSONVisitor, setObjectProperty, visit } from '../../../../base/common/json.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { JSONVisitor, setObjectProperty, visit } from '@vswork/core/common/json.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
-import { getCodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { SnippetController2 } from '../../../../editor/contrib/snippet/browser/snippetController2.js';
+import { getCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { ConfigureLanguageModelsOptions, ILanguageModelsConfigurationService, ILanguageModelsProviderGroup } from '../common/languageModelsConfiguration.js';
-import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { IJSONContributionRegistry, Extensions as JSONExtensions } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { ILanguageModelsService } from '../common/languageModels.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../common/editor.js';
 
 type LanguageModelsProviderGroups = Mutable<ILanguageModelsProviderGroup>[];

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Dimension } from '../../../../base/browser/dom.js';
-import { DisposableStore, IReference } from '../../../../base/common/lifecycle.js';
-import * as marked from '../../../../base/common/marked/marked.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ITextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { DisposableStore, IReference } from '@vswork/core/common/lifecycle.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { EditorInputCapabilities, IUntypedEditorInput } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { EditorModel } from '../../../common/editor/editorModel.js';

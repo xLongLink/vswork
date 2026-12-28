@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IFileService, IFileStatResult, IFileStat } from '../../../../platform/files/common/files.js';
-import { IWorkspaceContextService, WorkbenchState, IWorkspace } from '../../../../platform/workspace/common/workspace.js';
+import { IFileService, IFileStatResult, IFileStat } from '@vswork/platform/files/common/files.js';
+import { IWorkspaceContextService, WorkbenchState, IWorkspace } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { ITextFileService, ITextFileContent } from '../../../services/textfile/common/textfiles.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IWorkspaceTagsService, Tags } from '../common/workspaceTags.js';
 import { getHashedRemotesFromConfig } from './workspaceTags.js';
-import { splitLines } from '../../../../base/common/strings.js';
+import { splitLines } from '@vswork/core/common/strings.js';
 import {
 	MavenArtifactIdRegex,
 	MavenDependenciesRegex,
@@ -22,7 +22,7 @@ import {
 	MavenGroupIdRegex,
 	JavaLibrariesToLookFor
 } from '../common/javaWorkspaceTags.js';
-import { hashAsync } from '../../../../base/common/hash.js';
+import { hashAsync } from '@vswork/core/common/hash.js';
 
 const MetaModulesToLookFor = [
 	// Azure packages

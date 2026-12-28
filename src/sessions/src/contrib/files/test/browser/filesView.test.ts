@@ -5,18 +5,18 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IViewDescriptorService, ViewContainerLocation } from '../../../../../workbench/common/views.js';
-import { IExplorerService } from '../../../../../workbench/contrib/files/browser/files.js';
-import { ExplorerView } from '../../../../../workbench/contrib/files/browser/views/explorerView.js';
-import { SESSIONS_FILES_VIEW_ID } from '../../../../../workbench/contrib/files/common/files.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { NEW_FILE_TAB_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IViewDescriptorService, ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { IExplorerService } from '@vswork/workbench/contrib/files/browser/files.js';
+import { ExplorerView } from '@vswork/workbench/contrib/files/browser/views/explorerView.js';
+import { SESSIONS_FILES_VIEW_ID } from '@vswork/workbench/contrib/files/common/files.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { NEW_FILE_TAB_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import { SessionsExplorerView } from '../../browser/filesView.js';
 
 suite('SessionsExplorerView folder reveal', () => {

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IRelativePattern, match as matchGlobPattern } from '../../base/common/glob.js';
-import { URI } from '../../base/common/uri.js';
-import { normalize } from '../../base/common/path.js';
+import { IRelativePattern, match as matchGlobPattern } from '@vswork/core/common/glob.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { normalize } from '@vswork/core/common/path.js';
 
 export interface LanguageFilter {
 	readonly language?: string;

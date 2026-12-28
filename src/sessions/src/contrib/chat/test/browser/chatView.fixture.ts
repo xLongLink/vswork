@@ -3,54 +3,54 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { encodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { agentMergeEnabledNotice, defaultAgentMergeConfiguration } from '../../../../../platform/agentHost/common/agentMerge.js';
-import { createSessionComparisonJudgePrompt } from '../../../../../platform/agentHost/common/sessionComparisonPrompts.js';
-import { buildAgentMergePrompt } from '../../../../../platform/agentHost/common/agentMergePrompt.js';
-import { AgentSystemNotificationKind, toAgentSystemNotificationMeta } from '../../../../../platform/agentHost/common/meta/agentSystemNotificationMeta.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
-import { CHAT_INPUT_PILLS_ROW_HEIGHT, ChatPillsRow, ChatPillsWidget } from '../../../../../workbench/browser/chatPills.js';
-import { ForkConversationActionId } from '../../../../../workbench/contrib/chat/browser/actions/chatForkActions.js';
-import { RestoreCheckpointActionId } from '../../../../../workbench/contrib/chat/browser/chatEditing/chatEditingActions.js';
-import { systemNotificationToChatPart } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.js';
-import { ChatPetAccessoryIds } from '../../../../../workbench/contrib/chat/browser/chatPetAchievements.js';
-import { IChatPetService } from '../../../../../workbench/contrib/chat/browser/chatPetService.js';
-import { ChatPetWidget } from '../../../../../workbench/contrib/chat/browser/widget/chatPetWidget.js';
-import { ChatInputPart } from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputPart.js';
-import { ChatProgressAnimation } from '../../../../../workbench/contrib/chat/common/constants.js';
-import type { IChatRequestVariableEntry } from '../../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
-import type { IChatWidgetFixtureHandle, IChatWidgetFixtureOptions } from '../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
-import { FixtureMotionAccessibilityService } from '../../../../../workbench/test/browser/componentFixtures/chat/chatFixtureUtils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { agentMergeEnabledNotice, defaultAgentMergeConfiguration } from '@vswork/agents/common/agentMerge.js';
+import { createSessionComparisonJudgePrompt } from '@vswork/agents/common/sessionComparisonPrompts.js';
+import { buildAgentMergePrompt } from '@vswork/agents/common/agentMergePrompt.js';
+import { AgentSystemNotificationKind, toAgentSystemNotificationMeta } from '@vswork/agents/common/meta/agentSystemNotificationMeta.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { CHAT_INPUT_PILLS_ROW_HEIGHT, ChatPillsRow, ChatPillsWidget } from '@vswork/workbench/browser/chatPills.js';
+import { ForkConversationActionId } from '@vswork/workbench/contrib/chat/browser/actions/chatForkActions.js';
+import { RestoreCheckpointActionId } from '@vswork/workbench/contrib/chat/browser/chatEditing/chatEditingActions.js';
+import { systemNotificationToChatPart } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.js';
+import { ChatPetAccessoryIds } from '@vswork/workbench/contrib/chat/browser/chatPetAchievements.js';
+import { IChatPetService } from '@vswork/workbench/contrib/chat/browser/chatPetService.js';
+import { ChatPetWidget } from '@vswork/workbench/contrib/chat/browser/widget/chatPetWidget.js';
+import { ChatInputPart } from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputPart.js';
+import { ChatProgressAnimation } from '@vswork/workbench/contrib/chat/common/constants.js';
+import type { IChatRequestVariableEntry } from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import type { IChatWidgetFixtureHandle, IChatWidgetFixtureOptions } from '@vswork/workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
+import { FixtureMotionAccessibilityService } from '@vswork/workbench/test/browser/componentFixtures/chat/chatFixtureUtils.js';
 import {
 	assertChatPetInScreenshot,
 	configureChatPetFixtureFileRoot,
 	FixtureChatPetService
-} from '../../../../../workbench/test/browser/componentFixtures/chat/chatPetFixtureUtils.js';
-import { fixtureResourceUri, readFixtureBinaryResource } from '../../../../../workbench/test/browser/componentFixtures/fixtureResourceLoader.js';
+} from '@vswork/workbench/test/browser/componentFixtures/chat/chatPetFixtureUtils.js';
+import { fixtureResourceUri, readFixtureBinaryResource } from '@vswork/workbench/test/browser/componentFixtures/fixtureResourceLoader.js';
 import {
 	ComponentFixtureContext,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	waitForFixtureCondition
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { activeSessionViewBackground } from '../../../../../workbench/contrib/sessions/common/theme.js';
-import { SessionsChatBackgroundRenderer, SessionsChatBackgroundReplica } from '../../../../../workbench/contrib/sessions/browser/chatBackgroundRenderer.js';
-import { getSessionChatItemHorizontalPadding } from '../../../../../workbench/contrib/sessions/browser/chat/chatView.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { activeSessionViewBackground } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { SessionsChatBackgroundRenderer, SessionsChatBackgroundReplica } from '@vswork/workbench/contrib/sessions/browser/chatBackgroundRenderer.js';
+import { getSessionChatItemHorizontalPadding } from '@vswork/workbench/contrib/sessions/browser/chat/chatView.js';
 
 import '../../../../browser/media/style.css';
 import '../../../../browser/parts/mobile/mobileChatShell.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/sessionView.css';
-import '../../../../../workbench/contrib/sessions/browser/chat/media/chatView.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionView.css';
+import '@vswork/workbench/contrib/sessions/browser/chat/media/chatView.css';
 
 const fixtureWidth = 800;
 const fixtureHeight = 720;
@@ -132,7 +132,7 @@ async function renderChatView(
 	host: ChatViewHost = 'agentsWindow'
 ): Promise<void> {
 	const { container, disposableStore } = context;
-	const { renderChatWidget } = await import('../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js');
+	const { renderChatWidget } = await import('@vswork/workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js');
 	const width = options.width ?? fixtureWidth;
 	const height = options.height ?? fixtureHeight;
 	container.style.width = `${width}px`;

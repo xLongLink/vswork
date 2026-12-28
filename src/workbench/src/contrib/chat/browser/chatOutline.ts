@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatOutline.css';
-import { IconLabel, IIconLabelValueOptions } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
-import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
-import { IDataSource, ITreeNode, ITreeRenderer } from '../../../../base/browser/ui/tree/tree.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { createMatches, FuzzyScore } from '../../../../base/common/filters.js';
-import { escapeIcons } from '../../../../base/common/iconLabels.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { IWorkbenchDataTreeOptions } from '../../../../platform/list/browser/listService.js';
+import { IconLabel, IIconLabelValueOptions } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IDataSource, ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { createMatches, FuzzyScore } from '@vswork/core/common/filters.js';
+import { escapeIcons } from '@vswork/core/common/iconLabels.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IWorkbenchDataTreeOptions } from '@vswork/platform/list/browser/listService.js';
 import {
 	IBreadcrumbsDataSource,
 	IBreadcrumbsOutlineElement,

@@ -5,7 +5,7 @@
 
 import { deepStrictEqual, ok, strictEqual } from 'assert';
 import type * as http from 'http';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../../log/common/log.js';
 import { IDecodeResult } from '../../../node/otlp/otlpJsonDecode.js';
 import { ILocalOtlpHttpReceiver, OTLP_TRACES_PATH, startLocalOtlpHttpReceiver } from '../../../node/otlp/localOtlpReceiver.js';

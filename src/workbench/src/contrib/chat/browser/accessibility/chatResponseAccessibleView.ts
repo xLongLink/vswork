@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IMarkdownString, isMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { stripIcons } from '../../../../../base/common/iconLabels.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	AccessibleContentProvider,
 	AccessibleViewProviderId,
 	AccessibleViewType,
 	IAccessibleViewContentProvider
-} from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibleViewImplementation } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { getTerminalExecutionTargetDescription, migrateLegacyTerminalToolSpecificData } from '../../common/chat.js';
 import { autoModeRoutingTitle } from '../../common/chatAutoModeExplainability.js';
@@ -63,8 +63,8 @@ import {
 import { ChatTreeItem, IChatWidget, IChatWidgetService } from '../chat.js';
 import { getChatNativeComponentsRenderer, getNativeComponentsFenceInfo } from '../widget/chatContentParts/chatNativeComponents.js';
 import { getChatWorkPresentationRenderer, isWorkPresentationCodeBlock } from '../widget/chatContentParts/chatWorkPresentation.js';
-import { isLocation, Location } from '../../../../../editor/common/languages.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
+import { isLocation, Location } from '@vswork/editor/common/languages.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 
 export class ChatResponseAccessibleView implements IAccessibleViewImplementation {
 	readonly priority = 100;

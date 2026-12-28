@@ -3,38 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { getFileNamesMessage, IConfirmation, IDialogService, IFileDialogService, IPromptButton } from '../../../../platform/dialogs/common/dialogs.js';
-import { ByteSize, FileSystemProviderCapabilities, IFileService, IFileStat, IFileStatWithMetadata } from '../../../../platform/files/common/files.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IProgress, IProgressService, IProgressStep, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+import { localize } from '@vswork/core/nls.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { getFileNamesMessage, IConfirmation, IDialogService, IFileDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ByteSize, FileSystemProviderCapabilities, IFileService, IFileStat, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IProgress, IProgressService, IProgressStep, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import { IExplorerService } from './files.js';
 import { IFilesConfiguration, UndoConfirmLevel, VIEW_ID } from '../common/files.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { Limiter, Promises, RunOnceWorker } from '../../../../base/common/async.js';
-import { newWriteableBufferStream, VSBuffer } from '../../../../base/common/buffer.js';
-import { basename, dirname, joinPath } from '../../../../base/common/resources.js';
-import { ResourceFileEdit } from '../../../../editor/browser/services/bulkEditService.js';
+import { Limiter, Promises, RunOnceWorker } from '@vswork/core/common/async.js';
+import { newWriteableBufferStream, VSBuffer } from '@vswork/core/common/buffer.js';
+import { basename, dirname, joinPath } from '@vswork/core/common/resources.js';
+import { ResourceFileEdit } from '@vswork/editor/browser/services/bulkEditService.js';
 import { ExplorerItem } from '../common/explorerModel.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { extractEditorsAndFilesDropData } from '../../../../platform/dnd/browser/dnd.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { extractEditorsAndFilesDropData } from '@vswork/platform/dnd/browser/dnd.js';
 import { IWorkspaceEditingService } from '../../../services/workspaces/common/workspaceEditing.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { getActiveWindow, isDragEvent, triggerDownload } from '../../../../base/browser/dom.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { FileAccess, Schemas } from '../../../../base/common/network.js';
-import { listenStream } from '../../../../base/common/stream.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { createSingleCallFunction } from '../../../../base/common/functional.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { canceled } from '../../../../base/common/errors.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { WebFileSystemAccess } from '../../../../platform/files/browser/webFileSystemAccess.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { getActiveWindow, isDragEvent, triggerDownload } from '@vswork/core/browser/dom.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { listenStream } from '@vswork/core/common/stream.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { canceled } from '@vswork/core/common/errors.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { WebFileSystemAccess } from '@vswork/platform/files/browser/webFileSystemAccess.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 //#region Browser File Upload (drag and drop, input element)
 

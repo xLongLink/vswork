@@ -2,14 +2,14 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IMarkerService, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { ICellViewModel } from '../notebookBrowser.js';
 import { executingStateIcon } from '../notebookIcons.js';
 import { CellKind } from '../../common/notebookCommon.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { SymbolKind, SymbolKinds } from '../../../../../editor/common/languages.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { SymbolKind, SymbolKinds } from '@vswork/editor/common/languages.js';
 
 export interface IOutlineMarkerInfo {
 	readonly count: number;

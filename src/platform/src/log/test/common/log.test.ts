@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../base/common/async.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../base/test/common/virtualScheduling/runWithFakedTimers.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/runWithFakedTimers.js';
 import { AbstractMessageLogger, AdapterLogger, createUnexpectedErrorHandler, LogLevel } from '../../common/log.js';
 
 class TestLogger extends AbstractMessageLogger {

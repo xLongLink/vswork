@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { constObservable, derived, IObservable, observableValue } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
-import { upcastPartial } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
+import { constObservable, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { SESSIONS_LAYOUT_SCOPE_SETTING, ChatLayoutContext, ChatLayoutPresentation, getChatLayoutOwnerAfterReplacement } from '../../common/chatLayout.js';
-import { IChat, ISession } from '../../../workbench/services/sessions/common/session.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 suite('Chat layout contract', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

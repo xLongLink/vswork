@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { LinkedList } from '../../../base/common/linkedList.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { parse } from '../../../base/common/marshalling.js';
-import { matchesScheme, matchesSomeScheme, Schemas } from '../../../base/common/network.js';
-import { normalizePath } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { parse } from '@vswork/core/common/marshalling.js';
+import { matchesScheme, matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
+import { normalizePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICodeEditorService } from './codeEditorService.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { EditorOpenSource, ViewColumn } from '../../../platform/editor/common/editor.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { EditorOpenSource, ViewColumn } from '@vswork/platform/editor/common/editor.js';
 import {
 	defaultExternalUriOpenerId,
 	extractSelection,
@@ -27,7 +27,7 @@ import {
 	IValidator,
 	OpenOptions,
 	ResolveExternalUriOptions
-} from '../../../platform/opener/common/opener.js';
+} from '@vswork/platform/opener/common/opener.js';
 
 interface IExternalUriOpenTarget {
 	readonly sourceUri: URI;

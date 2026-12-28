@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableFromEvent, observableValue } from '../../../../base/common/observable.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
-import { TotalTrueTimeObservable, wasTrueRecently } from '../../../../base/common/observableInternal/experimental/time.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILogService, LogLevel } from '../../../../platform/log/common/log.js';
+import { TotalTrueTimeObservable, wasTrueRecently } from '@vswork/core/common/observableInternal/experimental/time.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
 import { IHostService } from '../../host/browser/host.js';
 import { IUserAttentionService } from '../common/userAttentionService.js';
 

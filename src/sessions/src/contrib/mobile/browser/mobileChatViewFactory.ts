@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { INewSessionViewOptions } from '../../../../workbench/contrib/sessions/browser/parts/chatView.js';
-import { ChatViewFactory } from '../../../../workbench/contrib/sessions/browser/chat/chatView.js';
+import { INewSessionViewOptions } from '@vswork/workbench/contrib/sessions/browser/parts/chatView.js';
+import { ChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chat/chatView.js';
 import { mobileNewSessionPresentation } from './mobileNewSessionPresentation.js';
 import { getMobileFileAttachmentAccessibilityHelp } from './mobileFileContext.js';
 

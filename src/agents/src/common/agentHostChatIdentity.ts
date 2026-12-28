@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StringSHA1 } from '../../../base/common/hash.js';
-import { URI } from '../../../base/common/uri.js';
-import { getAgentHostChatId, getCanonicalOpaqueChatUuid, parseChatUri } from './state/sessionState.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getAgentHostChatId, getCanonicalOpaqueChatUuid, parseChatUri } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /** Whether `resource` has the legacy shape that encodes its minting session (`ahp-chat://<chatId>/<base64(session)>`). */
 export function isShapedChatUri(resource: URI | string): boolean {

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../base/common/arrays.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { JSONVisitor, parse, visit } from '../../../base/common/json.js';
-import { applyEdits, setProperty, withFormatting } from '../../../base/common/jsonEdit.js';
-import { Edit, FormattingOptions, getEOL } from '../../../base/common/jsonFormatter.js';
-import * as objects from '../../../base/common/objects.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { JSONVisitor, parse, visit } from '@vswork/core/common/json.js';
+import { applyEdits, setProperty, withFormatting } from '@vswork/core/common/jsonEdit.js';
+import { Edit, FormattingOptions, getEOL } from '@vswork/core/common/jsonFormatter.js';
+import * as objects from '@vswork/core/common/objects.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import * as contentUtil from './content.js';
 import { getDisallowedIgnoredSettings, IConflictSetting } from './userDataSync.js';

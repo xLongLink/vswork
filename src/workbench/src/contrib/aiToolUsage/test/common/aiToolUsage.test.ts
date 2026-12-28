@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import { ChatEntitlement } from '../../../../services/chat/common/chatEntitlementService.js';
 import { getBranchTool, getCommitAttributionTools, getLaunchEnvironmentTools, getWorktreeTool } from '../../common/aiToolFingerprints.js';
 import { AiTool, AiToolSignal, AiToolWorkflow, IAiToolUsageObservations } from '../../common/aiToolUsage.js';

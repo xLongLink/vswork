@@ -5,8 +5,8 @@
 
 import { SemanticTokensLegend, SemanticTokens } from '../languages.js';
 import { FontStyle, MetadataConsts, TokenMetadata } from '../encodedTokenAttributes.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { ILogService, LogLevel } from '../../../platform/log/common/log.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
 import { SparseMultilineTokens } from '../tokens/sparseMultilineTokens.js';
 import { ILanguageService } from '../languages/language.js';
 

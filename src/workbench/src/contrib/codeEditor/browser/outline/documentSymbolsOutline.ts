@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	OutlineConfigCollapseItemsValues,
 	IBreadcrumbsDataSource,
@@ -30,7 +30,7 @@ import {
 	DocumentSymbolVirtualDelegate,
 	DocumentSymbolDragAndDrop
 } from './documentSymbolsTree.js';
-import { ICodeEditor, isCodeEditor, isDiffEditor } from '../../../../../editor/browser/editorBrowser.js';
+import { ICodeEditor, isCodeEditor, isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
 import {
 	OutlineGroup,
 	OutlineElement,
@@ -38,26 +38,26 @@ import {
 	TreeElement,
 	IOutlineMarker,
 	IOutlineModelService
-} from '../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { raceCancellation, TimeoutTimer, timeout, Barrier } from '../../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IPosition } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
-import { IDataSource } from '../../../../../base/browser/ui/tree/tree.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { localize } from '../../../../../nls.js';
-import { IMarkerDecorationsService } from '../../../../../editor/common/services/markerDecorations.js';
-import { MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
+} from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { raceCancellation, TimeoutTimer, timeout, Barrier } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { IDataSource } from '@vswork/core/browser/ui/tree/tree.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { localize } from '@vswork/core/nls.js';
+import { IMarkerDecorationsService } from '@vswork/editor/common/services/markerDecorations.js';
+import { MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { codeEditorDocumentSymbolAdapter, customTextEditorDocumentSymbolAdapter, IDocumentSymbolEditor } from './documentSymbolEditor.js';
 import { CustomEditorInput } from '../../../customEditor/browser/customEditorInput.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';

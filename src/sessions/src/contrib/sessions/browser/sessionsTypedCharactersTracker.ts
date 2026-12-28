@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { Disposable, DisposableMap, toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { isUserEdit } from '../../../../editor/common/textModelEditSource.js';
-import { IModelContentChangedEvent } from '../../../../editor/common/textModelEvents.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { isUserEdit } from '@vswork/editor/common/textModelEditSource.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 /** Characters the user typed into one resource while `session` was active. */
 export interface ITypedCharactersEntry {

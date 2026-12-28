@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ErrorInfo, SessionMeta } from '../../state/sessionState.js';
+import type { ErrorInfo, SessionMeta } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 const CHAT_INPUT_STATE_META_KEY = 'vscode.chatInputState';
 

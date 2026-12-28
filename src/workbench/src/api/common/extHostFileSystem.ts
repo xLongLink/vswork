@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { MainContext, IMainContext, ExtHostFileSystemShape, MainThreadFileSystemShape, IFileChangeDto } from './extHost.protocol.js';
 import type * as vscode from 'vscode';
-import * as files from '../../../platform/files/common/files.js';
-import { IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import * as files from '@vswork/platform/files/common/files.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { FileChangeType } from './extHostTypes.js';
 import * as typeConverter from './extHostTypeConverters.js';
 import { ExtHostLanguageFeatures } from './extHostLanguageFeatures.js';
-import { State, StateMachine, LinkComputer, Edge } from '../../../editor/common/languages/linkComputer.js';
-import { commonPrefixLength } from '../../../base/common/strings.js';
-import { CharCode } from '../../../base/common/charCode.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { State, StateMachine, LinkComputer, Edge } from '@vswork/editor/common/languages/linkComputer.js';
+import { commonPrefixLength } from '@vswork/core/common/strings.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { checkProposedApiEnabled } from '../../services/extensions/common/extensions.js';
-import { IMarkdownString, isMarkdownString } from '../../../base/common/htmlContent.js';
+import { IMarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
 
 class FsLinkProvider {
 	private _schemes: string[] = [];

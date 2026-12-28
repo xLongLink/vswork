@@ -3,36 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { ISelectOptionItem } from '../../../../base/browser/ui/selectBox/selectBox.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import * as nls from '@vswork/core/nls.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { ISelectOptionItem } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IDebugService, IDebugSession, IDebugConfiguration, IConfig, ILaunch, State } from '../common/debug.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { selectBorder, selectBackground, asCssVariable } from '../../../../platform/theme/common/colorRegistry.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { DisposableStore, IDisposable, dispose, toDisposable } from '../../../../base/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { selectBorder, selectBackground, asCssVariable } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { DisposableStore, IDisposable, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ADD_CONFIGURATION_ID } from './debugCommands.js';
-import { BaseActionViewItem, IBaseActionViewItemOptions, SelectActionViewItem } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
+import { BaseActionViewItem, IBaseActionViewItemOptions, SelectActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 import { debugStart } from './debugIcons.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { defaultSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { hasNativeContextMenu } from '../../../../platform/window/common/window.js';
-import { Gesture, EventType as TouchEventType } from '../../../../base/browser/touch.js';
-import { ActionWidgetDropdown, IActionWidgetDropdownAction } from '../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { IActionWidgetService } from '../../../../platform/actionWidget/browser/actionWidget.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { renderLabelWithIcons } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { hasNativeContextMenu } from '@vswork/platform/window/common/window.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { ActionWidgetDropdown, IActionWidgetDropdownAction } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
 
 export class StartDebugActionViewItem extends BaseActionViewItem {
 	private container!: HTMLElement;

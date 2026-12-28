@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { registerContentDropTarget } from '../../../../browser/dnd.js';
-import { $ } from '../../../../../base/browser/dom.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { pixelSpinnerIcon } from '../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, observableValue } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { pixelSpinnerIcon } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, IReader, observableValue } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ViewEditorInput } from '../../../../browser/parts/editor/viewEditorInput.js';
 import { ActiveEditorContext } from '../../../../common/contextkeys.js';
 import { IViewEditorRegistry, IViewEditorView, ViewEditorExtensions } from '../../../../browser/parts/editor/viewEditorRegistry.js';
@@ -26,9 +26,9 @@ import { ChatWindowLayoutMode } from '../../../chatWindow/common/chatWindowLayou
 import { AbstractChatView, ISessionViewHostOptions } from '../parts/chatView.js';
 import { ChatEditorContent, IChatEditorComposer } from './chatEditorContent.js';
 
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { EditorInputCapabilities, GroupIdentifier, Verbosity } from '../../../../common/editor.js';
 import { IChat, ISession, SessionStatus } from '../../../../services/sessions/common/session.js';
 import { ISessionsListModelService } from '../sessionsListModelService.js';

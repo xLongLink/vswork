@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../base/browser/dom.js';
-import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
-import { IIdentityProvider, IListRenderer, IListVirtualDelegate, NotSelectableGroupId } from '../../../../base/browser/ui/list/list.js';
-import { ITreeRenderer } from '../../../../base/browser/ui/tree/tree.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { IListService, WorkbenchList, WorkbenchObjectTree } from '../../../../platform/list/browser/listService.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IIdentityProvider, IListRenderer, IListVirtualDelegate, NotSelectableGroupId } from '@vswork/core/browser/ui/list/list.js';
+import { ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IListService, WorkbenchList, WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
 import { TestListService, workbenchInstantiationService } from '../workbenchTestServices.js';
 import '../../../browser/actions/listCommands.js';
 

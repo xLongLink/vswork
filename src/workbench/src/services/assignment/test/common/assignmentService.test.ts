@@ -5,26 +5,26 @@
 
 import assert from 'assert';
 import type { ExperimentationService as TASClient } from 'tas-client';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { cleanData, NullTelemetryService, NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { cleanData, NullTelemetryService, NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import {
 	resolveScopedTreatment,
 	resolveTreatmentWithAssignment,
 	toExperimentTelemetryData,
 	WorkbenchAssignmentService
 } from '../../common/assignmentService.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
-import { ITelemetryData } from '../../../../../base/common/actions.js';
-import { Event } from '../../../../../base/common/event.js';
+import { ITelemetryData } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
 
 suite('resolveScopedTreatment', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

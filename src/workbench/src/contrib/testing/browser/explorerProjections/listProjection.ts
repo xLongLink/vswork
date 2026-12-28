@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../../../base/common/types.js';
-import { ObjectTree } from '../../../../../base/browser/ui/tree/objectTree.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { ObjectTree } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { flatTestItemDelimiter } from './display.js';
 import {
 	ITestTreeProjection,

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { FileOperationError, FileOperationResult, IFileService } from '../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { FileOperationError, FileOperationResult, IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IProfileResource,
 	IProfileResourceChildTreeItem,
@@ -13,13 +13,13 @@ import {
 	IProfileResourceTreeItem,
 	IUserDataProfileService
 } from '../common/userDataProfile.js';
-import { platform, Platform } from '../../../../base/common/platform.js';
+import { platform, Platform } from '@vswork/core/common/platform.js';
 import { ITreeItemCheckboxState, TreeItemCollapsibleState } from '../../../common/views.js';
-import { IUserDataProfile, ProfileResourceType } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfile, ProfileResourceType } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { API_OPEN_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { localize } from '../../../../nls.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { localize } from '@vswork/core/nls.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
 interface IKeybindingsResourceContent {
 	platform: Platform;

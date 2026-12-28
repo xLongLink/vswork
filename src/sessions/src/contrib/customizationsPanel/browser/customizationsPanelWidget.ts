@@ -3,48 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../../workbench/contrib/chat/browser/aiCustomization/media/aiCustomizationManagement.css';
+import '@vswork/workbench/contrib/chat/browser/aiCustomization/media/aiCustomizationManagement.css';
 import './media/customizationsPanel.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { IMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { HoverStyle, IHoverLifecycleOptions } from '../../../../base/browser/ui/hover/hover.js';
-import { IListVirtualDelegate, NotSelectableGroupId } from '../../../../base/browser/ui/list/list.js';
-import { RenderIndentGuides } from '../../../../base/browser/ui/tree/abstractTree.js';
-import { IObjectTreeElement, ITreeNode, ITreeRenderer } from '../../../../base/browser/ui/tree/tree.js';
-import { Separator, toAction } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { equals } from '../../../../base/common/objects.js';
-import { autorun, derived } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { getCustomizationMarketplaceIconUri } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { WorkbenchObjectTree } from '../../../../platform/list/browser/listService.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { defaultButtonStyles, getButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { AccessibilityVerbositySettingId } from '../../../../workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
-import { mcpServerIcon } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationIcons.js';
-import { renderCustomizationMarketplaceIcon } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationPresentation.js';
-import { CustomizationToggle } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationToggle.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { HoverStyle, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IListVirtualDelegate, NotSelectableGroupId } from '@vswork/core/browser/ui/list/list.js';
+import { RenderIndentGuides } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { IObjectTreeElement, ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { Separator, toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { autorun, derived } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { getCustomizationMarketplaceIconUri } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { defaultButtonStyles, getButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { AccessibilityVerbositySettingId } from '@vswork/workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
+import { mcpServerIcon } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationIcons.js';
+import { renderCustomizationMarketplaceIcon } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationPresentation.js';
+import { CustomizationToggle } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationToggle.js';
 import {
 	CUSTOMIZATION_GROUP_HEADER_HEIGHT,
 	CUSTOMIZATION_GROUP_HEADER_HEIGHT_WITH_SEPARATOR,
 	CustomizationGroupHeaderRenderer,
 	getCustomizationGroupAriaLabel,
 	ICustomizationGroupHeaderEntry
-} from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationGroupHeaderRenderer.js';
-import { asTreeRenderer, customizationTreeStyles } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationTree.js';
+} from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationGroupHeaderRenderer.js';
+import { asTreeRenderer, customizationTreeStyles } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationTree.js';
 import {
 	CustomizationsPanelAttention,
 	CustomizationsPanelMenuAction,

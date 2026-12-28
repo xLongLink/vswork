@@ -8,25 +8,25 @@ import {
 	TestInMemoryFileSystemProvider,
 	TestBrowserTextFileServiceWithEncodingOverrides
 } from '../../../../test/browser/workbenchTestServices.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { ITextFileService } from '../../common/textfiles.js';
 import { TextFileEditorModelManager } from '../../common/textFileEditorModelManager.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IFileService, IStat } from '../../../../../platform/files/common/files.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { join } from '../../../../../base/common/path.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IFileService, IStat } from '@vswork/platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { join } from '@vswork/core/common/path.js';
 import { UTF16le, detectEncodingByBOMFromBuffer, UTF8_with_bom, UTF16be, toCanonicalName } from '../../common/encoding.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import files from '../common/fixtures/files.js';
 import createSuite from '../common/textFileService.io.test.js';
-import { isWeb } from '../../../../../base/common/platform.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { IWorkingCopyFileService, WorkingCopyFileService } from '../../../workingCopy/common/workingCopyFileService.js';
 import { WorkingCopyService } from '../../../workingCopy/common/workingCopyService.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 // optimization: we don't need to run this suite in native environment,
 // because we have nativeTextFileService.io.test.ts for it,

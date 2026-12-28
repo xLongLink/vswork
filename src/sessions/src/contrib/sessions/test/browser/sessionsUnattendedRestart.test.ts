@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { getSessionsUnattendedRestartBlocker } from '../../browser/sessionsUnattendedRestart.js';
 
 suite('getSessionsUnattendedRestartBlocker', () => {

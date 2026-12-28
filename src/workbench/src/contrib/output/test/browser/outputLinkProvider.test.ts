@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { isMacintosh, isLinux, isWindows } from '../../../../../base/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isMacintosh, isLinux, isWindows } from '@vswork/core/common/platform.js';
 import { OutputLinkComputer } from '../../common/outputLinkComputer.js';
 import { TestContextService } from '../../../../test/common/workbenchTestServices.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('OutputLinkProvider', () => {
 	function toOSPath(p: string): string {

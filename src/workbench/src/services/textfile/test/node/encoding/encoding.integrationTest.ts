@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as terminalEncoding from '../../../../../../base/node/terminalEncoding.js';
+import * as terminalEncoding from '@vswork/core/node/terminalEncoding.js';
 import * as encoding from '../../../common/encoding.js';
 
 suite('Encoding', function () {

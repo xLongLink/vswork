@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { TestColorTheme } from '../../../../platform/theme/test/common/testThemeService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { IPointerHandlerHelper } from '../../../browser/controller/mouseHandler.js';
 import { MouseTargetFactory, PointerHandlerLastRenderData } from '../../../browser/controller/mouseTarget.js';
 import { MouseTargetType } from '../../../browser/editorBrowser.js';

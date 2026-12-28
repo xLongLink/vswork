@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { app } from 'electron';
-import { coalesce } from '../../../base/common/arrays.js';
-import { IProcessEnvironment, isMacintosh } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import { whenDeleted } from '../../../base/node/pfs.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { IProcessEnvironment, isMacintosh } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { whenDeleted } from '@vswork/core/node/pfs.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { NativeParsedArgs } from '../../environment/common/argv.js';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';

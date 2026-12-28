@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Direction } from '../../../../base/browser/ui/grid/grid.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2 } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ActiveEditorGroupEmptyContext, EditorPartInPartGridContext, IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { getPartName } from '../editor/editorPartActions.js';

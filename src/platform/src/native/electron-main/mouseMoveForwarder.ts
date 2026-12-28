@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IntervalTimer } from '../../../base/common/async.js';
-import { Event } from '../../../base/common/event.js';
-import { Disposable, MutableDisposable } from '../../../base/common/lifecycle.js';
+import { IntervalTimer } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { IPoint, IRectangle } from '../../window/common/window.js';
 
 /** How often the cursor is sampled, about once a frame at 60 Hz. */

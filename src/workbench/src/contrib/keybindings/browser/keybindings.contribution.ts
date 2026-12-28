@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import * as nls from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { showWindowLogActionId } from '../../../services/log/common/logConstants.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { $, addDisposableListener, append, getDomNodePagePosition, getWindows, onDidRegisterWindow } from '../../../../base/browser/dom.js';
-import { createCSSRule, createStyleSheet } from '../../../../base/browser/domStylesheets.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { $, addDisposableListener, append, getDomNodePagePosition, getWindows, onDidRegisterWindow } from '@vswork/core/browser/dom.js';
+import { createCSSRule, createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { Emitter } from '@vswork/core/common/event.js';
 
 class ToggleKeybindingsLogAction extends Action2 {
 	static disposable: IDisposable | undefined;

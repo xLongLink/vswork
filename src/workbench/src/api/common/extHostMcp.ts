@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from 'vscode';
-import { DeferredPromise, raceCancellationError, Sequencer, timeout } from '../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import { DeferredPromise, raceCancellationError, Sequencer, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	AUTH_SCOPE_SEPARATOR,
 	fetchAuthorizationServerMetadata,
@@ -18,18 +18,18 @@ import {
 	IAuthorizationServerMetadata,
 	parseWWWAuthenticateHeader,
 	scopesMatch
-} from '../../../base/common/oauth.js';
-import { SSEParser } from '../../../base/common/sseParser.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { vArray, vNumber, vObj, vObjAny, vOptionalProp, vString } from '../../../base/common/validation.js';
-import { localize } from '../../../nls.js';
-import { ConfigurationTarget } from '../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { canLog, ILogService, LogLevel } from '../../../platform/log/common/log.js';
-import { McpServerPolicyValues } from '../../../platform/mcp/common/allowedMcpServers.js';
-import product from '../../../platform/product/common/product.js';
-import { StorageScope } from '../../../platform/storage/common/storage.js';
+} from '@vswork/core/common/oauth.js';
+import { SSEParser } from '@vswork/core/common/sseParser.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { vArray, vNumber, vObj, vObjAny, vOptionalProp, vString } from '@vswork/core/common/validation.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { canLog, ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
+import { McpServerPolicyValues } from '@vswork/platform/mcp/common/allowedMcpServers.js';
+import product from '@vswork/platform/product/common/product.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
 import {
 	extensionPrefixedIdentifier,
 	McpCollectionDefinition,

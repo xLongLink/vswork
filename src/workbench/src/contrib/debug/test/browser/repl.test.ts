@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { TreeVisibility } from '../../../../../base/browser/ui/tree/tree.js';
-import { timeout } from '../../../../../base/common/async.js';
-import severity from '../../../../../base/common/severity.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { TreeVisibility } from '@vswork/core/browser/ui/tree/tree.js';
+import { timeout } from '@vswork/core/common/async.js';
+import severity from '@vswork/core/common/severity.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { RawDebugSession } from '../../browser/rawDebugSession.js';
 import { ReplFilter } from '../../browser/replFilter.js';
 import { DebugModel, StackFrame, Thread } from '../../common/debugModel.js';

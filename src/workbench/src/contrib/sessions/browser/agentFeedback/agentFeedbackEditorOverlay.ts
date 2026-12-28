@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableMap, DisposableStore, MutableDisposable, combinedDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableFromEvent, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isCodeEditor, isDiffEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
+import { DisposableMap, DisposableStore, MutableDisposable, combinedDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableFromEvent, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isCodeEditor, isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { EditorGroupView } from '../../../../browser/parts/editor/editorGroupView.js';
 import { ViewEditorInput } from '../../../../browser/parts/editor/viewEditorInput.js';

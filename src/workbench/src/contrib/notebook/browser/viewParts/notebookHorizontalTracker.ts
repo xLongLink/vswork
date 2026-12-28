@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, EventType, getWindow } from '../../../../../base/browser/dom.js';
-import { IMouseWheelEvent } from '../../../../../base/browser/mouseEvent.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { isChrome, isMacintosh } from '../../../../../base/common/platform.js';
-import { CodeEditorWidget } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { addDisposableListener, EventType, getWindow } from '@vswork/core/browser/dom.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isChrome, isMacintosh } from '@vswork/core/common/platform.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
 import { INotebookEditorDelegate } from '../notebookBrowser.js';
 
 export class NotebookHorizontalTracker extends Disposable {

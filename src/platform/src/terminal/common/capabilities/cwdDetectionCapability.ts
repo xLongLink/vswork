@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { hasDriveLetter, toSlashes } from '../../../../base/common/extpath.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { hasDriveLetter, toSlashes } from '@vswork/core/common/extpath.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ICwdDetectionCapability, TerminalCapability } from './capabilities.js';
 
 export class CwdDetectionCapability extends Disposable implements ICwdDetectionCapability {

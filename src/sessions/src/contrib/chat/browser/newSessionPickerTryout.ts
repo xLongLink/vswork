@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Lazy } from '../../../../base/common/lazy.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { ChatOnboardingTarget } from '../../../../workbench/contrib/chat/common/onboarding/modelPickerTryout.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { ChatOnboardingTarget } from '@vswork/workbench/contrib/chat/common/onboarding/modelPickerTryout.js';
 import {
 	isNewSessionPickerTryoutPayload,
 	NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND,
 	NewSessionPickerTryoutPayload
-} from '../../../../workbench/contrib/chat/common/onboarding/newSessionPickerTryout.js';
-import { IOnboardingTarget, registerOnboardingTargetProvider } from '../../../../workbench/contrib/onboarding/browser/onboarding.js';
+} from '@vswork/workbench/contrib/chat/common/onboarding/newSessionPickerTryout.js';
+import { IOnboardingTarget, registerOnboardingTargetProvider } from '@vswork/workbench/contrib/onboarding/browser/onboarding.js';
 import {
 	IOnboardingTryoutPresentationDefinition,
 	IOnboardingTryoutRunContext,
@@ -24,9 +24,9 @@ import {
 	OnboardingTryoutAvailability,
 	OnboardingTryoutPreparation,
 	registerOnboardingTryoutPresentation
-} from '../../../../workbench/contrib/onboarding/common/onboardingTryout.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { INewSessionComposer, INewSessionComposerService } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
+} from '@vswork/workbench/contrib/onboarding/common/onboardingTryout.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { INewSessionComposer, INewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
 
 export class NewSessionPickerTryoutPresentation extends Disposable implements IOnboardingTryoutPresentationDefinition<NewSessionPickerTryoutPayload> {
 	readonly kind = NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND;

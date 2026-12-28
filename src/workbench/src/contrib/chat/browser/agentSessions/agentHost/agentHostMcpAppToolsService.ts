@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellationError } from '../../../../../../base/common/async.js';
-import { decodeBase64 } from '../../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { CancellationError, getErrorMessage, isCancellationError } from '../../../../../../base/common/errors.js';
-import { Event } from '../../../../../../base/common/event.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError, getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
 import {
 	Disposable,
 	DisposableMap,
@@ -16,20 +16,20 @@ import {
 	IReference,
 	MutableDisposable,
 	toDisposable
-} from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { equals } from '../../../../../../base/common/objects.js';
-import { autorun, derivedOpts, IObservable, observableValue, transaction } from '../../../../../../base/common/observable.js';
-import { getComparisonKey, isEqual } from '../../../../../../base/common/resources.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../nls.js';
-import { withAgentToolOrigin } from '../../../../../../platform/agentHost/common/meta/agentToolDefinitionMeta.js';
-import type { ToolDefinition } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
+} from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { autorun, derivedOpts, IObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { withAgentToolOrigin } from '@vswork/agents/common/meta/agentToolDefinitionMeta.js';
+import type { ToolDefinition } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { MCP } from '../../../../mcp/common/modelContextProtocol.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { getAgentHostSessionResource } from '../../../common/constants.js';

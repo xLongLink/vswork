@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../base/common/network.js';
-import { env } from '../../../../base/common/process.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { env } from '@vswork/core/common/process.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { IConfigurationResolverService } from '../../../services/configurationResolver/common/configurationResolver.js';
 import { IHistoryService } from '../../../services/history/common/history.js';
-import { IProcessEnvironment, OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { IShellLaunchConfig, ITerminalLogService, ITerminalProfile, TerminalIcon, TerminalSettingId } from '../../../../platform/terminal/common/terminal.js';
+import { IProcessEnvironment, OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { IShellLaunchConfig, ITerminalLogService, ITerminalProfile, TerminalIcon, TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 import { IShellLaunchConfigResolveOptions, ITerminalProfileResolverService, ITerminalProfileService } from '../common/terminal.js';
-import * as path from '../../../../base/common/path.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { getIconRegistry, IIconRegistry } from '../../../../platform/theme/common/iconRegistry.js';
+import * as path from '@vswork/core/common/path.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getIconRegistry, IIconRegistry } from '@vswork/platform/theme/common/iconRegistry.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import { debounce } from '../../../../base/common/decorators.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { isUriComponents, URI } from '../../../../base/common/uri.js';
-import { deepClone } from '../../../../base/common/objects.js';
+import { debounce } from '@vswork/core/common/decorators.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isUriComponents, URI } from '@vswork/core/common/uri.js';
+import { deepClone } from '@vswork/core/common/objects.js';
 import { ITerminalInstanceService } from './terminal.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isString, type SingleOrMany } from '../../../../base/common/types.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isString, type SingleOrMany } from '@vswork/core/common/types.js';
 
 export interface IProfileContextProvider {
 	getDefaultSystemShell(remoteAuthority: string | undefined, os: OperatingSystem): Promise<string>;

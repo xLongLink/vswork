@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../../../base/common/types.js';
-import type { SessionModelInfo } from '../../state/protocol/state.js';
-import type { IAgentModelInfo } from '../../agent.js';
+import { isObject } from '@vswork/core/common/types.js';
+import type { SessionModelInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { IAgentModelInfo } from '@vswork/platform/agentHost/common/agent.js';
 import type { ModelRouterSwitching } from '../../modelRouter.js';
 
 const VSCODE_MODEL_ROUTER_ROUTES_META_KEY = 'vscode.chat.modelRouterRoutes';

@@ -3,79 +3,79 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../../workbench/contrib/chat/browser/aiCustomization/media/aiCustomizationManagement.css';
+import '@vswork/workbench/contrib/chat/browser/aiCustomization/media/aiCustomizationManagement.css';
 import './media/agentsWindowExtensions.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { HighlightedLabel } from '../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
-import { HoverStyle, IHoverLifecycleOptions } from '../../../../base/browser/ui/hover/hover.js';
-import { InputBox, MessageType } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { IListRenderer, IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
-import { RenderIndentGuides } from '../../../../base/browser/ui/tree/abstractTree.js';
-import { IObjectTreeElement, ObjectTreeElementCollapseState } from '../../../../base/browser/ui/tree/tree.js';
-import { IMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { IAction, Separator, toAction } from '../../../../base/common/actions.js';
-import { Delayer } from '../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { IMatch, matchesContiguousSubString } from '../../../../base/common/filters.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ExtensionGalleryManifestStatus } from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
-import { IAllowedExtensionsService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionIdentifier, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE, IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
-import { IContextMenuService, IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ResultKind } from '../../../../platform/keybinding/common/keybindingResolver.js';
-import { WorkbenchObjectTree } from '../../../../platform/list/browser/listService.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { defaultButtonStyles, defaultInputBoxStyles, getButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { AccessibilityVerbositySettingId } from '../../../../workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
-import { IAICustomizationManagementSectionWidget } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { HighlightedLabel } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
+import { HoverStyle, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { InputBox, MessageType } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { RenderIndentGuides } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { IObjectTreeElement, ObjectTreeElementCollapseState } from '@vswork/core/browser/ui/tree/tree.js';
+import { IMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { IMatch, matchesContiguousSubString } from '@vswork/core/common/filters.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ExtensionGalleryManifestStatus } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { IAllowedExtensionsService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ExtensionIdentifier, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { defaultButtonStyles, defaultInputBoxStyles, getButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { AccessibilityVerbositySettingId } from '@vswork/workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
+import { IAICustomizationManagementSectionWidget } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
 import {
 	CustomizationGroupHeaderRenderer,
 	CUSTOMIZATION_GROUP_HEADER_HEIGHT,
 	ICustomizationGroupHeaderEntry
-} from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationGroupHeaderRenderer.js';
-import { CustomizationToggle } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationToggle.js';
-import { asTreeRenderer, customizationTreeStyles } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationTree.js';
-import { UninstallAction } from '../../../../workbench/contrib/extensions/browser/extensionsActions.js';
-import { ExtensionIconWidget, InstallCountWidget, RatingsWidget } from '../../../../workbench/contrib/extensions/browser/extensionsWidgets.js';
+} from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationGroupHeaderRenderer.js';
+import { CustomizationToggle } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationToggle.js';
+import { asTreeRenderer, customizationTreeStyles } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationTree.js';
+import { UninstallAction } from '@vswork/workbench/contrib/extensions/browser/extensionsActions.js';
+import { ExtensionIconWidget, InstallCountWidget, RatingsWidget } from '@vswork/workbench/contrib/extensions/browser/extensionsWidgets.js';
 import {
 	ExtensionRuntimeActionType,
 	ExtensionState,
 	IExtension,
 	IExtensionsWorkbenchService
-} from '../../../../workbench/contrib/extensions/common/extensions.js';
-import { EnablementState, IWorkbenchExtensionEnablementService } from '../../../../workbench/services/extensionManagement/common/extensionManagement.js';
+} from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { EnablementState, IWorkbenchExtensionEnablementService } from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
 import {
 	getSessionsWindowMissingFeatures,
 	getSessionsWindowSuggestedContributions,
 	IExtensionManifestPropertiesService,
 	SessionsWindowLLMContributionPoint,
 	SessionsWindowMissingFeature
-} from '../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
-import { IExtensionService } from '../../../../workbench/services/extensions/common/extensions.js';
-import { IHostService } from '../../../../workbench/services/host/browser/host.js';
-import { MOUSE_BACK_FORWARD_NAVIGATION_SETTING } from '../../../../workbench/services/history/common/history.js';
-import { IEditorGroup } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IExtensionEditorOptions } from '../../../../workbench/contrib/extensions/common/extensionsInput.js';
+} from '@vswork/workbench/services/extensions/common/extensionManifestPropertiesService.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { MOUSE_BACK_FORWARD_NAVIGATION_SETTING } from '@vswork/workbench/services/history/common/history.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IExtensionEditorOptions } from '@vswork/workbench/contrib/extensions/common/extensionsInput.js';
 import { AgentsWindowExtensionPage } from './agentsWindowExtensionPage.js';
 import {
 	AgentsWindowMarketplaceSearch,
@@ -90,7 +90,7 @@ import {
 	MarketplaceMessageRenderer,
 	MarketplaceSearchStatus
 } from './agentsWindowExtensionsMarketplace.js';
-import { IAgentsWindowExtensionSuggestionsService } from '../../../../workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
+import { IAgentsWindowExtensionSuggestionsService } from '@vswork/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
 
 const $ = DOM.$;
 

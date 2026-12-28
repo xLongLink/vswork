@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
+import * as DOM from '@vswork/core/browser/dom.js';
 import { PromptTimelineGutterRail } from '../../../../contrib/chat/browser/promptTimeline/promptTimelineGutterRail.js';
 import { PromptTick } from '../../../../contrib/chat/browser/promptTimeline/promptTimelineModel.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';

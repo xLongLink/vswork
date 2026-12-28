@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable, IReaderWithStore } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, IReaderWithStore } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { getHighestPriorityPullRequestIcon, IGitHubPullRequestRef } from '../../../../services/sessions/common/session.js';
 import {
 	computePullRequestIcon,

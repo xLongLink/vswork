@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { BinaryEditorModel } from '../../../common/editor/binaryEditorModel.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ByteSize } from '../../../../platform/files/common/files.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ByteSize } from '@vswork/platform/files/common/files.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { EditorPlaceholder, IEditorPlaceholderContents } from './editorPlaceholder.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
 

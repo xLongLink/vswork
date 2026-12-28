@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import './bracketMatching.css';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import {
@@ -23,11 +23,11 @@ import { IEditorContribution, IEditorDecorationsCollection } from '../../../comm
 import { EditorContextKeys } from '../../../common/editorContextKeys.js';
 import { IModelDeltaDecoration, OverviewRulerLane, TrackedRangeStickiness } from '../../../common/model.js';
 import { ModelDecorationOptions } from '../../../common/model/textModel.js';
-import * as nls from '../../../../nls.js';
-import { MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { registerColor } from '../../../../platform/theme/common/colorRegistry.js';
-import { registerThemingParticipant, themeColorFromId } from '../../../../platform/theme/common/themeService.js';
+import * as nls from '@vswork/core/nls.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerThemingParticipant, themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
 import { editorBracketMatchForeground } from '../../../common/core/editorColorRegistry.js';
 
 const overviewRulerBracketMatchForeground = registerColor(

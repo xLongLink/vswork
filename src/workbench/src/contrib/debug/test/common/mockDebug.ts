@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { URI as uri } from '../../../../../base/common/uri.js';
-import { IPosition, Position } from '../../../../../editor/common/core/position.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI as uri } from '@vswork/core/common/uri.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { AbstractDebugAdapter } from '../../common/abstractDebugAdapter.js';
 import {
 	AdapterEndEvent,

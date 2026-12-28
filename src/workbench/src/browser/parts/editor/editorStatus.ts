@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/editorstatus.css';
-import { localize, localize2 } from '../../../../nls.js';
-import { getWindowById, runAtThisOrScheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
-import { format, compare, splitLines } from '../../../../base/common/strings.js';
-import { extname, basename, isEqual } from '../../../../base/common/resources.js';
-import { areFunctions, assertReturnsDefined } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IAction, toAction } from '../../../../base/common/actions.js';
-import { Language } from '../../../../base/common/platform.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { getWindowById, runAtThisOrScheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { format, compare, splitLines } from '@vswork/core/common/strings.js';
+import { extname, basename, isEqual } from '@vswork/core/common/resources.js';
+import { areFunctions, assertReturnsDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { Language } from '@vswork/core/common/platform.js';
 import { UntitledTextEditorInput } from '../../../services/untitled/common/untitledTextEditorInput.js';
 import { IFileEditorInput, EditorResourceAccessor, IEditorPane, SideBySideEditor } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { Disposable, MutableDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IEditorAction } from '../../../../editor/common/editorCommon.js';
-import { EndOfLineSequence } from '../../../../editor/common/model.js';
-import { TrimTrailingWhitespaceAction } from '../../../../editor/contrib/linesOperations/browser/linesOperations.js';
+import { Disposable, MutableDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IEditorAction } from '@vswork/editor/common/editorCommon.js';
+import { EndOfLineSequence } from '@vswork/editor/common/model.js';
+import { TrimTrailingWhitespaceAction } from '@vswork/editor/contrib/linesOperations/browser/linesOperations.js';
 import {
 	IndentUsingSpaces,
 	IndentUsingTabs,
@@ -26,34 +26,34 @@ import {
 	DetectIndentation,
 	IndentationToSpacesAction,
 	IndentationToTabsAction
-} from '../../../../editor/contrib/indentation/browser/indentation.js';
+} from '@vswork/editor/contrib/indentation/browser/indentation.js';
 import { BaseBinaryResourceEditor } from './binaryEditor.js';
 import { BinaryResourceDiffEditor } from './binaryDiffEditor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IFileService, FILES_ASSOCIATIONS_CONFIG } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILanguageService, ILanguageSelection } from '../../../../editor/common/languages/language.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { ICommandService, CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { IExtensionGalleryService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { IFileService, FILES_ASSOCIATIONS_CONFIG } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILanguageService, ILanguageSelection } from '@vswork/editor/common/languages/language.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { ICommandService, CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { EncodingMode, IEncodingSupport, ILanguageSupport, ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { SUPPORTED_ENCODINGS } from '../../../services/textfile/common/encoding.js';
-import { ConfigurationChangedEvent, EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { deepClone } from '../../../../base/common/objects.js';
-import { ICodeEditor, getCodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { ConfigurationChangedEvent, EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { ICodeEditor, getCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
-import { IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
-import { getIconClassesForLanguageId } from '../../../../editor/common/services/getIconClasses.js';
-import { Promises, timeout } from '../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
+import { getIconClassesForLanguageId } from '@vswork/editor/common/services/getIconClasses.js';
+import { Promises, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment, IStatusbarEntry } from '../../../services/statusbar/browser/statusbar.js';
-import { IMarker, IMarkerService, MarkerSeverity, IMarkerData } from '../../../../platform/markers/common/markers.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { IMarker, IMarkerService, MarkerSeverity, IMarkerData } from '@vswork/platform/markers/common/markers.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import {
 	AutomaticLanguageDetectionLikelyWrongClassification,
@@ -61,15 +61,15 @@ import {
 	IAutomaticLanguageDetectionLikelyWrongData,
 	ILanguageDetectionService
 } from '../../../services/languageDetection/common/languageDetectionWorkerService.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { Action2 } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { TabFocus } from '../../../../editor/browser/config/tabFocus.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { TabFocus } from '@vswork/editor/browser/config/tabFocus.js';
 import { IEditorGroupsService, IEditorPart } from '../../../services/editor/common/editorGroupsService.js';
-import { InputMode } from '../../../../editor/common/inputMode.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { InputMode } from '@vswork/editor/common/inputMode.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 
 class SideBySideEditorEncodingSupport implements IEncodingSupport {
 	constructor(

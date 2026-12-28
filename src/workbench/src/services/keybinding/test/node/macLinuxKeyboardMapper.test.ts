@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { KeyChord, KeyCode, KeyMod, ScanCode, ScanCodeUtils } from '../../../../../base/common/keyCodes.js';
+import { KeyChord, KeyCode, KeyMod, ScanCode, ScanCodeUtils } from '@vswork/core/common/keyCodes.js';
 import {
 	KeyCodeChord,
 	decodeKeybinding,
@@ -12,15 +12,15 @@ import {
 	ScanCodeChord,
 	Keybinding,
 	SingleModifierChord
-} from '../../../../../base/common/keybindings.js';
-import { UserSettingsLabelProvider } from '../../../../../base/common/keybindingLabels.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { IKeyboardEvent } from '../../../../../platform/keybinding/common/keybinding.js';
-import { USLayoutResolvedKeybinding } from '../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
+} from '@vswork/core/common/keybindings.js';
+import { UserSettingsLabelProvider } from '@vswork/core/common/keybindingLabels.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { IKeyboardEvent } from '@vswork/platform/keybinding/common/keybinding.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
 import { MacLinuxKeyboardMapper } from '../../common/macLinuxKeyboardMapper.js';
 import { IResolvedKeybinding, assertMapping, assertResolveKeyboardEvent, assertResolveKeybinding, readRawMapping } from './keyboardMapperTestUtils.js';
-import { IMacKeyMapping, IMacLinuxKeyboardMapping } from '../../../../../platform/keyboardLayout/common/keyboardLayout.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { IMacKeyMapping, IMacLinuxKeyboardMapping } from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 const WRITE_FILE_IF_DIFFERENT = false;
 

@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/emptyFileEditor.css';
-import { $, addDisposableListener, append, Dimension, EventHelper, EventType, isHTMLElement } from '../../../../base/browser/dom.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { EditorPane } from '../../../../workbench/browser/parts/editor/editorPane.js';
-import { IEditorOpenContext } from '../../../../workbench/common/editor.js';
-import { NEW_UNTITLED_FILE_COMMAND_ID } from '../../../../workbench/contrib/files/browser/fileConstants.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { IEditorGroup } from '../../../../workbench/services/editor/common/editorGroupsService.js';
+import { $, addDisposableListener, append, Dimension, EventHelper, EventType, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { EditorPane } from '@vswork/workbench/browser/parts/editor/editorPane.js';
+import { IEditorOpenContext } from '@vswork/workbench/common/editor.js';
+import { NEW_UNTITLED_FILE_COMMAND_ID } from '@vswork/workbench/contrib/files/browser/fileConstants.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
-import { SessionsEmptyStateActions } from '../../../../workbench/browser/parts/sessions/sessionsEmptyStateActions.js';
-import { SessionsEmptyStateLayout } from '../../../../workbench/browser/parts/sessions/sessionsEmptyStateLayout.js';
+import { SessionsEmptyStateActions } from '@vswork/workbench/browser/parts/sessions/sessionsEmptyStateActions.js';
+import { SessionsEmptyStateLayout } from '@vswork/workbench/browser/parts/sessions/sessionsEmptyStateLayout.js';
 import { EmptyFileEditorSearch } from './emptyFileEditorSearch.js';
-import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 
 export const EmptyFileEditorFocusedContext = new RawContextKey<boolean>(
 	'emptyFileEditorFocused',

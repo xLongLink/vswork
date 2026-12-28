@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Button, IButtonStyles } from '../../../../../../base/browser/ui/button/button.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { localize } from '../../../../../../nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button, IButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 import { getCompactCodicon } from '../../chatIcons.js';
 import './media/chatSystemNotificationContentPart.css';
 import { ChatCollapsibleContentPart } from './chatCollapsibleContentPart.js';

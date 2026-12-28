@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equalSets } from '../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../base/common/map.js';
-import { equalsIfDefinedC } from '../../../../base/common/equals.js';
-import { autorun, derived, derivedOpts, IObservable, IReader, observableSignal, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { extUriBiasedIgnorePathCase, IExtUri } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { equalSets } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { equalsIfDefinedC } from '@vswork/core/common/equals.js';
+import { autorun, derived, derivedOpts, IObservable, IReader, observableSignal, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { extUriBiasedIgnorePathCase, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { GITHUB_REMOTE_FILE_SCHEME, IChat, ISession, ISessionFolder } from '../../../services/sessions/common/session.js';
 import { matchesWindowWorkspaceFile } from '../../chat/common/sessionWorkspaceFile.js';
 import { ISessionChangeEvent, ISessionsListingScope } from '../common/sessionsProvider.js';

@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../../../../base/common/async.js';
-import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { InlineCompletionTriggerKind } from '../../../../../../../../editor/common/languages.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { InlineCompletionTriggerKind } from '@vswork/editor/common/languages.js';
 import {
 	MockInlineCompletionsProvider,
 	withAsyncTestCodeEditorAndInlineCompletionsModel
-} from '../../../../../../../../editor/contrib/inlineCompletions/test/browser/utils.js';
-import { IConfigurationChangeEvent } from '../../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../../platform/configuration/test/common/testConfigurationService.js';
+} from '@vswork/editor/contrib/inlineCompletions/test/browser/utils.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { bindChatInputInlineSuggestions, chatInputInlineCompletionsSetting } from '../../../../../browser/widget/input/editor/chatInputInlineSuggestions.js';
 
 suite('Chat input inline suggestions', () => {

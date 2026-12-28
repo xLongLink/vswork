@@ -6,24 +6,24 @@
 import { Composite } from '../../composite.js';
 import { IEditorPane, GroupIdentifier, IEditorMemento, IEditorOpenContext, isEditorInput } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { LRUCache, Touch } from '../../../../base/common/map.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { isEmptyObject } from '../../../../base/common/types.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { LRUCache, Touch } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isEmptyObject } from '@vswork/core/common/types.js';
 import { DEFAULT_EDITOR_MIN_DIMENSIONS, DEFAULT_EDITOR_MAX_DIMENSIONS, IEditorPaneTitleMenu } from './editor.js';
-import { joinPath, IExtUri, isEqual } from '../../../../base/common/resources.js';
-import { indexOfPath } from '../../../../base/common/extpath.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { IBoundarySashes } from '../../../../base/browser/ui/sash/sash.js';
-import { getWindowById } from '../../../../base/browser/dom.js';
+import { joinPath, IExtUri, isEqual } from '@vswork/core/common/resources.js';
+import { indexOfPath } from '@vswork/core/common/extpath.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
+import { getWindowById } from '@vswork/core/browser/dom.js';
 
 /**
  * The base class of editors in the workbench. Editors register themselves for specific editor inputs.

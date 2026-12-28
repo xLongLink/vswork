@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IResourceDiffEditorInput,
 	IResourceSideBySideEditorInput,
@@ -20,20 +20,20 @@ import {
 	registerTestSideBySideEditor
 } from '../../../../test/browser/workbenchTestServices.js';
 import { TextResourceEditorInput } from '../../../../common/editor/textResourceEditorInput.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { FileEditorInput } from '../../../../contrib/files/browser/editors/fileEditorInput.js';
 import { UntitledTextEditorInput } from '../../../untitled/common/untitledTextEditorInput.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { UntitledTextEditorModel } from '../../../untitled/common/untitledTextEditorModel.js';
-import { NullFileSystemProvider } from '../../../../../platform/files/test/common/nullFileSystemProvider.js';
+import { NullFileSystemProvider } from '@vswork/platform/files/test/common/nullFileSystemProvider.js';
 import { DiffEditorInput } from '../../../../common/editor/diffEditorInput.js';
-import { isLinux } from '../../../../../base/common/platform.js';
+import { isLinux } from '@vswork/core/common/platform.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
 import { ITextFileEditorModel } from '../../common/textfiles.js';
 import { TextEditorService } from '../../common/textEditorService.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 
 suite('TextEditorService', () => {

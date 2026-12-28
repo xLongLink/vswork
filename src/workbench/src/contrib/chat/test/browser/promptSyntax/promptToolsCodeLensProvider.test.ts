@@ -5,29 +5,29 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { DeferredPromise, raceCancellation } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../../editor/common/services/languageFeatures.js';
-import { LanguageFeaturesService } from '../../../../../../editor/common/services/languageFeaturesService.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { DeferredPromise, raceCancellation } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { LanguageFeaturesService } from '@vswork/editor/common/services/languageFeaturesService.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import {
 	IQuickInputHideEvent,
 	IQuickInputService,
 	IQuickTree,
 	IQuickTreeItem,
 	QuickInputHideReason
-} from '../../../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { showToolsPicker } from '../../../browser/actions/chatToolPicker.js';
 import { PromptToolsCodeLensProvider } from '../../../browser/promptSyntax/promptToolsCodeLensProvider.js';

@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/interactive.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import * as domStylesheets from '../../../../base/browser/domStylesheets.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { CodeEditorWidget } from '../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { ICodeEditorViewState, ICompositeCodeEditor } from '../../../../editor/common/editorCommon.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import * as domStylesheets from '@vswork/core/browser/domStylesheets.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { ICodeEditorViewState, ICompositeCodeEditor } from '@vswork/editor/common/editorCommon.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { EditorPane } from '../../../browser/parts/editor/editorPane.js';
 import {
 	EditorPaneSelectionChangeReason,
@@ -36,42 +36,42 @@ import {
 	TimerCellStatusBarContrib
 } from '../../notebook/browser/contrib/cellStatusBar/executionStatusBarItemController.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { ReplEditorSettings, INTERACTIVE_INPUT_CURSOR_BOUNDARY } from '../../interactive/browser/interactiveCommon.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { NotebookOptions } from '../../notebook/browser/notebookOptions.js';
-import { ToolBar } from '../../../../base/browser/ui/toolbar/toolbar.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { createActionViewItem, getActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { EditorExtensionsRegistry } from '../../../../editor/browser/editorExtensions.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { createActionViewItem, getActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
 import { SelectionClipboardContributionID } from '../../codeEditor/browser/selectionClipboard.js';
-import { ContextMenuController } from '../../../../editor/contrib/contextmenu/browser/contextmenu.js';
-import { SuggestController } from '../../../../editor/contrib/suggest/browser/suggestController.js';
-import { MarkerController } from '../../../../editor/contrib/gotoError/browser/gotoError.js';
+import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
+import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
+import { MarkerController } from '@vswork/editor/contrib/gotoError/browser/gotoError.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { ITextEditorOptions, TextEditorSelectionSource } from '../../../../platform/editor/common/editor.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { ITextEditorOptions, TextEditorSelectionSource } from '@vswork/platform/editor/common/editor.js';
 import { INotebookExecutionStateService, NotebookExecutionType } from '../../notebook/common/notebookExecutionStateService.js';
 import { NOTEBOOK_KERNEL } from '../../notebook/common/notebookContextKeys.js';
-import { ICursorPositionChangedEvent } from '../../../../editor/common/cursorEvents.js';
+import { ICursorPositionChangedEvent } from '@vswork/editor/common/cursorEvents.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { isEqual } from '../../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { NotebookFindContrib } from '../../notebook/browser/contrib/find/notebookFindWidget.js';
 import { REPL_EDITOR_ID } from '../../notebook/common/notebookCommon.js';
 import './interactiveEditor.css';
-import { IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { deepClone } from '../../../../base/common/objects.js';
-import { GlyphHoverController } from '../../../../editor/contrib/hover/browser/glyphHoverController.js';
-import { ContentHoverController } from '../../../../editor/contrib/hover/browser/contentHoverController.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { GlyphHoverController } from '@vswork/editor/contrib/hover/browser/glyphHoverController.js';
+import { ContentHoverController } from '@vswork/editor/contrib/hover/browser/contentHoverController.js';
 import { ReplEditorInput } from './replEditorInput.js';
 import { ReplInputHintContentWidget } from '../../interactive/browser/replInputHintContentWidget.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { localize } from '../../../../nls.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { localize } from '@vswork/core/nls.js';
 import { NotebookViewModel } from '../../notebook/browser/viewModel/notebookViewModelImpl.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 const INTERACTIVE_EDITOR_VIEW_STATE_PREFERENCE_KEY = 'InteractiveEditorViewState';
 

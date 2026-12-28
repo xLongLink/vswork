@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { timeout } from '../../../../base/common/async.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { AGENT_HOST_SCHEME, fromAgentHostUri } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { TerminalExitReason } from '../../../../platform/terminal/common/terminal.js';
-import { IAgentHostTerminalService } from '../../../../workbench/contrib/terminal/browser/agentHostTerminalService.js';
-import { ITerminalGroupService, ITerminalInstance, ITerminalService } from '../../../../workbench/contrib/terminal/browser/terminal.js';
-import { isAgentHostProvider } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { localize } from '@vswork/core/nls.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { AGENT_HOST_SCHEME, fromAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { TerminalExitReason } from '@vswork/platform/terminal/common/terminal.js';
+import { IAgentHostTerminalService } from '@vswork/workbench/contrib/terminal/browser/agentHostTerminalService.js';
+import { ITerminalGroupService, ITerminalInstance, ITerminalService } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { isAgentHostProvider } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import { ISessionTaskRunner } from '../../chat/browser/sessionTaskRunner.js';
 import { osToTaskTargetOS, resolveTaskCommand } from '../../chat/browser/taskCommand.js';
 import { ITaskEntry, ISessionsTasksService } from '../../chat/browser/sessionsTasksService.js';
-import { IChat, ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { IConfigurationResolverService } from '../../../../workbench/services/configurationResolver/common/configurationResolver.js';
-import { IWorkspaceFolderData } from '../../../../platform/workspace/common/workspace.js';
-import { basename } from '../../../../base/common/resources.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { IConfigurationResolverService } from '@vswork/workbench/services/configurationResolver/common/configurationResolver.js';
+import { IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
+import { basename } from '@vswork/core/common/resources.js';
 import { IChatWindowTerminalsService } from './chatWindowTerminals.js';
 
 const LOG_PREFIX = '[AgentHostSessionTaskRunner]';

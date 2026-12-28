@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../base/common/errors.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { localize } from '../../../nls.js';
-import { IGitHubAccountClient } from '../../../platform/github/common/account/account.js';
-import { IGitHubAnonymousClient } from '../../../platform/github/common/anonymous/anonymous.js';
-import { PaginationLimitError } from '../../../platform/github/common/client/pagination.js';
-import { ApiRequestOptions } from '../../../platform/github/common/client/request.js';
-import { SchemaError, parse } from '../../../platform/github/common/client/schema.js';
-import { PageOptions, RepositoryRef } from '../../../platform/github/common/client/types.js';
-import { Connection } from '../../../platform/github/common/core/core.js';
-import { CreatePullRequestRequest, ListPullRequestsOptions, PullRequestSummary } from '../../../platform/github/common/core/pullRequests.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { IGitHubAnonymousClient } from '@vswork/platform/github/common/anonymous/anonymous.js';
+import { PaginationLimitError } from '@vswork/platform/github/common/client/pagination.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { SchemaError, parse } from '@vswork/platform/github/common/client/schema.js';
+import { PageOptions, RepositoryRef } from '@vswork/platform/github/common/client/types.js';
+import { Connection } from '@vswork/platform/github/common/core/core.js';
+import { CreatePullRequestRequest, ListPullRequestsOptions, PullRequestSummary } from '@vswork/platform/github/common/core/pullRequests.js';
 import {
 	Branch,
 	CreateRepositoryRequest,
@@ -24,13 +24,13 @@ import {
 	RepositoryCommitAuthor,
 	RepositoryRulesetNode,
 	RepositoryViewerInfo
-} from '../../../platform/github/common/core/repositories.js';
-import { RepositorySearchItem } from '../../../platform/github/common/core/search.js';
-import { User } from '../../../platform/github/common/core/users.js';
-import { Gist } from '../../../platform/github/common/gists/gists.js';
-import { withGitHubCredentialDeadline } from '../../../platform/github/common/githubCredentialService.js';
-import { RequestError, RequestErrorKind } from '../../../platform/github/common/types.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+} from '@vswork/platform/github/common/core/repositories.js';
+import { RepositorySearchItem } from '@vswork/platform/github/common/core/search.js';
+import { User } from '@vswork/platform/github/common/core/users.js';
+import { Gist } from '@vswork/platform/github/common/gists/gists.js';
+import { withGitHubCredentialDeadline } from '@vswork/platform/github/common/githubCredentialService.js';
+import { RequestError, RequestErrorKind } from '@vswork/platform/github/common/types.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IAuthenticationAccessService } from '../../services/authentication/browser/authenticationAccessService.js';
 import { AuthenticationSession, IAuthenticationService } from '../../services/authentication/common/authentication.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';

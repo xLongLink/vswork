@@ -10,31 +10,31 @@ import {
 	IExtensionIgnoredRecommendationsService
 } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
 import { IExtensionsWorkbenchService, IExtension } from '../common/extensions.js';
-import { localize } from '../../../../nls.js';
-import { StorageScope, IStorageService, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IFileContentCondition, IFilePathCondition, IFileLanguageCondition, IFileOpenCondition } from '../../../../base/common/product.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { basename, extname } from '../../../../base/common/resources.js';
-import { match } from '../../../../base/common/glob.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { localize } from '@vswork/core/nls.js';
+import { StorageScope, IStorageService, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IFileContentCondition, IFilePathCondition, IFileLanguageCondition, IFileOpenCondition } from '@vswork/core/common/product.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, extname } from '@vswork/core/common/resources.js';
+import { match } from '@vswork/core/common/glob.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import {
 	IExtensionRecommendationNotificationService,
 	RecommendationsNotificationResult,
 	RecommendationSource
-} from '../../../../platform/extensionRecommendations/common/extensionRecommendations.js';
-import { distinct } from '../../../../base/common/arrays.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/extensionRecommendations/common/extensionRecommendations.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { CellUri } from '../../notebook/common/notebookCommon.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { isEmptyObject } from '../../../../base/common/types.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../editor/common/languages/modesRegistry.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { isEmptyObject } from '@vswork/core/common/types.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
 import { IUntitledTextEditorService } from '../../../services/untitled/common/untitledTextEditorService.js';
 
 const promptedRecommendationsStorageKey = 'fileBasedRecommendations/promptedRecommendations';

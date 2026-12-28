@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { getMainWindowHost, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IGitHubService } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { bindSessionActionContextKeys } from '../../../../workbench/contrib/sessionChanges/browser/sessionActionContextKeys.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { getMainWindowHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { bindSessionActionContextKeys } from '@vswork/workbench/contrib/sessionChanges/browser/sessionActionContextKeys.js';
 
 /** Binds the session action context keys of the main window host's session on the global context key service. */
 class ActiveSessionActionContextKeysContribution extends Disposable implements IWorkbenchContribution {

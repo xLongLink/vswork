@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IFontTokenOptions } from '../../../../../platform/theme/common/themeService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFontTokenOptions } from '@vswork/platform/theme/common/themeService.js';
 import { EDITOR_FONT_DEFAULTS } from '../../../../common/config/fontInfo.js';
 import { FontStyle } from '../../../../common/encodedTokenAttributes.js';
 import {

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getZoomFactor } from '../../../../../base/browser/browser.js';
-import { scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
-import { MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ISizeService } from '../../../../../platform/theme/common/sizeService.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { getZoomFactor } from '@vswork/core/browser/browser.js';
+import { scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
 import {
 	BrowserEditor,

@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../../../../base/common/async.js';
-import { IStringDictionary } from '../../../../../../../../base/common/collections.js';
-import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../../../../base/test/common/virtualScheduling/runWithFakedTimers.js';
-import { TestAccessibilityService } from '../../../../../../../../platform/accessibility/test/common/testAccessibilityService.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/runWithFakedTimers.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
 import {
 	computeLocalModelConsentScope,
 	deriveLocalModelReadiness,
 	ILocalModelFamilyV1,
 	ILocalModelStatusV1
-} from '../../../../../../../../platform/agentHost/common/localModel.js';
-import { NullOpenerService } from '../../../../../../../../platform/opener/test/common/nullOpenerService.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
+import { NullOpenerService } from '@vswork/platform/opener/test/common/nullOpenerService.js';
 import { getLocalModelServerStopId } from '../../../../../../../services/agentHost/common/localModelService.js';
 import { LocalModelEntryPath } from '../../../../../browser/agentSessions/agentHost/localModelSetupFlow.js';
 import { LocalModelCard } from '../../../../../browser/widget/input/modelPicker/modelPickerLocalModelCard.js';

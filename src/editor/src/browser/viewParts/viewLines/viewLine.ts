@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as browser from '../../../../base/browser/browser.js';
-import { FastDomNode, createFastDomNode } from '../../../../base/browser/fastDomNode.js';
-import * as platform from '../../../../base/common/platform.js';
-import * as strings from '../../../../base/common/strings.js';
+import * as browser from '@vswork/core/browser/browser.js';
+import { FastDomNode, createFastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { IVisibleLine } from '../../view/viewLayer.js';
 import { RangeUtil } from './rangeUtil.js';
 import { StringBuilder } from '../../../common/core/stringBuilder.js';
@@ -21,7 +21,7 @@ import {
 	RenderWhitespace
 } from '../../../common/viewLayout/viewLineRenderer.js';
 import { ViewportData } from '../../../common/viewLayout/viewLinesViewportData.js';
-import { isHighContrast } from '../../../../platform/theme/common/theme.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
 import { EditorFontLigatures } from '../../../common/config/editorOptions.js';
 import { DomReadingContext } from './domReadingContext.js';
 import type { ViewLineOptions } from './viewLineOptions.js';

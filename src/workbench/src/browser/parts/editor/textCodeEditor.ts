@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { ITextEditorPane } from '../../../common/editor.js';
 import { applyTextEditorOptions } from '../../../common/editor/editorOptions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { IEditorOptions as ICodeEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { IEditorViewState, ScrollType } from '../../../../editor/common/editorCommon.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IEditorOptions as ICodeEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { IEditorViewState, ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { AbstractTextEditor } from './textEditor.js';
-import { Dimension } from '../../../../base/browser/dom.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
 
 /**
  * A text editor using the code editor widget.

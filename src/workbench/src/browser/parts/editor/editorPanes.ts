@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { Emitter } from '../../../../base/common/event.js';
-import Severity from '../../../../base/common/severity.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import Severity from '@vswork/core/common/severity.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { EditorExtensions, EditorInputCapabilities, IEditorOpenContext, IVisibleEditorPane, isEditorOpenError } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import {
@@ -20,23 +20,23 @@ import {
 	getWindowById,
 	isEditableElement,
 	$
-} from '../../../../base/browser/dom.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/core/browser/dom.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IEditorPaneRegistry, IEditorPaneDescriptor } from '../../editor.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
 import { EditorPane } from './editorPane.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IEditorProgressService, LongRunningOperation } from '../../../../platform/progress/common/progress.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IEditorProgressService, LongRunningOperation } from '@vswork/platform/progress/common/progress.js';
 import { IEditorGroupView, DEFAULT_EDITOR_MIN_DIMENSIONS, DEFAULT_EDITOR_MAX_DIMENSIONS, IInternalEditorOpenOptions } from './editor.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { ErrorPlaceholderEditor, IErrorEditorPlaceholderOptions, WorkspaceTrustRequiredPlaceholderEditor } from './editorPlaceholder.js';
-import { EditorOpenSource, IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IDialogService, IPromptButton, IPromptCancelButton } from '../../../../platform/dialogs/common/dialogs.js';
-import { IBoundarySashes } from '../../../../base/browser/ui/sash/sash.js';
+import { EditorOpenSource, IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IDialogService, IPromptButton, IPromptCancelButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 
 export interface IOpenEditorResult {

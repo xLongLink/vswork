@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyChord, KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { Mimes } from '../../../../../../base/common/mime.js';
-import { IBulkEditService, ResourceTextEdit } from '../../../../../../editor/browser/services/bulkEditService.js';
-import { localize, localize2 } from '../../../../../../nls.js';
-import { MenuId, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { InputFocusedContext, InputFocusedContextKey } from '../../../../../../platform/contextkey/common/contextkeys.js';
-import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { IBulkEditService, ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InputFocusedContext, InputFocusedContextKey } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { ResourceNotebookCellEdit } from '../../../../bulkEdit/browser/bulkCellEdits.js';
 import {
 	changeCellToKind,
@@ -55,9 +55,9 @@ import {
 } from '../../../common/notebookContextKeys.js';
 import * as icons from '../../notebookIcons.js';
 import { CellEditType, CellKind, NotebookSetting } from '../../../common/notebookCommon.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { EditorContextKeys } from '../../../../../../editor/common/editorContextKeys.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 
 //#region Move/Copy cells
 const MOVE_CELL_UP_COMMAND_ID = 'notebook.cell.moveUp';

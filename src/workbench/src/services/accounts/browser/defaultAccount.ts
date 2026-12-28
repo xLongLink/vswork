@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../../base/common/arrays.js';
-import { Barrier, RunOnceScheduler, ThrottledDelayer, timeout } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { Barrier, RunOnceScheduler, ThrottledDelayer, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import {
 	ICopilotTokenInfo,
 	IDefaultAccount,
@@ -14,21 +14,21 @@ import {
 	IPolicyData,
 	asGitHubAccount,
 	parseCopilotTokenFields
-} from '../../../../base/common/defaultAccount.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { equals } from '../../../../base/common/objects.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { IDefaultChatAgent } from '../../../../base/common/product.js';
-import { extUri } from '../../../../base/common/resources.js';
-import { isUndefined, Mutable } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IRequestContext } from '../../../../base/parts/request/common/request.js';
-import { localize2 } from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/core/common/defaultAccount.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { IDefaultChatAgent } from '@vswork/core/common/product.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { isUndefined, Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRequestContext } from '@vswork/core/parts/request/common/request.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	IDefaultAccountProvider,
 	IDefaultAccountRefreshOptions,
@@ -36,16 +36,16 @@ import {
 	IManagedSettingsCompatibilityError,
 	MANAGED_SETTINGS_UPDATE_REQUIRED_ERROR_CODE,
 	ManagedSettingsFetchStatus
-} from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+} from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IFileManagedSettingsService,
 	INativeManagedSettingsService,
 	ManagedSettingsChannel,
 	ManagedSettingsData,
 	resolveForceRemoteSettingsRefresh
-} from '../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import {
 	IManagedSettingsFreshness,
 	IManagedSettingsFreshnessScope,
@@ -54,11 +54,11 @@ import {
 	MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED,
 	ManagedSettingsFreshnessFailure,
 	ManagedSettingsFreshnessState
-} from '../../../../platform/policy/common/managedSettingsFreshness.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { asJson, asText, IRequestService, isSuccess, readHeader, retryAfterFromHeaders } from '../../../../platform/request/common/request.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/policy/common/managedSettingsFreshness.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { asJson, asText, IRequestService, isSuccess, readHeader, retryAfterFromHeaders } from '@vswork/platform/request/common/request.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IAuthenticationAccessService } from '../../authentication/browser/authenticationAccessService.js';
 import { IAuthenticationUsageService } from '../../authentication/browser/authenticationUsageService.js';

@@ -5,26 +5,26 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { ExtHostTreeViews } from '../../common/extHostTreeViews.js';
 import { ExtHostCommands } from '../../common/extHostCommands.js';
 import { MainThreadTreeViewsShape, MainContext, MainThreadCommandsShape, TreeChildrenGroupDto } from '../../common/extHost.protocol.js';
 import { TreeDataProvider, TreeItem, DataTransfer as ApiDataTransfer, DataTransferItem as ApiDataTransferItem, TreeDragAndDropController } from 'vscode';
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
-import { mock } from '../../../../base/test/common/mock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { TreeItemCollapsibleState, ITreeItem, IRevealOptions, TreeCommand } from '../../../common/views.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import type { IDisposable } from '../../../../base/common/lifecycle.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { nullExtensionDescription as extensionsDescription } from '../../../services/extensions/common/extensions.js';
-import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { IExtHostTelemetry } from '../../common/extHostTelemetry.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { TreeViewsDnDService } from '../../../../editor/common/services/treeViewsDnd.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { TreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDnd.js';
 import { DataTransferItem } from '../../common/extHostTypes.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { CancellationError } from '../../../../base/common/errors.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
 
 function unBatchChildren(result: TreeChildrenGroupDto[] | undefined): readonly ITreeItem[] | undefined {
 	if (!result || result.length === 0) {

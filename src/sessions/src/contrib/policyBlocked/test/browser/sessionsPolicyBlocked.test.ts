@@ -4,47 +4,47 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IOpenerService, OpenOptions } from '../../../../../platform/opener/common/opener.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
 import {
 	COPILOT_COMMUNICATION_SUPPORT_URL_KEY,
 	ManagedSettingsData,
 	IManagedSettingsService,
 	NullManagedSettingsService
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { ManagedSettingsFreshnessFailure, ManagedSettingsFreshnessState } from '../../../../../platform/policy/common/managedSettingsFreshness.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { DisablementReason, State, UpdateType } from '../../../../../platform/update/common/update.js';
-import { ChatConfiguration } from '../../../../../workbench/contrib/chat/common/constants.js';
-import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { ManagedSettingsFreshnessFailure, ManagedSettingsFreshnessState } from '@vswork/platform/policy/common/managedSettingsFreshness.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { DisablementReason, State, UpdateType } from '@vswork/platform/update/common/update.js';
+import { ChatConfiguration } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import {
 	AccountPolicyGateState,
 	AccountPolicyGateUnsatisfiedReason,
 	IAccountPolicyGateInfo,
 	IAccountPolicyGateService
-} from '../../../../../workbench/services/policies/common/accountPolicyService.js';
+} from '@vswork/workbench/services/policies/common/accountPolicyService.js';
 import {
 	getManagedSettingsUpdateInfo,
 	IManagedSettingsUpdateInfo,
 	IManagedSettingsUpdateService
-} from '../../../../../workbench/services/policies/common/managedSettingsUpdate.js';
-import { TestLayoutService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+} from '@vswork/workbench/services/policies/common/managedSettingsUpdate.js';
+import { TestLayoutService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { SessionsPolicyBlockedContribution } from '../../browser/policyBlocked.contribution.js';
-import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ITestSessionsService, ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ITestSessionsService, ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 suite('Sessions policy update explanation', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

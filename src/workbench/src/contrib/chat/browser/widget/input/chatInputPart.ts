@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { addDisposableListener } from '../../../../../../base/browser/dom.js';
-import { pauseCSSAnimationsWhenHidden } from '../../../../../../base/browser/animationSync.js';
-import { DEFAULT_FONT_FAMILY } from '../../../../../../base/browser/fonts.js';
-import { IHistoryNavigationWidget } from '../../../../../../base/browser/history.js';
-import { hasModifierKeys, StandardKeyboardEvent } from '../../../../../../base/browser/keyboardEvent.js';
-import { IActionViewItem } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { ActionViewItem, BaseActionViewItem, IActionViewItemOptions } from '../../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import * as aria from '../../../../../../base/browser/ui/aria/aria.js';
-import { ButtonWithIcon } from '../../../../../../base/browser/ui/button/button.js';
-import { createInstantHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { equals as arraysEqual } from '../../../../../../base/common/arrays.js';
-import { DeferredPromise, RunOnceScheduler } from '../../../../../../base/common/async.js';
-import { IActionWidgetService } from '../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IStringDictionary } from '../../../../../../base/common/collections.js';
-import { isDefined } from '../../../../../../base/common/types.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { onUnexpectedError } from '../../../../../../base/common/errors.js';
-import { Iterable } from '../../../../../../base/common/iterator.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { Lazy } from '../../../../../../base/common/lazy.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { pauseCSSAnimationsWhenHidden } from '@vswork/core/browser/animationSync.js';
+import { DEFAULT_FONT_FAMILY } from '@vswork/core/browser/fonts.js';
+import { IHistoryNavigationWidget } from '@vswork/core/browser/history.js';
+import { hasModifierKeys, StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { ActionViewItem, BaseActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
+import { ButtonWithIcon } from '@vswork/core/browser/ui/button/button.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { equals as arraysEqual } from '@vswork/core/common/arrays.js';
+import { DeferredPromise, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
 import {
 	combinedDisposable,
 	Disposable,
@@ -36,11 +36,11 @@ import {
 	IDisposable,
 	MutableDisposable,
 	toDisposable
-} from '../../../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
-import { MarshalledId } from '../../../../../../base/common/marshallingIds.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { mixin } from '../../../../../../base/common/objects.js';
+} from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { mixin } from '@vswork/core/common/objects.js';
 import {
 	autorun,
 	constObservable,
@@ -54,65 +54,65 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	transaction
-} from '../../../../../../base/common/observable.js';
-import { isMacintosh, OS } from '../../../../../../base/common/platform.js';
+} from '@vswork/core/common/observable.js';
+import { isMacintosh, OS } from '@vswork/core/common/platform.js';
 import {
 	AgentSandboxEnabledSettingValue,
 	AgentSandboxSettingId,
 	isAgentSandboxEnabledValue,
 	isTerminalSandboxSupported
-} from '../../../../../../platform/sandbox/common/settings.js';
+} from '@vswork/platform/sandbox/common/settings.js';
 import { IRemoteAgentService } from '../../../../../services/remote/common/remoteAgentService.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { ScrollbarVisibility } from '../../../../../../base/common/scrollable.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IEditorConstructionOptions } from '../../../../../../editor/browser/config/editorConfiguration.js';
-import { EditorExtensionsRegistry } from '../../../../../../editor/browser/editorExtensions.js';
-import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { EditorOption, EditorOptions, IEditorOptions, IEditorScrollbarOptions } from '../../../../../../editor/common/config/editorOptions.js';
-import { EDITOR_FONT_DEFAULTS } from '../../../../../../editor/common/config/fontInfo.js';
-import { IDimension } from '../../../../../../editor/common/core/2d/dimension.js';
-import { IPosition } from '../../../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../../../editor/common/core/range.js';
-import { isLocation } from '../../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { CopyPasteController } from '../../../../../../editor/contrib/dropOrPasteInto/browser/copyPasteController.js';
-import { DropIntoEditorController } from '../../../../../../editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.js';
-import { ContentHoverController } from '../../../../../../editor/contrib/hover/browser/contentHoverController.js';
-import { GlyphHoverController } from '../../../../../../editor/contrib/hover/browser/glyphHoverController.js';
-import { LinkDetector } from '../../../../../../editor/contrib/links/browser/links.js';
-import { SuggestController } from '../../../../../../editor/contrib/suggest/browser/suggestController.js';
-import { localize } from '../../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
-import { MenuWorkbenchButtonBar } from '../../../../../../platform/actions/browser/buttonbar.js';
-import { IActionViewItemService, type IActionViewItemFactory } from '../../../../../../platform/actions/browser/actionViewItemService.js';
-import { getFlatActionBarActions, MenuEntryActionViewItem } from '../../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../../../platform/actions/browser/toolbar.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IEditorConstructionOptions } from '@vswork/editor/browser/config/editorConfiguration.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { EditorOption, EditorOptions, IEditorOptions, IEditorScrollbarOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { EDITOR_FONT_DEFAULTS } from '@vswork/editor/common/config/fontInfo.js';
+import { IDimension } from '@vswork/editor/common/core/2d/dimension.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { isLocation } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { CopyPasteController } from '@vswork/editor/contrib/dropOrPasteInto/browser/copyPasteController.js';
+import { DropIntoEditorController } from '@vswork/editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.js';
+import { ContentHoverController } from '@vswork/editor/contrib/hover/browser/contentHoverController.js';
+import { GlyphHoverController } from '@vswork/editor/contrib/hover/browser/glyphHoverController.js';
+import { LinkDetector } from '@vswork/editor/contrib/links/browser/links.js';
+import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { MenuWorkbenchButtonBar } from '@vswork/platform/actions/browser/buttonbar.js';
+import { IActionViewItemService, type IActionViewItemFactory } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { getFlatActionBarActions, MenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { ChatQueuePickerActionItem } from './chatQueuePickerActionItem.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { registerAndCreateHistoryNavigationContext } from '../../../../../../platform/history/browser/contextScopedHistoryWidget.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../../../platform/instantiation/common/serviceCollection.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { WorkbenchList } from '../../../../../../platform/list/browser/listService.js';
-import { canLog, ILogService, LogLevel } from '../../../../../../platform/log/common/log.js';
-import { ObservableMemento, observableMemento } from '../../../../../../platform/observable/common/observableMemento.js';
-import { inheritAutoTierConfiguration } from '../../../../../../platform/agentHost/common/autoModeTiers.js';
-import { IManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { bindContextKey, observableConfigValue } from '../../../../../../platform/observable/common/platformObservableUtils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { registerAndCreateHistoryNavigationContext } from '@vswork/platform/history/browser/contextScopedHistoryWidget.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { canLog, ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
+import { ObservableMemento, observableMemento } from '@vswork/platform/observable/common/observableMemento.js';
+import { inheritAutoTierConfiguration } from '@vswork/agents/common/autoModeTiers.js';
+import { IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { bindContextKey, observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { IVoiceModeOnboardingService } from '../../../../agentsVoice/browser/voiceModeOnboarding.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { ISharedWebContentExtractorService } from '../../../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ISharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { ISCMService } from '../../../../scm/common/scm.js';
 import { IWorkbenchLayoutService, Position } from '../../../../../services/layout/browser/layoutService.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../../common/views.js';
@@ -355,9 +355,9 @@ import {
 } from '../../../common/promptSyntax/languageProviders/promptModelResolver.js';
 import { matchesSessionType } from '../../../common/promptSyntax/service/promptsService.js';
 import { ConfigureToolsAction } from '../../actions/chatToolActions.js';
-import { InlineCompletionsController } from '../../../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
+import { InlineCompletionsController } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
 import { bindSandboxPlaceholder } from './editor/chatInputSandboxContribution.js';
-import { PlaceholderTextContribution } from '../../../../../../editor/contrib/placeholderText/browser/placeholderTextContribution.js';
+import { PlaceholderTextContribution } from '@vswork/editor/contrib/placeholderText/browser/placeholderTextContribution.js';
 import { SESSIONS_CHAT_CONTENT_HORIZONTAL_PADDING } from '../chatOptions.js';
 import { isIChatSessionFileChange2 } from '../../../../../common/chatSessionFileChange.js';
 

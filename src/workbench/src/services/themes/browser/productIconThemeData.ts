@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import * as nls from '../../../../nls.js';
-import * as Paths from '../../../../base/common/path.js';
-import * as resources from '../../../../base/common/resources.js';
-import * as Json from '../../../../base/common/json.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import * as Paths from '@vswork/core/common/path.js';
+import * as resources from '@vswork/core/common/resources.js';
+import * as Json from '@vswork/core/common/json.js';
 import { ExtensionData, IThemeExtensionPoint, IWorkbenchProductIconTheme, ThemeSettingDefaults } from '../common/workbenchThemeService.js';
-import { getParseErrorMessage } from '../../../../base/common/jsonErrorMessages.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { isObject, isString } from '../../../../base/common/types.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { getParseErrorMessage } from '@vswork/core/common/jsonErrorMessages.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IconDefinition,
 	getIconRegistry,
@@ -23,9 +23,9 @@ import {
 	fontWeightRegex,
 	fontStyleRegex,
 	fontFormatRegex
-} from '../../../../platform/theme/common/iconRegistry.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IExtensionResourceLoaderService } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
+} from '@vswork/platform/theme/common/iconRegistry.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
 
 export const DEFAULT_PRODUCT_ICON_THEME_ID = ''; // TODO
 

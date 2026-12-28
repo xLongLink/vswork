@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ISessionAgentMergeService, SessionAgentMergeService } from '../../../../contrib/sessions/browser/sessionAgentMerge.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ActionWidgetService, IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextMenuService } from '../../../../../platform/contextview/browser/contextMenuService.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { CanvasesEnabledSettingId } from '../../../../../platform/agentHost/common/agentService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileContent, IFileService } from '../../../../../platform/files/common/files.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ActionWidgetService, IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { CanvasesEnabledSettingId } from '@vswork/agents/common/agentService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IExternalUriOpenerService } from '../../../../contrib/externalUriOpener/common/externalUriOpenerService.js';
 import { chatPersistentContentVisibleClass } from '../../../../contrib/chat/browser/widget/chatWidget.js';
 import { ISessionChatPillVisibilityService, SESSION_CHAT_PILL_KINDS } from '../../../../contrib/chat/common/sessionChatPills.js';
@@ -33,7 +33,7 @@ import { ISessionChatPillsDebugData } from '../../../../contrib/sessions/browser
 import { IGitHubService } from '../../../../contrib/sessions/browser/github/githubService.js';
 import { SessionInputBanners } from '../../../../contrib/sessions/browser/sessionInputBanners/sessionInputBanners.js';
 import { LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../contrib/sessions/common/agentHostSessionsProvider.js';
-import { IAgentWorkbenchLayoutService } from '../../../../../sessions/browser/workbench.js';
+import { IAgentWorkbenchLayoutService } from '@vswork/sessions/browser/workbench.js';
 import { ISessionChangesService } from '../../../../contrib/sessionChanges/browser/sessionChangesService.js';
 import {
 	ChatOriginKind,

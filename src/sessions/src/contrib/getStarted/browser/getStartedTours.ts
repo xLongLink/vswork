@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escapeMarkdownSyntaxTokens, IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { localize } from '../../../../nls.js';
-import { CHAT_CHANGES_PILL_ONBOARDING_TARGET_ID } from '../../../../workbench/contrib/chat/browser/chatInputPills.js';
-import { ISpotlightStep, SpotlightMissingTargetBehavior } from '../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { escapeMarkdownSyntaxTokens, IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { CHAT_CHANGES_PILL_ONBOARDING_TARGET_ID } from '@vswork/workbench/contrib/chat/browser/chatInputPills.js';
+import { ISpotlightStep, SpotlightMissingTargetBehavior } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
 import { GetStartedItemId } from '../common/getStartedChecklist.js';
 
 /** Onboarding spotlight targets that the Get Started tours point at. */

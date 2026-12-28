@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CustomizationHarnessServiceBase } from '../../../../workbench/contrib/chat/common/customizationHarnessService.js';
-import { IActiveChatSessionService } from '../../../../workbench/contrib/chat/common/activeChatSessionService.js';
-import { IPromptsService } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { CustomizationHarnessServiceBase } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
+import { IActiveChatSessionService } from '@vswork/workbench/contrib/chat/common/activeChatSessionService.js';
+import { IPromptsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
 
 /**
  * Sessions-window override of the customization harness service.

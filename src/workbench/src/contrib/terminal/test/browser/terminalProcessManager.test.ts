@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, ok, strictEqual } from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { encodeHex, VSBuffer } from '../../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { getCaseInsensitive } from '../../../../../base/common/objects.js';
-import { isWindows, OperatingSystem, type IProcessEnvironment } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { hasKey } from '../../../../../base/common/types.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IConfigurationService, type IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { EnvironmentVariableMutatorType, type IEnvironmentVariableCollection } from '../../../../../platform/terminal/common/environmentVariable.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { getCaseInsensitive } from '@vswork/core/common/objects.js';
+import { isWindows, OperatingSystem, type IProcessEnvironment } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IConfigurationService, type IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { EnvironmentVariableMutatorType, type IEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariable.js';
 import {
 	ITerminalChildProcess,
 	TitleEventSource,
 	type IProcessReadyEvent,
 	type ITerminalBackend,
 	type ITerminalProcessOptions
-} from '../../../../../platform/terminal/common/terminal.js';
+} from '@vswork/platform/terminal/common/terminal.js';
 import { ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalProcessManager } from '../../browser/terminalProcessManager.js';
 import { RemotePty } from '../../browser/remotePty.js';
@@ -31,9 +31,9 @@ import { RemoteTerminalChannelClient } from '../../common/remote/remoteTerminalC
 import { IEnvironmentVariableService } from '../../common/environmentVariable.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
-import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
+import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
 function listenerCount(emitter: Emitter<unknown>): number {
 	return (emitter as unknown as { _size: number })._size ?? 0;

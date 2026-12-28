@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/customViewGridPart.css';
-import { $, addDisposableListener, EventType, getWindow, isAncestorOfActiveElement, scheduleAtNextAnimationFrame } from '../../../base/browser/dom.js';
-import { DomScrollableElement } from '../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { autorun } from '../../../base/common/observable.js';
-import { ScrollbarVisibility } from '../../../base/common/scrollable.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../platform/actions/browser/toolbar.js';
-import { MenuItemAction } from '../../../platform/actions/common/actions.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { asCssVariable } from '../../../platform/theme/common/colorUtils.js';
-import { AGENTS_CENTERED_CONTENT_MAX_WIDTH } from '../../../workbench/contrib/sessions/common/layoutConstants.js';
-import { activeSessionViewBackground, activeSessionViewForeground } from '../../../workbench/contrib/sessions/common/theme.js';
-import { AbstractCustomView, ICustomViewDescriptor } from '../../../workbench/contrib/sessions/browser/customView.js';
-import { ChatPillActionViewItem } from '../../../workbench/browser/chatPills.js';
+import { $, addDisposableListener, EventType, getWindow, isAncestorOfActiveElement, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { AGENTS_CENTERED_CONTENT_MAX_WIDTH } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
+import { activeSessionViewBackground, activeSessionViewForeground } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { AbstractCustomView, ICustomViewDescriptor } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { ChatPillActionViewItem } from '@vswork/workbench/browser/chatPills.js';
 
 /**
  * A leaf of the custom view grid. Owns the shared chrome — a header with the

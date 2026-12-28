@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { AppResourcePath, FileAccess } from '../../../../base/common/network.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { AppResourcePath, FileAccess } from '@vswork/core/common/network.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { KeymapInfo, IRawMixedKeyboardMapping, IKeymapInfo } from '../common/keymapInfo.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { DispatchConfig, readKeyboardConfig } from '../../../../platform/keyboardLayout/common/keyboardConfig.js';
-import { IKeyboardMapper, CachedKeyboardMapper } from '../../../../platform/keyboardLayout/common/keyboardMapper.js';
-import { OS, OperatingSystem, isMacintosh, isWindows } from '../../../../base/common/platform.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { DispatchConfig, readKeyboardConfig } from '@vswork/platform/keyboardLayout/common/keyboardConfig.js';
+import { IKeyboardMapper, CachedKeyboardMapper } from '@vswork/platform/keyboardLayout/common/keyboardMapper.js';
+import { OS, OperatingSystem, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
 import { WindowsKeyboardMapper } from '../common/windowsKeyboardMapper.js';
 import { FallbackKeyboardMapper } from '../common/fallbackKeyboardMapper.js';
-import { IKeyboardEvent } from '../../../../platform/keybinding/common/keybinding.js';
+import { IKeyboardEvent } from '@vswork/platform/keybinding/common/keybinding.js';
 import { MacLinuxKeyboardMapper } from '../common/macLinuxKeyboardMapper.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { parse, getNodeType } from '../../../../base/common/json.js';
-import * as objects from '../../../../base/common/objects.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { Extensions as ConfigExtensions, IConfigurationRegistry, IConfigurationNode } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { parse, getNodeType } from '@vswork/core/common/json.js';
+import * as objects from '@vswork/core/common/objects.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { Extensions as ConfigExtensions, IConfigurationRegistry, IConfigurationNode } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { INavigatorWithKeyboard } from './navigatorKeyboard.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	getKeyboardLayoutId,
 	IKeyboardLayoutInfo,
@@ -37,7 +37,7 @@ import {
 	IKeyboardMapping,
 	IMacLinuxKeyboardMapping,
 	IWindowsKeyboardMapping
-} from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
+} from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
 
 export class BrowserKeyboardMapperFactoryBase extends Disposable {
 	// keyboard mapper

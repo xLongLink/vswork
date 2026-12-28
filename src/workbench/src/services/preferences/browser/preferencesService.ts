@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { parse } from '../../../../base/common/json.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import * as network from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { CoreEditingCommands } from '../../../../editor/browser/coreCommands.js';
-import { getCodeEditor, ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IPosition } from '../../../../editor/common/core/position.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import * as nls from '../../../../nls.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { parse } from '@vswork/core/common/json.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import * as network from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CoreEditingCommands } from '@vswork/editor/browser/coreCommands.js';
+import { getCodeEditor, ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import * as nls from '@vswork/core/nls.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	Extensions,
 	getDefaultValue,
 	IConfigurationRegistry,
 	OVERRIDE_PROPERTY_REGEX
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { FileOperationError, FileOperationResult } from '../../../../platform/files/common/files.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { FileOperationError, FileOperationResult } from '@vswork/platform/files/common/files.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { DEFAULT_EDITOR_ASSOCIATION, IEditorPane } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
@@ -67,16 +67,16 @@ import {
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 import { ITextEditorService } from '../../textfile/common/textEditorService.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
-import { isObject } from '../../../../base/common/types.js';
-import { SuggestController } from '../../../../editor/contrib/suggest/browser/suggestController.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { ResourceSet } from '../../../../base/common/map.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { IURLService } from '../../../../platform/url/common/url.js';
-import { compareIgnoreCase } from '../../../../base/common/strings.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
+import { compareIgnoreCase } from '@vswork/core/common/strings.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 
 const emptyEditableSettingsContent = '{\n}';

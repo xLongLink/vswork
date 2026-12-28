@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { resolve } from '../../../base/common/path.js';
-import { URI } from '../../../base/common/uri.js';
+import { resolve } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getCopilotHomePath, ICopilotHomeService } from '../common/copilotHome.js';
 import { INativeEnvironmentService } from '../common/environment.js';
 

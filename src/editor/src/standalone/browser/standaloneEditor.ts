@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../base/browser/window.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { splitLines } from '../../../base/common/strings.js';
-import { URI } from '../../../base/common/uri.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { splitLines } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import './standalone-tokens.css';
 import { FontMeasurements } from '../../browser/config/fontMeasurements.js';
 import { ICodeEditor } from '../../browser/editorBrowser.js';
@@ -40,15 +40,15 @@ import {
 import { IEditorOverrideServices, StandaloneKeybindingService, StandaloneServices } from './standaloneServices.js';
 import { StandaloneThemeService } from './standaloneThemeService.js';
 import { IStandaloneThemeData, IStandaloneThemeService } from '../common/standaloneTheme.js';
-import { IMenuItem, MenuId, MenuRegistry } from '../../../platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandHandler } from '../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
-import { ITextResourceEditorInput } from '../../../platform/editor/common/editor.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { IMarker, IMarkerData, IMarkerService } from '../../../platform/markers/common/markers.js';
-import { IOpenerService } from '../../../platform/opener/common/opener.js';
+import { IMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandHandler } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITextResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IMarker, IMarkerData, IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { MultiDiffEditorWidget } from '../../browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
-import { IWebWorkerService } from '../../../platform/webWorker/browser/webWorkerService.js';
+import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
 
 /**
  * Create a new editor under `domElement`.

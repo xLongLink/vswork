@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { IDisposable, IReference } from '../../../base/common/lifecycle.js';
-import { IObservable, IReader } from '../../../base/common/observable.js';
-import { localize } from '../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactAuthority,
 	ArtifactAvailability,

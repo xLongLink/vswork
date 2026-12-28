@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, ok } from 'assert';
-import { importAMDNodeModule } from '../../../../../amdX.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { MarkerService } from '../../../../../platform/markers/common/markerService.js';
-import { BufferMarkCapability } from '../../../../../platform/terminal/common/capabilities/bufferMarkCapability.js';
-import { TestXtermLogger } from '../../../../../platform/terminal/test/common/terminalTestHelpers.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
+import { BufferMarkCapability } from '@vswork/platform/terminal/common/capabilities/bufferMarkCapability.js';
+import { TestXtermLogger } from '@vswork/platform/terminal/test/common/terminalTestHelpers.js';
 import { ACTIVE_TASK_STATUS, FAILED_TASK_STATUS, SUCCEEDED_TASK_STATUS, TaskTerminalStatus } from '../../browser/taskTerminalStatus.js';
 import { AbstractProblemCollector, WatchingProblemCollector } from '../../common/problemCollectors.js';
 import { ApplyToKind, FileLocationKind } from '../../common/problemMatcher.js';
@@ -26,7 +26,7 @@ import { ITerminalStatusList, TerminalStatusList } from '../../../terminal/brows
 import { writeP } from '../../../terminal/browser/terminalTestHelpers.js';
 import { LineDataEventAddon } from '../../../terminal/browser/xterm/lineDataEventAddon.js';
 import { ITerminalStatus } from '../../../terminal/common/terminal.js';
-import { IMarker } from '../../../../../platform/markers/common/markers.js';
+import { IMarker } from '@vswork/platform/markers/common/markers.js';
 
 class TestTaskService implements Partial<ITaskService> {
 	private readonly _onDidStateChange: Emitter<ITaskEvent> = new Emitter();

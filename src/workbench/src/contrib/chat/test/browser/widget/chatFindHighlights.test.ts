@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { createChatFindHighlightRegistry, IChatFindHighlightWindow, supportsCssHighlightApi } from '../../../browser/widget/chatFind/chatFindHighlights.js';
 
 /** A minimal fake `Highlight` + `CSS.highlights` pair, so composition can be tested without a real browser API. */

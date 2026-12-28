@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize2 } from '../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../platform/actions/common/actions.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
 import { LayoutSettings, ModernUIDensity } from '../../services/layout/browser/layoutService.js';
 

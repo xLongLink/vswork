@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, addDisposableListener, append } from '../../../base/browser/dom.js';
-import { Direction, ISerializedGrid, IView, Sizing } from '../../../base/browser/ui/grid/grid.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { Event } from '../../../base/common/event.js';
-import { IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { GRID_GAP_SASH_CLASS } from '../../../workbench/browser/parts/partGrid/partGridGap.js';
-import { ISessionGridEntry, ISessionGridView, SessionGridLayout } from '../../../workbench/browser/parts/sessions/sessionGridLayout.js';
-import { getSessionDropDirection, getSessionDropZone } from '../../../workbench/contrib/sessions/browser/parts/sessionDropTarget.js';
-import { ISessionGridState, isSessionGridState, projectSessionGrid } from '../../../workbench/browser/parts/sessions/sessionGridState.js';
-import '../../../workbench/browser/media/style.css';
+import { $, addDisposableListener, append } from '@vswork/core/browser/dom.js';
+import { Direction, ISerializedGrid, IView, Sizing } from '@vswork/core/browser/ui/grid/grid.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { GRID_GAP_SASH_CLASS } from '@vswork/workbench/browser/parts/partGrid/partGridGap.js';
+import { ISessionGridEntry, ISessionGridView, SessionGridLayout } from '@vswork/workbench/browser/parts/sessions/sessionGridLayout.js';
+import { getSessionDropDirection, getSessionDropZone } from '@vswork/workbench/contrib/sessions/browser/parts/sessionDropTarget.js';
+import { ISessionGridState, isSessionGridState, projectSessionGrid } from '@vswork/workbench/browser/parts/sessions/sessionGridState.js';
+import '@vswork/workbench/browser/media/style.css';
 import '../../browser/media/workbench.css';
-import '../../../workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
-import '../../../workbench/browser/parts/sessions/media/sessionsPart.css';
-import '../../../workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
-import '../../../workbench/browser/media/part.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
+import '@vswork/workbench/browser/parts/sessions/media/sessionsPart.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
+import '@vswork/workbench/browser/media/part.css';
 
 suite('Sessions - Grid Layout', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

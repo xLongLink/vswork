@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { ISessionFileChange } from '../../../../../workbench/services/sessions/common/session.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ISessionFileChange } from '@vswork/workbench/services/sessions/common/session.js';
 import { IFileDiffViewData } from './mobileDiffView.js';
 
 /**

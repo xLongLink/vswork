@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { type IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { EDITOR_FONT_DEFAULTS } from '../../../../editor/common/config/fontInfo.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { type IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { EDITOR_FONT_DEFAULTS } from '@vswork/editor/common/config/fontInfo.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ITerminalConfigurationService, LinuxDistro } from './terminal.js';
 import type { IXtermCore } from './xterm-private.js';
 import {
@@ -24,10 +24,10 @@ import {
 	TERMINAL_CONFIG_SECTION,
 	type ITerminalFont
 } from '../common/terminal.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { TerminalLocation, TerminalLocationConfigValue } from '../../../../platform/terminal/common/terminal.js';
-import { isString } from '../../../../base/common/types.js';
-import { clamp } from '../../../../base/common/numbers.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { TerminalLocation, TerminalLocationConfigValue } from '@vswork/platform/terminal/common/terminal.js';
+import { isString } from '@vswork/core/common/types.js';
+import { clamp } from '@vswork/core/common/numbers.js';
 
 // #region TerminalConfigurationService
 

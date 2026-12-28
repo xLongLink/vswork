@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHotReloadEnabled } from '../../../base/common/hotReload.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { ISettableObservable, IObservable, autorun, constObservable, derived, observableValue } from '../../../base/common/observable.js';
+import { isHotReloadEnabled } from '@vswork/core/common/hotReload.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ISettableObservable, IObservable, autorun, constObservable, derived, observableValue } from '@vswork/core/common/observable.js';
 import { IInstantiationService, GetLeadingNonServiceArgs } from '../../instantiation/common/instantiation.js';
 
 /**

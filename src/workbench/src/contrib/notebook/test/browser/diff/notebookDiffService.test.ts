@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { Mimes } from '../../../../../../base/common/mime.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CellKind, IMainCellDto, IOutputDto, NotebookCellMetadata } from '../../../common/notebookCommon.js';
 import { matchCellBasedOnSimilarties } from '../../../common/services/notebookCellMatching.js';
 import { NotebookWorker } from '../../../common/services/notebookWebWorker.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IDiffChange } from '../../../../../../base/common/diff/diff.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IDiffChange } from '@vswork/core/common/diff/diff.js';
 
 suite('NotebookDiff Diff Service', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

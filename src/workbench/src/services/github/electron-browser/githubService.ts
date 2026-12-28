@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import '../../../../platform/github/electron-browser/githubService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IGitHubAccountClient } from '../../../../platform/github/common/account/account.js';
-import { IGitHubAnonymousClient } from '../../../../platform/github/common/anonymous/anonymous.js';
-import { GitHubClientOptions } from '../../../../platform/github/common/githubTypes.js';
-import { ISharedProcessGitHubService } from '../../../../platform/github/common/remote/ipc.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import '@vswork/platform/github/electron-browser/githubService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { IGitHubAnonymousClient } from '@vswork/platform/github/common/anonymous/anonymous.js';
+import { GitHubClientOptions } from '@vswork/platform/github/common/githubTypes.js';
+import { ISharedProcessGitHubService } from '@vswork/platform/github/common/remote/ipc.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IAuthenticationExtensionsService, IAuthenticationService } from '../../authentication/common/authentication.js';
 import { WorkbenchGitHubService } from '../browser/githubService.js';
 import { IWorkbenchGitHubService } from '../common/githubService.js';

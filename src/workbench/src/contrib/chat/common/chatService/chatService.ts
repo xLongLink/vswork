@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { IAction } from '../../../../../base/common/actions.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IStringDictionary } from '../../../../../base/common/collections.js';
-import { safeIntl } from '../../../../../base/common/date.js';
-import { Event } from '../../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { DisposableStore, IReference } from '../../../../../base/common/lifecycle.js';
-import { autorun, autorunSelfDisposable, IObservable, IReader } from '../../../../../base/common/observable.js';
-import { language } from '../../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { hasKey } from '../../../../../base/common/types.js';
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
-import { ISelection } from '../../../../../editor/common/core/selection.js';
-import { Command, Location, TextEdit } from '../../../../../editor/common/languages.js';
-import { FileType } from '../../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore, IReference } from '@vswork/core/common/lifecycle.js';
+import { autorun, autorunSelfDisposable, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { language } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
+import { Command, Location, TextEdit } from '@vswork/editor/common/languages.js';
+import { FileType } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IAutostartResult } from '../../../mcp/common/mcpTypes.js';
 import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { IWorkspaceSymbol } from '../../../search/common/search.js';
@@ -52,12 +52,12 @@ import {
 	ToolDataSource
 } from '../tools/languageModelToolsService.js';
 import type { ChatToolInvocationSummary } from '../tools/toolInvocationSummary.js';
-import type { McpServerAuthenticateTarget } from '../../../../../platform/agentHost/common/state/sessionProtocol.js';
-import { ConfirmationOptionKind, type McpOAuthClient, type MessageOrigin } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { AgentFusionPhaseStatus } from '../../../../../platform/agentHost/common/meta/agentToolCallMeta.js';
-import type { IAgentRuntimeModelConfiguration } from '../../../../../platform/agentHost/common/meta/agentModelConfigurationMeta.js';
-import type { IImageGenerationToolMetadata } from '../../../../../platform/agentHost/common/meta/agentImageGenerationMeta.js';
-import type { AiCreditsStatus } from '../../../../../platform/agentHost/common/meta/agentUsageMeta.js';
+import type { McpServerAuthenticateTarget } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+import { ConfirmationOptionKind, type McpOAuthClient, type MessageOrigin } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { AgentFusionPhaseStatus } from '@vswork/platform/agentHost/common/meta/agentToolCallMeta.js';
+import type { IAgentRuntimeModelConfiguration } from '@vswork/agents/common/meta/agentModelConfigurationMeta.js';
+import type { IImageGenerationToolMetadata } from '@vswork/agents/common/meta/agentImageGenerationMeta.js';
+import type { AiCreditsStatus } from '@vswork/platform/agentHost/common/meta/agentUsageMeta.js';
 
 export enum ChatErrorLevel {
 	Info = 0,

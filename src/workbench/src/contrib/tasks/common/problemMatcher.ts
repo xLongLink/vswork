@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
-import * as Objects from '../../../../base/common/objects.js';
-import * as Strings from '../../../../base/common/strings.js';
-import * as Assert from '../../../../base/common/assert.js';
-import { join, normalize } from '../../../../base/common/path.js';
-import * as Types from '../../../../base/common/types.js';
-import * as UUID from '../../../../base/common/uuid.js';
-import * as Platform from '../../../../base/common/platform.js';
-import Severity from '../../../../base/common/severity.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { ValidationStatus, ValidationState, IProblemReporter, Parser } from '../../../../base/common/parsers.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { asArray } from '../../../../base/common/arrays.js';
-import { Schemas as NetworkSchemas } from '../../../../base/common/network.js';
+import * as Objects from '@vswork/core/common/objects.js';
+import * as Strings from '@vswork/core/common/strings.js';
+import * as Assert from '@vswork/core/common/assert.js';
+import { join, normalize } from '@vswork/core/common/path.js';
+import * as Types from '@vswork/core/common/types.js';
+import * as UUID from '@vswork/core/common/uuid.js';
+import * as Platform from '@vswork/core/common/platform.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { ValidationStatus, ValidationState, IProblemReporter, Parser } from '@vswork/core/common/parsers.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { Schemas as NetworkSchemas } from '@vswork/core/common/network.js';
 
-import { IMarkerData, MarkerSeverity } from '../../../../platform/markers/common/markers.js';
+import { IMarkerData, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { ExtensionsRegistry, ExtensionMessageCollector } from '../../../services/extensions/common/extensionsRegistry.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { FileType, IFileService, IFileStatWithPartialMetadata, IFileSystemProvider } from '../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { FileType, IFileService, IFileStatWithPartialMetadata, IFileSystemProvider } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export enum FileLocationKind {
 	Default,

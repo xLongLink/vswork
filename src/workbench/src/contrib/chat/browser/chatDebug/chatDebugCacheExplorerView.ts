@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Orientation, Sash, SashState } from '../../../../../base/browser/ui/sash/sash.js';
-import { BreadcrumbsWidget } from '../../../../../base/browser/ui/breadcrumbs/breadcrumbsWidget.js';
-import { IAction, Separator, toAction } from '../../../../../base/common/actions.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { safeIntl } from '../../../../../base/common/date.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { defaultBreadcrumbsWidgetStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { linesDiffComputers } from '../../../../../editor/common/diff/linesDiffComputers.js';
-import { RangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Orientation, Sash, SashState } from '@vswork/core/browser/ui/sash/sash.js';
+import { BreadcrumbsWidget } from '@vswork/core/browser/ui/breadcrumbs/breadcrumbsWidget.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { defaultBreadcrumbsWidgetStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { linesDiffComputers } from '@vswork/editor/common/diff/linesDiffComputers.js';
+import { RangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
 import {
 	IChatDebugEventModelTurnContent,
 	IChatDebugMessageSection,

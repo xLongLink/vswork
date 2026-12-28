@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAccessibilityService, AccessibilitySupport } from '../../../../platform/accessibility/common/accessibility.js';
-import { isWindows, isLinux } from '../../../../base/common/platform.js';
+import { IAccessibilityService, AccessibilitySupport } from '@vswork/platform/accessibility/common/accessibility.js';
+import { isWindows, isLinux } from '@vswork/core/common/platform.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { AccessibilityService } from '../../../../platform/accessibility/browser/accessibilityService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { AccessibilityService } from '@vswork/platform/accessibility/browser/accessibilityService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 
 interface AccessibilityMetrics {
 	enabled: boolean;

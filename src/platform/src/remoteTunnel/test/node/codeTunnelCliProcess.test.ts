@@ -9,8 +9,8 @@ import { EventEmitter } from 'events';
 import { homedir } from 'os';
 import { PassThrough } from 'stream';
 import * as sinon from 'sinon';
-import { join } from '../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CodeTunnelCli, CodeTunnelCliOutput, CodeTunnelSpawn, resolveTunnelCommandLocation } from '../../node/codeTunnelCliProcess.js';
 
 interface TestChildProcess {

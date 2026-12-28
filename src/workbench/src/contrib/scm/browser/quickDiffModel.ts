@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResourceMap } from '../../../../base/common/map.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	EncodingMode,
 	IResolvedTextFileEditorModel,
@@ -12,29 +12,29 @@ import {
 	ITextFileEditorModel,
 	ITextFileService
 } from '../../../services/textfile/common/textfiles.js';
-import { Disposable, DisposableMap, DisposableStore, IReference, ReferenceCollection } from '../../../../base/common/lifecycle.js';
-import { DiffAlgorithmName, IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IChange } from '../../../../editor/common/diff/legacyLinesDiffComputer.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { ITextModel, shouldSynchronizeModel } from '../../../../editor/common/model.js';
+import { Disposable, DisposableMap, DisposableStore, IReference, ReferenceCollection } from '@vswork/core/common/lifecycle.js';
+import { DiffAlgorithmName, IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IChange } from '@vswork/editor/common/diff/legacyLinesDiffComputer.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ITextModel, shouldSynchronizeModel } from '@vswork/editor/common/model.js';
 import { compareChanges, getModifiedEndLineNumber, IQuickDiffService, QuickDiff, QuickDiffChange, QuickDiffResult } from '../common/quickDiff.js';
-import { ThrottledDelayer } from '../../../../base/common/async.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
 import { ISCMRepository, ISCMService } from '../common/scm.js';
-import { sortedDiff, equals } from '../../../../base/common/arrays.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { ISplice } from '../../../../base/common/sequence.js';
-import { DiffState } from '../../../../editor/browser/widget/diffEditor/diffEditorViewModel.js';
-import { toLineChanges } from '../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
-import { LineRangeMapping } from '../../../../editor/common/diff/rangeMapping.js';
-import { IDiffEditorModel } from '../../../../editor/common/editorCommon.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+import { sortedDiff, equals } from '@vswork/core/common/arrays.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { ISplice } from '@vswork/core/common/sequence.js';
+import { DiffState } from '@vswork/editor/browser/widget/diffEditor/diffEditorViewModel.js';
+import { toLineChanges } from '@vswork/editor/browser/widget/diffEditor/diffEditorWidget.js';
+import { LineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { IDiffEditorModel } from '@vswork/editor/common/editorCommon.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import { IChatEditingService, ModifiedFileEntryState } from '../../chat/common/editing/chatEditingService.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { autorun } from '../../../../base/common/observable.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun } from '@vswork/core/common/observable.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 
 export const IQuickDiffModelService = createDecorator<IQuickDiffModelService>('IQuickDiffModelService');

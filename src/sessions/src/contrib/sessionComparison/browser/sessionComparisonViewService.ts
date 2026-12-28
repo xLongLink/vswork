@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
+import { localize } from '@vswork/core/nls.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	getSessionComparisonChat,
 	getSessionComparisonParticipantsInDisplayOrder,
 	ISessionComparisonService,
 	SessionComparisonParticipantRole
-} from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 
 export const ISessionComparisonViewService = createDecorator<ISessionComparisonViewService>('sessionComparisonViewService');
 

@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../../../base/browser/mouseEvent.js';
-import { HoverStyle } from '../../../../../../base/browser/ui/hover/hover.js';
-import { HoverPosition } from '../../../../../../base/browser/ui/hover/hoverWidget.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ILanguageService } from '../../../../../../editor/common/languages/language.js';
-import { getIconClasses } from '../../../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import type { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { FileKind } from '../../../../../../platform/files/common/files.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IOpenEditorOptions, registerOpenEditorListeners } from '../../../../../../platform/editor/browser/editor.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import type { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IOpenEditorOptions, registerOpenEditorListeners } from '@vswork/platform/editor/browser/editor.js';
 import { getCompactCodicon } from '../../chatIcons.js';
 import { getToolInvocationIcon } from './toolInvocationParts/chatToolPartUtilities.js';
 import './media/chatCodeBlockPill.css';

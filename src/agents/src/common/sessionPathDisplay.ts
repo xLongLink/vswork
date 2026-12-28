@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { posix, win32 } from '../../../base/common/path.js';
-import { isEqual, type IExtUri } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { posix, win32 } from '@vswork/core/common/path.js';
+import { isEqual, type IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 
 /** A verified conversation storage root, with identities and relationships supplied by the host. */
 export interface ISessionPathRoot {

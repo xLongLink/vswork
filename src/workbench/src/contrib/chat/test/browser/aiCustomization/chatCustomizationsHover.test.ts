@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { McpServerStatus } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { McpServerStatus } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { IAICustomizationItemsModel } from '../../../browser/aiCustomization/aiCustomizationItemsModel.js';
 import { ChatCustomizationsActionViewItem, ChatCustomizationsHover } from '../../../browser/aiCustomization/chatCustomizationsHover.js';
 import { IAgentHostCustomizationService } from '../../../browser/agentSessions/agentHost/agentHostCustomizationService.js';
@@ -26,29 +26,29 @@ import { AgentHostMcpServer } from '../../../browser/aiCustomization/mcpServerCo
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { CustomizationMigrationState } from '../../../browser/aiCustomization/customizationMigrationState.js';
-import { MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { renderMarkdown } from '../../../../../../base/browser/markdownRenderer.js';
-import { InMemoryStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	CustomizationMigrationType,
 	ICustomizationMigrationHint,
 	ICustomizationMigrationService
 } from '../../../common/promptSyntax/service/customizationMigrationService.js';
 import { ChatCustomizationsTelemetry } from '../../../browser/aiCustomization/chatCustomizationsTelemetry.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { ITelemetryData, ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryServiceShape } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IOpenerService, OpenOptions } from '../../../../../../platform/opener/common/opener.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITelemetryData, ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
 import { ChatConfiguration } from '../../../common/constants.js';
-import { ActionBar } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { $, append } from '../../../../../../base/browser/dom.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import '../../../../../../platform/hover/browser/hover.css';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import '@vswork/platform/hover/browser/hover.css';
 
 suite('Chat customizations hover', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { type CustomizationMarketplaceInstallation } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { type CustomizationMarketplaceInstallation } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { CustomizationMarketplaceInstallOrigin } from './customizationMarketplaceInstallService.js';
 
 export type CustomizationMarketplaceInstallSurface = 'marketplace' | 'available';

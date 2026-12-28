@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { vArray, vBoolean, vEnum, vObj, vOptionalProp, vString, type IValidator, type ValidatorType } from '../../../base/common/validation.js';
-import type { URI } from '../../../base/common/uri.js';
+import { vArray, vBoolean, vEnum, vObj, vOptionalProp, vString, type IValidator, type ValidatorType } from '@vswork/core/common/validation.js';
+import type { URI } from '@vswork/core/common/uri.js';
 import type {
 	AgentProvider,
 	IAgentPluginInstallation,
@@ -14,7 +14,7 @@ import type {
 	IAgentPluginMarketplaceRefreshResult,
 	IAgentPluginMarketplaceRemoveResult,
 	IAgentPluginUninstallRequest
-} from './agent.js';
+} from '@vswork/platform/agentHost/common/agent.js';
 
 export interface IAgentHostCustomizationManagementService {
 	installPlugin(provider: AgentProvider, request: IAgentPluginInstallRequest, session?: URI, chat?: URI): Promise<void>;

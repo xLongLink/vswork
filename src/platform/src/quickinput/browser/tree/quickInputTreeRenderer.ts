@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as cssJs from '../../../../base/browser/cssValue.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { ToolBar } from '../../../../base/browser/ui/toolbar/toolbar.js';
-import { IManagedHoverTooltipMarkdownString } from '../../../../base/browser/ui/hover/hover.js';
-import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { createToggleActionViewItemProvider, IToggleStyles, TriStateCheckbox } from '../../../../base/browser/ui/toggle/toggle.js';
-import { ITreeElementRenderDetails, ITreeNode, ITreeRenderer } from '../../../../base/browser/ui/tree/tree.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import * as cssJs from '@vswork/core/browser/cssValue.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
+import { IManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { createToggleActionViewItemProvider, IToggleStyles, TriStateCheckbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { ITreeElementRenderDetails, ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IContextMenuService } from '../../../contextview/browser/contextView.js';
 import { defaultCheckboxStyles } from '../../../theme/browser/defaultStyles.js';
 import { isDark } from '../../../theme/common/theme.js';
-import { escape } from '../../../../base/common/strings.js';
+import { escape } from '@vswork/core/common/strings.js';
 import { IThemeService } from '../../../theme/common/themeService.js';
 import { asCssVariable } from '../../../theme/common/colorUtils.js';
 import { IQuickTreeCheckboxEvent, IQuickTreeItem, IQuickTreeItemButtonEvent } from '../../common/quickInput.js';

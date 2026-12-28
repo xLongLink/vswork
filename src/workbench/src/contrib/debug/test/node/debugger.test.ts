@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { join, normalize } from '../../../../../base/common/path.js';
-import * as platform from '../../../../../base/common/platform.js';
+import { join, normalize } from '@vswork/core/common/path.js';
+import * as platform from '@vswork/core/common/platform.js';
 import { IDebugAdapterExecutable, IConfig, IDebugSession, IAdapterManager, IDebuggerContribution } from '../../common/debug.js';
 import { Debugger } from '../../common/debugger.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ExecutableDebugAdapter } from '../../node/debugAdapter.js';
-import { TestTextResourcePropertiesService } from '../../../../../editor/test/common/services/testTextResourcePropertiesService.js';
-import { ExtensionIdentifier, IExtensionDescription, TargetPlatform } from '../../../../../platform/extensions/common/extensions.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IJSONSchemaMap } from '../../../../../base/common/jsonSchema.js';
+import { TestTextResourcePropertiesService } from '@vswork/editor/test/common/services/testTextResourcePropertiesService.js';
+import { ExtensionIdentifier, IExtensionDescription, TargetPlatform } from '@vswork/platform/extensions/common/extensions.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
 
 suite('Debug - Debugger', () => {
 	let _debugger: Debugger;

@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/mobilePickerSheet.css';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Gesture, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Event } from '../../../../../base/common/event.js';
-import { localize } from '../../../../../nls.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { getBaseLayerHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { createInstantHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { getBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
 import { trackMobileSheetNavigation } from './mobileSheetNavigation.js';
 
 const $ = DOM.$;

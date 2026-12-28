@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { createCommandUri, escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { getSessionWorkspaceProperties, readSessionIsolation } from '../../../../platform/agentHost/common/sessionConfigProperties.js';
-import { ModelComparisonClientToolName } from '../../../../platform/agentHost/common/vscodeClientToolNames.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { isModelComparisonSupported } from '../../../../workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerPresentation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { createCommandUri, escapeMarkdownSyntaxTokens, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { getSessionWorkspaceProperties, readSessionIsolation } from '@vswork/agents/common/sessionConfigProperties.js';
+import { ModelComparisonClientToolName } from '@vswork/agents/common/vscodeClientToolNames.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { isModelComparisonSupported } from '@vswork/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerPresentation.js';
 import {
 	CountTokensCallback,
 	ILanguageModelToolsService,
@@ -35,12 +35,12 @@ import {
 	IToolResult,
 	ToolDataSource,
 	ToolProgress
-} from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { isAgentHostProvider } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { createSessionComparisonHarness } from '../../../../workbench/contrib/sessions/browser/sessionComparisonConfiguration.js';
-import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { IChat, ISession } from '../../../../workbench/services/sessions/common/session.js';
+} from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { isAgentHostProvider } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { createSessionComparisonHarness } from '@vswork/workbench/contrib/sessions/browser/sessionComparisonConfiguration.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	getSessionComparisonChat,
 	getSessionComparisonWorkspaceError,
@@ -53,9 +53,9 @@ import {
 	SESSION_COMPARISON_MIN_ATTEMPTS,
 	SessionComparisonLaunchError,
 	SessionComparisonParticipantRole
-} from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { OPEN_SESSION_COMPARISON_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionComparisonConstants.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { OPEN_SESSION_COMPARISON_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionComparisonConstants.js';
 import { getManifestSessionStatus, ReadSessionComparisonTool } from './sessionComparisonTool.js';
 
 type EvaluationToolName = (typeof ModelComparisonClientToolName)[

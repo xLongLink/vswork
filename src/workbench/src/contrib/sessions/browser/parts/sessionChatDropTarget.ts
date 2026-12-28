@@ -13,13 +13,13 @@ import {
 	getWindow,
 	getWindowId,
 	isHTMLElement
-} from '../../../../../base/browser/dom.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
-import { activeContrastBorder } from '../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/core/browser/dom.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+import { activeContrastBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
 import {
 	DraggedEditorGroupIdentifier,
 	DraggedEditorIdentifier,

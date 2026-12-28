@@ -3,37 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asArray } from '../../../../base/common/arrays.js';
-import * as Async from '../../../../base/common/async.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { isUNC } from '../../../../base/common/extpath.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { LinkedMap, Touch } from '../../../../base/common/map.js';
-import * as Objects from '../../../../base/common/objects.js';
-import * as path from '../../../../base/common/path.js';
-import * as Platform from '../../../../base/common/platform.js';
-import * as resources from '../../../../base/common/resources.js';
-import Severity from '../../../../base/common/severity.js';
-import * as Types from '../../../../base/common/types.js';
-import * as nls from '../../../../nls.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import * as Async from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isUNC } from '@vswork/core/common/extpath.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { LinkedMap, Touch } from '@vswork/core/common/map.js';
+import * as Objects from '@vswork/core/common/objects.js';
+import * as path from '@vswork/core/common/path.js';
+import * as Platform from '@vswork/core/common/platform.js';
+import * as resources from '@vswork/core/common/resources.js';
+import Severity from '@vswork/core/common/severity.js';
+import * as Types from '@vswork/core/common/types.js';
+import * as nls from '@vswork/core/nls.js';
 
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IMarkerData, IMarkerService, MarkerSeverity } from '../../../../platform/markers/common/markers.js';
-import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IMarkerData, IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { Markers } from '../../markers/common/markers.js';
 import { ProblemMatcher, ProblemMatcherRegistry /*, ProblemPattern, getResource */ } from '../common/problemMatcher.js';
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IShellLaunchConfig, WaitOnExitValue } from '../../../../platform/terminal/common/terminal.js';
-import { formatMessageForTerminal } from '../../../../platform/terminal/common/terminalStrings.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IShellLaunchConfig, WaitOnExitValue } from '@vswork/platform/terminal/common/terminal.js';
+import { formatMessageForTerminal } from '@vswork/platform/terminal/common/terminalStrings.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../common/views.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { TaskTerminalStatus } from './taskTerminalStatus.js';
@@ -93,11 +93,11 @@ import { IWorkbenchEnvironmentService } from '../../../services/environment/comm
 import { IOutputService } from '../../../services/output/common/output.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { TaskProblemMonitor } from './taskProblemMonitor.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { serializeVSCodeOscMessage } from '../../../../platform/terminal/common/xterm/shellIntegrationAddon.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { serializeVSCodeOscMessage } from '@vswork/platform/terminal/common/xterm/shellIntegrationAddon.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
 interface ITerminalData {
 	terminal: ITerminalInstance;

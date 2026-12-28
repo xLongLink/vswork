@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { COMPUTER_USE_AVAILABILITY_KEY, COMPUTER_USE_STATUS_KEY, type ComputerUseAvailabilityState, type IComputerUseStatusV1 } from '../computerUse.js';
-import type { RootState } from '../state/protocol/state.js';
+import type { RootState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { readComputerUseAvailability, readComputerUseStatus } from './vscode/computerUse.js';
 
 export {

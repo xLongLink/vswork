@@ -3,44 +3,44 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { Button } from '../../../../../../../base/browser/ui/button/button.js';
-import { status } from '../../../../../../../base/browser/ui/aria/aria.js';
-import { SelectBox } from '../../../../../../../base/browser/ui/selectBox/selectBox.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
 import type { IModelPickerOpenOptions } from './modelPickerWidget.js';
-import { ActionBar } from '../../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IAction, toAction } from '../../../../../../../base/common/actions.js';
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { Emitter } from '../../../../../../../base/common/event.js';
-import { isThenable } from '../../../../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../../../../base/common/errors.js';
-import { AnchorPosition } from '../../../../../../../base/common/layout.js';
-import { Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { localize } from '../../../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../../../platform/accessibility/common/accessibility.js';
-import { ActionListItemKind, IActionListHeaderLink, IActionListItem } from '../../../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetDropdownAction, withActionWidgetDropdownMotion } from '../../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { ITabBarAction, ITabDescriptor, TabbedActionListWidget } from '../../../../../../../platform/actionWidget/browser/tabbedActionListWidget.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { isThenable } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ActionListItemKind, IActionListHeaderLink, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetDropdownAction, withActionWidgetDropdownMotion } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { ITabBarAction, ITabDescriptor, TabbedActionListWidget } from '@vswork/platform/actionWidget/browser/tabbedActionListWidget.js';
 import {
 	COPILOT_HYDRA_FUSION_MAX_MODEL_ID,
 	COPILOT_HYDRA_FUSION_MODEL_ID,
 	COPILOT_HYDRA_FUSION_MODEL_IDS
-} from '../../../../../../../platform/agentHost/common/copilotCliConfig.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IManagedSettingsService } from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../../../platform/keybinding/common/keybinding.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { IContextViewService } from '../../../../../../../platform/contextview/browser/contextView.js';
-import { defaultButtonStyles, defaultSelectBoxStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { Link } from '../../../../../../../platform/opener/browser/link.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../../platform/storage/common/storage.js';
-import { StateType } from '../../../../../../../platform/update/common/update.js';
-import { URI } from '../../../../../../../base/common/uri.js';
+} from '@vswork/agents/common/copilotCliConfig.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { defaultButtonStyles, defaultSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { StateType } from '@vswork/platform/update/common/update.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../../services/chat/common/chatEntitlementService.js';
 import { IEditorService } from '../../../../../../services/editor/common/editorService.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../../../../common/editor.js';

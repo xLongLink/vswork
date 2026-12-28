@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Limiter } from '../../../../base/common/async.js';
-import { decodeBase64 } from '../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { dirname, isEqualOrParent, joinPath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { RepositoryRef } from '../../../../platform/github/common/client/types.js';
-import { GitTreeEntry, GitTreeEntryMode, IContentClient } from '../../../../platform/github/common/content/content.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { Limiter } from '@vswork/core/common/async.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { dirname, isEqualOrParent, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { RepositoryRef } from '@vswork/platform/github/common/client/types.js';
+import { GitTreeEntry, GitTreeEntryMode, IContentClient } from '@vswork/platform/github/common/content/content.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 const GITHUB_HOSTS = new Set(['github.com', 'www.github.com']);
 const MAX_PARALLEL_BLOB_FETCHES = 10;

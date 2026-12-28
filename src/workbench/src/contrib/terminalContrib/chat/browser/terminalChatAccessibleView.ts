@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AccessibleViewProviderId, AccessibleViewType, AccessibleContentProvider } from '../../../../../platform/accessibility/browser/accessibleView.js';
+import { AccessibleViewProviderId, AccessibleViewType, AccessibleContentProvider } from '@vswork/platform/accessibility/browser/accessibleView.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { ITerminalService } from '../../../terminal/browser/terminal.js';
 import { TerminalChatController } from './terminalChatController.js';
-import { IAccessibleViewImplementation } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMenuService, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { MENU_TERMINAL_CHAT_WIDGET_STATUS, TerminalChatContextKeys } from './terminalChat.js';
-import { IAction } from '../../../../../base/common/actions.js';
+import { IAction } from '@vswork/core/common/actions.js';
 
 export class TerminalInlineChatAccessibleView implements IAccessibleViewImplementation {
 	readonly priority = 105;

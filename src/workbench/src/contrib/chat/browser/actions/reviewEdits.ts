@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellation } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { derived, waitForState } from '../../../../../base/common/observable.js';
-import { assertType } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { TextEdit } from '../../../../../editor/common/languages.js';
-import { EditSuggestionId } from '../../../../../editor/common/textModelEditSource.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { raceCancellation } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { derived, waitForState } from '@vswork/core/common/observable.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
+import { EditSuggestionId } from '@vswork/editor/common/textModelEditSource.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { ChatAgentLocation } from '../../common/constants.js';
 import { ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';

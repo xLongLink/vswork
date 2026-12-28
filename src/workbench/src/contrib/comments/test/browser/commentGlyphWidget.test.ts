@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { RenderingContext, IViewLines } from '../../../../../editor/browser/view/renderingContext.js';
-import { LinesDecorationsOverlay } from '../../../../../editor/browser/viewParts/linesDecorations/linesDecorations.js';
-import { CommentThreadState } from '../../../../../editor/common/languages.js';
-import { ViewportData } from '../../../../../editor/common/viewLayout/viewLinesViewportData.js';
-import { ViewContext } from '../../../../../editor/common/viewModel/viewContext.js';
-import { TestConfiguration } from '../../../../../editor/test/browser/config/testConfiguration.js';
-import { withTestCodeEditor } from '../../../../../editor/test/browser/testCodeEditor.js';
-import { TestColorTheme } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { RenderingContext, IViewLines } from '@vswork/editor/browser/view/renderingContext.js';
+import { LinesDecorationsOverlay } from '@vswork/editor/browser/viewParts/linesDecorations/linesDecorations.js';
+import { CommentThreadState } from '@vswork/editor/common/languages.js';
+import { ViewportData } from '@vswork/editor/common/viewLayout/viewLinesViewportData.js';
+import { ViewContext } from '@vswork/editor/common/viewModel/viewContext.js';
+import { TestConfiguration } from '@vswork/editor/test/browser/config/testConfiguration.js';
+import { withTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { CommentGlyphWidget } from '../../browser/commentGlyphWidget.js';
 
 suite('CommentGlyphWidget', () => {

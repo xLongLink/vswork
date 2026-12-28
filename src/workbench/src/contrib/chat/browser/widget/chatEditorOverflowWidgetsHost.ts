@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, getWindow } from '../../../../../base/browser/dom.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
+import { $, getWindow } from '@vswork/core/browser/dom.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 
 /**
  * The element that the editor widgets of a chat input, such as its suggest widget, overflow into. It lives in the

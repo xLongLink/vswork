@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ChatSuggestedRequestService } from '../../../browser/sessionObserver/chatSuggestedRequestService.js';
 import {
 	IChatSuggestedRequestResolution,
@@ -13,13 +13,13 @@ import {
 	IChatInputSuggestionEvent,
 	IChatRequestSubmission
 } from '../../../common/sessionObserver/chatSessionObserver.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { InlineCompletionEndOfLifeReasonKind, InlineCompletionTriggerKind } from '../../../../../../editor/common/languages.js';
-import { LanguageFeaturesService } from '../../../../../../editor/common/services/languageFeaturesService.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { InlineCompletionEndOfLifeReasonKind, InlineCompletionTriggerKind } from '@vswork/editor/common/languages.js';
+import { LanguageFeaturesService } from '@vswork/editor/common/services/languageFeaturesService.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { ChatInputSuggestionService } from '../../../browser/sessionObserver/chatInputSuggestionService.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { ChatRequestQueueKind, IChatRequestAcceptedEvent, IChatService } from '../../../common/chatService/chatService.js';
@@ -27,12 +27,12 @@ import { CHAT_QUESTION_ANSWER_SCHEME } from '../../../browser/widget/chatContent
 import { ChatSessionAttentionService } from '../../../browser/sessionObserver/chatSessionAttentionService.js';
 import { ChatNotificationKind, getChatNotificationDedupeKey } from '../../../common/chatNotification.js';
 import { IHostService } from '../../../../../services/host/browser/host.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
+import { observableValue } from '@vswork/core/common/observable.js';
 import { ChatAgentLocation, ChatConfiguration } from '../../../common/constants.js';
 import { ChatSessionObserver } from '../../../browser/sessionObserver/chatSessionObserver.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 suite('chatSessionObserver', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

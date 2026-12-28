@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService, IConfigurationValue } from '../../../../platform/configuration/common/configuration.js';
-import { refineServiceDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Event } from '../../../../base/common/event.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IAnyWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
-import { IWorkspaceFolderCreationData } from '../../../../platform/workspaces/common/workspaces.js';
+import { ConfigurationScope, Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IAnyWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceFolderCreationData } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IWorkbenchWorkspaceContextService } from '../../workspaces/common/workbenchWorkspaceContextService.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 
 export const FOLDER_CONFIG_FOLDER_NAME = '.vscode';
 export const FOLDER_SETTINGS_NAME = 'settings';

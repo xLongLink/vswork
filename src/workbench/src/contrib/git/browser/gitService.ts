@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { BugIndicatingError } from '../../../../base/common/errors.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IGitService, IGitExtensionDelegate, GitRef, GitRefQuery, IGitRepository, GitRepositoryState, GitCommitOptions } from '../common/gitService.js';
-import { ISettableObservable, observableValueOpts } from '../../../../base/common/observable.js';
-import { structuralEquals } from '../../../../base/common/equals.js';
-import { AutoOpenBarrier } from '../../../../base/common/async.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ISettableObservable, observableValueOpts } from '@vswork/core/common/observable.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { AutoOpenBarrier } from '@vswork/core/common/async.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export class GitService extends Disposable implements IGitService {
 	declare readonly _serviceBrand: undefined;

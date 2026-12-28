@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { isLocation } from '../../../../../editor/common/languages.js';
-import { escapeModelIdForTelemetry, ITelemetryService, normalizeModelRouterTelemetryId } from '../../../../../platform/telemetry/common/telemetry.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isLocation } from '@vswork/editor/common/languages.js';
+import { escapeModelIdForTelemetry, ITelemetryService, normalizeModelRouterTelemetryId } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IChatAgentData } from '../participants/chatAgents.js';
 import { ChatRequestModel, IChatRequestVariableData } from '../model/chatModel.js';
 import { ChatRequestAgentSubcommandPart, ChatRequestSlashCommandPart } from '../requestParser/chatParserTypes.js';
@@ -19,7 +19,7 @@ import {
 	isCopilotAgentHostProvider,
 	isRemoteAgentHostSessionType,
 	parseRemoteAgentHostHarness
-} from '../../../../../platform/agentHost/common/agentHostSessionType.js';
+} from '@vswork/agents/common/agentHostSessionType.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { isByokModel } from '../chatSelectedModel.js';
 

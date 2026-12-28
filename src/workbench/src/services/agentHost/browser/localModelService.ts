@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { structuralEquals } from '../../../../base/common/equals.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { Disposable, DisposableMap, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derivedOpts, IObservable, ISettableObservable, observableFromEventOpts, observableValue } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derivedOpts, IObservable, ISettableObservable, observableFromEventOpts, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
 import {
 	LOCAL_MODEL_REQUEST_KEY,
 	LocalModelUseInAutoSettingId,
@@ -17,13 +17,13 @@ import {
 	type ILocalModelFamilyV1,
 	type ILocalModelRequest,
 	type ILocalModelStatusV1
-} from '../../../../platform/agentHost/common/localModel.js';
-import { readLocalModelStatusFromRootState } from '../../../../platform/agentHost/common/meta/localModelStatus.js';
-import { ActionType } from '../../../../platform/agentHost/common/state/sessionActions.js';
-import { ROOT_STATE_URI } from '../../../../platform/agentHost/common/state/sessionState.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
+import { readLocalModelStatusFromRootState } from '@vswork/agents/common/meta/localModelStatus.js';
+import { ActionType } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import { ROOT_STATE_URI } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	getLocalModelServerStopId,
 	getLocalModelStopNowId,

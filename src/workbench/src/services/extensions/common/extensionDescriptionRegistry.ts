@@ -8,10 +8,10 @@ import {
 	ExtensionIdentifierMap,
 	ExtensionIdentifierSet,
 	IExtensionDescription
-} from '../../../../platform/extensions/common/extensions.js';
-import { Emitter } from '../../../../base/common/event.js';
-import * as path from '../../../../base/common/path.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import * as path from '@vswork/core/common/path.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 export class DeltaExtensionsResult {
 	constructor(

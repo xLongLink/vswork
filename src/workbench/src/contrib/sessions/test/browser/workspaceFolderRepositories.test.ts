@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { FileOperationError, FileOperationResult, IFileContent, IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileOperationError, FileOperationResult, IFileContent, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IWorkspace,
 	IWorkspaceContextService,
@@ -20,14 +20,14 @@ import {
 	IWorkspaceFoldersChangeEvent,
 	WorkbenchState,
 	WorkbenchMode
-} from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
 import {
 	IWorkspaceFolderRepositories,
 	WorkspaceFolderRepositories,
 	WorkspaceFolderRepositoriesPreviousWorkspaceFiles
 } from '../../browser/workspaceFolderRepositories.js';
 import { parseGitHubRepositoryFromGitConfig } from '../../browser/gitHubRepositoryResolver.js';
-import { constObservable } from '../../../../../base/common/observable.js';
+import { constObservable } from '@vswork/core/common/observable.js';
 import { ISession, ISessionWorkspace } from '../../../../services/sessions/common/session.js';
 import { SessionsListingScopeFilter } from '../../browser/sessionScope.js';
 import { buildTestSession, buildTestWorkspace } from '../common/testSessionBuilder.js';

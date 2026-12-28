@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../../base/common/event.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { IAllowedMcpServersService } from '../../../../../../platform/mcp/common/mcpManagement.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IAllowedMcpServersService } from '@vswork/platform/mcp/common/mcpManagement.js';
 import { IConfigurationResolverService } from '../../../../../services/configurationResolver/common/configurationResolver.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 import { IExtensionService } from '../../../../../services/extensions/common/extensions.js';

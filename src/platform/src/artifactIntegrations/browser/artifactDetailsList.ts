@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append, reset } from '../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../base/browser/markdownRenderer.js';
-import { ActionBar } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { IHoverDelegate } from '../../../base/browser/ui/hover/hoverDelegate.js';
-import { renderIcon } from '../../../base/browser/ui/iconLabel/iconLabels.js';
-import { IListRenderer } from '../../../base/browser/ui/list/list.js';
-import { IAction } from '../../../base/common/actions.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Event } from '../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { MarkdownString } from '../../../base/common/htmlContent.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { localize } from '../../../nls.js';
+import { $, append, reset } from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { IListRenderer } from '@vswork/core/browser/ui/list/list.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 import { IHoverService } from '../../hover/browser/hover.js';
 import { asCssVariable, getColorRegistry } from '../../theme/common/colorUtils.js';
 import { getIconRegistry } from '../../theme/common/iconRegistry.js';

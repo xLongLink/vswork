@@ -5,32 +5,32 @@
 
 import './media/imageCarousel.css';
 import '../common/imageCarouselConfiguration.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { EditorExtensions, IEditorFactoryRegistry, IEditorSerializer } from '../../../common/editor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { ImageCarouselEditor, ImageCarouselMarkingUpContext } from './imageCarouselEditor.js';
 import { ImageCarouselEditorInput } from './imageCarouselEditorInput.js';
 import { OPEN_IMAGE_CAROUSEL_COMMAND_ID, toImageCarouselCollectionArgs } from './imageCarouselCommand.js';
 import { ICarouselImage, IImageCarouselCollection } from './imageCarouselTypes.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { ExplorerFolderContext } from '../../files/common/files.js';
 import { IExplorerService } from '../../files/browser/files.js';
 import { ResourceContextKey } from '../../../common/contextkeys.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { getMediaMime } from '../../../../base/common/mime.js';
-import { URI } from '../../../../base/common/uri.js';
-import { basename, dirname, extname } from '../../../../base/common/resources.js';
-import { ResourceSet } from '../../../../base/common/map.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { getMediaMime } from '@vswork/core/common/mime.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename, dirname, extname } from '@vswork/core/common/resources.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 
 // --- Editor Pane Registration ---
 

@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
-import { IDimension } from '../../../../../base/browser/dom.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { Lazy } from '../../../../../base/common/lazy.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { localize2 } from '../../../../../nls.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { IDimension } from '@vswork/core/browser/dom.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { findInFilesCommand } from '../../../search/browser/searchActionsBase.js';
 import {
 	IDetachedTerminalInstance,
@@ -271,7 +271,7 @@ registerActiveInstanceAction({
 
 // #region Accessibility Help
 
-import { AccessibleViewRegistry } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import { TerminalFindAccessibilityHelp } from './terminalFindAccessibilityHelp.js';
 
 AccessibleViewRegistry.register(new TerminalFindAccessibilityHelp());

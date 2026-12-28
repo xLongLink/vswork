@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThrottlerByKey } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource, cancelOnDispose } from '../../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../../base/common/errors.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { ThrottlerByKey } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource, cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	derived,
@@ -17,21 +17,21 @@ import {
 	observableSignal,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { StopWatch } from '../../../../../base/common/stopwatch.js';
+} from '@vswork/core/common/observable.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import {
 	ChatMicrosoftAuthenticationEnabledSettingId,
 	ChatMicrosoftAuthenticationMode,
 	toChatMicrosoftAuthenticationMode
-} from '../../../../../platform/chat/common/chatSettings.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
+} from '@vswork/platform/chat/common/chatSettings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { IAuthenticationService, WORKBENCH_ONLY_SESSION_OPTION_PREFIX } from '../../../../services/authentication/common/authentication.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';

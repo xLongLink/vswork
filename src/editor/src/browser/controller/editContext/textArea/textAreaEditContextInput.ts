@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as browser from '../../../../../base/browser/browser.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { DomEmitter } from '../../../../../base/browser/event.js';
-import { IKeyboardEvent, StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { inputLatency } from '../../../../../base/browser/performance.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import * as strings from '../../../../../base/common/strings.js';
+import * as browser from '@vswork/core/browser/browser.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DomEmitter } from '@vswork/core/browser/event.js';
+import { IKeyboardEvent, StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { inputLatency } from '@vswork/core/browser/performance.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { Position } from '../../../../common/core/position.js';
 import { Selection } from '../../../../common/core/selection.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	ClipboardStoredMetadata,
 	CopyOptions,

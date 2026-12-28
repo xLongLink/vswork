@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../base/common/event.js';
-import { equals } from '../../../../base/common/objects.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Event } from '@vswork/core/common/event.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { allSettings, Extensions, IConfigurationNode, IConfigurationRegistry } from '../../common/configurationRegistry.js';
 import { DefaultConfiguration } from '../../common/configurations.js';
 import { NullLogService } from '../../../log/common/log.js';

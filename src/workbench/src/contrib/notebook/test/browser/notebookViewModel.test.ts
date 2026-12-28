@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IBulkEditService } from '../../../../../editor/browser/services/bulkEditService.js';
-import { TrackedRangeStickiness } from '../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { IUndoRedoService } from '../../../../../platform/undoRedo/common/undoRedo.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IBulkEditService } from '@vswork/editor/browser/services/bulkEditService.js';
+import { TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { insertCellAtIndex, runDeleteAction } from '../../browser/controller/cellOperations.js';
 import { NotebookEventDispatcher } from '../../browser/viewModel/eventDispatcher.js';
 import { NotebookViewModel } from '../../browser/viewModel/notebookViewModelImpl.js';
@@ -28,9 +28,9 @@ import { ICellRange } from '../../common/notebookRange.js';
 import { NotebookEditorTestModel, setupInstantiationService, withTestNotebook } from './testNotebookEditor.js';
 import { INotebookExecutionStateService } from '../../common/notebookExecutionStateService.js';
 import { IBaseCellEditorOptions } from '../../browser/notebookBrowser.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { ILanguageDetectionService } from '../../../../services/languageDetection/common/languageDetectionWorkerService.js';
 import { INotebookLoggingService } from '../../common/notebookLoggingService.js';
 

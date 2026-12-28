@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary, INumberDictionary } from '../../../../base/common/collections.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { IDisposable, DisposableStore, Disposable } from '../../../../base/common/lifecycle.js';
+import { IStringDictionary, INumberDictionary } from '@vswork/core/common/collections.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { IDisposable, DisposableStore, Disposable } from '@vswork/core/common/lifecycle.js';
 
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 
 import { ILineMatcher, createLineMatcher, ProblemMatcher, IProblemMatch, ApplyToKind, IWatchingPattern, getResource } from './problemMatcher.js';
-import { IMarkerService, IMarkerData, MarkerSeverity, IMarker } from '../../../../platform/markers/common/markers.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IMarkerService, IMarkerData, MarkerSeverity, IMarker } from '@vswork/platform/markers/common/markers.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export const enum ProblemCollectorEventKind {
 	BackgroundProcessingBegins = 'backgroundProcessingBegins',

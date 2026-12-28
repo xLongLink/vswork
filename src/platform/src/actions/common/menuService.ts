@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { DebounceEmitter, Emitter, Event } from '../../../base/common/event.js';
-import { DisposableStore, Disposable, IDisposable } from '../../../base/common/lifecycle.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { DebounceEmitter, Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IMenu,
 	IMenuActionOptions,
@@ -26,11 +26,11 @@ import {
 import { ICommandAction, ILocalizedString } from '../../action/common/action.js';
 import { ICommandService } from '../../commands/common/commands.js';
 import { ContextKeyExpression, IContextKeyService } from '../../contextkey/common/contextkey.js';
-import { IAction, Separator, toAction } from '../../../base/common/actions.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
-import { groupAdjacentBy, removeFastWithoutKeepingOrder } from '../../../base/common/arrays.js';
-import { Iterable } from '../../../base/common/iterator.js';
-import { localize } from '../../../nls.js';
+import { groupAdjacentBy, removeFastWithoutKeepingOrder } from '@vswork/core/common/arrays.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { localize } from '@vswork/core/nls.js';
 import { IKeybindingService } from '../../keybinding/common/keybinding.js';
 
 export class MenuService extends Disposable implements IMenuService {

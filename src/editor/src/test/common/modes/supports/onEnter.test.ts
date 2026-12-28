@@ -7,7 +7,7 @@ import { CharacterPair, IndentAction } from '../../../../common/languages/langua
 import { OnEnterSupport } from '../../../../common/languages/supports/onEnter.js';
 import { javascriptOnEnterRules } from './onEnterRules.js';
 import { EditorAutoIndentStrategy } from '../../../../common/config/editorOptions.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('OnEnter', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

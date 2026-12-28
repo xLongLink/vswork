@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IEncodingSupport,
 	ITextFileService,
@@ -34,31 +34,31 @@ import {
 	IFileStatWithMetadata,
 	ICreateFileOptions,
 	IFileStreamContent
-} from '../../../../platform/files/common/files.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { extname as pathExtname } from '../../../../base/common/path.js';
+} from '@vswork/platform/files/common/files.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { extname as pathExtname } from '@vswork/core/common/path.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IUntitledTextEditorService, IUntitledTextEditorModelManager } from '../../untitled/common/untitledTextEditorService.js';
 import { IResolvedUntitledTextEditorModel, UntitledTextEditorModel } from '../../untitled/common/untitledTextEditorModel.js';
 import { TextFileEditorModelManager } from '../common/textFileEditorModelManager.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { createTextBufferFactoryFromSnapshot, createTextBufferFactoryFromStream } from '../../../../editor/common/model/textModel.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { joinPath, dirname, basename, toLocalResource, extname, isEqual } from '../../../../base/common/resources.js';
-import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { VSBuffer, VSBufferReadable, bufferToStream, VSBufferReadableStream } from '../../../../base/common/buffer.js';
-import { ITextSnapshot, ITextModel } from '../../../../editor/common/model.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../editor/common/languages/modesRegistry.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { createTextBufferFactoryFromSnapshot, createTextBufferFactoryFromStream } from '@vswork/editor/common/model/textModel.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { joinPath, dirname, basename, toLocalResource, extname, isEqual } from '@vswork/core/common/resources.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { VSBuffer, VSBufferReadable, bufferToStream, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { ITextSnapshot, ITextModel } from '@vswork/editor/common/model.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
 import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
-import { IResolvedTextEditorModel } from '../../../../editor/common/services/resolverService.js';
+import { IResolvedTextEditorModel } from '@vswork/editor/common/services/resolverService.js';
 import { BaseTextEditorModel } from '../../../common/editor/textEditorModel.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { IPathService } from '../../path/common/pathService.js';
 import { IWorkingCopyFileService, IFileOperationUndoRedoInfo, ICreateFileOperation } from '../../workingCopy/common/workingCopyFileService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceContextService, WORKSPACE_EXTENSION } from '../../../../platform/workspace/common/workspace.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceContextService, WORKSPACE_EXTENSION } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	UTF8,
 	UTF8_with_bom,
@@ -71,15 +71,15 @@ import {
 	DecodeStreamError,
 	DecodeStreamErrorKind
 } from '../common/encoding.js';
-import { consumeStream, ReadableStream } from '../../../../base/common/stream.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { consumeStream, ReadableStream } from '@vswork/core/common/stream.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { IElevatedFileService } from '../../files/common/elevatedFileService.js';
 import { IDecorationData, IDecorationsProvider, IDecorationsService } from '../../decorations/common/decorations.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { listErrorForeground } from '../../../../platform/theme/common/colorRegistry.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { listErrorForeground } from '@vswork/platform/theme/common/colorRegistry.js';
 
 export abstract class AbstractTextFileService extends Disposable implements ITextFileService {
 	declare readonly _serviceBrand: undefined;

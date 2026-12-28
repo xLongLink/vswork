@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, addDisposableListener, append, getWindow } from '../../../../../../base/browser/dom.js';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { getIconsStyleSheet } from '../../../../../../platform/theme/browser/iconsStyleSheet.js';
+import { $, addDisposableListener, append, getWindow } from '@vswork/core/browser/dom.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { getIconsStyleSheet } from '@vswork/platform/theme/browser/iconsStyleSheet.js';
 import { PromptTimelineGutterRail, restDotCount } from '../../../browser/promptTimeline/promptTimelineGutterRail.js';
 import { PromptTick } from '../../../browser/promptTimeline/promptTimelineModel.js';
 

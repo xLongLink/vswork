@@ -3,41 +3,41 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../base/browser/dom.js';
-import { Action } from '../../../base/common/actions.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ActionBar, ActionsOrientation } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { HoverPosition } from '../../../base/browser/ui/hover/hoverWidget.js';
-import { IColorTheme } from '../../../platform/theme/common/themeService.js';
-import { NumberBadge } from '../../../workbench/services/activity/common/activity.js';
-import { ICompositeDragAndDrop } from '../../../workbench/browser/dnd.js';
-import { CompositeActionViewItem, CompositeBarAction, ICompositeBar, ICompositeBarColors } from '../../../workbench/browser/parts/compositeBarActions.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ActionBar, ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { NumberBadge } from '@vswork/workbench/services/activity/common/activity.js';
+import { ICompositeDragAndDrop } from '@vswork/workbench/browser/dnd.js';
+import { CompositeActionViewItem, CompositeBarAction, ICompositeBar, ICompositeBarColors } from '@vswork/workbench/browser/parts/compositeBarActions.js';
 import {
 	PANEL_ACTIVE_TITLE_BORDER,
 	PANEL_ACTIVE_TITLE_FOREGROUND,
 	PANEL_DRAG_AND_DROP_BORDER,
 	PANEL_INACTIVE_TITLE_FOREGROUND
-} from '../../../workbench/common/theme.js';
-import { agentsBadgeBackground, agentsBadgeForeground, agentsPanelBackground } from '../../../workbench/contrib/sessions/common/theme.js';
+} from '@vswork/workbench/common/theme.js';
+import { agentsBadgeBackground, agentsBadgeForeground, agentsPanelBackground } from '@vswork/workbench/contrib/sessions/common/theme.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 
-import '../../../workbench/browser/media/part.css';
-import '../../../workbench/browser/parts/media/paneCompositePart.css';
-import '../../../workbench/browser/parts/panel/media/panelpart.css';
+import '@vswork/workbench/browser/media/part.css';
+import '@vswork/workbench/browser/parts/media/paneCompositePart.css';
+import '@vswork/workbench/browser/parts/panel/media/panelpart.css';
 // eslint-disable-next-line local/code-import-patterns
-import '../../../workbench/contrib/modernUI/browser/media/padding.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/padding.css';
 // eslint-disable-next-line local/code-import-patterns
-import '../../../workbench/contrib/modernUI/browser/media/fontRamp.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/fontRamp.css';
 // eslint-disable-next-line local/code-import-patterns
-import '../../../workbench/contrib/modernUI/browser/media/tabs.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
 import '../../browser/parts/media/panelPart.css';
 
 type PanelTabPresentation = 'pill' | 'connected';

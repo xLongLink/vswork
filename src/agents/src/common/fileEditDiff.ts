@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { isEqual } from '../../../base/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { canonicalizeSessionDbUri } from './sessionDbUri.js';
-import type { FileEdit } from './state/protocol/state.js';
-import { FileEditKind } from './state/sessionState.js';
+import type { FileEdit } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { FileEditKind } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /**
  * A {@link FileEdit} decoded into parsed URIs and a resolved {@link FileEditKind}.

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { type SimpleMessageAttachment } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { type SimpleMessageAttachment } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { type IChatRequestSessionReferenceVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 import { chatSessionResourceToId } from '../../../common/model/chatUri.js';
 

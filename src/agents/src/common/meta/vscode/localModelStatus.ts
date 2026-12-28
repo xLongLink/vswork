@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { Mutable } from '../../../../../base/common/types.js';
+import type { Mutable } from '@vswork/core/common/types.js';
 import {
 	isLocalModelContextTokens,
 	LOCAL_MODEL_META_KEY,
@@ -38,7 +38,7 @@ import {
 	type ILocalModelRuntimeV1,
 	type ILocalModelStatusV1,
 	type ILocalModelUsageV1
-} from '../../localModel.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
 
 /*
  * Validating readers for the VS Code local-model extension values: every field is checked, unknown keys are ignored,

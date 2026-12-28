@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CodeWindow } from '../../../../../base/browser/window.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import { getDefaultNotebookCreationOptions, NotebookEditorWidget } from '../notebookEditorWidget.js';
-import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IEditorGroupsService, IEditorGroup } from '../../../../services/editor/common/editorGroupsService.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { isCompositeNotebookEditorInput, isNotebookEditorInput, NotebookEditorInput } from '../../common/notebookEditorInput.js';
 import { IBorrowValue, INotebookEditorService } from './notebookEditorService.js';
 import { INotebookEditor, INotebookEditorCreationOptions } from '../notebookBrowser.js';
-import { Emitter } from '../../../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { GroupIdentifier, GroupModelChangeKind } from '../../../../common/editor.js';
-import { Dimension } from '../../../../../base/browser/dom.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { InteractiveWindowOpen, MOST_RECENT_REPL_EDITOR } from '../../common/notebookContextKeys.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IEditorProgressService } from '../../../../../platform/progress/common/progress.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
 import { NotebookDiffEditorInput } from '../../common/notebookDiffEditorInput.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 
 export class NotebookEditorWidgetService implements INotebookEditorService {
 	readonly _serviceBrand: undefined;

@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { SplitView, Sizing } from '../../../../../base/browser/ui/splitview/splitview.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ISessionGridPane } from '../../../../../workbench/services/sessions/browser/sessionGridPane.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ConfigurationTarget, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IUserDataProfile, toUserDataProfile } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
-import { DidChangeUserDataProfileEvent } from '../../../../../workbench/services/userDataProfile/common/userDataProfile.js';
-import { IAnyWorkspaceIdentifier } from '../../../../../platform/workspace/common/workspace.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { SplitView, Sizing } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ISessionGridPane } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ConfigurationTarget, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUserDataProfile, toUserDataProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { DidChangeUserDataProfileEvent } from '@vswork/workbench/services/userDataProfile/common/userDataProfile.js';
+import { IAnyWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
 import { Workbench } from '../../../../browser/workbench.js';
-import { ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionComparison, SessionComparisonParticipantRole } from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { AICustomizationShortcutsWidget } from '../../../../../workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.js';
+import { ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionComparison, SessionComparisonParticipantRole } from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { AICustomizationShortcutsWidget } from '@vswork/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.js';
 import {
 	DEFAULT_SESSIONS_GROUPINGS,
 	getCustomizationsPresentation,
@@ -37,26 +37,26 @@ import {
 	sessionsViewOffersGrouping,
 	SessionsViewSeparateGroupsAndWorkspacesContext,
 	SessionsViewSortingContext
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	AGENTS_MODE_SESSIONS_GROUPINGS,
 	CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS,
 	ChatViewSessionsGroupingState,
 	EDITOR_WINDOW_SESSIONS_GROUPINGS
-} from '../../../../../workbench/contrib/sessions/browser/agentsView/editorWindowSessionsList.js';
-import { SessionsGrouping, SessionsSorting } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { SESSIONS_LIST_INBOX_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { SessionViewFloatingToolbar } from '../../../../../workbench/contrib/sessions/browser/parts/sessionHeaderBar.js';
-import { ISessionHost } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IMenuService, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import '../../../../../workbench/contrib/sessions/browser/media/sessionsViewPane.css';
+} from '@vswork/workbench/contrib/sessions/browser/agentsView/editorWindowSessionsList.js';
+import { SessionsGrouping, SessionsSorting } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { SESSIONS_LIST_INBOX_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { SessionViewFloatingToolbar } from '@vswork/workbench/contrib/sessions/browser/parts/sessionHeaderBar.js';
+import { ISessionHost } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IMenuService, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import '@vswork/workbench/contrib/sessions/browser/media/sessionsViewPane.css';
 
 const CHAT_GROUPINGS = { offered: [...EDITOR_WINDOW_SESSIONS_GROUPINGS.offered, SessionsGrouping.Inbox], default: SessionsGrouping.Date };
 // The private keys under which the Chat view's list stores its grouping, which these tests write as another window would

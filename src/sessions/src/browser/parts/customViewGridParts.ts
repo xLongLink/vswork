@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { getClientArea } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { InstantiationType, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ICustomViewDescriptor } from '../../../workbench/contrib/sessions/browser/customView.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { getClientArea } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ICustomViewDescriptor } from '@vswork/workbench/contrib/sessions/browser/customView.js';
 import { ICustomViewGridPartService } from '../../services/customView/browser/customViewGridPartService.js';
 import { CustomViewGridPart } from './customViewGridPart.js';
 import { MobileCustomViewGridPart } from './mobile/mobileCustomViewGridPart.js';
 import { IAgentWorkbenchLayoutService } from '../workbench.js';
-import { createMainWindowInstantiationService } from '../../../workbench/services/sessions/browser/sessionHost.js';
+import { createMainWindowInstantiationService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 
 /**
  * Owns the lifecycle of the {@link CustomViewGridPart}. Selects the mobile vs.

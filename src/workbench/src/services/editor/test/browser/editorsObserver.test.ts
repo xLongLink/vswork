@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { IEditorFactoryRegistry, EditorExtensions, EditorInputCapabilities } from '../../../../common/editor.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	workbenchInstantiationService,
 	TestFileEditorInput,
@@ -14,19 +14,19 @@ import {
 	createEditorPart,
 	registerTestSideBySideEditor
 } from '../../../../test/browser/workbenchTestServices.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { GroupDirection, IEditorGroupsService } from '../../common/editorGroupsService.js';
-import { EditorActivation } from '../../../../../platform/editor/common/editor.js';
-import { WillSaveStateReason } from '../../../../../platform/storage/common/storage.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { EditorActivation } from '@vswork/platform/editor/common/editor.js';
+import { WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { EditorsObserver } from '../../../../browser/parts/editor/editorsObserver.js';
-import { timeout } from '../../../../../base/common/async.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('EditorsObserver', function () {
 	const TEST_EDITOR_ID = 'MyTestEditorForEditorsObserver';

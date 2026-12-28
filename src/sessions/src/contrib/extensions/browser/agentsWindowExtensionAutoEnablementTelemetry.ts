@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { isString } from '../../../../base/common/types.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { isString } from '@vswork/core/common/types.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ExtensionIdentifier,
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
 	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
 	IExtensionManifest
-} from '../../../../platform/extensions/common/extensions.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { logSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { ILanguageModelToolsService } from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { ExtensionState, IExtensionsWorkbenchService } from '../../../../workbench/contrib/extensions/common/extensions.js';
-import { EnablementState } from '../../../../workbench/services/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { ILanguageModelToolsService } from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { ExtensionState, IExtensionsWorkbenchService } from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { EnablementState } from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
 import {
 	getSessionsWindowSuggestedContributions,
 	IExtensionManifestPropertiesService
-} from '../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
-import { IExtensionService } from '../../../../workbench/services/extensions/common/extensions.js';
+} from '@vswork/workbench/services/extensions/common/extensionManifestPropertiesService.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
 
 type EnabledBy = 'automatic' | 'user';
 type Usage = 'activated' | 'toolInvoked' | 'languageUsed';

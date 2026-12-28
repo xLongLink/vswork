@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Color } from '../../../../base/common/color.js';
-import { IFontTokenOptions } from '../../../../platform/theme/common/themeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { IFontTokenOptions } from '@vswork/platform/theme/common/themeService.js';
 import { sanitizeFontFamily } from '../../config/fontInfo.js';
 import { LanguageId, FontStyle, ColorId, StandardTokenType, MetadataConsts } from '../../encodedTokenAttributes.js';
 

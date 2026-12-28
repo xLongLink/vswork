@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, getActiveElement, isHTMLElement, reset } from '../../../../../base/browser/dom.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { HoverStyle, IHoverLifecycleOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { Disposable, DisposableMap, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
-import { renderArtifactIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { $, getActiveElement, isHTMLElement, reset } from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { HoverStyle, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { Disposable, DisposableMap, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { renderArtifactIcon } from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { createChatPillButton } from '../../../../browser/chatPills.js';
 import { IArtifactActionViewData } from './artifactDetailsView.js';
 

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Color } from '../../../../base/common/color.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { asCssVariable } from '../../../../platform/theme/common/colorUtils.js';
-import { foreground } from '../../../../platform/theme/common/colors/baseColors.js';
-import { editorBackground } from '../../../../platform/theme/common/colors/editorColors.js';
-import { inputBackground } from '../../../../platform/theme/common/colors/inputColors.js';
-import { quickInputBackground } from '../../../../platform/theme/common/colors/quickpickColors.js';
-import { getIconRegistry } from '../../../../platform/theme/common/iconRegistry.js';
-import { isHighContrast } from '../../../../platform/theme/common/theme.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { foreground } from '@vswork/platform/theme/common/colors/baseColors.js';
+import { editorBackground } from '@vswork/platform/theme/common/colors/editorColors.js';
+import { inputBackground } from '@vswork/platform/theme/common/colors/inputColors.js';
+import { quickInputBackground } from '@vswork/platform/theme/common/colors/quickpickColors.js';
+import { getIconRegistry } from '@vswork/platform/theme/common/iconRegistry.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { APPEARANCE_PRESET_COLORS } from '../../../common/appearanceCustomization/appearanceValue.js';
 import { SIDE_BAR_BACKGROUND } from '../../../common/theme.js';
 

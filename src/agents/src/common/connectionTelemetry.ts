@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IConnectionDiagnosticError } from './connectionDiagnostics.js';
-import { AhpErrorCodes, JsonRpcErrorCodes } from './state/protocol/errors.js';
+import { AhpErrorCodes, JsonRpcErrorCodes } from '@vswork/platform/agentHost/common/state/protocol/errors.js';
 
 type ConnectionTelemetryErrorCategory =
 	| 'authentication'

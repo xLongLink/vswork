@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { isValidBasename } from '../../../../../base/common/extpath.js';
-import { ExtraKnownMarketplacesConfigDict, IExtraKnownMarketplaceConfigValue } from '../../../../../base/common/managedSettings.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { isWeb, isWindows } from '../../../../../base/common/platform.js';
-import { extUri, extUriIgnorePathCase, joinPath, normalizePath, removeTrailingPathSeparator } from '../../../../../base/common/resources.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isValidBasename } from '@vswork/core/common/extpath.js';
+import { ExtraKnownMarketplacesConfigDict, IExtraKnownMarketplaceConfigValue } from '@vswork/core/common/managedSettings.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { extUri, extUriIgnorePathCase, joinPath, normalizePath, removeTrailingPathSeparator } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ChatConfiguration } from '../constants.js';
 
-export { extraKnownMarketplacesToConfigDict } from '../../../../../base/common/managedSettings.js';
+export { extraKnownMarketplacesToConfigDict } from '@vswork/core/common/managedSettings.js';
 
 export const DEFAULT_PLUGIN_MARKETPLACE = 'github/awesome-copilot#marketplace';
 

@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ConfigurationScope,
 	IConfigurationNode,
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions
-} from '../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution } from './contributions.js';
-import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '../../platform/workspace/common/workspace.js';
-import { ConfigurationTarget, IConfigurationService, IConfigurationValue, IInspectValue } from '../../platform/configuration/common/configuration.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { Emitter } from '../../base/common/event.js';
+import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { ConfigurationTarget, IConfigurationService, IConfigurationValue, IInspectValue } from '@vswork/platform/configuration/common/configuration.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { IRemoteAgentService } from '../services/remote/common/remoteAgentService.js';
-import { OperatingSystem, isWindows } from '../../base/common/platform.js';
-import { URI } from '../../base/common/uri.js';
-import { equals } from '../../base/common/objects.js';
-import { DeferredPromise } from '../../base/common/async.js';
-import { IUserDataProfile, IUserDataProfilesService } from '../../platform/userDataProfile/common/userDataProfile.js';
+import { OperatingSystem, isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 
 export const applicationConfigurationNodeBase = Object.freeze<IConfigurationNode>({
 	'id': 'application',

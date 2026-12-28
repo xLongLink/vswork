@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { triggerConfettiAnimation } from '../../../../base/browser/ui/animations/animations.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { triggerConfettiAnimation } from '@vswork/core/browser/ui/animations/animations.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { SessionsChatBackgroundRenderer } from './chatBackgroundRenderer.js';
 import { ISessionsChatBackgroundService } from './chatBackgroundService.js';
 

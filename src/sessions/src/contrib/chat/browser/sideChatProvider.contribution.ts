@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceTimeout } from '../../../../base/common/async.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { derived, IObservable, IReader } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IChatWidget, IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { isRequestVM } from '../../../../workbench/contrib/chat/common/model/chatViewModel.js';
-import { IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { derived, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IChatWidget, IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { isRequestVM } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
 import {
 	IChatSideChatOrigin,
 	IChatSideChatProvider,
 	IChatSideChatRequestOptions,
 	IChatSideChatSelection,
 	IChatSideChatService
-} from '../../../../workbench/contrib/chat/common/chatSideChatService.js';
-import { IWorkbenchEnvironmentService } from '../../../../workbench/services/environment/common/environmentService.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ChatInteractivity, ChatOriginKind, IChat, ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChatHostOpenerService } from '../../../../workbench/services/sessions/browser/chatHostOpener.js';
+} from '@vswork/workbench/contrib/chat/common/chatSideChatService.js';
+import { IWorkbenchEnvironmentService } from '@vswork/workbench/services/environment/common/environmentService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ChatInteractivity, ChatOriginKind, IChat, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChatHostOpenerService } from '@vswork/workbench/services/sessions/browser/chatHostOpener.js';
 import { createAndSendSideChat } from './sideChatOrchestration.js';
-import { readPaneSessions } from '../../../../workbench/services/sessions/browser/sessionGridPane.js';
+import { readPaneSessions } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
 
 const SIDE_CHAT_SOURCE_REVEAL_TIMEOUT = 2_000;
 

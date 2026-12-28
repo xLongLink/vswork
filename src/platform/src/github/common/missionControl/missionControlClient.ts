@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { hasKey } from '../../../../base/common/types.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { hasKey } from '@vswork/core/common/types.js';
 import { PaginatedApiRequest, collectPages, nextPagePath } from '../client/pagination.js';
 import { ApiRequest, ApiResponse, IApiRequestProvider } from '../client/request.js';
 import { SchemaError, parse } from '../client/schema.js';

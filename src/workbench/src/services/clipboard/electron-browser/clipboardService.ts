@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export class NativeClipboardService implements IClipboardService {
 	private static readonly FILE_FORMAT = 'code/file-list'; // Clipboard format for files

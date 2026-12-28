@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { FolderLocationChangeReason, IResolvedFolderLocation, IWorkspaceFolderLocationService } from '../../../../platform/workspace/common/folderLocations.js';
+import { FolderLocationChangeReason, IResolvedFolderLocation, IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
 import { IDidEnterWorkspaceEvent, IWillRemoveFoldersEvent, IWorkspaceEditingService, IWorkspaceFoldersEditOptions } from '../common/workspaceEditing.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	hasWorkspaceFileExtension,
 	IAnyWorkspaceIdentifier,
@@ -20,7 +20,7 @@ import {
 	WorkbenchState,
 	WORKSPACE_EXTENSION,
 	WORKSPACE_FILTER
-} from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
 import { IJSONEditingService, JSONEditingError, JSONEditingErrorCode } from '../../configuration/common/jsonEditing.js';
 import {
 	IWorkspaceFolderCreationData,
@@ -28,35 +28,35 @@ import {
 	rewriteWorkspaceFileForNewLocation,
 	IEnterWorkspaceResult,
 	IStoredWorkspace
-} from '../../../../platform/workspaces/common/workspaces.js';
+} from '@vswork/platform/workspaces/common/workspaces.js';
 import {
 	ConfigurationScope,
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	IConfigurationPropertySchema
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { distinct } from '../../../../base/common/arrays.js';
-import { basename, isEqual, isEqualAuthority, joinPath, removeTrailingPathSeparator } from '../../../../base/common/resources.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { basename, isEqual, isEqualAuthority, joinPath, removeTrailingPathSeparator } from '@vswork/core/common/resources.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IFileDialogService, IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IFileDialogService, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
 import { IHostService } from '../../host/browser/host.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { SaveReason } from '../../../common/editor.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IEditableWorkspaceContextService, IWorkbenchConfigurationService } from '../../configuration/common/configuration.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Promises } from '../../../../base/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Promises } from '@vswork/core/common/async.js';
 
 export class DidEnterWorkspaceEvent implements IDidEnterWorkspaceEvent {
 	private readonly promises: Promise<void>[] = [];

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	resolveHookCommand,
 	resolveEffectiveCommand,
@@ -15,11 +15,11 @@ import {
 	hookFileSchema,
 	HOOK_COMMAND_FIELD_DESCRIPTIONS
 } from '../../../common/promptSyntax/hookSchema.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { OperatingSystem } from '../../../../../../base/common/platform.js';
-import { PluginFormat } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { PluginFormat } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import { getLocalFormatHookEventNames, HookType } from '../../../common/promptSyntax/hookTypes.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 
 suite('HookSchema', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

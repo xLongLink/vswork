@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { Disposable, DisposableMap, DisposableStore } from '../../../base/common/lifecycle.js';
-import { autorun, observableValue } from '../../../base/common/observable.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IDataChannelService,
 	ILinkPresentation,
@@ -16,8 +16,8 @@ import {
 	ILinkPresentationWatcher,
 	LinkPresentationKind,
 	parseLinkPresentation
-} from '../../../platform/dataChannel/common/dataChannel.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+} from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostContext, ExtHostDataChannelsShape, MainContext, MainThreadDataChannelsShape } from '../common/extHost.protocol.js';
 

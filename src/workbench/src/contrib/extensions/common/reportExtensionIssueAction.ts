@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Action } from '../../../../base/common/actions.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
+import * as nls from '@vswork/core/nls.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { IWorkbenchIssueService } from '../../issue/common/issue.js';
 
 export class ReportExtensionIssueAction extends Action {

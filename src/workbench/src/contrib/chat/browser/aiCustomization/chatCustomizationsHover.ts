@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatCustomizations.css';
-import { IManagedHoverContent, IManagedHoverOptions, IManagedHoverTooltipMarkdownString } from '../../../../../base/browser/ui/hover/hover.js';
-import { reset } from '../../../../../base/browser/dom.js';
-import { renderLabelWithIcons } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { raceCancellation } from '../../../../../base/common/async.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { IObservable, IReader, autorun, constObservable, derived, observableSignal } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isObject } from '../../../../../base/common/types.js';
-import { localize } from '../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IMenuEntryActionViewItemOptions, MenuEntryActionViewItem } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { IManagedHoverContent, IManagedHoverOptions, IManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
+import { reset } from '@vswork/core/browser/dom.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { raceCancellation } from '@vswork/core/common/async.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { IObservable, IReader, autorun, constObservable, derived, observableSignal } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IMenuEntryActionViewItemOptions, MenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	AICustomizationManagementCommands,
 	AICustomizationManagementSection,
@@ -38,17 +38,17 @@ import { McpCommandIds } from '../../../mcp/common/mcpCommandIds.js';
 import { IAICustomizationItemsModel } from './aiCustomizationItemsModel.js';
 import { AgentHostMcpServer, getEffectiveMcpServerCounts } from './mcpServerCount.js';
 import { IChatWidgetService } from '../chat.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { CustomizationMigrationState } from './customizationMigrationState.js';
 import { hookIcon, instructionsIcon, mcpServerIcon, pluginIcon, skillIcon } from './aiCustomizationIcons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ICustomizationMigrationService } from '../../common/promptSyntax/service/customizationMigrationService.js';
 import { getIgnoredCustomizationMigrationGroups } from './customizationMigrationIgnoredGroups.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { ChatCustomizationsLocation } from '../../common/customizationsLocation.js';
 import { ChatCustomizationsTelemetry, CustomizationsHoverTarget } from './chatCustomizationsTelemetry.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { openLinkFromMarkdown } from '../../../../../platform/markdown/browser/markdownRenderer.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { openLinkFromMarkdown } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 
 const hoverCommands = [AICustomizationManagementCommands.OpenEditor, McpCommandIds.AuthenticateAgentHostServer, 'workbench.action.openSettings'];
 

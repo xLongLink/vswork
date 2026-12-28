@@ -5,9 +5,9 @@
 
 import type * as vscode from 'vscode';
 import { es5ClassCompat } from './es5ClassCompat.js';
-import { illegalArgument } from '../../../../base/common/errors.js';
-import { Mimes, normalizeMimeType, isTextStreamMime } from '../../../../base/common/mime.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { illegalArgument } from '@vswork/core/common/errors.js';
+import { Mimes, normalizeMimeType, isTextStreamMime } from '@vswork/core/common/mime.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 
 export enum NotebookCellKind {
 	Markup = 1,

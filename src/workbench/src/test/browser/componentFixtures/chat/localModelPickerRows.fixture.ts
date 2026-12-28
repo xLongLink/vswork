@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILocalModelFamilyV1, ILocalModelStatusV1 } from '../../../../../platform/agentHost/common/localModel.js';
+import { ILocalModelFamilyV1, ILocalModelStatusV1 } from '@vswork/platform/agentHost/common/localModel.js';
 import { getLocalModelServerStopId } from '../../../../services/agentHost/common/localModelService.js';
 import { defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { ON_DEVICE_CONTEXT, OnDeviceThinking, renderPicker } from './tabbedModelPicker.fixture.js';

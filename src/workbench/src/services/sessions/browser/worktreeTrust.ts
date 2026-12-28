@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWorktreeUnderRepository } from '../../../../platform/agentHost/common/worktreePaths.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { isWorktreeUnderRepository } from '@vswork/agents/common/worktreePaths.js';
+import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { ISessionWorkspace } from '../common/session.js';
 import { getSessionFoldersTrustMessages } from '../common/sessionWorkspaces.js';
 

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { equals } from '../../../../base/common/objects.js';
-import { Extensions, IConfigurationRegistry, ManagedSettingsPresentationValue } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IManagedSettingsService } from '../../../../platform/policy/common/copilotManagedSettings.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { Extensions, IConfigurationRegistry, ManagedSettingsPresentationValue } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 
 export const IManagedSettingsPresentationService = createDecorator<IManagedSettingsPresentationService>('managedSettingsPresentationService');
 

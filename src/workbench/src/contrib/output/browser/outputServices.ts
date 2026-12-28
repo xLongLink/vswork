@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Disposable, DisposableMap } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IOutputChannel,
 	IOutputService,
@@ -39,22 +39,22 @@ import {
 	ILogEntry
 } from '../../../services/output/common/output.js';
 import { OutputLinkProvider } from './outputLinkProvider.js';
-import { ITextModelService, ITextModelContentProvider } from '../../../../editor/common/services/resolverService.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { ILogService, ILoggerService, LogLevel, LogLevelToString } from '../../../../platform/log/common/log.js';
+import { ITextModelService, ITextModelContentProvider } from '@vswork/editor/common/services/resolverService.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILogService, ILoggerService, LogLevel, LogLevelToString } from '@vswork/platform/log/common/log.js';
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
 import { DelegatedOutputChannelModel, FileOutputChannelModel, IOutputChannelModel, MultiFileOutputChannelModel } from '../common/outputChannelModel.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { OutputViewPane } from './outputView.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { localize } from '../../../../nls.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { telemetryLogId } from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { toLocalISOString } from '../../../../base/common/date.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { localize } from '@vswork/core/nls.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { telemetryLogId } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { toLocalISOString } from '@vswork/core/common/date.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IDefaultLogLevelsService } from '../../../services/log/common/defaultLogLevels.js';
 

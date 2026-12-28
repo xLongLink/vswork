@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../../../../base/common/collections.js';
-import { IJSONSchema } from '../../../../../../base/common/jsonSchema.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { ILanguageModelConfigurationSchema } from '../../../common/languageModels.js';
-import { modelConfigurationSourceKey, isModelConfigurationDefault } from '../../../../../../platform/agentHost/common/agentModelConfiguration.js';
-import { localize } from '../../../../../../nls.js';
+import { modelConfigurationSourceKey, isModelConfigurationDefault } from '@vswork/agents/common/agentModelConfiguration.js';
+import { localize } from '@vswork/core/nls.js';
 
 /** Applies host-owned read-only values while retaining the provenance of displayed defaults. */
 export function applyModelConfigurationDefaults(

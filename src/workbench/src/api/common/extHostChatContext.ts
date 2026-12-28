@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { isEqual } from '../../../base/common/resources.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { ExtHostChatContextShape, MainContext, MainThreadChatContextShape } from './extHost.protocol.js';
 import { MarkdownString, TabSelector } from './extHostTypeConverters.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import { IExtHostEditorTabs } from './extHostEditorTabs.js';
 import { IChatContextItem } from '../../contrib/chat/common/contextContrib/chatContext.js';
-import { Disposable, DisposableStore } from '../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IExtHostCommands } from './extHostCommands.js';
 
 type ProviderType = 'workspace' | 'explicit' | 'resource';

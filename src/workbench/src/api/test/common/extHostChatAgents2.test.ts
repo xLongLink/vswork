@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { ChatAgentLocation } from '../../../contrib/chat/common/constants.js';
 import { IChatAgentRequest } from '../../../contrib/chat/common/participants/chatAgents.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';

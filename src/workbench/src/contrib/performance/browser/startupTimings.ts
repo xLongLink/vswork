@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isCodeEditor } from '../../../../editor/browser/editorBrowser.js';
+import { isCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { ILifecycleService, StartupKind, StartupKindToString } from '../../../services/lifecycle/common/lifecycle.js';
-import { IUpdateService } from '../../../../platform/update/common/update.js';
+import { IUpdateService } from '@vswork/platform/update/common/update.js';
 import * as files from '../../files/common/files.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 import { ViewContainerLocation } from '../../../common/views.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 import { ITimerService } from '../../../services/timer/browser/timerService.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { posix } from '../../../../base/common/path.js';
-import { hash } from '../../../../base/common/hash.js';
+import { posix } from '@vswork/core/common/path.js';
+import { hash } from '@vswork/core/common/hash.js';
 
 export abstract class StartupTimings {
 	constructor(

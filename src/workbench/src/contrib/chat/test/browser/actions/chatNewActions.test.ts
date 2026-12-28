@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { MarshalledId } from '../../../../../../base/common/marshallingIds.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ContextKeyValue, IContext } from '../../../../../../platform/contextkey/common/contextkey.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ContextKeyValue, IContext } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 import { ChatAgentLocation } from '../../../common/constants.js';
 import { NEW_CHAT_ICON_VARIANTS, NewChatAction, newChatIconVariantAction } from '../../../browser/actions/chatNewActions.js';
 import { IChatViewHostService } from '../../../browser/chatViewHost.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { FocusedViewContext } from '../../../../../common/contextkeys.js';
 import { ChatViewId } from '../../../browser/chat.js';
 import { ACTION_ID_OPEN_CHAT } from '../../../browser/actions/chatActions.js';

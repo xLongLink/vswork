@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { resolve } from '../../../../base/common/path.js';
-import { env } from '../../../../base/common/process.js';
-import { URI } from '../../../../base/common/uri.js';
-import { getCopilotHomePath, ICopilotHomeService } from '../../../../platform/environment/common/copilotHome.js';
-import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
-import { IPathService } from '../../../../platform/path/common/pathService.js';
+import { resolve } from '@vswork/core/common/path.js';
+import { env } from '@vswork/core/common/process.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getCopilotHomePath, ICopilotHomeService } from '@vswork/platform/environment/common/copilotHome.js';
+import { registerSingleton, InstantiationType } from '@vswork/platform/instantiation/common/extensions.js';
+import { IPathService } from '@vswork/platform/path/common/pathService.js';
 
-export { ICopilotHomeService } from '../../../../platform/environment/common/copilotHome.js';
+export { ICopilotHomeService } from '@vswork/platform/environment/common/copilotHome.js';
 
 export class WorkbenchCopilotHomeService implements ICopilotHomeService {
 	declare readonly _serviceBrand: undefined;

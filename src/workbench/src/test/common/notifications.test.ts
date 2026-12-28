@@ -14,14 +14,14 @@ import {
 	StatusMessageChangeType,
 	INotificationsFilter
 } from '../../common/notifications.js';
-import { Action } from '../../../base/common/actions.js';
-import { INotification, Severity, NotificationsFilter, NotificationPriority } from '../../../platform/notification/common/notification.js';
-import { createErrorWithActions } from '../../../base/common/errorMessage.js';
-import { timeout } from '../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { legacyExtensionLinkParsing } from '../../../platform/notification/common/notificationLegacy.js';
-import { NotificationText } from '../../../platform/notification/common/notificationMessage.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { INotification, Severity, NotificationsFilter, NotificationPriority } from '@vswork/platform/notification/common/notification.js';
+import { createErrorWithActions } from '@vswork/core/common/errorMessage.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { legacyExtensionLinkParsing } from '@vswork/platform/notification/common/notificationLegacy.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
 
 suite('Notifications', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

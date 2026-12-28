@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getActiveElement, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType } from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibleViewImplementation } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { localize } from '../../../../../nls.js';
+import { getActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { localize } from '@vswork/core/nls.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { SessionWorktreeCleanupEditorFocusedContext } from '../../common/contextkeys.js';
 

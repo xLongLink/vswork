@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { InMemoryStorageService, StorageScope, StorageTarget, TARGET_KEY } from '../../../../../platform/storage/common/storage.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { InMemoryStorageService, StorageScope, StorageTarget, TARGET_KEY } from '@vswork/platform/storage/common/storage.js';
 import { ComposerInputSnapshot, readNewChatDraftState, writeNewChatDraftState } from '../../common/newChatDraftState.js';
 import { SavedSessionDrafts, hasSessionDraftContent } from '../../common/savedSessionDrafts.js';
 

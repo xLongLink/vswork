@@ -6,17 +6,17 @@
 import assert from 'assert';
 import { TextFileEditorModel } from '../../../textfile/common/textFileEditorModel.js';
 import { TextFileEditorModelManager } from '../../../textfile/common/textFileEditorModelManager.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 import { workbenchInstantiationService, TestServiceAccessor, ITestTextFileEditorModelManager } from '../../../../test/browser/workbenchTestServices.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { FileOperation } from '../../../../../platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FileOperation } from '@vswork/platform/files/common/files.js';
 import { TestWorkingCopy } from '../../../../test/common/workbenchTestServices.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { ICopyOperation, WorkingCopyFileOperationCancellationError } from '../../common/workingCopyFileService.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 suite('WorkingCopyFileService', () => {
 	const disposables = new DisposableStore();

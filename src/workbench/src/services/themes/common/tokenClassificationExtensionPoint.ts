@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { ExtensionsRegistry, ExtensionMessageCollector } from '../../extensions/common/extensionsRegistry.js';
 import {
 	getTokenClassificationRegistry,
 	ITokenClassificationRegistry,
 	typeAndModifierIdPattern
-} from '../../../../platform/theme/common/tokenClassificationRegistry.js';
+} from '@vswork/platform/theme/common/tokenClassificationRegistry.js';
 
 interface ITokenTypeExtensionPoint {
 	id: string;

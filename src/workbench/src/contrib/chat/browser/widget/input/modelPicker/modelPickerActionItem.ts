@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { URI } from '../../../../../../../base/common/uri.js';
-import { getActiveWindow } from '../../../../../../../base/browser/dom.js';
-import { IManagedHoverContent } from '../../../../../../../base/browser/ui/hover/hover.js';
-import { getBaseLayerHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { getDefaultHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { BaseActionViewItem } from '../../../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IAction } from '../../../../../../../base/common/actions.js';
-import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../../../../../base/common/observable.js';
-import { localize } from '../../../../../../../nls.js';
-import type { IAgentConnection } from '../../../../../../../platform/agentHost/common/agentService.js';
-import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../../../platform/keybinding/common/keybinding.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
+import { IManagedHoverContent } from '@vswork/core/browser/ui/hover/hover.js';
+import { getBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { BaseActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import type { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { getLanguageModelDisplayNameWithSubscriptionSource } from '../../../../common/languageModelSourcePresentation.js';
 import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier } from '../../../../common/languageModels.js';
 import { IModelPickerComparison } from './modelPickerComparison.js';

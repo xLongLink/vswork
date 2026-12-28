@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import * as strings from '../../../../base/common/strings.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { CharacterPair, EnterAction, IndentAction, OnEnterRule } from '../languageConfiguration.js';
 import { EditorAutoIndentStrategy } from '../../config/editorOptions.js';
 

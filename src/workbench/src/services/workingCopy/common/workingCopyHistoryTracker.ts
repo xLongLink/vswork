@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { GlobalIdleValue, Limiter } from '../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IUndoRedoService } from '../../../../platform/undoRedo/common/undoRedo.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { GlobalIdleValue, Limiter } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { SaveSource, SaveSourceRegistry } from '../../../common/editor.js';
 import { IPathService } from '../../path/common/pathService.js';
@@ -20,16 +20,16 @@ import { IStoredFileWorkingCopySaveEvent } from './storedFileWorkingCopyManager.
 import { IWorkingCopy } from './workingCopy.js';
 import { IWorkingCopyHistoryService, MAX_PARALLEL_HISTORY_IO_OPS } from './workingCopyHistory.js';
 import { IWorkingCopySaveEvent, IWorkingCopyService } from './workingCopyService.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { ResourceGlobMatcher } from '../../../common/resources.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	FileOperation,
 	FileOperationEvent,
 	IFileOperationEventWithMetadata,
 	IFileService,
 	IFileStatWithMetadata
-} from '../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 
 export class WorkingCopyHistoryTracker extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.workingCopyHistoryTracker';

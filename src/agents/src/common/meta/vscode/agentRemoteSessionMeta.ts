@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { isRemoteAgentHostSessionType, LOCAL_AGENT_HOST_SCHEME_PREFIX } from '../../agentHostSessionType.js';
-import { readSessionSpawnDepth, withSessionSpawnDepth } from '../../state/sessionState.js';
+import { readSessionSpawnDepth, withSessionSpawnDepth } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { toAgentMessageDelegationMeta } from './agentMessageDelegationMeta.js';
 
 export const REMOTE_SESSION_ORIGIN_METADATA_KEY = 'vscode.remoteSession.origin';

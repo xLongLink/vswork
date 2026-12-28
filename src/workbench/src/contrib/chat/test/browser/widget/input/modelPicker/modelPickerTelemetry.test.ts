@@ -4,39 +4,39 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../../../../base/browser/dom.js';
-import { EventType as TouchEventType } from '../../../../../../../../base/browser/touch.js';
-import { mainWindow } from '../../../../../../../../base/browser/window.js';
-import { DeferredPromise, timeout } from '../../../../../../../../base/common/async.js';
-import { IStringDictionary } from '../../../../../../../../base/common/collections.js';
-import { Emitter } from '../../../../../../../../base/common/event.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../../../../base/common/observable.js';
-import { extUri } from '../../../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../../../../../../../platform/actionWidget/browser/actionList.js';
-import { ITabbedActionListDetailsOptions, TabbedActionListWidget } from '../../../../../../../../platform/actionWidget/browser/tabbedActionListWidget.js';
-import { ModelRouterEnabledSettingId } from '../../../../../../../../platform/agentHost/common/modelRouterConfig.js';
-import { ICommandService } from '../../../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDefaultAccountService } from '../../../../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { TestInstantiationService } from '../../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IOpenerService, OpenOptions } from '../../../../../../../../platform/opener/common/opener.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ActionListItemKind, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { ITabbedActionListDetailsOptions, TabbedActionListWidget } from '@vswork/platform/actionWidget/browser/tabbedActionListWidget.js';
+import { ModelRouterEnabledSettingId } from '@vswork/agents/common/modelRouterConfig.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
 import {
 	COPILOT_COMMUNICATION_SUPPORT_URL_KEY,
 	IManagedSettingsService,
 	NullManagedSettingsService
-} from '../../../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IProductService } from '../../../../../../../../platform/product/common/productService.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../../../../platform/telemetry/common/telemetry.js';
-import { TelemetryTrustedValue } from '../../../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IUpdateService, StateType } from '../../../../../../../../platform/update/common/update.js';
-import { IUriIdentityService } from '../../../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '../../../../../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../../../services/chat/common/chatEntitlementService.js';
 import { IWorkbenchEnvironmentService } from '../../../../../../../services/environment/common/environmentService.js';
 import { TestChatEntitlementService, TestWorkspaceTrustManagementService } from '../../../../../../../test/common/workbenchTestServices.js';

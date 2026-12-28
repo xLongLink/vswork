@@ -5,10 +5,10 @@
 
 import type { DecorationInput, DecorationKindInput, DecorationStrokeStyle } from './editorViewTypes.js';
 import type { ITextDecorationLines } from './editorViewTextStyles.js';
-import { Color, RGBA } from '../../../../base/common/color.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
 import type { ViewModelDecoration } from '../../../common/viewModel/viewModelDecoration.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { MOUSE_CURSOR_TEXT_CSS_CLASS_NAME } from '../../../../base/browser/ui/mouseCursor/mouseCursor.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { MOUSE_CURSOR_TEXT_CSS_CLASS_NAME } from '@vswork/core/browser/ui/mouseCursor/mouseCursor.js';
 import type { BareFontInfo } from '../../../common/config/fontInfo.js';
 import { applyFontInfo } from '../../config/domFontInfo.js';
 

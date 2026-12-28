@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isEqualOrParent, joinPath } from '../../../base/common/resources.js';
-import Severity from '../../../base/common/severity.js';
-import { URI } from '../../../base/common/uri.js';
-import * as nls from '../../../nls.js';
-import * as semver from '../../../base/common/semver/semver.js';
+import { isEqualOrParent, joinPath } from '@vswork/core/common/resources.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import * as semver from '@vswork/core/common/semver/semver.js';
 import { IExtensionManifest } from './extensions.js';
 
 export interface IParsedVersion {

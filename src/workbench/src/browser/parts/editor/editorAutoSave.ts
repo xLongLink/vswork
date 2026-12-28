@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { Disposable, DisposableStore, IDisposable, dispose, toDisposable } from '../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, IDisposable, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { IFilesConfigurationService, AutoSaveMode, AutoSaveDisabledReason } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { SaveReason, IEditorIdentifier, GroupIdentifier, EditorInputCapabilities } from '../../../common/editor.js';
@@ -13,11 +13,11 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
 import { IWorkingCopy, WorkingCopyCapabilities } from '../../../services/workingCopy/common/workingCopy.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IMarkerService } from '../../../../platform/markers/common/markers.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
 export class EditorAutoSave extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.editorAutoSave';

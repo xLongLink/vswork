@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { URI } from '../../../../base/common/uri.js';
-import { MenuId, MenuRegistry, IMenuItem } from '../../../../platform/actions/common/actions.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MenuId, MenuRegistry, IMenuItem } from '@vswork/platform/actions/common/actions.js';
 import { ITerminalGroupService, ITerminalService as IIntegratedTerminalService } from '../../terminal/browser/terminal.js';
 import { ResourceContextKey } from '../../../common/contextkeys.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { getMultiSelectedResources, IExplorerService } from '../../files/browser/files.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { distinct } from '../../../../base/common/arrays.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { distinct } from '@vswork/core/common/arrays.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { dirname, basename } from '../../../../base/common/path.js';
-import { IExternalTerminalConfiguration, IExternalTerminalService } from '../../../../platform/externalTerminal/common/externalTerminal.js';
-import { TerminalLocation } from '../../../../platform/terminal/common/terminal.js';
-import { IListService } from '../../../../platform/list/browser/listService.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { dirname, basename } from '@vswork/core/common/path.js';
+import { IExternalTerminalConfiguration, IExternalTerminalService } from '@vswork/platform/externalTerminal/common/externalTerminal.js';
+import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { IListService } from '@vswork/platform/list/browser/listService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 

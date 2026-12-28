@@ -10,24 +10,24 @@ import {
 	IFileDialogService,
 	FileFilter,
 	IPromptButton
-} from '../../../../platform/dialogs/common/dialogs.js';
-import { URI } from '../../../../base/common/uri.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+} from '@vswork/platform/dialogs/common/dialogs.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { AbstractFileDialogService } from './abstractFileDialogService.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { HTMLFileSystemProvider } from '../../../../platform/files/browser/htmlFileSystemProvider.js';
-import { localize } from '../../../../nls.js';
-import { getMediaOrTextMime } from '../../../../base/common/mime.js';
-import { basename } from '../../../../base/common/resources.js';
-import { getActiveWindow, triggerDownload, triggerUpload } from '../../../../base/browser/dom.js';
-import Severity from '../../../../base/common/severity.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { extractFileListData } from '../../../../platform/dnd/browser/dnd.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { WebFileSystemAccess } from '../../../../platform/files/browser/webFileSystemAccess.js';
-import { EmbeddedCodeEditorWidget } from '../../../../editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { HTMLFileSystemProvider } from '@vswork/platform/files/browser/htmlFileSystemProvider.js';
+import { localize } from '@vswork/core/nls.js';
+import { getMediaOrTextMime } from '@vswork/core/common/mime.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { getActiveWindow, triggerDownload, triggerUpload } from '@vswork/core/browser/dom.js';
+import Severity from '@vswork/core/common/severity.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { extractFileListData } from '@vswork/platform/dnd/browser/dnd.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { WebFileSystemAccess } from '@vswork/platform/files/browser/webFileSystemAccess.js';
+import { EmbeddedCodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
 
 export class FileDialogService extends AbstractFileDialogService implements IFileDialogService {
 	@memoize

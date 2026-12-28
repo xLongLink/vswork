@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { generateTokensCSSForColorMap } from '../../../../editor/common/languages/supports/tokenization.js';
-import { TokenizationRegistry } from '../../../../editor/common/languages.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { generateTokensCSSForColorMap } from '@vswork/editor/common/languages/supports/tokenization.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
 import { DEFAULT_MARKDOWN_STYLES, renderMarkdownDocument } from '../../markdown/browser/markdownDocumentRenderer.js';
-import { URI } from '../../../../base/common/uri.js';
-import { language } from '../../../../base/common/platform.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { language } from '@vswork/core/common/platform.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { asWebviewUri } from '../../webview/common/webview.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { gettingStartedContentRegistry } from '../common/gettingStartedContent.js';
 

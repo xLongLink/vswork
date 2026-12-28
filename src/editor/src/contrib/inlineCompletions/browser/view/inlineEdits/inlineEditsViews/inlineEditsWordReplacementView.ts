@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, n, ObserverNodeWithElement } from '../../../../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { KeybindingLabel, unthemedKeybindingLabelOptions } from '../../../../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { IEquatable } from '../../../../../../../base/common/equals.js';
-import { Emitter } from '../../../../../../../base/common/event.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
+import { $, n, ObserverNodeWithElement } from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { KeybindingLabel, unthemedKeybindingLabelOptions } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { IEquatable } from '@vswork/core/common/equals.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	constObservable,
 	derived,
@@ -16,15 +16,15 @@ import {
 	observableFromEvent,
 	observableFromPromise,
 	observableValue
-} from '../../../../../../../base/common/observable.js';
-import { OS } from '../../../../../../../base/common/platform.js';
-import { localize } from '../../../../../../../nls.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { IKeybindingService } from '../../../../../../../platform/keybinding/common/keybinding.js';
-import { editorHoverForeground } from '../../../../../../../platform/theme/common/colorRegistry.js';
-import { contrastBorder } from '../../../../../../../platform/theme/common/colors/baseColors.js';
-import { asCssVariable } from '../../../../../../../platform/theme/common/colorUtils.js';
-import { IThemeService } from '../../../../../../../platform/theme/common/themeService.js';
+} from '@vswork/core/common/observable.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { editorHoverForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { contrastBorder } from '@vswork/platform/theme/common/colors/baseColors.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ObservableCodeEditor } from '../../../../../../browser/observableCodeEditor.js';
 import { LineSource, renderLines, RenderOptions } from '../../../../../../browser/widget/diffEditor/components/diffEditorViewZones/renderLines.js';
 import { EditorOption } from '../../../../../../common/config/editorOptions.js';
@@ -52,7 +52,7 @@ import {
 	originalChangedTextOverlayColor
 } from '../theme.js';
 import { getEditorValidOverlayRect, mapOutFalsy, rectToProps } from '../utils/utils.js';
-import { IUserInteractionService } from '../../../../../../../platform/userInteraction/browser/userInteractionService.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 
 export class WordReplacementsViewData implements IEquatable<WordReplacementsViewData> {
 	constructor(

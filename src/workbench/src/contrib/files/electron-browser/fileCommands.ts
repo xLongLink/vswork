@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { sequence } from '../../../../base/common/async.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { getRemoteName, getRemoteServerRootPath } from '../../../../platform/remote/common/remoteHosts.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { sequence } from '@vswork/core/common/async.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { getRemoteName, getRemoteServerRootPath } from '@vswork/platform/remote/common/remoteHosts.js';
 
 // Commands
 

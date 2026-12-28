@@ -3,38 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, IActionRunner } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { IActionViewItem } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { SubmenuEntryActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { Action2, MenuItemAction, MenuRegistry, registerAction2, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IAction, IActionRunner } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { SubmenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { Action2, MenuItemAction, MenuRegistry, registerAction2, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
 	ChatAutomationsEnabledContext
-} from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { AutomationHeaderButtonActionViewItem, AutomationHeaderSplitButtonActionViewItem } from './automationActionViewItems.js';
 import { AutomationCommands, handOffAutomationCatalogueRefresh } from './automationCommands.js';
 import { AUTOMATIONS_MODAL_SETTING } from './automationsEditorInput.js';
 import { logAutomationSwitchedToPreviousView } from './automationTelemetry.js';
 import { AutomationRerunBlockedState, getAutomationRerunBlockedReason } from './automationsModalPresentation.js';
-import { IAutomationDescriptor } from '../../../../workbench/contrib/chat/common/automations/automation.js';
-import { IAutomationService } from '../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { SessionItemIsAutomationContext, SessionItemIsInSessionsListContext } from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { SessionIsArchivedContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { IAutomationDescriptor } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { IAutomationService } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { SessionItemIsAutomationContext, SessionItemIsInSessionsListContext } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { SessionIsArchivedContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID,
 	SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID
-} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 
 export const AutomationsModalContext = new RawContextKey<boolean>('automationsModal', false);
 export const AutomationsModalHasOthersContext = new RawContextKey<boolean>('automationsModalHasOthers', false);

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IReader } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { AgentHostPullRequestOperationId } from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { AgentHostPullRequestOperationId } from '@vswork/agents/common/agentHostChangesetOperationService.js';
 import { IInboxSessionAttention, InboxNotificationPriority, InboxTab } from './sessionAttentionService.js';
 import {
 	ChatInteractivity,

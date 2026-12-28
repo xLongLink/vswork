@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/dictationMicGlow.css';
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { Color } from '../../../../../base/common/color.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../../../base/common/observable.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IColorTheme, IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { isDark } from '../../../../../platform/theme/common/theme.js';
-import { inputBackground } from '../../../../../platform/theme/common/colors/inputColors.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
+import { inputBackground } from '@vswork/platform/theme/common/colors/inputColors.js';
 import { chatDictationActiveMicGlow } from '../../common/widget/chatColors.js';
 import { readVoiceGlowIntensity } from '../voiceClient/voiceGlow.js';
 import { createVoiceRimLight, IVoiceRimLight } from '../voiceClient/voiceGlowController.js';

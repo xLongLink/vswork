@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError, onUnexpectedError } from '../../../base/common/errors.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { IRange } from '../../../editor/common/core/range.js';
-import { ISelection } from '../../../editor/common/core/selection.js';
-import { joinPath } from '../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { ExtHostDocuments } from './extHostDocuments.js';
 import { IExtensionStoragePaths } from './extHostStoragePaths.js';
 import * as typeConverters from './extHostTypeConverters.js';

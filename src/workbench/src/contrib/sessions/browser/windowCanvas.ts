@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, ITransaction } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, ITransaction } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ICanvasWorkingSets } from '../../canvases/common/canvas.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { EditorInputCapabilities, GroupIdentifier, IUntypedEditorInput } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';

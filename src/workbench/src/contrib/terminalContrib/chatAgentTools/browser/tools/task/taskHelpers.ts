@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../../base/common/uri.js';
-import { Location } from '../../../../../../../editor/common/languages.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { ITaskSummary } from '../../../../../tasks/common/taskService.js';
-import { localize } from '../../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { OutputMonitorState } from '../monitoring/types.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IToolResult } from '../../../../../chat/common/tools/languageModelToolsService.js';
 
 export function taskInvocationUnavailable(): IToolResult {

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import type { IAgentHostManagedWorktree, IAgentHostWorktreeCleanupStatus } from '../../../../platform/agentHost/common/agentHostWorktreeCleanup.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable, IReference } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IObservable, IReader } from '../../../../base/common/observable.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IArtifactModel } from '../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { ResolveSessionConfigResult } from '../../../../platform/agentHost/common/state/protocol/commands.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import type { IAgentHostManagedWorktree, IAgentHostWorktreeCleanupStatus } from '@vswork/agents/common/agentHostWorktreeCleanup.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IArtifactModel } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ResolveSessionConfigResult } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
 import { IChatRequestVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
 import { IChatSendRequestOptions } from '../../chat/common/chatService/chatService.js';
 import { IChatSessionInitialMessage } from '../../chat/common/chatSessionsService.js';

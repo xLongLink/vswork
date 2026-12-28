@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append, isHTMLElement } from '../../../base/browser/dom.js';
-import { IAction, Separator } from '../../../base/common/actions.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Event } from '../../../base/common/event.js';
-import { decodeKeybinding, ResolvedKeybinding } from '../../../base/common/keybindings.js';
-import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { OS } from '../../../base/common/platform.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { IContextViewDelegate, IContextViewService, IOpenContextView } from '../../../platform/contextview/browser/contextView.js';
-import { USLayoutResolvedKeybinding } from '../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
-import { MockKeybindingService } from '../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { SessionActivityBarGroup } from '../../../workbench/contrib/sessions/browser/menus.js';
+import { $, append, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { IAction, Separator } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { decodeKeybinding, ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextViewDelegate, IContextViewService, IOpenContextView } from '@vswork/platform/contextview/browser/contextView.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 
 // Shared fixture data and services for the Add Tab surfaces (empty editor group list, session activity bar).
 

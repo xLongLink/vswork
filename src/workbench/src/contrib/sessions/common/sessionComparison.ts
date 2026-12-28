@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IObservable, IReader } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { localize } from '../../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatRequestVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
-import { getReasoningEffortLabel, isReasoningEffortLevel, ReasoningEffortConfigKey } from '../../../../platform/agentHost/common/reasoningEffort.js';
+import { getReasoningEffortLabel, isReasoningEffortLevel, ReasoningEffortConfigKey } from '@vswork/agents/common/reasoningEffort.js';
 import { IChat, ISession } from '../../../services/sessions/common/session.js';
 
 export const enum SessionComparisonParticipantRole {

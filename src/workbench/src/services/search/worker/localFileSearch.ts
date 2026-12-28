@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as glob from '../../../../base/common/glob.js';
-import { UriComponents, URI } from '../../../../base/common/uri.js';
-import { IWebWorkerServerRequestHandler, IWebWorkerServer } from '../../../../base/common/worker/webWorker.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { UriComponents, URI } from '@vswork/core/common/uri.js';
+import { IWebWorkerServerRequestHandler, IWebWorkerServer } from '@vswork/core/common/worker/webWorker.js';
 import {
 	ILocalFileSearchWorker,
 	LocalFileSearchWorkerHost,
@@ -15,14 +15,14 @@ import {
 	IWorkerTextSearchComplete
 } from '../common/localFileSearchWorkerTypes.js';
 import { ICommonQueryProps, IFileMatch, IFileQueryProps, IFolderQuery, IPatternInfo, ITextQueryProps } from '../common/search.js';
-import * as paths from '../../../../base/common/path.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import * as paths from '@vswork/core/common/path.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { getFileResults } from '../common/getFileResults.js';
 import { IgnoreFile } from '../common/ignoreFile.js';
-import { createRegExp } from '../../../../base/common/strings.js';
-import { Promises } from '../../../../base/common/async.js';
-import { ExtUri } from '../../../../base/common/resources.js';
-import { revive } from '../../../../base/common/marshalling.js';
+import { createRegExp } from '@vswork/core/common/strings.js';
+import { Promises } from '@vswork/core/common/async.js';
+import { ExtUri } from '@vswork/core/common/resources.js';
+import { revive } from '@vswork/core/common/marshalling.js';
 
 const PERF = false;
 

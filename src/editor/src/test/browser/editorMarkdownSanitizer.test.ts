@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { renderMarkdown } from '../../../base/browser/markdownRenderer.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getEditorMarkdownSanitizerConfig } from '../../browser/editorMarkdownSanitizer.js';
 import { EditorOption, IEditorMarkdownImagesOptions } from '../../common/config/editorOptions.js';
 import { withTestCodeEditor } from './testCodeEditor.js';

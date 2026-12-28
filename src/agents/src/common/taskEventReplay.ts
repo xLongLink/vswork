@@ -14,14 +14,14 @@
 // shape. The envelopes are folded by the same `sessionReducer` / `chatReducer` the live
 // subscriptions use, so a replayed session and a live one cannot drift.
 
-import { equals } from '../../../base/common/objects.js';
+import { equals } from '@vswork/core/common/objects.js';
 import { ChunkEnvelope, Reassembler } from './webPubSub/chunking.js';
-import { ActionEnvelope, ActionType, StateAction } from './state/protocol/common/actions.js';
-import { chatReducer } from './state/protocol/channels-chat/reducer.js';
-import { ChatOriginKind, ChatState } from './state/protocol/channels-chat/state.js';
-import { sessionReducer } from './state/protocol/channels-session/reducer.js';
-import { SessionLifecycle, SessionState, SessionStatus } from './state/protocol/channels-session/state.js';
-import { ChatAction, SessionAction } from './state/sessionActions.js';
+import { ActionEnvelope, ActionType, StateAction } from '@vswork/platform/agentHost/common/state/protocol/common/actions.js';
+import { chatReducer } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/reducer.js';
+import { ChatOriginKind, ChatState } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
+import { sessionReducer } from '@vswork/platform/agentHost/common/state/protocol/channels-session/reducer.js';
+import { SessionLifecycle, SessionState, SessionStatus } from '@vswork/platform/agentHost/common/state/protocol/channels-session/state.js';
+import { ChatAction, SessionAction } from '@vswork/platform/agentHost/common/state/sessionActions.js';
 
 /** Highest starting sequence allowed for a new mirror epoch after exact duplicates are removed. */
 const MAX_RESTART_EPOCH_INITIAL_SEQUENCE = 1;

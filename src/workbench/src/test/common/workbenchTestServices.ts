@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise, timeout } from '../../../base/common/async.js';
-import { bufferToStream, readableToBuffer, VSBuffer, VSBufferReadable } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { Iterable } from '../../../base/common/iterator.js';
-import { Disposable, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../base/common/map.js';
-import { Schemas } from '../../../base/common/network.js';
-import { observableValue } from '../../../base/common/observable.js';
-import { join } from '../../../base/common/path.js';
-import { isLinux, isMacintosh } from '../../../base/common/platform.js';
-import { basename, isEqual, isEqualAuthority, isEqualOrParent } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { ITextResourcePropertiesService } from '../../../editor/common/services/textResourceConfiguration.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { IResourceEditorInput } from '../../../platform/editor/common/editor.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { bufferToStream, readableToBuffer, VSBuffer, VSBufferReadable } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { join } from '@vswork/core/common/path.js';
+import { isLinux, isMacintosh } from '@vswork/core/common/platform.js';
+import { basename, isEqual, isEqualAuthority, isEqualOrParent } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextResourcePropertiesService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import {
 	FileChangesEvent,
 	FileOperationEvent,
@@ -44,13 +44,13 @@ import {
 	IWatchOptions,
 	IWatchOptionsWithCorrelation,
 	IWriteFileOptions
-} from '../../../platform/files/common/files.js';
-import { AbstractLoggerService, ILogger, LogLevel, NullLogger } from '../../../platform/log/common/log.js';
-import { IMarker, IMarkerChangeOptions, IMarkerData, IMarkerService, IResourceMarker, MarkerStatistics } from '../../../platform/markers/common/markers.js';
-import product from '../../../platform/product/common/product.js';
-import { IProgress, IProgressStep } from '../../../platform/progress/common/progress.js';
-import { InMemoryStorageService, WillSaveStateReason } from '../../../platform/storage/common/storage.js';
-import { toUserDataProfile } from '../../../platform/userDataProfile/common/userDataProfile.js';
+} from '@vswork/platform/files/common/files.js';
+import { AbstractLoggerService, ILogger, LogLevel, NullLogger } from '@vswork/platform/log/common/log.js';
+import { IMarker, IMarkerChangeOptions, IMarkerData, IMarkerService, IResourceMarker, MarkerStatistics } from '@vswork/platform/markers/common/markers.js';
+import product from '@vswork/platform/product/common/product.js';
+import { IProgress, IProgressStep } from '@vswork/platform/progress/common/progress.js';
+import { InMemoryStorageService, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
+import { toUserDataProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import {
 	ISingleFolderWorkspaceIdentifier,
 	IWorkspace,
@@ -63,7 +63,7 @@ import {
 	WorkbenchMode,
 	Workspace,
 	getWorkspaceScope
-} from '../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/workspace.js';
 import {
 	IWorkspaceTrustAuthorityMapping,
 	IWorkspaceTrustEnablementService,
@@ -74,13 +74,13 @@ import {
 	ResourceTrustRequestOptions,
 	WorkspaceTrustRequestOptions,
 	WorkspaceTrustUriResponse
-} from '../../../platform/workspace/common/workspaceTrust.js';
-import { TestWorkspace } from '../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { TestWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { GroupIdentifier, IRevertOptions, ISaveOptions, SaveReason } from '../../common/editor.js';
 import { EditorInput } from '../../common/editor/editorInput.js';
 import { IActivity, IActivityService, IViewTitleBadge } from '../../services/activity/common/activity.js';
 import { ChatEntitlement, ChatEntitlementContext, IChatEntitlementService } from '../../services/chat/common/chatEntitlementService.js';
-import { Lazy } from '../../../base/common/lazy.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
 import { NullExtensionService } from '../../services/extensions/common/extensions.js';
 import { IAutoSaveConfiguration, IAutoSaveMode, IFilesConfigurationService } from '../../services/filesConfiguration/common/filesConfigurationService.js';
 import { IHistoryService } from '../../services/history/common/history.js';

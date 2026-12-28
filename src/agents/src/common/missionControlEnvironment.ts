@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { IObservable } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
-import { RawContextKey } from '../../contextkey/common/contextkey.js';
-import { FileSystemProviderErrorCode } from '../../files/common/files.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { FileSystemProviderErrorCode } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IMissionControlEnvironment } from './cloudSandboxAgentHost.js';
 import { IConnectionDiagnosticError } from './connectionDiagnostics.js';
 import { CategorizedConnectionError, type CategorizedConnectionErrorCode } from './connectionTelemetry.js';

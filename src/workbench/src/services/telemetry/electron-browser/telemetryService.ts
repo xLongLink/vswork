@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ITelemetryService, ITelemetryData, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService, ITelemetryData, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	supportsTelemetry,
 	NullTelemetryService,
 	getPiiPathsFromEnvironment,
 	getUserContentPathsFromEnvironment,
 	isInternalTelemetry
-} from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ISharedProcessService } from '../../../../platform/ipc/electron-browser/services.js';
-import { TelemetryAppenderClient } from '../../../../platform/telemetry/common/telemetryIpc.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { TelemetryAppenderClient } from '@vswork/platform/telemetry/common/telemetryIpc.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { resolveWorkbenchCommonProperties } from '../common/workbenchCommonProperties.js';
-import { TelemetryService as BaseTelemetryService, ITelemetryServiceConfig } from '../../../../platform/telemetry/common/telemetryService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ClassifiedEvent, StrictPropertyCheck, OmitMetadata, IGDPRProperty } from '../../../../platform/telemetry/common/gdprTypings.js';
-import { process } from '../../../../base/parts/sandbox/electron-browser/globals.js';
+import { TelemetryService as BaseTelemetryService, ITelemetryServiceConfig } from '@vswork/platform/telemetry/common/telemetryService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ClassifiedEvent, StrictPropertyCheck, OmitMetadata, IGDPRProperty } from '@vswork/platform/telemetry/common/gdprTypings.js';
+import { process } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
 import { experimentsEnabled } from '../common/workbenchTelemetryUtils.js';
-import { IRequestService, NO_FETCH_TELEMETRY } from '../../../../platform/request/common/request.js';
+import { IRequestService, NO_FETCH_TELEMETRY } from '@vswork/platform/request/common/request.js';
 
 export class TelemetryService extends Disposable implements ITelemetryService {
 	declare readonly _serviceBrand: undefined;

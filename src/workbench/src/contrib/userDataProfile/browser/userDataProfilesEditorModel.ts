@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action, IAction, Separator, toAction } from '../../../../base/common/actions.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { isMarkdownString } from '../../../../base/common/htmlContent.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { Action, IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	DidChangeProfilesEvent,
 	isUserDataProfile,
@@ -19,7 +19,7 @@ import {
 	ProfileResourceTypeFlags,
 	toUserDataProfile,
 	UseDefaultProfileFlags
-} from '../../../../platform/userDataProfile/common/userDataProfile.js';
+} from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import {
 	IProfileResourceChildTreeItem,
 	IProfileTemplateInfo,
@@ -29,10 +29,10 @@ import {
 	IUserDataProfileService,
 	IUserDataProfileTemplate
 } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as arrays from '../../../../base/common/arrays.js';
-import { equals } from '../../../../base/common/objects.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { equals } from '@vswork/core/common/objects.js';
 import { EditorModel } from '../../../common/editor/editorModel.js';
 import { ExtensionsResourceExportTreeItem, ExtensionsResourceImportTreeItem } from '../../../services/userDataProfile/browser/extensionsResource.js';
 import { SettingsResource, SettingsResourceTreeItem } from '../../../services/userDataProfile/browser/settingsResource.js';
@@ -40,30 +40,30 @@ import { KeybindingsResource, KeybindingsResourceTreeItem } from '../../../servi
 import { TasksResource, TasksResourceTreeItem } from '../../../services/userDataProfile/browser/tasksResource.js';
 import { SnippetsResource, SnippetsResourceTreeItem } from '../../../services/userDataProfile/browser/snippetsResource.js';
 import { McpProfileResource, McpResourceTreeItem } from '../../../services/userDataProfile/browser/mcpProfileResource.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { InMemoryFileSystemProvider } from '../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { CancelablePromise, createCancelablePromise, RunOnceScheduler } from '../../../../base/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { CancelablePromise, createCancelablePromise, RunOnceScheduler } from '@vswork/core/common/async.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { ITreeItemCheckboxState } from '../../../common/views.js';
 import { API_OPEN_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
 import { SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { CONFIG_NEW_WINDOW_PROFILE } from '../../../common/configuration.js';
-import { ResourceMap, ResourceSet } from '../../../../base/common/map.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IWorkspaceContextService, WORKSPACE_SUFFIX } from '../../../../platform/workspace/common/workspace.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { isString } from '../../../../base/common/types.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IWorkspaceContextService, WORKSPACE_SUFFIX } from '@vswork/platform/workspace/common/workspace.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { isString } from '@vswork/core/common/types.js';
 import { IWorkbenchExtensionManagementService } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 
 export type ChangeEvent = {
 	readonly name?: boolean;

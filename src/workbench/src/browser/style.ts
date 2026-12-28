@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/style.css';
-import { registerThemingParticipant } from '../../platform/theme/common/themeService.js';
+import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 import { WORKBENCH_BACKGROUND, TITLE_BAR_ACTIVE_BACKGROUND } from '../common/theme.js';
-import { isWeb, isIOS } from '../../base/common/platform.js';
-import { createMetaElement } from '../../base/browser/dom.js';
-import { isSafari, isStandalone } from '../../base/browser/browser.js';
-import { selectionBackground } from '../../platform/theme/common/colorRegistry.js';
-import { mainWindow } from '../../base/browser/window.js';
+import { isWeb, isIOS } from '@vswork/core/common/platform.js';
+import { createMetaElement } from '@vswork/core/browser/dom.js';
+import { isSafari, isStandalone } from '@vswork/core/browser/browser.js';
+import { selectionBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 registerThemingParticipant((theme, collector) => {
 	// Background (helps for subpixel-antialiasing on Windows)

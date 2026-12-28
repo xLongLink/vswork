@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { appendEscapedMarkdownInlineCode, MarkdownString, type IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { ResourceSet } from '../../../../base/common/map.js';
-import { escapeControlAndFormatCharacters } from '../../../../base/common/strings.js';
-import { localize } from '../../../../nls.js';
+import { appendEscapedMarkdownInlineCode, MarkdownString, type IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { escapeControlAndFormatCharacters } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
 import { chatEditingSessionIsReady } from './editing/chatEditingService.js';
 import { IChatModel } from './model/chatModel.js';
 import {

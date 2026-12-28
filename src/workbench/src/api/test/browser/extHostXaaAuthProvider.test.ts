@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { IAuthorizationTokenResponse } from '../../../../base/common/oauth.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { IAuthorizationTokenResponse } from '@vswork/core/common/oauth.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { cacheKey, IDP_SCOPES, isExpired, toSession } from '../../common/extHostXaaAuthProvider.js';
 
 suite('XaaAuthProvider helpers', () => {

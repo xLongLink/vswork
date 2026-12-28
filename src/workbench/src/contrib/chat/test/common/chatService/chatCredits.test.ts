@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { safeIntl } from '../../../../../../base/common/date.js';
-import { language } from '../../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { language } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { formatCopilotCredits, formatCopilotCreditsLabel } from '../../../common/chatService/chatService.js';
 
 suite('Chat credit formatting', () => {

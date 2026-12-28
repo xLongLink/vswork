@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { createInMemoryFileService } from '../../../../../platform/files/test/common/inMemoryFileService.js';
-import { getGitHubRepositoryFromRemoteUrl } from '../../../../../workbench/contrib/git/common/utils.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { getGitHubRepositoryFromRemoteUrl } from '@vswork/workbench/contrib/git/common/utils.js';
 import {
 	parseGitHubRepositoryFromGitConfig,
 	resolveGitHubRepositoryFromGitConfig,
 	resolveGitRepositoryFromGitConfig
-} from '../../../../../workbench/contrib/sessions/browser/gitHubRepositoryResolver.js';
+} from '@vswork/workbench/contrib/sessions/browser/gitHubRepositoryResolver.js';
 
 const ROOT = URI.from({ scheme: 'vscode-tests', path: '/workspace' });
 

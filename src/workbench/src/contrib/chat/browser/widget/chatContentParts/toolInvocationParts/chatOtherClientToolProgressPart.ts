@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../../../../base/browser/markdownRenderer.js';
-import { status } from '../../../../../../../base/browser/ui/aria/aria.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { IMarkdownRenderer } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { localize } from '../../../../../../../nls.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatToolInvocation } from '../../../../common/chatService/chatService.js';
 import { IChatCodeBlockInfo } from '../../../chat.js';
 import { AccessibilityWorkbenchSettingId } from '../../../../../accessibility/browser/accessibilityConfiguration.js';

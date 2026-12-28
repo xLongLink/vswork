@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatHostPart.css';
-import { $, append, getComputedStyle } from '../../../../base/browser/dom.js';
-import { LayoutPriority } from '../../../../base/browser/ui/splitview/splitview.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { $, append, getComputedStyle } from '@vswork/core/browser/dom.js';
+import { LayoutPriority } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IContentPart } from '../../../services/editor/common/editorGroupsService.js';
 import {
 	getFloatingEditorVerticalMargins,

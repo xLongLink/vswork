@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ITextModel } from '../../../common/model.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
 export const SEMANTIC_HIGHLIGHTING_SETTING_ID = 'editor.semanticHighlighting';
 

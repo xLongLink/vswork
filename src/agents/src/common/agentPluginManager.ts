@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
-import type { ClientPluginCustomization, PluginCustomization } from './state/sessionState.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import type { ClientPluginCustomization, PluginCustomization } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const IAgentPluginManager = createDecorator<IAgentPluginManager>('agentPluginManager');
 

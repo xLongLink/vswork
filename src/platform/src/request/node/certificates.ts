@@ -5,7 +5,7 @@
 
 import { createHash, randomUUID, X509Certificate } from 'crypto';
 import { chmod, lstat, mkdir, rename, rm, writeFile } from 'fs/promises';
-import { join } from '../../../base/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 import { ILogService } from '../../log/common/log.js';
 
 /** Canonicalizes PEM certificates and bundles, skipping malformed entries without logging their contents. */

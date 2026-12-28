@@ -3,54 +3,54 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import {
 	IViewContainersRegistry,
 	ViewContainerLocation,
 	IViewsRegistry,
 	Extensions as ViewContainerExtensions,
 	WindowEnablement
-} from '../../../../workbench/common/views.js';
-import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../../workbench/browser/editor.js';
-import { EditorExtensions, IEditorFactoryRegistry } from '../../../../workbench/common/editor.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
+} from '@vswork/workbench/common/views.js';
+import { EditorPaneDescriptor, IEditorPaneRegistry } from '@vswork/workbench/browser/editor.js';
+import { EditorExtensions, IEditorFactoryRegistry } from '@vswork/workbench/common/editor.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
 import {
 	CHANGES_VIEW_CONTAINER_ID,
 	CHANGES_VIEW_ID,
 	DEFAULT_SESSIONS_CHANGES_TEST_FILE_PATTERNS,
 	SESSIONS_CHANGES_OPEN_SINGLE_FILE_DIFF_SETTING,
 	SESSIONS_CHANGES_TEST_FILE_PATTERNS_SETTING
-} from '../../../../workbench/contrib/sessions/common/changes.js';
-import { ChangesViewPane, DesktopChangesViewPane, ChangesViewPaneContainer } from '../../../../workbench/contrib/sessionChanges/browser/changesView.js';
+} from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { ChangesViewPane, DesktopChangesViewPane, ChangesViewPaneContainer } from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
 import './changesView.contribution.js';
-import { SessionChangesEditor } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
-import { SessionChangesEditorInput, SessionChangesEditorSerializer } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
-import { IsPhoneLayoutContext, SessionHasWorkspaceContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ISessionChangesService, SessionChangesService } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { SessionChangesEditor } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
+import { SessionChangesEditorInput, SessionChangesEditorSerializer } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
+import { IsPhoneLayoutContext, SessionHasWorkspaceContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ISessionChangesService, SessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
 import './changesActions.js';
 import './changesViewActions.js';
-import '../../../../workbench/contrib/sessionChanges/browser/changesEditorActions.js';
+import '@vswork/workbench/contrib/sessionChanges/browser/changesEditorActions.js';
 import './checksActions.js';
 import './sessionActionContextKeys.contribution.js';
 import './sessionSyncChanges.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ChangesViewService } from '../../../../workbench/contrib/sessionChanges/browser/changesViewService.js';
-import { IChangesEditorScope, IChangesViewService, NoChangesEditorScope } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { SessionsChangesAccessibilityHelp } from '../../../../workbench/contrib/sessionChanges/browser/sessionsChangesAccessibilityHelp.js';
-import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ChangesViewService } from '@vswork/workbench/contrib/sessionChanges/browser/changesViewService.js';
+import { IChangesEditorScope, IChangesViewService, NoChangesEditorScope } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { SessionsChangesAccessibilityHelp } from '@vswork/workbench/contrib/sessionChanges/browser/sessionsChangesAccessibilityHelp.js';
+import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { ChangesActivityContribution } from './changesActivity.js';
 
 /**

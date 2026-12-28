@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { escapeRegExpCharacters } from '../../../../../base/common/strings.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { matchesScheme } from '../../../../../base/common/network.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { matchesScheme } from '@vswork/core/common/network.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 import { ITerminalSimpleLink, ITerminalLinkDetector, TerminalBuiltinLinkType } from './links.js';
 import { TerminalLinkLine } from './terminalLinkHelpers.js';
 import { ITerminalConfiguration, TERMINAL_CONFIG_SECTION } from '../../../terminal/common/terminal.js';

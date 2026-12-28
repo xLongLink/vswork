@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IRelativePattern } from '../../../base/common/glob.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../base/common/map.js';
-import { MarshalledId } from '../../../base/common/marshallingIds.js';
-import { isFalsyOrWhitespace } from '../../../base/common/strings.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import * as files from '../../../platform/files/common/files.js';
+import { localize } from '@vswork/core/nls.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IRelativePattern } from '@vswork/core/common/glob.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import * as files from '@vswork/platform/files/common/files.js';
 import { Cache } from './cache.js';
 import {
 	ExtHostNotebookShape,
@@ -44,8 +44,8 @@ import type * as vscode from 'vscode';
 import { ExtHostCell, ExtHostNotebookDocument } from './extHostNotebookDocument.js';
 import { ExtHostNotebookEditor } from './extHostNotebookEditor.js';
 import { IExtHostConsumerFileSystem } from './extHostFileSystemConsumer.js';
-import { filter } from '../../../base/common/objects.js';
-import { Schemas } from '../../../base/common/network.js';
+import { filter } from '@vswork/core/common/objects.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IFileQuery, ITextQuery, QueryType } from '../../services/search/common/search.js';
 import { IExtHostSearch } from './extHostSearch.js';
 import { CellSearchModel } from '../../contrib/search/common/cellSearchModel.js';
@@ -57,7 +57,7 @@ import {
 } from '../../contrib/search/common/searchNotebookHelpers.js';
 import { NotebookPriorityInfo } from '../../contrib/search/common/search.js';
 import { globMatchesResource, RegisteredEditorPriority } from '../../services/editor/common/editorResolverService.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export class ExtHostNotebookController implements ExtHostNotebookShape {
 	private static _notebookStatusBarItemProviderHandlePool: number = 0;

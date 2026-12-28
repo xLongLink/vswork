@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BrowserFeatures } from '../../../base/browser/canIUse.js';
-import * as dom from '../../../base/browser/dom.js';
-import { EventType, Gesture, GestureEvent } from '../../../base/browser/touch.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import * as platform from '../../../base/common/platform.js';
+import { BrowserFeatures } from '@vswork/core/browser/canIUse.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { EventType, Gesture, GestureEvent } from '@vswork/core/browser/touch.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import * as platform from '@vswork/core/common/platform.js';
 import { IPointerHandlerHelper, MouseHandler } from './mouseHandler.js';
 import { NavigationCommandRevealType } from '../coreCommands.js';
 import { IMouseTarget, MouseTargetType } from '../editorBrowser.js';

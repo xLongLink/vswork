@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../../base/common/network.js';
-import { basename, IExtUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { isSameSessionWorkspaceFolders, ISessionWorkspaceUpdate } from '../../../../services/sessions/common/sessionWorkspaces.js';
 import { ISessionWorkspaceChanges } from '../../common/sessionsTelemetry.js';
 

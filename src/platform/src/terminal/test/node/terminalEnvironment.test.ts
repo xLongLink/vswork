@@ -7,10 +7,10 @@
 import { deepStrictEqual, ok, strictEqual } from 'assert';
 import { realpathSync, rmSync } from 'fs';
 import { homedir, tmpdir, userInfo } from 'os';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { join } from '../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { IProductService } from '../../../product/common/productService.js';
 import { ITerminalProcessOptions } from '../../common/terminal.js';
@@ -20,7 +20,7 @@ import {
 	type IShellIntegrationInjectionFailure,
 	sanitizeEnvForLogging
 } from '../../node/terminalEnvironment.js';
-import { getWindowsBuildNumberSync } from '../../../../base/node/windowsVersion.js';
+import { getWindowsBuildNumberSync } from '@vswork/core/node/windowsVersion.js';
 
 const enabledProcessOptions: ITerminalProcessOptions = {
 	shellIntegration: { enabled: true, suggestEnabled: false, nonce: '' },

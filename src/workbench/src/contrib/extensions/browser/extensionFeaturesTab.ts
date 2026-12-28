@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { $, append, clearNode, addDisposableListener, EventType } from '../../../../base/browser/dom.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { ExtensionIdentifier, IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
-import { Orientation, Sizing, SplitView } from '../../../../base/browser/ui/splitview/splitview.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { $, append, clearNode, addDisposableListener, EventType } from '@vswork/core/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ExtensionIdentifier, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { Orientation, Sizing, SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
 import {
 	IExtensionFeatureDescriptor,
 	Extensions,
@@ -21,35 +21,35 @@ import {
 	IRenderedData,
 	IExtensionFeatureMarkdownAndTableRenderer
 } from '../../../services/extensionManagement/common/extensionFeatures.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { localize } from '../../../../nls.js';
-import { WorkbenchList } from '../../../../platform/list/browser/listService.js';
-import { getExtensionId } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { IListRenderer, IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { defaultButtonStyles, defaultKeybindingLabelStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { localize } from '@vswork/core/nls.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { getExtensionId } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { defaultButtonStyles, defaultKeybindingLabelStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
 import { PANEL_SECTION_BORDER } from '../../../common/theme.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import Severity from '../../../../base/common/severity.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import Severity from '@vswork/core/common/severity.js';
 import { errorIcon, infoIcon, warningIcon } from './extensionsIcons.js';
-import { SeverityIcon } from '../../../../base/browser/ui/severityIcon/severityIcon.js';
-import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { OS } from '../../../../base/common/platform.js';
-import { IMarkdownString, MarkdownString, isMarkdownString } from '../../../../base/common/htmlContent.js';
-import { Color } from '../../../../base/common/color.js';
+import { SeverityIcon } from '@vswork/core/browser/ui/severityIcon/severityIcon.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { IMarkdownString, MarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Color } from '@vswork/core/common/color.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
-import { asCssVariable } from '../../../../platform/theme/common/colorUtils.js';
-import { foreground, chartAxis, chartGuide, chartLine } from '../../../../platform/theme/common/colorRegistry.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { foreground, chartAxis, chartGuide, chartLine } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 
 interface IExtensionFeatureElementRenderer extends IExtensionFeatureRenderer {
 	type: 'element';

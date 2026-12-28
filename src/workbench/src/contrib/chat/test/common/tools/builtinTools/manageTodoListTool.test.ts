@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../../../base/common/event.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../../../platform/log/common/log.js';
-import { NullTelemetryService } from '../../../../../../../platform/telemetry/common/telemetryUtils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { createManageTodoListToolData, ManageTodoListTool } from '../../../../common/tools/builtinTools/manageTodoListTool.js';
 import { IChatTodo, IChatTodoListService } from '../../../../common/tools/chatTodoListService.js';
 import { IToolData, ToolInvocationPresentation } from '../../../../common/tools/languageModelToolsService.js';
-import { IJSONSchema } from '../../../../../../../base/common/jsonSchema.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 
 suite('ManageTodoListTool Schema', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

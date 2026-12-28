@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { basename } from '../../../../../base/common/resources.js';
-import type { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { localize } from '@vswork/core/nls.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { basename } from '@vswork/core/common/resources.js';
+import type { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { PromptsConfig } from '../../common/promptSyntax/config/config.js';
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mainWindow } from '../../../../base/browser/window.js';
-import { TimeoutTimer } from '../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { supportedVideoFormats } from '../../../../base/common/media.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { localize } from '../../../../nls.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { TimeoutTimer } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { supportedVideoFormats } from '@vswork/core/common/media.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IRecordingData, IRecordingService, RecordingState, ScreenCapturePermissionStatus } from '../browser/recordingService.js';
 
 const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB — GitHub upload limit

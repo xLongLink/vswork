@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { CancelablePromise, createCancelablePromise, raceTimeout } from '../../../../base/common/async.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancelablePromise, createCancelablePromise, raceTimeout } from '@vswork/core/common/async.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IAiRelatedInformationService, IAiRelatedInformationProvider, RelatedInformationType, RelatedInformationResult } from './aiRelatedInformation.js';
 
 export class AiRelatedInformationService implements IAiRelatedInformationService {

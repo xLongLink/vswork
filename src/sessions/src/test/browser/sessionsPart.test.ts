@@ -4,32 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { EventType } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { timeout } from '../../../base/common/async.js';
-import { autorun } from '../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { EventType } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	SessionHarnessPickerVisibleContext,
 	SessionIsolationPickerVisibleContext,
 	SessionWorkspacePickerVisibleContext
-} from '../../../workbench/contrib/sessions/common/contextkeys.js';
-import { noSessionPickerVisibility } from '../../../workbench/contrib/sessions/common/sessionPickerVisibility.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { noSessionPickerVisibility } from '@vswork/workbench/contrib/sessions/common/sessionPickerVisibility.js';
 import { createSessionsPartTestHarness, createTestActiveSession, getSessionPickerVisibility, renderTestPanes } from './sessionViewTestUtils.js';
-import { Direction, SerializableGrid } from '../../../base/browser/ui/grid/grid.js';
-import { contrastBorder } from '../../../platform/theme/common/colorRegistry.js';
-import { ColorScheme } from '../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { TestColorTheme, TestThemeService } from '../../../platform/theme/test/common/testThemeService.js';
-import { workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
-import { agentsCardBorder, agentsPanelBorder } from '../../../workbench/contrib/sessions/common/theme.js';
-import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
-import { VisibleSessions } from '../../../workbench/services/sessions/browser/visibleSessions.js';
-import { SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ChatGroupView } from '../../../workbench/contrib/sessions/browser/parts/chatGroupView.js';
-import { SessionGridRequest } from '../../../workbench/services/sessions/browser/sessionsPartService.js';
+import { Direction, SerializableGrid } from '@vswork/core/browser/ui/grid/grid.js';
+import { contrastBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { agentsCardBorder, agentsPanelBorder } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { VisibleSessions } from '@vswork/workbench/services/sessions/browser/visibleSessions.js';
+import { SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ChatGroupView } from '@vswork/workbench/contrib/sessions/browser/parts/chatGroupView.js';
+import { SessionGridRequest } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
 
 suite('Sessions - Sessions Part', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

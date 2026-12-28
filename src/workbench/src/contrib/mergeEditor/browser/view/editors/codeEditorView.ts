@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { h } from '../../../../../../base/browser/dom.js';
-import { IView, IViewSize } from '../../../../../../base/browser/ui/grid/grid.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IObservable, autorun, derived, observableFromEvent } from '../../../../../../base/common/observable.js';
-import { EditorExtensionsRegistry, IEditorContributionDescription } from '../../../../../../editor/browser/editorExtensions.js';
-import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { IEditorOptions } from '../../../../../../editor/common/config/editorOptions.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { Selection } from '../../../../../../editor/common/core/selection.js';
-import { CodeLensContribution } from '../../../../../../editor/contrib/codelens/browser/codelensController.js';
-import { FoldingController } from '../../../../../../editor/contrib/folding/browser/folding.js';
-import { MenuWorkbenchToolBar } from '../../../../../../platform/actions/browser/toolbar.js';
-import { MenuId } from '../../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import { h } from '@vswork/core/browser/dom.js';
+import { IView, IViewSize } from '@vswork/core/browser/ui/grid/grid.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, autorun, derived, observableFromEvent } from '@vswork/core/common/observable.js';
+import { EditorExtensionsRegistry, IEditorContributionDescription } from '@vswork/editor/browser/editorExtensions.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { CodeLensContribution } from '@vswork/editor/contrib/codelens/browser/codelensController.js';
+import { FoldingController } from '@vswork/editor/contrib/folding/browser/folding.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { DEFAULT_EDITOR_MAX_DIMENSIONS, DEFAULT_EDITOR_MIN_DIMENSIONS } from '../../../../../browser/parts/editor/editor.js';
 import { setStyle } from '../../utils.js';
-import { observableConfigValue } from '../../../../../../platform/observable/common/platformObservableUtils.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { MergeEditorViewModel } from '../viewModel.js';
 
 export abstract class CodeEditorView extends Disposable {

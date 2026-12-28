@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { withRuntimePluginEnablement } from '../../../../../platform/agentHost/common/meta/pluginEnablementMeta.js';
-import { getCustomizationDisabledReason } from '../../../../../platform/agentHost/common/customizationEnablement.js';
-import { agentHostConnectionKinds } from '../../../../../platform/agentHost/test/common/testAgentHostResourceUriMappers.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Action, ActionRunner } from '../../../../../base/common/actions.js';
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IHoverLifecycleOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { PluginFormat } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
-import { CustomizationEnablementKind, CustomizationType, type PluginCustomization } from '../../../../../platform/agentHost/common/state/protocol/state.js';
+import { withRuntimePluginEnablement } from '@vswork/agents/common/meta/pluginEnablementMeta.js';
+import { getCustomizationDisabledReason } from '@vswork/agents/common/customizationEnablement.js';
+import { agentHostConnectionKinds } from '@vswork/agents/test/common/testAgentHostResourceUriMappers.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action, ActionRunner } from '@vswork/core/common/actions.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { PluginFormat } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
+import { CustomizationEnablementKind, CustomizationType, type PluginCustomization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplaceResource
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	createAgentHostEnablePluginAction,
 	createPolicyManagedEnablementAction,
@@ -45,7 +45,7 @@ import {
 } from '../../common/customizationMarketplaceInstallService.js';
 import { ContributionEnablementState } from '../../common/enablement.js';
 import { getAgentHostCustomizationUri } from '../../common/agentHostSessionCustomizations.js';
-import { identityAgentHostResourceUriMapper } from '../../../../../platform/agentHost/common/agentHostUri.js';
+import { identityAgentHostResourceUriMapper } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { IAgentPlugin, IAgentPluginService } from '../../common/plugins/agentPluginService.js';
 import { IPluginInstallService } from '../../common/plugins/pluginInstallService.js';
 import {

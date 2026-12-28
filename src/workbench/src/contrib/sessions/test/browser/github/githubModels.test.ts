@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { IGitHubAccountClient } from '../../../../../../platform/github/common/account/account.js';
-import { ApiRequestOptions } from '../../../../../../platform/github/common/client/request.js';
-import { IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { RequestError, RequestPriority } from '../../../../../../platform/github/common/types.js';
-import { Issue } from '../../../../../../platform/github/common/core/issues.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { NullLogService, ILogService } from '../../../../../../platform/log/common/log.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { RequestError, RequestPriority } from '@vswork/platform/github/common/types.js';
+import { Issue } from '@vswork/platform/github/common/core/issues.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { NullLogService, ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import { GitHubPullRequestModel } from '../../../browser/github/models/githubPullRequestModel.js';
 import { GitHubPullRequestReviewThreadsModel } from '../../../browser/github/models/githubPullRequestReviewThreadsModel.js';
@@ -30,8 +30,8 @@ import { GitHubApiClient } from '../../../../../services/github/browser/githubAp
 import { GitHubPRFetcher } from '../../../browser/github/fetchers/githubPRFetcher.js';
 import { GitHubPRCIFetcher } from '../../../browser/github/fetchers/githubPRCIFetcher.js';
 import { IPullRequestChecksSource } from '../../../browser/github/fetchers/githubPRChecksSource.js';
-import { PullRequestCheck, PullRequestChecks } from '../../../../../../platform/github/common/githubPullRequestService.js';
-import { constObservable, IObservable, observableValue } from '../../../../../../base/common/observable.js';
+import { PullRequestCheck, PullRequestChecks } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
 import {
 	computePullRequestIcon,
 	GitHubCIOverallStatus,

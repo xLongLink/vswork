@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { WebContents, WebFrameMain } from 'electron';
-import { Schemas } from '../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 /**
  * Whether keyboard focus is in a frame that the content of a webview embeds, such as an `<iframe>`

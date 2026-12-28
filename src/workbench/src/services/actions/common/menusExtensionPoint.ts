@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { isFalsyOrWhitespace } from '../../../../base/common/strings.js';
-import * as resources from '../../../../base/common/resources.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
+import { localize } from '@vswork/core/nls.js';
+import { isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { IExtensionPointUser, ExtensionMessageCollector, ExtensionsRegistry } from '../../extensions/common/extensionsRegistry.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { MenuId, MenuRegistry, IMenuItem, ISubmenuItem } from '../../../../platform/actions/common/actions.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { index } from '../../../../base/common/arrays.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MenuId, MenuRegistry, IMenuItem, ISubmenuItem } from '@vswork/platform/actions/common/actions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { index } from '@vswork/core/common/arrays.js';
 import { isProposedApiEnabled } from '../../extensions/common/extensions.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
 import {
 	IExtensionFeatureTableRenderer,
 	IExtensionFeaturesRegistry,
@@ -24,14 +24,14 @@ import {
 	ITableData,
 	Extensions as ExtensionFeaturesExtensions
 } from '../../extensionManagement/common/extensionFeatures.js';
-import { IExtensionManifest, IKeyBinding } from '../../../../platform/extensions/common/extensions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { platform } from '../../../../base/common/process.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ApiProposalName } from '../../../../platform/extensions/common/extensionsApiProposals.js';
+import { IExtensionManifest, IKeyBinding } from '@vswork/platform/extensions/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { platform } from '@vswork/core/common/process.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ApiProposalName } from '@vswork/platform/extensions/common/extensionsApiProposals.js';
 
 interface IAPIMenu {
 	readonly key: string;

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escapeRegExpCharacters, regExpLeadsToEndlessLoop } from '../../../../base/common/strings.js';
+import { escapeRegExpCharacters, regExpLeadsToEndlessLoop } from '@vswork/core/common/strings.js';
 
 /** Sentinel for invalid or empty terminal approval patterns. */
 export const neverMatchRegex = /(?!.*)/;

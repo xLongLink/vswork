@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore, IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../../../base/test/common/timeTravelScheduler.js';
-import { timeout } from '../../../../../../../base/common/async.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { ResourcePool, KeyedResourcePool } from '../../../../browser/widget/chatContentParts/chatCollections.js';
 
 class MockPoolItem implements IDisposable {

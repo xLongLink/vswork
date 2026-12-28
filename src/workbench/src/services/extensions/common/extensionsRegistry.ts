@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import Severity from '../../../../base/common/severity.js';
-import { EXTENSION_IDENTIFIER_PATTERN } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { Extensions, IJSONContributionRegistry } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import * as nls from '@vswork/core/nls.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import Severity from '@vswork/core/common/severity.js';
+import { EXTENSION_IDENTIFIER_PATTERN } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { Extensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IMessage } from './extensions.js';
-import { IExtensionDescription, EXTENSION_CATEGORIES, ExtensionIdentifierSet } from '../../../../platform/extensions/common/extensions.js';
-import { ExtensionKind } from '../../../../platform/environment/common/environment.js';
-import { productSchemaId } from '../../../../platform/product/common/productService.js';
-import { ImplicitActivationEvents, IActivationEventsGenerator } from '../../../../platform/extensionManagement/common/implicitActivationEvents.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { allApiProposals } from '../../../../platform/extensions/common/extensionsApiProposals.js';
+import { IExtensionDescription, EXTENSION_CATEGORIES, ExtensionIdentifierSet } from '@vswork/platform/extensions/common/extensions.js';
+import { ExtensionKind } from '@vswork/platform/environment/common/environment.js';
+import { productSchemaId } from '@vswork/platform/product/common/productService.js';
+import { ImplicitActivationEvents, IActivationEventsGenerator } from '@vswork/platform/extensionManagement/common/implicitActivationEvents.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { allApiProposals } from '@vswork/platform/extensions/common/extensionsApiProposals.js';
 
 const schemaRegistry = Registry.as<IJSONContributionRegistry>(Extensions.JSONContribution);
 

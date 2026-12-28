@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MAX_TUNNEL_NAME_LENGTH, normalizeTunnelName, tunnelNameFromHostname } from '../../common/remoteTunnel.js';
 
 suite('Remote tunnel name normalization', () => {

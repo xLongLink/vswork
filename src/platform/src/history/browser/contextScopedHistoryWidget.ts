@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IHistoryNavigationWidget } from '../../../base/browser/history.js';
-import { IContextViewProvider } from '../../../base/browser/ui/contextview/contextview.js';
-import { FindInput, IFindInputOptions } from '../../../base/browser/ui/findinput/findInput.js';
-import { IReplaceInputOptions, ReplaceInput } from '../../../base/browser/ui/findinput/replaceInput.js';
-import { HistoryInputBox, IHistoryInputOptions } from '../../../base/browser/ui/inputbox/inputBox.js';
-import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
+import { IHistoryNavigationWidget } from '@vswork/core/browser/history.js';
+import { IContextViewProvider } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { FindInput, IFindInputOptions } from '@vswork/core/browser/ui/findinput/findInput.js';
+import { IReplaceInputOptions, ReplaceInput } from '@vswork/core/browser/ui/findinput/replaceInput.js';
+import { HistoryInputBox, IHistoryInputOptions } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../contextkey/common/contextkey.js';
 import { KeybindingsRegistry, KeybindingWeight } from '../../keybinding/common/keybindingsRegistry.js';
-import { localize } from '../../../nls.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { isActiveElement } from '../../../base/browser/dom.js';
+import { localize } from '@vswork/core/nls.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isActiveElement } from '@vswork/core/browser/dom.js';
 
 export const historyNavigationVisible = new RawContextKey<boolean>(
 	'suggestWidgetVisible',

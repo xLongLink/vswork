@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isSafari } from '../../../../base/browser/browser.js';
-import { BrowserFeatures } from '../../../../base/browser/canIUse.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { IAction, Separator, SubmenuAction, toAction } from '../../../../base/common/actions.js';
-import { distinct } from '../../../../base/common/arrays.js';
-import { RunOnceScheduler, timeout } from '../../../../base/common/async.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { dispose, disposeIfDisposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import * as env from '../../../../base/common/platform.js';
-import severity from '../../../../base/common/severity.js';
-import { noBreakWhitespace } from '../../../../base/common/strings.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { isSafari } from '@vswork/core/browser/browser.js';
+import { BrowserFeatures } from '@vswork/core/browser/canIUse.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IAction, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { dispose, disposeIfDisposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import * as env from '@vswork/core/common/platform.js';
+import severity from '@vswork/core/common/severity.js';
+import { noBreakWhitespace } from '@vswork/core/common/strings.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import {
 	ContentWidgetPositionPreference,
 	IActiveCodeEditor,
@@ -28,11 +28,11 @@ import {
 	IContentWidgetPosition,
 	IEditorMouseEvent,
 	MouseTargetType
-} from '../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { IPosition } from '../../../../editor/common/core/position.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+} from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import {
 	GlyphMarginLane,
 	IModelDecorationOptions,
@@ -41,16 +41,16 @@ import {
 	ITextModel,
 	OverviewRulerLane,
 	TrackedRangeStickiness
-} from '../../../../editor/common/model.js';
-import * as nls from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { registerColor } from '../../../../platform/theme/common/colorRegistry.js';
-import { registerThemingParticipant, themeColorFromId } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/editor/common/model.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerThemingParticipant, themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
 import { GutterActionsRegistry } from '../../codeEditor/browser/editorLineNumberMenu.js';
 import { getBreakpointMessageAndIcon } from './breakpointsView.js';
 import { BreakpointWidget } from './breakpointWidget.js';

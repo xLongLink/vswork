@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sidebysideeditor.css';
-import { localize } from '../../../../nls.js';
-import { Dimension, $, clearNode } from '../../../../base/browser/dom.js';
-import { multibyteAwareBtoa } from '../../../../base/common/strings.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { Dimension, $, clearNode } from '@vswork/core/browser/dom.js';
+import { multibyteAwareBtoa } from '@vswork/core/common/strings.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IEditorControl,
 	IEditorPane,
@@ -24,27 +24,27 @@ import {
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { EditorPane } from './editorPane.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IEditorPaneRegistry } from '../../editor.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { SplitView, Sizing, Orientation } from '../../../../base/browser/ui/splitview/splitview.js';
-import { Event, Relay, Emitter } from '../../../../base/common/event.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { SplitView, Sizing, Orientation } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Event, Relay, Emitter } from '@vswork/core/common/event.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { DEFAULT_EDITOR_MIN_DIMENSIONS } from './editor.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { SIDE_BY_SIDE_EDITOR_HORIZONTAL_BORDER, SIDE_BY_SIDE_EDITOR_VERTICAL_BORDER } from '../../../common/theme.js';
 import { AbstractEditorWithViewState } from './editorWithViewState.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IBoundarySashes } from '../../../../base/browser/ui/sash/sash.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
 
 interface ISideBySideEditorViewState {
 	primary: object;

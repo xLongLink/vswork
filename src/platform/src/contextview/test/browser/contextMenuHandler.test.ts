@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, getActiveElement } from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Action, Separator } from '../../../../base/common/actions.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { upcastPartial } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { $, getActiveElement } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action, Separator } from '@vswork/core/common/actions.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MenuItemAction } from '../../../actions/common/actions.js';
 import { NullCommandService } from '../../../commands/test/common/nullCommandService.js';
 import { ContextMenuHandler } from '../../browser/contextMenuHandler.js';
 import { IContextViewDelegate, IContextViewService } from '../../browser/contextView.js';
-import { ContextViewDOMPosition } from '../../../../base/browser/ui/contextview/contextview.js';
+import { ContextViewDOMPosition } from '@vswork/core/browser/ui/contextview/contextview.js';
 import { MockContextKeyService, MockKeybindingService } from '../../../keybinding/test/common/mockKeybindingService.js';
 import { TestNotificationService } from '../../../notification/test/common/testNotificationService.js';
 import { NullTelemetryService } from '../../../telemetry/common/telemetryUtils.js';

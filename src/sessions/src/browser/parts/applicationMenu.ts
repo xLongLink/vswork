@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../base/browser/dom.js';
-import { HorizontalDirection, IMenuDirection, VerticalDirection } from '../../../base/browser/ui/menu/menu.js';
-import { Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { autorun } from '../../../base/common/observable.js';
-import { isMacintosh, isNative } from '../../../base/common/platform.js';
-import { IConfigurationService, isConfigured } from '../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { observableConfigValue } from '../../../platform/observable/common/platformObservableUtils.js';
-import { logSettingExperimentTrigger } from '../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { hasNativeMenu, hasNativeTitlebar, MenuBarVisibility } from '../../../platform/window/common/window.js';
-import { CustomMenubarControl } from '../../../workbench/browser/parts/titlebar/menubarControl.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { HorizontalDirection, IMenuDirection, VerticalDirection } from '@vswork/core/browser/ui/menu/menu.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { isMacintosh, isNative } from '@vswork/core/common/platform.js';
+import { IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { hasNativeMenu, hasNativeTitlebar, MenuBarVisibility } from '@vswork/platform/window/common/window.js';
+import { CustomMenubarControl } from '@vswork/workbench/browser/parts/titlebar/menubarControl.js';
 
 export const SESSIONS_SHOW_APPLICATION_MENU_SETTING = 'sessions.showApplicationMenu';
 

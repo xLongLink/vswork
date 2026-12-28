@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LayoutPriority } from '../../../base/browser/ui/splitview/splitview.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { MainEditorPart as MainEditorPartBase } from '../../../workbench/browser/parts/editor/editorPart.js';
-import { IEditorGroupViewOptions } from '../../../workbench/browser/parts/editor/editor.js';
-import { Parts } from '../../../workbench/services/layout/browser/layoutService.js';
-import { AGENTS_FLOATING_PANEL_GAP } from '../../../workbench/contrib/sessions/common/layoutConstants.js';
+import { LayoutPriority } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { MainEditorPart as MainEditorPartBase } from '@vswork/workbench/browser/parts/editor/editorPart.js';
+import { IEditorGroupViewOptions } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { AGENTS_FLOATING_PANEL_GAP } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
 import { type IAgentWorkbenchLayoutService } from '../workbench.js';
-import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import {
 	AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS,
 	getSidePaneBottomFrameInset,
 	getSidePaneFrameInset
-} from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
-import { EDITOR_PART_MINIMUM_WIDTH } from '../../../workbench/browser/parts/sessions/editorPartSizing.js';
-import { isPhoneLayout } from '../../../workbench/browser/parts/sessions/mobileLayout.js';
+} from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { EDITOR_PART_MINIMUM_WIDTH } from '@vswork/workbench/browser/parts/sessions/editorPartSizing.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
 
 export class MainEditorPart extends MainEditorPartBase {
 	static readonly MARGIN_TOP = 0;

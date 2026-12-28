@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ColorScheme } from '../../../../platform/theme/common/theme.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
 import { DomReadingContext } from '../../../browser/viewParts/viewLines/domReadingContext.js';
 import { ViewLine } from '../../../browser/viewParts/viewLines/viewLine.js';
 import { ViewLineOptions } from '../../../browser/viewParts/viewLines/viewLineOptions.js';

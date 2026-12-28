@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IPinnedCanvasService } from './pinnedCanvases.js';
 import { ISessionsListPresentation, SessionNameKind } from './sessionsListPresentation.js';
 

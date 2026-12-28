@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../../../../base/common/types.js';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { IListVirtualDelegate } from '../../../../../../base/browser/ui/list/list.js';
-import { ITreeCompressionDelegate } from '../../../../../../base/browser/ui/tree/asyncDataTree.js';
-import { ICompressedTreeNode } from '../../../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
-import { ICompressibleTreeRenderer } from '../../../../../../base/browser/ui/tree/objectTree.js';
-import { IAsyncDataSource, ITreeNode } from '../../../../../../base/browser/ui/tree/tree.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../../nls.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { FileKind, FileType } from '../../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchCompressibleAsyncDataTree } from '../../../../../../platform/list/browser/listService.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { ITreeCompressionDelegate } from '@vswork/core/browser/ui/tree/asyncDataTree.js';
+import { ICompressedTreeNode } from '@vswork/core/browser/ui/tree/compressedObjectTreeModel.js';
+import { ICompressibleTreeRenderer } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { IAsyncDataSource, ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FileKind, FileType } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchCompressibleAsyncDataTree } from '@vswork/platform/list/browser/listService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IResourceLabel, ResourceLabels } from '../../../../../browser/labels.js';
 import { createFileIconThemableTreeContainerScope } from '../../../../files/browser/views/explorerView.js';
 import { IFilesConfiguration } from '../../../../files/common/files.js';

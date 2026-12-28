@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChatTerminalToolInvocationData } from '../../../../chat/common/chatService/chatService.js';
 import { ITerminalInstance } from '../../../../terminal/browser/terminal.js';
 import { getCommandOutputSnapshot } from '../../../../terminal/browser/chatTerminalCommandMirror.js';
-import { TerminalCapability, type ITerminalCommand } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { ITerminalLogService } from '../../../../../../platform/terminal/common/terminal.js';
+import { TerminalCapability, type ITerminalCommand } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
 
 export class TerminalCommandArtifactCollector {
 	constructor(@ITerminalLogService private readonly _logService: ITerminalLogService) {}

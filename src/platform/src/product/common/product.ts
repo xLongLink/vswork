@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { env } from '../../../base/common/process.js';
-import { IProductConfiguration } from '../../../base/common/product.js';
-import { ISandboxConfiguration } from '../../../base/parts/sandbox/common/sandboxTypes.js';
+import { env } from '@vswork/core/common/process.js';
+import { IProductConfiguration } from '@vswork/core/common/product.js';
+import { ISandboxConfiguration } from '@vswork/core/parts/sandbox/common/sandboxTypes.js';
 
 interface IPackageConfiguration {
 	readonly version: string;

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { FileAccess } from '../../../../../base/common/network.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import type { IChatPetAccessory } from '../chatPetAchievements.js';
 import { ChatPetColor, getChatPetColoredSprite } from '../chatPetColors.js';
 import type { ChatPetState } from './chatPetWidget.js';

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Barrier } from '../../../../base/common/async.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	ICellExecuteUpdateDto,
 	ICellExecutionCompleteDto,
@@ -36,7 +36,7 @@ import { mock } from '../../../test/common/workbenchTestServices.js';
 import { IExtHostTelemetry } from '../../common/extHostTelemetry.js';
 import { ExtHostConsumerFileSystem } from '../../common/extHostFileSystemConsumer.js';
 import { ExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ExtHostSearch } from '../../common/extHostSearch.js';
 import { URITransformerService } from '../../common/extHostUriTransformerService.js';
 import { TestMainThreadNotebookKernels } from './TestMainThreadNotebookKernels.js';

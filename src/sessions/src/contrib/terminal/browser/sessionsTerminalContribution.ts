@@ -3,55 +3,55 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { AGENT_HOST_SCHEME, fromAgentHostUri } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { AGENT_HOST_SCHEME, fromAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IWorkbenchContribution,
 	getWorkbenchContribution,
 	registerWorkbenchContribution2,
 	WorkbenchPhase
-} from '../../../../workbench/common/contributions.js';
-import { IAgentHostTerminalProfileInfo, IAgentHostTerminalService } from '../../../../workbench/contrib/terminal/browser/agentHostTerminalService.js';
+} from '@vswork/workbench/common/contributions.js';
+import { IAgentHostTerminalProfileInfo, IAgentHostTerminalService } from '@vswork/workbench/contrib/terminal/browser/agentHostTerminalService.js';
 import {
 	ITerminalGroupService,
 	ITerminalInstance,
 	ITerminalLocationOptions,
 	ITerminalService
-} from '../../../../workbench/contrib/terminal/browser/terminal.js';
-import { TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalLocation } from '../../../../platform/terminal/common/terminal.js';
-import { IPathService } from '../../../../workbench/services/path/common/pathService.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
-import { IWorkbenchLayoutService, Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { isAgentHostProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { getMainWindowHost, ISessionHost, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChat, ISession, isSessionArchiveConfirmed, ISessionWorkspace } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ITerminalProfileService, TERMINAL_VIEW_ID, TerminalCommandId } from '../../../../workbench/contrib/terminal/common/terminal.js';
-import { TerminalContextKeys } from '../../../../workbench/contrib/terminal/common/terminalContextKey.js';
-import { ActivePanelContext, IsAuxiliaryWindowContext, PanelVisibleContext } from '../../../../workbench/common/contextkeys.js';
-import { Menus, SessionActivityBarGroup } from '../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { IPathService } from '@vswork/workbench/services/path/common/pathService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { isAgentHostProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { getMainWindowHost, ISessionHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChat, ISession, isSessionArchiveConfirmed, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ITerminalProfileService, TERMINAL_VIEW_ID, TerminalCommandId } from '@vswork/workbench/contrib/terminal/common/terminal.js';
+import { TerminalContextKeys } from '@vswork/workbench/contrib/terminal/common/terminalContextKey.js';
+import { ActivePanelContext, IsAuxiliaryWindowContext, PanelVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { CustomViewVisibleContext } from '../../../common/agentsWindowContextKeys.js';
 import { ISessionTaskRunnerRegistry } from '../../chat/browser/sessionTaskRunner.js';
 import { AgentHostSessionTaskRunner } from './agentHostSessionTaskRunner.js';
 import { ChatWindowTerminals, IChatWindowTerminalsService } from './chatWindowTerminals.js';
 import './chatWindowTerminalActions.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { ICustomViewService } from '../../../../workbench/contrib/sessions/browser/customView.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
 
 interface ISessionTerminalInfo {
 	/** The cwd to use for terminal matching/creation. For agent host sessions this is the unwrapped file URI. */

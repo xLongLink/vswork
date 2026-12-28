@@ -3,51 +3,51 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../base/browser/dom.js';
-import { createStyleSheet } from '../../../base/browser/domStylesheets.js';
-import { StandardKeyboardEvent } from '../../../base/browser/keyboardEvent.js';
-import { IActionViewItem } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { BaseActionViewItem, IActionViewItemOptions } from '../../../base/browser/ui/actionbar/actionViewItems.js';
-import { status } from '../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../base/browser/ui/button/button.js';
-import { HoverStyle, IHoverLifecycleOptions } from '../../../base/browser/ui/hover/hover.js';
-import { renderIcon } from '../../../base/browser/ui/iconLabel/iconLabels.js';
-import { InputBox } from '../../../base/browser/ui/inputbox/inputBox.js';
-import { IVerticalSashLayoutProvider, Orientation, Sash, SashState } from '../../../base/browser/ui/sash/sash.js';
-import { DomScrollableElement } from '../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ITableContextMenuEvent } from '../../../base/browser/ui/table/table.js';
-import { IAction, IActionRunner, Separator, toAction } from '../../../base/common/actions.js';
-import { disposableTimeout } from '../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { escapeIcons } from '../../../base/common/iconLabels.js';
-import { KeyCode } from '../../../base/common/keyCodes.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ScrollbarVisibility } from '../../../base/common/scrollable.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { localize, localize2 } from '../../../nls.js';
-import { EditorContextKeys } from '../../../editor/common/editorContextKeys.js';
-import { MenuWorkbenchToolBar } from '../../../platform/actions/browser/toolbar.js';
-import { Action2, IMenuActionOptions, MenuId, registerAction2 } from '../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService, IContextViewService } from '../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { ResultKind } from '../../../platform/keybinding/common/keybindingResolver.js';
-import { KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { BaseActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { HoverStyle, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { IVerticalSashLayoutProvider, Orientation, Sash, SashState } from '@vswork/core/browser/ui/sash/sash.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ITableContextMenuEvent } from '@vswork/core/browser/ui/table/table.js';
+import { IAction, IActionRunner, Separator, toAction } from '@vswork/core/common/actions.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { escapeIcons } from '@vswork/core/common/iconLabels.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { Action2, IMenuActionOptions, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import {
 	RawWorkbenchListFocusContextKey,
 	WorkbenchTable,
 	WorkbenchTreeFindOpen,
 	WorkbenchTreeStickyScrollFocused
-} from '../../../platform/list/browser/listService.js';
-import { inQuickInputContext } from '../../../platform/quickinput/browser/quickInput.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
-import { defaultButtonStyles, defaultInputBoxStyles } from '../../../platform/theme/browser/defaultStyles.js';
+} from '@vswork/platform/list/browser/listService.js';
+import { inQuickInputContext } from '@vswork/platform/quickinput/browser/quickInput.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { defaultButtonStyles, defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IManagementModalColumn, IManagementModalRowAction, ManagementModalRowActionsRenderer } from './managementModalTable.js';
 import './media/managementModal.css';
 

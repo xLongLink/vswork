@@ -5,14 +5,14 @@
 
 import '../../../../browser/media/style.css';
 import '../../browser/media/automationsCards.css';
-import '../../../../../workbench/browser/media/chatPills.css';
-import '../../../../../base/browser/ui/actionbar/actionbar.css';
+import '@vswork/workbench/browser/media/chatPills.css';
+import '@vswork/core/browser/ui/actionbar/actionbar.css';
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { Button, ButtonWithDropdown } from '../../../../../base/browser/ui/button/button.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Button, ButtonWithDropdown } from '@vswork/core/browser/ui/button/button.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Automations Styles', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

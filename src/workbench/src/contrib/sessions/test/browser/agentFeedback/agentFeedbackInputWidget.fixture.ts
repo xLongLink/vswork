@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Color } from '../../../../../../base/common/color.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ICodeEditor } from '../../../../../../editor/browser/editorBrowser.js';
-import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { EditorLayoutInfo } from '../../../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../../../editor/common/core/position.js';
-import { TokenizationRegistry } from '../../../../../../editor/common/languages.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { EditorLayoutInfo } from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { AgentFeedbackEditorInputContribution, AgentFeedbackInputWidget } from '../../../browser/agentFeedback/agentFeedbackEditorInputContribution.js';
 import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';
 import { ISession, ISessionFileChange } from '../../../../../services/sessions/common/session.js';
@@ -27,7 +27,7 @@ import {
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
 } from '../../../../../test/browser/componentFixtures/fixtureUtils.js';
-import '../../../../../../base/browser/ui/codicons/codiconStyles.js';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
 import { ICodeReviewService } from '../../../browser/codeReviewService.js';
 import { createMockCodeReviewService } from '../../../../../test/browser/componentFixtures/sessions/mockCodeReviewService.js';
 import '../../../../../browser/media/feedbackInputWidget.css';

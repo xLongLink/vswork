@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import * as resources from '../../../../base/common/resources.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Promises, ThrottledDelayer } from '../../../../base/common/async.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../platform/files/common/files.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageSelection } from '../../../../editor/common/languages/language.js';
-import { Disposable, toDisposable, IDisposable, MutableDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { isNumber } from '../../../../base/common/types.js';
-import { EditOperation, ISingleEditOperation } from '../../../../editor/common/core/editOperation.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { ILogger, ILoggerService, ILogService, LogLevel } from '../../../../platform/log/common/log.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Promises, ThrottledDelayer } from '@vswork/core/common/async.js';
+import { FileOperationResult, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageSelection } from '@vswork/editor/common/languages/language.js';
+import { Disposable, toDisposable, IDisposable, MutableDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isNumber } from '@vswork/core/common/types.js';
+import { EditOperation, ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ILogger, ILoggerService, ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { ILogEntry, IOutputContentSource, LOG_MIME, OutputChannelUpdateMode } from '../../../services/output/common/output.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { TextModel } from '../../../../editor/common/model/textModel.js';
-import { binarySearch, sortedDiff } from '../../../../base/common/arrays.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { TextModel } from '@vswork/editor/common/model/textModel.js';
+import { binarySearch, sortedDiff } from '@vswork/core/common/arrays.js';
 
 const LOG_ENTRY_REGEX = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\s(\[(info|trace|debug|error|warning)\])\s(\[(.*?)\])?/;
 

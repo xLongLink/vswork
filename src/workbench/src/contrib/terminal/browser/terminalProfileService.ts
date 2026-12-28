@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as arrays from '../../../../base/common/arrays.js';
-import * as objects from '../../../../base/common/objects.js';
-import { AutoOpenBarrier } from '../../../../base/common/async.js';
-import { throttle } from '../../../../base/common/decorators.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { isMacintosh, isWeb, isWindows, OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import * as objects from '@vswork/core/common/objects.js';
+import { AutoOpenBarrier } from '@vswork/core/common/async.js';
+import { throttle } from '@vswork/core/common/decorators.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh, isWeb, isWindows, OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	ITerminalProfile,
 	IExtensionTerminalProfile,
@@ -20,9 +20,9 @@ import {
 	ITerminalProfileObject,
 	IShellLaunchConfig,
 	ITerminalExecutable
-} from '../../../../platform/terminal/common/terminal.js';
-import { registerTerminalDefaultProfileConfiguration } from '../../../../platform/terminal/common/terminalPlatformConfiguration.js';
-import { terminalIconsEqual, terminalProfileArgsMatch } from '../../../../platform/terminal/common/terminalProfiles.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { registerTerminalDefaultProfileConfiguration } from '@vswork/platform/terminal/common/terminalPlatformConfiguration.js';
+import { terminalIconsEqual, terminalProfileArgsMatch } from '@vswork/platform/terminal/common/terminalProfiles.js';
 import { ITerminalInstanceService } from './terminal.js';
 import { refreshTerminalActions } from './terminalActions.js';
 import { IRegisterContributedProfileArgs, ITerminalProfileProvider, ITerminalProfileService } from '../common/terminal.js';
@@ -31,7 +31,7 @@ import { ITerminalContributionService } from '../common/terminalExtensionPoints.
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import { hasKey, isString } from '../../../../base/common/types.js';
+import { hasKey, isString } from '@vswork/core/common/types.js';
 
 /*
  * Links TerminalService with TerminalProfileResolverService

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { sanitizeHtml } from '../../../../base/browser/domSanitize.js';
-import { allowedMarkdownHtmlAttributes, allowedMarkdownHtmlTags } from '../../../../base/browser/markdownRenderer.js';
-import { raceCancellationError } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import * as marked from '../../../../base/common/marked/marked.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { escape } from '../../../../base/common/strings.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { tokenizeToString } from '../../../../editor/common/languages/textToHtmlTokenizer.js';
+import { sanitizeHtml } from '@vswork/core/browser/domSanitize.js';
+import { allowedMarkdownHtmlAttributes, allowedMarkdownHtmlTags } from '@vswork/core/browser/markdownRenderer.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { tokenizeToString } from '@vswork/editor/common/languages/textToHtmlTokenizer.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { markedGfmHeadingIdPlugin } from './markedGfmHeadingIdPlugin.js';
 

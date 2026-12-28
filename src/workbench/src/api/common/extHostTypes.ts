@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { asArray } from '../../../base/common/arrays.js';
-import { encodeBase64, VSBuffer } from '../../../base/common/buffer.js';
-import { illegalArgument, SerializedError, transformErrorForSerialization } from '../../../base/common/errors.js';
-import { IRelativePattern } from '../../../base/common/glob.js';
-import { MarshalledId } from '../../../base/common/marshallingIds.js';
-import { Mimes } from '../../../base/common/mime.js';
-import { nextCharLength } from '../../../base/common/strings.js';
-import { hasKey, isNumber, isObject, isString, isStringArray } from '../../../base/common/types.js';
-import { isUriComponents, URI } from '../../../base/common/uri.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { TextEditorSelectionSource } from '../../../platform/editor/common/editor.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { FileSystemProviderErrorCode, markAsFileSystemProviderError } from '../../../platform/files/common/files.js';
-import { RemoteAuthorityResolverErrorCode } from '../../../platform/remote/common/remoteAuthorityResolver.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { illegalArgument, SerializedError, transformErrorForSerialization } from '@vswork/core/common/errors.js';
+import { IRelativePattern } from '@vswork/core/common/glob.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { nextCharLength } from '@vswork/core/common/strings.js';
+import { hasKey, isNumber, isObject, isString, isStringArray } from '@vswork/core/common/types.js';
+import { isUriComponents, URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { TextEditorSelectionSource } from '@vswork/platform/editor/common/editor.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { FileSystemProviderErrorCode, markAsFileSystemProviderError } from '@vswork/platform/files/common/files.js';
+import { RemoteAuthorityResolverErrorCode } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { IRelativePatternDto } from './extHost.protocol.js';
 import { CodeActionKind } from './extHostTypes/codeActionKind.js';
 import { Diagnostic } from './extHostTypes/diagnostic.js';
@@ -33,7 +33,7 @@ import { WorkspaceEdit } from './extHostTypes/workspaceEdit.js';
 import { HookTypeValue } from '../../contrib/chat/common/promptSyntax/hookTypes.js';
 
 export { CodeActionKind } from './extHostTypes/codeActionKind.js';
-export { ViewColumn } from '../../../platform/editor/common/editor.js';
+export { ViewColumn } from '@vswork/platform/editor/common/editor.js';
 export { Diagnostic, DiagnosticRelatedInformation, DiagnosticSeverity, DiagnosticTag } from './extHostTypes/diagnostic.js';
 export { Location } from './extHostTypes/location.js';
 export { MarkdownString } from './extHostTypes/markdownString.js';

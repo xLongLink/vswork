@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { Event } from '../../../../base/common/event.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ISCMRepository } from './scm.js';
-import { Command } from '../../../../editor/common/languages.js';
+import { Command } from '@vswork/editor/common/languages.js';
 
 export interface ISCMArtifactProvider {
 	readonly onDidChangeArtifacts: Event<string[]>;

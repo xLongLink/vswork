@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { getPromptFileExtension } from '../../../common/promptSyntax/config/promptFileLocations.js';
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
-import { IQuickInputService } from '../../../../../../platform/quickinput/common/quickInput.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import Severity from '../../../../../../base/common/severity.js';
-import { isValidBasename } from '../../../../../../base/common/extpath.js';
-import { ServicesAccessor } from '../../../../../../editor/browser/editorExtensions.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import Severity from '@vswork/core/common/severity.js';
+import { isValidBasename } from '@vswork/core/common/extpath.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
 
 /**
  * Asks the user for a file name.

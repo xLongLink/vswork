@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { SessionModelInfo } from './state/protocol/state.js';
-import type { IAgentModelInfo } from './agent.js';
+import type { SessionModelInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { IAgentModelInfo } from '@vswork/platform/agentHost/common/agent.js';
 
 /**
  * Well-known key for the renderer LM-service identifier of the BYOK model an

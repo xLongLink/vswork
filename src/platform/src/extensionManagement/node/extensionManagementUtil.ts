@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { buffer, ExtractError } from '../../../base/node/zip.js';
-import { localize } from '../../../nls.js';
+import { buffer, ExtractError } from '@vswork/core/node/zip.js';
+import { localize } from '@vswork/core/nls.js';
 import { toExtensionManagementError } from '../common/abstractExtensionManagementService.js';
 import { ExtensionManagementError, ExtensionManagementErrorCode } from '../common/extensionManagement.js';
 import { IExtensionManifest } from '../../extensions/common/extensions.js';

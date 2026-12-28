@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { groupBy } from '../../../../../base/common/collections.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { clamp } from '../../../../../base/common/numbers.js';
-import * as strings from '../../../../../base/common/strings.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IBulkEditService, ResourceTextEdit } from '../../../../../editor/browser/services/bulkEditService.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import * as editorCommon from '../../../../../editor/common/editorCommon.js';
-import { IWorkspaceTextEdit } from '../../../../../editor/common/languages.js';
-import { FindMatch, IModelDecorationOptions, IModelDeltaDecoration, TrackedRangeStickiness } from '../../../../../editor/common/model.js';
-import { MultiModelEditStackElement, SingleModelEditStackElement } from '../../../../../editor/common/model/editStack.js';
-import { IntervalNode, IntervalTree } from '../../../../../editor/common/model/intervalTree.js';
-import { ModelDecorationOptions } from '../../../../../editor/common/model/textModel.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { FoldingRegions } from '../../../../../editor/contrib/folding/browser/foldingRanges.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IUndoRedoService } from '../../../../../platform/undoRedo/common/undoRedo.js';
+import { groupBy } from '@vswork/core/common/collections.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IBulkEditService, ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import * as editorCommon from '@vswork/editor/common/editorCommon.js';
+import { IWorkspaceTextEdit } from '@vswork/editor/common/languages.js';
+import { FindMatch, IModelDecorationOptions, IModelDeltaDecoration, TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { MultiModelEditStackElement, SingleModelEditStackElement } from '@vswork/editor/common/model/editStack.js';
+import { IntervalNode, IntervalTree } from '@vswork/editor/common/model/intervalTree.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { FoldingRegions } from '@vswork/editor/contrib/folding/browser/foldingRanges.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { CellFindMatchModel } from '../contrib/find/findModel.js';
 import {
 	CellEditState,

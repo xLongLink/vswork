@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IPager } from '../../../../../base/common/paging.js';
-import { ExtensionBlockingOrigin, ExtensionBlockingScope } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IPager } from '@vswork/core/common/paging.js';
+import { ExtensionBlockingOrigin, ExtensionBlockingScope } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IToolInvocation } from '../../../chat/common/tools/languageModelToolsService.js';
 import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../common/extensions.js';
 import { SearchExtensionsTool } from '../../common/searchExtensionsTool.js';

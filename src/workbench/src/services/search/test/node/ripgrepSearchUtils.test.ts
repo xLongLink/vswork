@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MAX_RIPGREP_SYMLINK_LOOPS, RipgrepSymlinkLoopDetector } from '../../node/ripgrepSearchUtils.js';
 
 suite('RipgrepSymlinkLoopDetector', () => {

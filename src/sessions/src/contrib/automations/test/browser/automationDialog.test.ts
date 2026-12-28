@@ -6,48 +6,48 @@
 import assert from 'assert';
 import '../../browser/media/automationDialog.css';
 import * as sinon from 'sinon';
-import { IChatViewFactory } from '../../../../../workbench/contrib/sessions/browser/chatViewFactory.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { Dialog } from '../../../../../base/browser/ui/dialog/dialog.js';
-import { SelectBox } from '../../../../../base/browser/ui/selectBox/selectBox.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Action, IAction } from '../../../../../base/common/actions.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { CancellationError, getErrorMessage } from '../../../../../base/common/errors.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, IObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
-import { Context as SuggestContext } from '../../../../../editor/contrib/suggest/browser/suggest.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IActionListDelegate, IActionListItem, IActionListOptions } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IAnchor } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { IListAccessibilityProvider } from '../../../../../base/browser/ui/list/listWidget.js';
-import { IMenuService, isIMenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { AutomationDisableConditionKind } from '../../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IContext } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ContextViewHandler } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { NoMatchingKb, ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
-import { KeybindingsRegistry } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
+import { IChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chatViewFactory.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { Dialog } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { CancellationError, getErrorMessage } from '@vswork/core/common/errors.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, IObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { Context as SuggestContext } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IActionListDelegate, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IMenuService, isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { AutomationDisableConditionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IContext } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ContextViewHandler } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { NoMatchingKb, ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	IQuickInputHideEvent,
 	IQuickInputService,
@@ -55,26 +55,26 @@ import {
 	IQuickTreeItem,
 	IQuickWidget,
 	QuickInputHideReason
-} from '../../../../../platform/quickinput/common/quickInput.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IHoverOptions } from '../../../../../base/browser/ui/hover/hover.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
 import {
 	defaultButtonStyles,
 	defaultCheckboxStyles,
 	defaultDialogStyles,
 	defaultInputBoxStyles,
 	defaultSelectBoxStyles
-} from '../../../../../platform/theme/browser/defaultStyles.js';
-import { IWorkspaceTrustRequestService, ResourceTrustRequestOptions } from '../../../../../platform/workspace/common/workspaceTrust.js';
-import { createWorkbenchDialogOptions } from '../../../../../workbench/browser/parts/dialogs/dialog.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { IChatSessionsService } from '../../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { ChatEntitlement, IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { ChatInputPart, IChatInputPartOptions } from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputPart.js';
-import { IAutomationDescriptor, IAutomationSessionTemplate } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
-import { CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING } from '../../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { automationScheduleToLocal, automationScheduleToUTC } from '../../../../../workbench/contrib/chat/common/automations/schedule.js';
+} from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IWorkspaceTrustRequestService, ResourceTrustRequestOptions } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { createWorkbenchDialogOptions } from '@vswork/workbench/browser/parts/dialogs/dialog.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IChatSessionsService } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { ChatInputPart, IChatInputPartOptions } from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputPart.js';
+import { IAutomationDescriptor, IAutomationSessionTemplate } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { automationScheduleToLocal, automationScheduleToUTC } from '@vswork/workbench/contrib/chat/common/automations/schedule.js';
 import {
 	AutomationCatalogueState,
 	AutomationRepositoryOwnershipUnavailableError,
@@ -84,26 +84,26 @@ import {
 	IAutomationService,
 	IAutomationTool,
 	IAutomationWorkspaceTarget
-} from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { IAutomationDialogResult, IShowAutomationDialogOptions } from '../../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
-import { GitRefType, IGitRepository, IGitService } from '../../../../../workbench/contrib/git/common/gitService.js';
-import { IHostService } from '../../../../../workbench/services/host/browser/host.js';
-import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { IAutomationDialogResult, IShowAutomationDialogOptions } from '@vswork/workbench/contrib/chat/common/automations/automationDialogService.js';
+import { GitRefType, IGitRepository, IGitService } from '@vswork/workbench/contrib/git/common/gitService.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
-import { MobileSessionTypePicker } from '../../../../../workbench/contrib/sessions/browser/chat/mobile/mobileSessionTypePicker.js';
-import { SessionModelSelection } from '../../../../../workbench/contrib/sessions/browser/chat/sessionModelSelection.js';
+import { MobileSessionTypePicker } from '@vswork/workbench/contrib/sessions/browser/chat/mobile/mobileSessionTypePicker.js';
+import { SessionModelSelection } from '@vswork/workbench/contrib/sessions/browser/chat/sessionModelSelection.js';
 import {
 	GITHUB_REMOTE_FILE_SCHEME,
 	ISession,
 	ISessionWorkspace,
 	SessionTypeAuthRequirement
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { IAutomationSessionConfiguration, ISessionsProvider } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { registerMobileSheetNavigation } from '../../../../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { IAutomationSessionConfiguration, ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { registerMobileSheetNavigation } from '@vswork/workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
 import { DefaultAutomationDialogService } from '../../browser/defaultAutomationDialogService.js';
 import { IAutomationDialogInlineForm, setAutomationDialogInlineHost } from '../../browser/automationDialogService.js';
 import { MobileAutomationDialogService } from '../../../mobile/browser/mobileAutomationDialogService.js';
@@ -127,8 +127,8 @@ import {
 import { AutomationInputCompletions } from '../../browser/automationInputCompletions.js';
 import { AUTOMATIONS_MODAL_SETTING } from '../../browser/automationsEditorInput.js';
 import { AutomationIsolationModel } from '../../common/isolationGroupModel.js';
-import { SessionHostKind } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { stubSessionHosts } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { stubSessionHosts } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { createTestActiveSession } from '../../../../test/browser/sessionViewTestUtils.js';
 
 const FOLDER = URI.file('/workspace');

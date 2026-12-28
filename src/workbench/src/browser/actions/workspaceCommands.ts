@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../nls.js';
-import { hasWorkspaceFileExtension, IWorkspaceContextService } from '../../../platform/workspace/common/workspace.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { hasWorkspaceFileExtension, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkspaceEditingService } from '../../services/workspaces/common/workspaceEditing.js';
-import { dirname } from '../../../base/common/resources.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { mnemonicButtonLabel } from '../../../base/common/labels.js';
-import { CommandsRegistry, ICommandService } from '../../../platform/commands/common/commands.js';
-import { FileKind } from '../../../platform/files/common/files.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../platform/label/common/label.js';
-import { IQuickInputService, IPickOptions, IQuickPickItem } from '../../../platform/quickinput/common/quickInput.js';
-import { getIconClasses } from '../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../editor/common/languages/language.js';
-import { IFileDialogService, IPickAndOpenOptions } from '../../../platform/dialogs/common/dialogs.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { Schemas } from '../../../base/common/network.js';
-import { IFileToOpen, IFolderToOpen, IOpenEmptyWindowOptions, IOpenWindowOptions, IWorkspaceToOpen } from '../../../platform/window/common/window.js';
-import { IRecent, IWorkspacesService } from '../../../platform/workspaces/common/workspaces.js';
+import { dirname } from '@vswork/core/common/resources.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { mnemonicButtonLabel } from '@vswork/core/common/labels.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IQuickInputService, IPickOptions, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IFileDialogService, IPickAndOpenOptions } from '@vswork/platform/dialogs/common/dialogs.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IFileToOpen, IFolderToOpen, IOpenEmptyWindowOptions, IOpenWindowOptions, IWorkspaceToOpen } from '@vswork/platform/window/common/window.js';
+import { IRecent, IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IPathService } from '../../services/path/common/pathService.js';
-import { ILocalizedString } from '../../../platform/action/common/action.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
 
 export const ADD_ROOT_FOLDER_COMMAND_ID = 'addRootFolder';
 export const ADD_ROOT_FOLDER_LABEL: ILocalizedString = localize2('addFolderToWorkspace', 'Add Folder to Workspace...');

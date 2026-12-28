@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWeb } from '../../../../base/common/platform.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { SessionTypeAuthRequirement } from '../common/session.js';
 
 /**

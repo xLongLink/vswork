@@ -4,38 +4,38 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionCanvas.css';
-import { getZoomFactor, onDidChangeZoomLevel } from '../../../../base/browser/browser.js';
-import { $, isAncestorOfActiveElement, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { CodeWindow } from '../../../../base/browser/window.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { matchesScheme } from '../../../../base/common/network.js';
-import { autorun, IObservable, observableValue } from '../../../../base/common/observable.js';
-import { AGENT_HOST_SESSION_LINK_SCHEME } from '../../../../platform/agentHost/common/openSessionLink.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { getZoomFactor, onDidChangeZoomLevel } from '@vswork/core/browser/browser.js';
+import { $, isAncestorOfActiveElement, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { matchesScheme } from '@vswork/core/common/network.js';
+import { autorun, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { AGENT_HOST_SESSION_LINK_SCHEME } from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	AccessibleContentProvider,
 	AccessibleViewProviderId,
 	AccessibleViewType,
 	IAccessibleViewService
-} from '../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { IBrowserViewBounds } from '../../../../platform/browserView/common/browserView.js';
-import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+} from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IBrowserViewBounds } from '@vswork/platform/browserView/common/browserView.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { IBrowserViewModel } from '../../browserView/common/browserView.js';
 import { focusWebContentsViewContainer, WebContentsViewHost } from '../../browserView/electron-browser/webContentsViewHost.js';

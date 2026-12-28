@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/exceptionWidget.css';
-import * as nls from '../../../../nls.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { ZoneWidget } from '../../../../editor/contrib/zoneWidget/browser/zoneWidget.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
+import * as nls from '@vswork/core/nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ZoneWidget } from '@vswork/editor/contrib/zoneWidget/browser/zoneWidget.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { IExceptionInfo, IDebugSession, IDebugEditorContribution, EDITOR_CONTRIBUTION_ID } from '../common/debug.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { IThemeService, IColorTheme } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Color } from '../../../../base/common/color.js';
-import { registerColor } from '../../../../platform/theme/common/colorRegistry.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { IThemeService, IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Color } from '@vswork/core/common/color.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { DebugLinkHoverBehavior, DebugLinkHoverBehaviorTypeData, LinkDetector } from './linkDetector.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { Action } from '../../../../base/common/actions.js';
-import { widgetClose } from '../../../../platform/theme/common/iconRegistry.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { widgetClose } from '@vswork/platform/theme/common/iconRegistry.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 
 const $ = dom.$;
 

@@ -11,11 +11,11 @@ import {
 	SYMBOL_ICON_VARIABLE_FOREGROUND,
 	SYMBOL_ICON_FILE_FOREGROUND,
 	SYMBOL_ICON_FOLDER_FOREGROUND
-} from '../../../../../editor/contrib/symbolIcons/browser/symbolIcons.js';
-import { registerColor } from '../../../../../platform/theme/common/colorUtils.js';
-import { localize } from '../../../../../nls.js';
-import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+} from '@vswork/editor/contrib/symbolIcons/browser/symbolIcons.js';
+import { registerColor } from '@vswork/platform/theme/common/colorUtils.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 export const TERMINAL_SYMBOL_ICON_FLAG_FOREGROUND = registerColor(
 	'terminalSymbolIcon.flagForeground',

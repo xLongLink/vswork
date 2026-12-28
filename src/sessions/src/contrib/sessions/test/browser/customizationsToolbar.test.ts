@@ -4,62 +4,62 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Action, IAction } from '../../../../../base/common/actions.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { decodeKeybinding } from '../../../../../base/common/keybindings.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, derived, observableValue } from '../../../../../base/common/observable.js';
-import { isWeb, OS } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILocalizedString } from '../../../../../platform/action/common/action.js';
-import { IActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
-import { isIMenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { ContextKeyExpr, IContext } from '../../../../../platform/contextkey/common/contextkey.js';
-import { EXTENSIONS_AGENTS_WINDOW_MANAGEMENT } from '../../../../../platform/extensions/common/extensions.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingResolver } from '../../../../../platform/keybinding/common/keybindingResolver.js';
-import { KeybindingsRegistry } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ResolvedKeybindingItem } from '../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { USLayoutResolvedKeybinding } from '../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
-import { createUSLayoutResolvedKeybinding } from '../../../../../platform/keybinding/test/common/keybindingsTestUtils.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IAICustomizationItemsModel, ItemsModelSection } from '../../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.js';
-import { CustomizationMigrationCategoryId } from '../../../../../workbench/contrib/chat/browser/aiCustomization/customizationMigrationCategories.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { isWeb, OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { ContextKeyExpr, IContext } from '@vswork/platform/contextkey/common/contextkey.js';
+import { EXTENSIONS_AGENTS_WINDOW_MANAGEMENT } from '@vswork/platform/extensions/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingResolver } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { createUSLayoutResolvedKeybinding } from '@vswork/platform/keybinding/test/common/keybindingsTestUtils.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IAICustomizationItemsModel, ItemsModelSection } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.js';
+import { CustomizationMigrationCategoryId } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationMigrationCategories.js';
 import {
 	getCustomizationMigrationGroupIgnoreKey,
 	storeIgnoredCustomizationMigrationGroupKeys
-} from '../../../../../workbench/contrib/chat/browser/aiCustomization/customizationMigrationIgnoredGroups.js';
-import { IAgentHostToolSetEnablementService } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
-import { getCopilotCliBuiltinToolSet } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/copilotCliBuiltinToolSet.js';
+} from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationMigrationIgnoredGroups.js';
+import { IAgentHostToolSetEnablementService } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
+import { getCopilotCliBuiltinToolSet } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/copilotCliBuiltinToolSet.js';
 import {
 	AICustomizationManagementSection,
 	IAICustomizationWorkspaceService
-} from '../../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { ICustomizationHarnessService, IHarnessDescriptor } from '../../../../../workbench/contrib/chat/common/customizationHarnessService.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { ICustomizationHarnessService, IHarnessDescriptor } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	CustomizationMigrationType,
 	ICustomizationMigrationHint,
 	ICustomizationMigrationIgnoredGroup,
 	ICustomizationMigrationService
-} from '../../../../../workbench/contrib/chat/common/promptSyntax/service/customizationMigrationService.js';
-import { PromptsStorage } from '../../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
-import { ILanguageModelToolsService, IToolData, IToolSet } from '../../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { IAICustomizationMcpServerCountService } from '../../../../../workbench/contrib/sessions/browser/customizationMcpServerCount.js';
+} from '@vswork/workbench/contrib/chat/common/promptSyntax/service/customizationMigrationService.js';
+import { PromptsStorage } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { ILanguageModelToolsService, IToolData, IToolSet } from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { IAICustomizationMcpServerCountService } from '@vswork/workbench/contrib/sessions/browser/customizationMcpServerCount.js';
 import {
 	CustomizationLinkViewItem,
 	CustomizationsMoreViewItem,
@@ -67,36 +67,36 @@ import {
 	SHOW_LESS_CUSTOMIZATIONS_COMMAND_ID,
 	SHOW_MORE_CUSTOMIZATIONS_COMMAND_ID
 } from '../../browser/customizationsToolbar.contribution.js';
-import { CUSTOMIZATION_ITEMS, readCustomizationCount } from '../../../../../workbench/contrib/sessions/browser/customizationItems.js';
-import { VIEWLET_ID as EXTENSIONS_VIEWLET_ID } from '../../../../../workbench/contrib/extensions/common/extensions.js';
-import { CustomizationsNavigationState } from '../../../../../workbench/contrib/sessions/browser/customizationsNavigationState.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { CUSTOMIZATION_ITEMS, readCustomizationCount } from '@vswork/workbench/contrib/sessions/browser/customizationItems.js';
+import { VIEWLET_ID as EXTENSIONS_VIEWLET_ID } from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { CustomizationsNavigationState } from '@vswork/workbench/contrib/sessions/browser/customizationsNavigationState.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import {
 	IAgentHostCustomizationService,
 	NullAgentHostCustomizationService
-} from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { focusedSessionHostServiceOf, ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { IFocusedSessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { ChatCustomizationsTelemetry } from '../../../../../workbench/contrib/chat/browser/aiCustomization/chatCustomizationsTelemetry.js';
-import { ChatCustomizationsHover } from '../../../../../workbench/contrib/chat/browser/aiCustomization/chatCustomizationsHover.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { OPEN_AI_CUSTOMIZATIONS_COMMAND_ID } from '../../../../../workbench/contrib/sessions/browser/customizationsConstants.js';
-import { AICustomizationManagementEditorInput } from '../../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditorInput.js';
-import { aiCustomizationManagementSectionRegistry } from '../../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { focusedSessionHostServiceOf, ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { ChatCustomizationsTelemetry } from '@vswork/workbench/contrib/chat/browser/aiCustomization/chatCustomizationsTelemetry.js';
+import { ChatCustomizationsHover } from '@vswork/workbench/contrib/chat/browser/aiCustomization/chatCustomizationsHover.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { OPEN_AI_CUSTOMIZATIONS_COMMAND_ID } from '@vswork/workbench/contrib/sessions/browser/customizationsConstants.js';
+import { AICustomizationManagementEditorInput } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditorInput.js';
+import { aiCustomizationManagementSectionRegistry } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import {
 	SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING,
 	SessionsSidebarCustomizationsCategories
-} from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { DesktopLayoutContext, IsPhoneLayoutContext, SessionIdContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { IsAuxiliaryWindowContext, IsSessionsWindowContext } from '../../../../../workbench/common/contextkeys.js';
-import { ChatAgentLocation, ChatConfiguration } from '../../../../../workbench/contrib/chat/common/constants.js';
-import { IActiveChatSessionService } from '../../../../../workbench/contrib/chat/common/activeChatSessionService.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { DesktopLayoutContext, IsPhoneLayoutContext, SessionIdContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { IsAuxiliaryWindowContext, IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { ChatAgentLocation, ChatConfiguration } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { IActiveChatSessionService } from '@vswork/workbench/contrib/chat/common/activeChatSessionService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { MCP_SERVERS_PANEL_ENABLED_SETTING, OPEN_CUSTOMIZATIONS_PANEL_COMMAND_ID } from '../../../customizationsPanel/common/customizationsPanelConstants.js';
 
 suite('Customizations toolbar', () => {

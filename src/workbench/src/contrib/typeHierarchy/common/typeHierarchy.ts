@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { SymbolKind, ProviderResult, SymbolTag } from '../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { LanguageFeatureRegistry } from '../../../../editor/common/languageFeatureRegistry.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IPosition, Position } from '../../../../editor/common/core/position.js';
-import { isNonEmptyArray } from '../../../../base/common/arrays.js';
-import { onUnexpectedExternalError } from '../../../../base/common/errors.js';
-import { IDisposable, RefCountedDisposable } from '../../../../base/common/lifecycle.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { assertType } from '../../../../base/common/types.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { SymbolKind, ProviderResult, SymbolTag } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { LanguageFeatureRegistry } from '@vswork/editor/common/languageFeatureRegistry.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { IDisposable, RefCountedDisposable } from '@vswork/core/common/lifecycle.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 
 export const enum TypeHierarchyDirection {
 	Subtypes = 'subtypes',

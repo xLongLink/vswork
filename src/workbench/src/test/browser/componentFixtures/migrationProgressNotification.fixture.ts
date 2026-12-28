@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { Event } from '../../../../base/common/event.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { Severity } from '../../../../platform/notification/common/notification.js';
-import { NotificationTelemetryId } from '../../../../platform/notification/common/notificationTelemetry.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Severity } from '@vswork/platform/notification/common/notification.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
@@ -20,7 +20,7 @@ import {
 	CustomizationMigrationCategoryId,
 	getCustomizationMigrationCategory
 } from '../../../contrib/chat/browser/aiCustomization/customizationMigrationCategories.js';
-import { IListService, ListService } from '../../../../platform/list/browser/listService.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
 import { TestLifecycleService } from '../../common/workbenchTestServices.js';
 import {
 	ComponentFixtureContext,

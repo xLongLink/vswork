@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Iterable } from '../../../../base/common/iterator.js';
-import { isLinux, isMacintosh, isWindows } from '../../../../base/common/platform.js';
-import { IConfigurationVariable, parseConfigurationVariable } from '../../../../platform/configuration/common/configurationVariables.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { IConfigurationVariable, parseConfigurationVariable } from '@vswork/platform/configuration/common/configurationVariables.js';
 import { ConfiguredInput } from './configurationResolver.js';
 
 /** A replacement found in the object, as ${name} or ${name:arg} */

@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { DidChangeProfilesEvent, IUserDataProfile, IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { DidChangeProfilesEvent, IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IUserDataProfileService } from './userDataProfile.js';
-import { distinct } from '../../../../base/common/arrays.js';
+import { distinct } from '@vswork/core/common/arrays.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { UserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfileIpc.js';
-import { ErrorNoTelemetry } from '../../../../base/common/errors.js';
+import { UserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfileIpc.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
 
 const associatedRemoteProfilesKey = 'associatedRemoteProfiles';
 

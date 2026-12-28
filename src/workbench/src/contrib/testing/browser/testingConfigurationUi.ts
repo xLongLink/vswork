@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { groupBy } from '../../../../base/common/arrays.js';
-import { isDefined } from '../../../../base/common/types.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { localize } from '../../../../nls.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { QuickPickInput, IQuickPickItem, IQuickInputService, IQuickPickItemButtonEvent } from '../../../../platform/quickinput/common/quickInput.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { groupBy } from '@vswork/core/common/arrays.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize } from '@vswork/core/nls.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { QuickPickInput, IQuickPickItem, IQuickInputService, IQuickPickItemButtonEvent } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { testingUpdateProfiles } from './icons.js';
 import { testConfigurationGroupNames } from '../common/constants.js';
 import { InternalTestItem, ITestRunProfile, TestRunProfileBitset } from '../common/testTypes.js';
 import { canUseProfileWithTest, ITestProfileService } from '../common/testProfileService.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 interface IConfigurationPickerOptions {
 	/** Placeholder text */

@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Barrier } from '../../../../base/common/async.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import * as perf from '../../../../base/common/performance.js';
-import { isCI } from '../../../../base/common/platform.js';
-import { isEqualOrParent } from '../../../../base/common/resources.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { isDefined } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as nls from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { InstallOperation } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ImplicitActivationEvents } from '../../../../platform/extensionManagement/common/implicitActivationEvents.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import * as perf from '@vswork/core/common/performance.js';
+import { isCI } from '@vswork/core/common/platform.js';
+import { isEqualOrParent } from '@vswork/core/common/resources.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { InstallOperation } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ImplicitActivationEvents } from '@vswork/platform/extensionManagement/common/implicitActivationEvents.js';
 import {
 	ExtensionIdentifier,
 	ExtensionIdentifierMap,
@@ -27,26 +27,26 @@ import {
 	IExtensionContributions,
 	IExtensionDescription,
 	IExtensionManifest
-} from '../../../../platform/extensions/common/extensions.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { handleVetos } from '../../../../platform/lifecycle/common/lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { NotificationTelemetryId, NotificationActionTelemetryId } from '../../../../platform/notification/common/notificationTelemetry.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { handleVetos } from '@vswork/platform/lifecycle/common/lifecycle.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { NotificationTelemetryId, NotificationActionTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IRemoteAuthorityResolverService,
 	RemoteAuthorityResolverError,
 	RemoteAuthorityResolverErrorCode,
 	ResolverResult,
 	getRemoteAuthorityPrefix
-} from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IRemoteExtensionsScannerService } from '../../../../platform/remote/common/remoteExtensionsScanner.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IRemoteExtensionsScannerService } from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import {
 	IExtensionFeaturesRegistry,

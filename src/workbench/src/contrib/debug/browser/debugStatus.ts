@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { IDisposable, dispose } from '../../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { IDisposable, dispose } from '@vswork/core/common/lifecycle.js';
 import { IDebugService, State, IDebugConfiguration } from '../common/debug.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IStatusbarEntry, IStatusbarService, StatusbarAlignment, IStatusbarEntryAccessor } from '../../../services/statusbar/browser/statusbar.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../base/common/event.js';
-import { IReference } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IReference } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
@@ -15,18 +15,18 @@ import {
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
 } from '../fixtureUtils.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { LayoutData, ReferenceWidget } from '../../../../../editor/contrib/gotoSymbol/browser/peek/referencesWidget.js';
-import { ReferencesModel } from '../../../../../editor/contrib/gotoSymbol/browser/referencesModel.js';
-import * as peekView from '../../../../../editor/contrib/peekView/browser/peekView.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { LayoutData, ReferenceWidget } from '@vswork/editor/contrib/gotoSymbol/browser/peek/referencesWidget.js';
+import { ReferencesModel } from '@vswork/editor/contrib/gotoSymbol/browser/referencesModel.js';
+import * as peekView from '@vswork/editor/contrib/peekView/browser/peekView.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 
-import '../../../../../editor/contrib/peekView/browser/media/peekViewWidget.css';
-import '../../../../../editor/contrib/gotoSymbol/browser/peek/referencesWidget.css';
-import '../../../../../base/browser/ui/codicons/codiconStyles.js';
+import '@vswork/editor/contrib/peekView/browser/media/peekViewWidget.css';
+import '@vswork/editor/contrib/gotoSymbol/browser/peek/referencesWidget.css';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
 
 const SAMPLE_CODE = `import { readFile, writeFile } from 'fs';
 

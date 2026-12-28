@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { type Terminal, type TerminalShellExecution, type TerminalShellExecutionCommandLine, type TerminalShellExecutionStartEvent } from 'vscode';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { InternalTerminalShellIntegration } from '../../common/extHostTerminalShellIntegration.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { TerminalShellExecutionCommandLineConfidence } from '../../common/extHostTypes.js';
 import { deepStrictEqual, notStrictEqual, strictEqual } from 'assert';
-import type { URI } from '../../../../base/common/uri.js';
-import { DeferredPromise } from '../../../../base/common/async.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 
 function cmdLine(value: string): TerminalShellExecutionCommandLine {
 	return Object.freeze({

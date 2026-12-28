@@ -4,48 +4,48 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { StorageScope, WillSaveStateReason } from '../../../../../platform/storage/common/storage.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { ViewContainerLocation } from '../../../../../workbench/common/views.js';
-import { TERMINAL_VIEW_ID } from '../../../../../workbench/contrib/terminal/common/terminal.js';
-import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { StorageScope, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { TERMINAL_VIEW_ID } from '@vswork/workbench/contrib/terminal/common/terminal.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import { BaseLayoutController } from '../../browser/baseSessionLayoutController.js';
-import { IMenuItem, isIMenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyValue, IContext } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IMenuItem, isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyValue, IContext } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING,
 	SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING,
 	SESSION_ACTIVITY_BAR_SETTING
-} from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { SessionEditorWorkingSetService } from '../../common/sessionEditorWorkingSet.js';
-import { SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { KeybindingResolver, ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
-import { ResolvedKeybindingItem } from '../../../../../platform/keybinding/common/resolvedKeybindingItem.js';
-import { createUSLayoutResolvedKeybinding } from '../../../../../platform/keybinding/test/common/keybindingsTestUtils.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IsSessionsWindowContext, LayoutModeContext } from '../../../../../workbench/common/contextkeys.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { IChatWindow, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { ChatWindowLayoutMode } from '../../../../../workbench/contrib/chatWindow/common/chatWindowLayout.js';
+import { SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { KeybindingResolver, ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { createUSLayoutResolvedKeybinding } from '@vswork/platform/keybinding/test/common/keybindingsTestUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IsSessionsWindowContext, LayoutModeContext } from '@vswork/workbench/common/contextkeys.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { ChatWindowLayoutMode } from '@vswork/workbench/contrib/chatWindow/common/chatWindowLayout.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { CustomViewVisibleContext } from '../../../../common/agentsWindowContextKeys.js';
-import { TOGGLE_SIDE_PANEL_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import { TOGGLE_SIDE_PANEL_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import {
 	addPeerChat,
 	createTestHarness,
@@ -57,7 +57,7 @@ import {
 	TestStubEditorInput
 } from './layoutControllerTestUtils.js';
 import { stubSessionsHostLayout } from '../../../../test/browser/sessionsHostLayoutTestUtils.js';
-import { SessionWorktreeCleanupEditorInput } from '../../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupEditorInput.js';
+import { SessionWorktreeCleanupEditorInput } from '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupEditorInput.js';
 
 /** Concrete, behaviourless subclass so the abstract base (its view-state hook is a no-op) can be instantiated. */
 class TestBaseLayoutController extends BaseLayoutController {}

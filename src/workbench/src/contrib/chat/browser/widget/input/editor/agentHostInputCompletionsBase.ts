@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { Disposable, IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { Position } from '../../../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { USUAL_WORD_SEPARATORS } from '../../../../../../../editor/common/core/wordHelper.js';
-import { CompletionItem, CompletionItemKind, CompletionList } from '../../../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { LanguageFilter } from '../../../../../../../editor/common/languageSelector.js';
-import { ILanguageFeaturesService } from '../../../../../../../editor/common/services/languageFeatures.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { USUAL_WORD_SEPARATORS } from '@vswork/editor/common/core/wordHelper.js';
+import { CompletionItem, CompletionItemKind, CompletionList } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { LanguageFilter } from '@vswork/editor/common/languageSelector.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { IChatInputCompletionItem, IChatSessionsService } from '../../../../common/chatSessionsService.js';
 import { isAtTriggerCharacterToken } from './chatInputCompletionUtils.js';
 

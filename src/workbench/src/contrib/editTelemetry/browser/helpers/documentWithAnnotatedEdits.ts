@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AsyncReader, AsyncReaderEndOfStream } from '../../../../../base/common/async.js';
-import { CachedFunction } from '../../../../../base/common/cache.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { IObservableWithChange, ISettableObservable, observableValue, runOnChange } from '../../../../../base/common/observable.js';
-import { AnnotatedStringEdit, IEditData } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { StringText } from '../../../../../editor/common/core/text/abstractText.js';
-import { IEditorWorkerService, IStringEditFromDiff } from '../../../../../editor/common/services/editorWorker.js';
-import { TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { AsyncReader, AsyncReaderEndOfStream } from '@vswork/core/common/async.js';
+import { CachedFunction } from '@vswork/core/common/cache.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IObservableWithChange, ISettableObservable, observableValue, runOnChange } from '@vswork/core/common/observable.js';
+import { AnnotatedStringEdit, IEditData } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { StringText } from '@vswork/editor/common/core/text/abstractText.js';
+import { IEditorWorkerService, IStringEditFromDiff } from '@vswork/editor/common/services/editorWorker.js';
+import { TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IObservableDocument } from './observableWorkspace.js';
 import { iterateObservableChanges, mapObservableDelta } from './utils.js';
 

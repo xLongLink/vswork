@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { Direction, Grid } from '../../../../../base/browser/ui/grid/grid.js';
-import { IView } from '../../../../../base/browser/ui/grid/gridview.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Direction, Grid } from '@vswork/core/browser/ui/grid/grid.js';
+import { IView } from '@vswork/core/browser/ui/grid/gridview.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { ChatHostPart } from '../../../../browser/parts/chat/chatHostPart.js';
 import { IContentPart } from '../../../../services/editor/common/editorGroupsService.js';
 import { IWorkbenchLayoutService, PanelAlignment, Parts, Position } from '../../../../services/layout/browser/layoutService.js';

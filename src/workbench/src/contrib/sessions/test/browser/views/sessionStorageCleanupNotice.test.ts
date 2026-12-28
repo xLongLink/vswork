@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IManagedHover } from '../../../../../../base/browser/ui/hover/hover.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
+import { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 import { ISessionWorktreeCleanupService, ISessionWorktreeCleanupSuggestion } from '../../../browser/sessionInputBanners/sessionWorktreeCleanupService.js';
 import { SessionStorageCleanupNotice } from '../../../browser/views/sessionStorageCleanupNotice.js';

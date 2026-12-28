@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as arrays from '../../../base/common/arrays.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import * as json from '../../../base/common/json.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { getOrSet, ResourceMap } from '../../../base/common/map.js';
-import * as objects from '../../../base/common/objects.js';
-import { IExtUri } from '../../../base/common/resources.js';
-import * as types from '../../../base/common/types.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import * as arrays from '@vswork/core/common/arrays.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import * as json from '@vswork/core/common/json.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { getOrSet, ResourceMap } from '@vswork/core/common/map.js';
+import * as objects from '@vswork/core/common/objects.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
+import * as types from '@vswork/core/common/types.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import {
 	addToValueTree,
 	ConfigurationTarget,

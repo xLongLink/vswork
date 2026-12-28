@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AGENT_HOST_SCHEME, toAgentHostUri } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { BrowserResourceService } from '../../../../../platform/files/browser/browserResourceService.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AGENT_HOST_SCHEME, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { BrowserResourceService } from '@vswork/platform/files/browser/browserResourceService.js';
 import {
 	createFileSystemProviderError,
 	FileOperationError,
@@ -20,7 +20,7 @@ import {
 	FileSystemProviderErrorCode,
 	IFileContent,
 	IFileService
-} from '../../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { IRemoteResourceRequest } from '../../../../browser/web.api.js';
 import { BrowserRemoteResourceLoader } from '../../browser/browserRemoteResourceHandler.js';
 

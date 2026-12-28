@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { derived, IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { extUri, IExtUri } from '../../../../../base/common/resources.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { derived, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { extUri, IExtUri } from '@vswork/core/common/resources.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IRecentSessionWorkspace,
 	IResolvedSessionWorkspaceFile,

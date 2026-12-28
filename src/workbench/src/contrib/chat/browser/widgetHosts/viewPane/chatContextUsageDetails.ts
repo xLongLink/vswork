@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatContextUsageDetails.css';
-import * as dom from '../../../../../../base/browser/dom.js';
-import { toAction, type IAction } from '../../../../../../base/common/actions.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { autorun, type IObservable } from '../../../../../../base/common/observable.js';
-import { localize } from '../../../../../../nls.js';
-import { IMenuService, MenuId } from '../../../../../../platform/actions/common/actions.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchButtonBar } from '../../../../../../platform/actions/browser/buttonbar.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { getActionBarActions } from '../../../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { toAction, type IAction } from '@vswork/core/common/actions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, type IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchButtonBar } from '@vswork/platform/actions/browser/buttonbar.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { getActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import { formatCopilotCreditsLabel } from '../../../common/chatService/chatService.js';
 import type { IChatWidget } from '../../chat.js';
 

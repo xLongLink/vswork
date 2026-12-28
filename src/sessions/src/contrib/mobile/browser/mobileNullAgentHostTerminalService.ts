@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { constObservable, IObservable } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
-import { AgentHostOutputChannel } from '../../../../workbench/contrib/terminal/browser/agentHostOutputChannel.js';
-import { ITerminalChatService, ITerminalInstance } from '../../../../workbench/contrib/terminal/browser/terminal.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { AgentHostOutputChannel } from '@vswork/workbench/contrib/terminal/browser/agentHostOutputChannel.js';
+import { ITerminalChatService, ITerminalInstance } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
 import {
 	IAgentHostEntry,
 	IAgentHostEntryRegistration,
 	IAgentHostTerminalCreateOptions,
 	IAgentHostTerminalProfileInfo,
 	IAgentHostTerminalService
-} from '../../../../workbench/contrib/terminal/browser/agentHostTerminalService.js';
+} from '@vswork/workbench/contrib/terminal/browser/agentHostTerminalService.js';
 
 /**
  * Phone implementation of {@link IAgentHostTerminalService}.

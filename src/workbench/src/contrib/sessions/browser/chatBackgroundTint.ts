@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../../base/browser/dom.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Color, HSLA, RGBA } from '../../../../base/common/color.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { editorGutter } from '../../../../editor/common/core/editorColorRegistry.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Color, HSLA, RGBA } from '@vswork/core/common/color.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { editorGutter } from '@vswork/editor/common/core/editorColorRegistry.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	descriptionForeground,
 	focusBorder,
 	foreground,
 	textLinkActiveForeground,
 	textLinkForeground
-} from '../../../../platform/theme/common/colors/baseColors.js';
+} from '@vswork/platform/theme/common/colors/baseColors.js';
 import {
 	editorBackground,
 	editorForeground,
@@ -35,7 +35,7 @@ import {
 	editorStickyScrollGutterBackground,
 	editorWidgetBackground,
 	editorWidgetForeground
-} from '../../../../platform/theme/common/colors/editorColors.js';
+} from '@vswork/platform/theme/common/colors/editorColors.js';
 import {
 	buttonBackground,
 	buttonForeground,
@@ -51,7 +51,7 @@ import {
 	selectBackground,
 	selectForeground,
 	selectListBackground
-} from '../../../../platform/theme/common/colors/inputColors.js';
+} from '@vswork/platform/theme/common/colors/inputColors.js';
 import {
 	listActiveSelectionBackground,
 	listActiveSelectionForeground,
@@ -65,14 +65,14 @@ import {
 	listHoverForeground,
 	listInactiveSelectionBackground,
 	listInactiveSelectionForeground
-} from '../../../../platform/theme/common/colors/listColors.js';
+} from '@vswork/platform/theme/common/colors/listColors.js';
 import {
 	menuBackground,
 	menuForeground,
 	menuSelectionBackground,
 	menuSelectionBorder,
 	menuSelectionForeground
-} from '../../../../platform/theme/common/colors/menuColors.js';
+} from '@vswork/platform/theme/common/colors/menuColors.js';
 import {
 	quickInputBackground,
 	quickInputForeground,
@@ -80,9 +80,9 @@ import {
 	quickInputListFocusForeground,
 	quickInputListFocusHighlightForeground,
 	quickInputListFocusIconForeground
-} from '../../../../platform/theme/common/colors/quickpickColors.js';
-import { ColorScheme, isHighContrast } from '../../../../platform/theme/common/theme.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/theme/common/colors/quickpickColors.js';
+import { ColorScheme, isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { InAgentsChatPartContext } from './agentsView/agentsChatPartContext.js';

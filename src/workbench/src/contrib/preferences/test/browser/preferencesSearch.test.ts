@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { TfIdfCalculator } from '../../../../../base/common/tfIdf.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { TfIdfCalculator } from '@vswork/core/common/tfIdf.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { ISetting, ISettingsEditorModel, ISettingsGroup } from '../../../../services/preferences/common/preferences.js';
 import { nullRange } from '../../../../services/preferences/common/preferencesModels.js';
 import { PreferencesSearchService } from '../../browser/preferencesSearch.js';

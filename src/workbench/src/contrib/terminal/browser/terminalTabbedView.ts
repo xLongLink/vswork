@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LayoutPriority, Orientation, Sizing, SplitView } from '../../../../base/browser/ui/splitview/splitview.js';
-import { Disposable, dispose, IDisposable } from '../../../../base/common/lifecycle.js';
-import { Event } from '../../../../base/common/event.js';
-import { isLinux } from '../../../../base/common/platform.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { LayoutPriority, Orientation, Sizing, SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Disposable, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	ITerminalChatService,
 	ITerminalConfigurationService,
@@ -19,23 +19,23 @@ import {
 	TerminalDataTransfers
 } from './terminal.js';
 import { TerminalTabsListSizes, TerminalTabList } from './terminalTabsList.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { Action, IAction, Separator } from '../../../../base/common/actions.js';
-import { IMenu, IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { TerminalSettingId } from '../../../../platform/terminal/common/terminal.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { localize } from '../../../../nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
+import { IMenu, IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { localize } from '@vswork/core/nls.js';
 import { openContextMenu } from './terminalContextMenu.js';
 import { TerminalStorageKeys } from '../common/terminalStorageKeys.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { getInstanceHoverInfo } from './terminalTooltip.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { TerminalTabsChatEntry } from './terminalTabsChatEntry.js';
-import { containsDragType } from '../../../../platform/dnd/browser/dnd.js';
+import { containsDragType } from '@vswork/platform/dnd/browser/dnd.js';
 import { getTerminalResourcesFromDragEvent, parseTerminalUri } from './terminalUri.js';
-import type { IProcessDetails } from '../../../../platform/terminal/common/terminalProcess.js';
+import type { IProcessDetails } from '@vswork/platform/terminal/common/terminalProcess.js';
 import { TerminalContribContextKeyStrings } from '../terminalContribExports.js';
 import { ITerminalAppearanceCustomization } from './terminalActions.js';
 

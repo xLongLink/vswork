@@ -7,7 +7,7 @@ import assert from 'assert';
 import * as crypto from 'crypto';
 import * as tls from 'tls';
 import * as net from 'net';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { generateSelfSignedCert, ISelfSignedCert } from '../../node/selfSignedCert.js';
 
 suite('selfSignedCert', () => {

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ITextModel } from '../../../common/model.js';
 import { computeIndentLevel } from '../../../common/model/utils.js';
 import { FoldingMarkers } from '../../../common/languages/languageConfiguration.js';

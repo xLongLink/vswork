@@ -6,12 +6,12 @@
 import assert from 'assert';
 import { ExtHostCommands } from '../../common/extHostCommands.js';
 import { MainThreadCommandsShape } from '../../common/extHost.protocol.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { IExtHostTelemetry } from '../../common/extHostTelemetry.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('ExtHostCommands', function () {
 	ensureNoDisposablesAreLeakedInTestSuite();

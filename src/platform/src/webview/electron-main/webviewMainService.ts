@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import electron, { WebContents, WebFrameMain } from 'electron';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, DisposableMap, IDisposable } from '../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../base/common/platform.js';
-import { hasKey } from '../../../base/common/types.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { hasKey } from '@vswork/core/common/types.js';
 import { FindInFrameOptions, FoundInFrameResult, IWebviewManagerService, WebviewWebContentsId, WebviewWindowId } from '../common/webviewManagerService.js';
 import { isFocusInFrameNestedInWebview } from './webviewFrames.js';
 import { WebviewProtocolProvider } from './webviewProtocolProvider.js';

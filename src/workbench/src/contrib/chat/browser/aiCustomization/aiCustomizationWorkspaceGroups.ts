@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { isEqual, isEqualOrParent } from '../../../../../base/common/resources.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual, isEqualOrParent } from '@vswork/core/common/resources.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 
 const WORKSPACE_GROUP_KEY_PREFIX = 'workspace:';
 

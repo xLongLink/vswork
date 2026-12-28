@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { constObservable, derived, ISettableObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable, derived, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { AgentFeedbackService, shouldIncludeRawPRReviewComments } from '../../../browser/agentFeedback/agentFeedbackService.js';
 import { AGENT_FEEDBACK_NEW_SESSION_RESOURCE, IAgentFeedbackService } from '../../../browser/agentFeedback.js';
 import { AgentFeedbackKind, AgentFeedbackState } from '../../../browser/agentFeedbackModel.js';
@@ -19,10 +19,10 @@ import { getSessionEditorComments } from '../../../browser/agentFeedback/session
 import { IChatEditingService } from '../../../../chat/common/editing/chatEditingService.js';
 import { IChatWidget, IChatWidgetService, IChatAcceptInputOptions, IChatWidgetViewModelChangeEvent } from '../../../../chat/browser/chat.js';
 import { IAgentFeedbackVariableEntry } from '../../../../chat/common/attachments/chatVariableEntries.js';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { NullTelemetryService } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { ChatRequestQueueKind, ResponseModelState } from '../../../../chat/common/chatService/chatService.js';
 import { IChatResponseModel } from '../../../../chat/common/model/chatModel.js';
 import { IEditorService, IVisibleEditorsChangeEvent } from '../../../../../services/editor/common/editorService.js';

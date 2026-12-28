@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { createSchema, schemaProperty } from './agentHostSchema.js';
 
 /** Host root config keys for chats of one session using different agents. */

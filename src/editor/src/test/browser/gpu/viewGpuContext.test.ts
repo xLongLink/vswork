@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { throws } from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ViewGpuContext } from '../../../browser/gpu/viewGpuContext.js';
 
 suite('ViewGpuContext', () => {

@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
 import {
 	LOCAL_MODEL_REQUEST_KEY,
 	LOCAL_MODEL_STATUS_KEY,
 	type ILocalModelFamilyV1,
 	type ILocalModelRequest,
 	type ILocalModelStatusV1
-} from '../../../../../../platform/agentHost/common/localModel.js';
-import { IAgentSubscription } from '../../../../../../platform/agentHost/common/state/agentSubscription.js';
-import type { IRootConfigChangedAction } from '../../../../../../platform/agentHost/common/state/sessionActions.js';
-import type { RootState } from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { CommandsRegistry, ICommandService } from '../../../../../../platform/commands/common/commands.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
+import { IAgentSubscription } from '@vswork/agents/common/state/agentSubscription.js';
+import type { IRootConfigChangedAction } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import type { RootState } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	IConfirmation,
 	IConfirmationResult,
@@ -27,12 +27,12 @@ import {
 	IPromptResultWithCancel,
 	IPromptWithCustomCancel,
 	IPromptWithDefaultCancel
-} from '../../../../../../platform/dialogs/common/dialogs.js';
-import { TestDialogService } from '../../../../../../platform/dialogs/test/common/testDialogService.js';
-import { getSingletonServiceDescriptors } from '../../../../../../platform/instantiation/common/extensions.js';
-import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	ChatInputNotificationActionKind,
 	IChatInputNotification,

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../../base/common/network.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { arrayEquals } from '../../../../../base/common/equals.js';
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { parse as parseJSONC } from '../../../../../base/common/json.js';
-import { untildify } from '../../../../../base/common/labels.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { arrayEquals } from '@vswork/core/common/equals.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { parse as parseJSONC } from '@vswork/core/common/json.js';
+import { untildify } from '@vswork/core/common/labels.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 import {
 	autorun,
 	derived,
@@ -26,24 +26,24 @@ import {
 	observableSignal,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { basename, dirname, isEqual, isEqualOrParent, joinPath } from '../../../../../base/common/resources.js';
-import { hasKey } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, getConfigValueInTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { type IAgentPluginInstallation } from '../../../../../platform/agentHost/common/agent.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { localize } from '../../../../../nls.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { ExtensionIdentifier, IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+} from '@vswork/core/common/observable.js';
+import { basename, dirname, isEqual, isEqualOrParent, joinPath } from '@vswork/core/common/resources.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, getConfigValueInTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FileOperationResult, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { type IAgentPluginInstallation } from '@vswork/platform/agentHost/common/agent.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ExtensionIdentifier, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	resolvePluginComponentDirs,
 	getPluginManifestComponent,
@@ -56,7 +56,7 @@ import {
 	type PluginComponent,
 	type IPluginFormatConfig,
 	type IParsedHookGroup
-} from '../../../../../platform/agentPlugins/common/pluginParsers.js';
+} from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import {
 	Extensions,
 	IExtensionFeaturesRegistry,
@@ -103,7 +103,7 @@ export {
 	shellQuotePluginRootInCommand,
 	resolveMcpServersMap,
 	convertBareEnvVarsToVsCodeSyntax
-} from '../../../../../platform/agentPlugins/common/pluginParsers.js';
+} from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 
 /**
  * Converts platform-layer parsed hook groups to the workbench's {@link IAgentPluginHook} type.

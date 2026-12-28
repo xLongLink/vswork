@@ -5,11 +5,11 @@
 
 import type * as vscode from 'vscode';
 import { MainContext, ExtHostUrlsShape, MainThreadUrlsShape } from './extHost.protocol.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { ExtensionIdentifierSet, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { ExtensionIdentifierSet, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 
 export class ExtHostUrls implements ExtHostUrlsShape {

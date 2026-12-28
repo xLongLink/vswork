@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { createFastDomNode, FastDomNode } from '../../../../../base/browser/fastDomNode.js';
-import { PixelRatio } from '../../../../../base/browser/pixelRatio.js';
-import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { createFastDomNode, FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
 import { INotebookEditorDelegate, NotebookOverviewRulerLane } from '../notebookBrowser.js';
 
 export class NotebookOverviewRuler extends Themable {

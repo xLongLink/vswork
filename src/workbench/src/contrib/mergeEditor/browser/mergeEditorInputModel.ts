@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertFn } from '../../../../base/common/assert.js';
-import { BugIndicatingError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { Event } from '../../../../base/common/event.js';
-import { DisposableStore, IDisposable, IReference } from '../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { basename } from '../../../../base/common/resources.js';
-import Severity from '../../../../base/common/severity.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { localize } from '../../../../nls.js';
-import { ConfirmResult, IDialogService, IPromptButton } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { assertFn } from '@vswork/core/common/assert.js';
+import { BugIndicatingError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfirmResult, IDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IRevertOptions, SaveSourceRegistry } from '../../../common/editor.js';
 import { EditorModel } from '../../../common/editor/editorModel.js';
 import { MergeEditorInputData } from './mergeEditorInput.js';
@@ -27,8 +27,8 @@ import { MergeEditorTelemetry } from './telemetry.js';
 import { StorageCloseWithConflicts } from '../common/mergeEditor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ITextFileEditorModel, ITextFileSaveOptions, ITextFileService } from '../../../services/textfile/common/textfiles.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 
 export interface MergeEditorArgs {
 	base: URI;

@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IDimension } from '../../../../../base/browser/dom.js';
-import { constObservable, derived, IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyValue, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspace, IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { IViewContainerModel, IViewDescriptorService, ViewContainer, ViewContainerLocation } from '../../../../../workbench/common/views.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IDimension } from '@vswork/core/browser/dom.js';
+import { constObservable, derived, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyValue, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspace, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IViewContainerModel, IViewDescriptorService, ViewContainer, ViewContainerLocation } from '@vswork/workbench/common/views.js';
 import {
 	ICloseEditorOptions,
 	IEditorGroup,
@@ -28,31 +28,31 @@ import {
 	IEditorGroupsService,
 	IEditorReplacement,
 	IEditorWorkingSet
-} from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorsChangeEvent, IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IResolvedUntitledTextEditorModel, IUntitledTextEditorModel } from '../../../../../workbench/services/untitled/common/untitledTextEditorModel.js';
-import { IUntitledTextEditorService } from '../../../../../workbench/services/untitled/common/untitledTextEditorService.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { IPaneCompositePartService } from '../../../../../workbench/services/panecomposite/browser/panecomposite.js';
-import { IPaneComposite } from '../../../../../workbench/common/panecomposite.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { IDecorationsService } from '../../../../../workbench/services/decorations/common/decorations.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { GroupModelChangeKind, IEditorWillOpenEvent, IUntypedEditorInput, isResourceEditorInput } from '../../../../../workbench/common/editor.js';
-import { IChatDeletedEvent, ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorsChangeEvent, IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IResolvedUntitledTextEditorModel, IUntitledTextEditorModel } from '@vswork/workbench/services/untitled/common/untitledTextEditorModel.js';
+import { IUntitledTextEditorService } from '@vswork/workbench/services/untitled/common/untitledTextEditorService.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IPaneCompositePartService } from '@vswork/workbench/services/panecomposite/browser/panecomposite.js';
+import { IPaneComposite } from '@vswork/workbench/common/panecomposite.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { IDecorationsService } from '@vswork/workbench/services/decorations/common/decorations.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { GroupModelChangeKind, IEditorWillOpenEvent, IUntypedEditorInput, isResourceEditorInput } from '@vswork/workbench/common/editor.js';
+import { IChatDeletedEvent, ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	focusedSessionHostServiceOf,
 	ITestSessionWithChat,
 	sessionHostServiceOf,
 	stubSessionHostsFromSessionsService,
 	testGridPanes
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
 import { SESSIONS_LAYOUT_SCOPE_SETTING, ChatLayoutMode, ChatLayoutPresentation } from '../../../../common/chatLayout.js';
 import { IAgentWorkbenchLayoutService, ISidePaneToggleEvent } from '../../../../browser/workbench.js';
-import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import {
 	ChatInteractivity,
 	IChat,
@@ -61,19 +61,19 @@ import {
 	ISessionFileChange,
 	ISessionWorkspace,
 	SessionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionChangesService, SessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { CHANGES_VIEW_CONTAINER_ID } from '../../../../../workbench/contrib/sessions/common/changes.js';
-import { SESSIONS_FILES_CONTAINER_ID } from '../../../../../workbench/contrib/files/common/files.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { TestStorageService } from '../../../../../workbench/test/common/workbenchTestServices.js';
-import { ILifecycleService } from '../../../../../workbench/services/lifecycle/common/lifecycle.js';
-import { IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionChangesService, SessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { CHANGES_VIEW_CONTAINER_ID } from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { SESSIONS_FILES_CONTAINER_ID } from '@vswork/workbench/contrib/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestStorageService } from '@vswork/workbench/test/common/workbenchTestServices.js';
+import { ILifecycleService } from '@vswork/workbench/services/lifecycle/common/lifecycle.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
 import { ISessionEditorWorkingSetService, SessionEditorWorkingSetService } from '../../common/sessionEditorWorkingSet.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { IGitHubCICheck } from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { IGitHubCICheck } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 type SidePaneComposition = { readonly editor: boolean; readonly auxiliaryBar: boolean };
 

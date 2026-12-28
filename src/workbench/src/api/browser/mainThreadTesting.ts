@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { Event } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ISettableObservable, observableValue, transaction } from '../../../base/common/observable.js';
-import { WellDefinedPrefixTree } from '../../../base/common/prefixTree.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { Range } from '../../../editor/common/core/range.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { WellDefinedPrefixTree } from '@vswork/core/common/prefixTree.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { TestCoverage } from '../../contrib/testing/common/testCoverage.js';
 import { TestId } from '../../contrib/testing/common/testId.js';
 import { ITestProfileService } from '../../contrib/testing/common/testProfileService.js';

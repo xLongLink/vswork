@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { registerColor } from '../../../../../platform/theme/common/colorRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
 
 export const mcpCompatibilityWarningForeground = registerColor(
 	'chat.mcpCompatibilityWarningForeground',

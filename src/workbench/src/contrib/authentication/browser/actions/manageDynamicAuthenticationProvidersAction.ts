@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2 } from '../../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	IDynamicAuthenticationProviderStorageService,
 	DynamicAuthenticationProviderInfo
 } from '../../../../services/authentication/common/dynamicAuthenticationProviderStorage.js';
 import { IAuthenticationService } from '../../../../services/authentication/common/authentication.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 
 interface IDynamicProviderQuickPickItem extends IQuickPickItem {
 	provider: DynamicAuthenticationProviderInfo;

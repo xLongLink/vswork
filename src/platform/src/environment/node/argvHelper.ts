@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { dirname, resolve } from '../../../base/common/path.js';
-import { IProcessEnvironment, isWindows } from '../../../base/common/platform.js';
-import { localize } from '../../../nls.js';
+import { dirname, resolve } from '@vswork/core/common/path.js';
+import { IProcessEnvironment, isWindows } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { NativeParsedArgs } from '../common/argv.js';
 import { ErrorReporter, NATIVE_CLI_COMMANDS, OPTIONS, parseArgs } from './argv.js';
 

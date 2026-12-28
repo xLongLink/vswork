@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../../../base/common/observable.js';
-import { ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
 import type { IOnboardingTryoutMetadata } from './onboardingTryout.js';
 
 /**

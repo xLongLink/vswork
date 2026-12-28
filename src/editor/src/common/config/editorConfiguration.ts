@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ConfigurationChangedEvent, IComputedEditorOptions, IEditorOptions } from './editorOptions.js';
 import { IDimension } from '../core/2d/dimension.js';
-import { MenuId } from '../../../platform/actions/common/actions.js';
-import { ColorIdentifier } from '../../../platform/theme/common/colorUtils.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ColorIdentifier } from '@vswork/platform/theme/common/colorUtils.js';
 
 /**
  * The theme colors of an editor's content and gutter backgrounds, for an

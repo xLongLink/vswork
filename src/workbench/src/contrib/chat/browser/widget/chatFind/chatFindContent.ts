@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../../../base/browser/markdownRenderer.js';
-import { canceledName } from '../../../../../../base/common/errors.js';
-import { isMarkdownString, MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { basename } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isLocation, Location } from '../../../../../../editor/common/languages.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { canceledName } from '@vswork/core/common/errors.js';
+import { isMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isLocation, Location } from '@vswork/editor/common/languages.js';
 import { IWorkspaceSymbol } from '../../../../search/common/search.js';
 import { IChatResponseViewModel } from '../../../common/model/chatViewModel.js';
 import { getChatModelRouterDecisionCardFindText } from '../chatContentParts/chatModelRouterDecisionCard.js';

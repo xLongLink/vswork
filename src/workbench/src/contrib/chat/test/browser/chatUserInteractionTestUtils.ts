@@ -5,19 +5,19 @@
 
 import assert from 'assert';
 import { stub } from 'sinon';
-import { Emitter } from '../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IChatWidget, IChatWidgetViewModelChangeEvent } from '../../browser/chat.js';
 import { ChatUserInteraction, ChatUserInteractionTimingResult, IChatUserInteractionOptions } from '../../browser/chatUserInteractionTelemetry.js';
 import { IChatUserInteractionOTelService } from '../../browser/chatUserInteractionOTel.js';
-import { IChatUserInteractionTiming } from '../../../../../platform/otel/common/chatUserInteraction.js';
+import { IChatUserInteractionTiming } from '@vswork/platform/otel/common/chatUserInteraction.js';
 import {
 	ChatResponseModelChangeReason,
 	IChatModel,

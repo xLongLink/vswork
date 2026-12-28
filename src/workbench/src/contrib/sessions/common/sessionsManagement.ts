@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import type { IAgentHostManagedWorktree, IAgentHostWorktreeCleanupStatus } from '../../../../platform/agentHost/common/agentHostWorktreeCleanup.js';
+import { Event } from '@vswork/core/common/event.js';
+import type { IAgentHostManagedWorktree, IAgentHostWorktreeCleanupStatus } from '@vswork/agents/common/agentHostWorktreeCleanup.js';
 
-import { DisposableStore, IDisposable, IReference } from '../../../../base/common/lifecycle.js';
+import { DisposableStore, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
 import { IChatSessionItemArchiveState } from '../../chat/common/chatSessionsService.js';
-import { IArtifactModel } from '../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IObservable, IReader } from '../../../../base/common/observable.js';
-import { IExtUri } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { IArtifactModel } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IAutomationSessionTemplate } from '../../chat/common/automations/automation.js';
 import {
 	IChat,

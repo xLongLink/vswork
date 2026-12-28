@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
 // Import the effects we need
-import { Color, RGBA } from '../../../../base/common/color.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
 import { registerColor, transparent, opaque, lessProminent, darken, lighten } from '../colorUtils.js';
 
 // Import the colors we need

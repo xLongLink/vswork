@@ -4,37 +4,37 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IStringDictionary } from '../../../../../../../../base/common/collections.js';
-import { Emitter } from '../../../../../../../../base/common/event.js';
-import { constObservable, IObservable, ISettableObservable, observableValue } from '../../../../../../../../base/common/observable.js';
-import { mock, upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetDropdownAction } from '../../../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { IAgentConnection } from '../../../../../../../../platform/agentHost/common/agentService.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { constObservable, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetDropdownAction } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
 import {
 	ILocalModelConsent,
 	ILocalModelFamilyV1,
 	ILocalModelStatusV1,
 	LocalModelEnabledSettingId
-} from '../../../../../../../../platform/agentHost/common/localModel.js';
-import { ICommandService } from '../../../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextKeyService } from '../../../../../../../../platform/contextkey/common/contextkey.js';
-import { IDefaultAccountService } from '../../../../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { TestInstantiationService } from '../../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { MockContextKeyService } from '../../../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILogService, NullLogService } from '../../../../../../../../platform/log/common/log.js';
-import { IOpenerService } from '../../../../../../../../platform/opener/common/opener.js';
-import { IManagedSettingsService, NullManagedSettingsService } from '../../../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IProductService } from '../../../../../../../../platform/product/common/productService.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IUpdateService, StateType } from '../../../../../../../../platform/update/common/update.js';
-import { IUriIdentityService } from '../../../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '../../../../../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IManagedSettingsService, NullManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { getLocalModelStopNowId, ILocalModelService } from '../../../../../../../services/agentHost/common/localModelService.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../../../services/chat/common/chatEntitlementService.js';
 import { TestChatEntitlementService, TestWorkspaceTrustManagementService } from '../../../../../../../test/common/workbenchTestServices.js';

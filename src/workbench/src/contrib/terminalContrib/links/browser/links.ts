@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IBufferLine, IBufferRange, Terminal } from '@xterm/xterm';
-import { URI } from '../../../../../base/common/uri.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ITerminalProcessManager } from '../../../terminal/common/terminal.js';
 import { IParsedLink } from './terminalLinkParsing.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ITerminalExternalLinkProvider } from '../../../terminal/browser/terminal.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ITerminalBackend } from '../../../../../platform/terminal/common/terminal.js';
-import { ITextEditorSelection } from '../../../../../platform/editor/common/editor.js';
-import type { IHoverAction } from '../../../../../base/browser/ui/hover/hover.js';
-import type { MaybePromise } from '../../../../../base/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ITerminalBackend } from '@vswork/platform/terminal/common/terminal.js';
+import { ITextEditorSelection } from '@vswork/platform/editor/common/editor.js';
+import type { IHoverAction } from '@vswork/core/browser/ui/hover/hover.js';
+import type { MaybePromise } from '@vswork/core/common/async.js';
 
 export const ITerminalLinkProviderService = createDecorator<ITerminalLinkProviderService>('terminalLinkProviderService');
 export interface ITerminalLinkProviderService {

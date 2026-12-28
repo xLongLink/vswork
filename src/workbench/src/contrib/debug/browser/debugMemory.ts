@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { clamp } from '../../../../base/common/numbers.js';
-import { assertNever } from '../../../../base/common/assert.js';
-import { URI } from '../../../../base/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	FileChangeType,
 	IFileOpenOptions,
@@ -21,7 +21,7 @@ import {
 	IStat,
 	IWatchOptions,
 	createFileSystemProviderError
-} from '../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import {
 	DEBUG_MEMORY_SCHEME,
 	IDebugService,

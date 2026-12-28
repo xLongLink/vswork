@@ -8,25 +8,25 @@ import {
 	ExtensionContentProvider,
 	IAccessibleViewContentProvider,
 	AccessibleViewProviderId
-} from '../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibleViewImplementation } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { GettingStartedPage, inWelcomeContext } from './gettingStarted.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IResolvedWalkthrough, IResolvedWalkthroughStep, IWalkthroughsService } from './gettingStartedService.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { GettingStartedInput } from './gettingStartedInput.js';
-import { localize } from '../../../../nls.js';
-import { Action, IAction } from '../../../../base/common/actions.js';
-import { ILink } from '../../../../base/common/linkedText.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { URI } from '../../../../base/common/uri.js';
-import { parse } from '../../../../base/common/marshalling.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { localize } from '@vswork/core/nls.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import { ILink } from '@vswork/core/common/linkedText.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { parse } from '@vswork/core/common/marshalling.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 export class GettingStartedAccessibleView implements IAccessibleViewImplementation {
 	readonly type = AccessibleViewType.View;

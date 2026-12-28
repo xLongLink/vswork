@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { BrowserViewEditorId } from '../../../browserView/common/browserView.js';
 import { getEditorOverrideForChatResource } from './chatEditorAssociations.js';
 import { ChatPillSingleEntry, type IChatDropdownPillOptions } from '../../../../browser/chatDropdownPill.js';

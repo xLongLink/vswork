@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { GLOBSTAR, IRelativePattern, parse, ParsedPattern } from '../../../base/common/glob.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { isAbsolute } from '../../../base/common/path.js';
-import { isLinux } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { GLOBSTAR, IRelativePattern, parse, ParsedPattern } from '@vswork/core/common/glob.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { FileChangeFilter, FileChangeType, IFileChange, isParent } from './files.js';
 
 interface IWatchRequest {

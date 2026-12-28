@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../base/browser/dom.js';
-import * as domStylesheets from '../../../base/browser/domStylesheets.js';
-import * as cssJs from '../../../base/browser/cssValue.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IDisposable, DisposableStore, Disposable, toDisposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { LinkedList } from '../../../base/common/linkedList.js';
-import * as strings from '../../../base/common/strings.js';
-import { URI } from '../../../base/common/uri.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as domStylesheets from '@vswork/core/browser/domStylesheets.js';
+import * as cssJs from '@vswork/core/browser/cssValue.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable, DisposableStore, Disposable, toDisposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICodeEditor, IDiffEditor } from '../editorBrowser.js';
 import { ICodeEditorOpenHandler, ICodeEditorService } from './codeEditorService.js';
 import { IContentDecorationRenderOptions, IDecorationRenderOptions, IThemeDecorationRenderOptions, isThemeColor } from '../../common/editorCommon.js';
@@ -22,9 +22,9 @@ import {
 	OverviewRulerLane,
 	TrackedRangeStickiness
 } from '../../common/model.js';
-import { IResourceEditorInput } from '../../../platform/editor/common/editor.js';
-import { IColorTheme, IThemeService } from '../../../platform/theme/common/themeService.js';
-import { ThemeColor } from '../../../base/common/themables.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
 
 export abstract class AbstractCodeEditorService extends Disposable implements ICodeEditorService {
 	declare readonly _serviceBrand: undefined;

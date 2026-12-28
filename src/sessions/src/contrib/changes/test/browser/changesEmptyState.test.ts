@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { Orientation, Sizing, SplitView } from '../../../../../base/browser/ui/splitview/splitview.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { ChangesEmptyState } from '../../../../../workbench/contrib/sessionChanges/browser/changesEmptyState.js';
-import { NEW_FILE_TAB_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { OpenEditorCommandId } from '../../../../../workbench/contrib/searchEditor/browser/constants.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { SessionsChangesAccessibilityHelp } from '../../../../../workbench/contrib/sessionChanges/browser/sessionsChangesAccessibilityHelp.js';
-import { ChangesViewPane } from '../../../../../workbench/contrib/sessionChanges/browser/changesView.js';
-import '../../../../../workbench/contrib/sessionChanges/browser/media/changesView.css';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Orientation, Sizing, SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { ChangesEmptyState } from '@vswork/workbench/contrib/sessionChanges/browser/changesEmptyState.js';
+import { NEW_FILE_TAB_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { OpenEditorCommandId } from '@vswork/workbench/contrib/searchEditor/browser/constants.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { SessionsChangesAccessibilityHelp } from '@vswork/workbench/contrib/sessionChanges/browser/sessionsChangesAccessibilityHelp.js';
+import { ChangesViewPane } from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
+import '@vswork/workbench/contrib/sessionChanges/browser/media/changesView.css';
 
 suite('Sessions - Changes empty state', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

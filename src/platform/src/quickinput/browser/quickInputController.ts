@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../base/browser/dom.js';
-import * as domStylesheetsJs from '../../../base/browser/domStylesheets.js';
-import { ToolBar } from '../../../base/browser/ui/toolbar/toolbar.js';
-import { Button } from '../../../base/browser/ui/button/button.js';
-import { CountBadge } from '../../../base/browser/ui/countBadge/countBadge.js';
-import { ProgressBar } from '../../../base/browser/ui/progressbar/progressbar.js';
-import { disposableTimeout, Sequencer } from '../../../base/common/async.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, dispose, toDisposable } from '../../../base/common/lifecycle.js';
-import Severity from '../../../base/common/severity.js';
-import { isString } from '../../../base/common/types.js';
-import { isModifierKey } from '../../../base/common/keyCodes.js';
-import { localize } from '../../../nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as domStylesheetsJs from '@vswork/core/browser/domStylesheets.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { disposableTimeout, Sequencer } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
+import { isString } from '@vswork/core/common/types.js';
+import { isModifierKey } from '@vswork/core/common/keyCodes.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IInputBox,
 	IInputOptions,
@@ -53,25 +53,25 @@ import {
 	QuickInputAlignmentContextKey
 } from './quickInput.js';
 import { ILayoutService } from '../../layout/browser/layoutService.js';
-import { mainWindow } from '../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { IInstantiationService } from '../../instantiation/common/instantiation.js';
 import { IContextMenuService } from '../../contextview/browser/contextView.js';
 import { QuickInputList } from './quickInputList.js';
 import { IContextKey, IContextKeyService } from '../../contextkey/common/contextkey.js';
 import './quickInputActions.js';
-import { IObservable, autorun, observableValue } from '../../../base/common/observable.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
+import { IObservable, autorun, observableValue } from '@vswork/core/common/observable.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { Platform, platform, setTimeout0 } from '../../../base/common/platform.js';
+import { Platform, platform, setTimeout0 } from '@vswork/core/common/platform.js';
 import { getWindowControlsStyle, WindowControlsStyle } from '../../window/common/window.js';
-import { getZoomFactor } from '../../../base/browser/browser.js';
-import { TriStateCheckbox, createToggleActionViewItemProvider } from '../../../base/browser/ui/toggle/toggle.js';
+import { getZoomFactor } from '@vswork/core/browser/browser.js';
+import { TriStateCheckbox, createToggleActionViewItemProvider } from '@vswork/core/browser/ui/toggle/toggle.js';
 import { defaultCheckboxStyles } from '../../theme/browser/defaultStyles.js';
 import { QuickInputTreeController } from './tree/quickInputTreeController.js';
 import { QuickTree } from './tree/quickTree.js';
-import { AnchorAlignment, AnchorPosition, IRect, layout2d } from '../../../base/common/layout.js';
-import { getAnchorRect, IAnchor } from '../../../base/browser/ui/contextview/contextview.js';
+import { AnchorAlignment, AnchorPosition, IRect, layout2d } from '@vswork/core/common/layout.js';
+import { getAnchorRect, IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
 
 const $ = dom.$;
 

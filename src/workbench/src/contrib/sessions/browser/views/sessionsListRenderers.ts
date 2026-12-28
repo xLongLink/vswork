@@ -70,22 +70,22 @@ import {
 	couldShowSessionHeaderStatus as couldShowNestedHeaderStatus
 } from './sessionsListHelpers.js';
 import { getSessionListItemId } from './sessionsListModel.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { $ } from '../../../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { Gesture } from '../../../../../base/browser/touch.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IListRenderer, IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import { ITreeNode, ITreeRenderer } from '../../../../../base/browser/ui/tree/tree.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { IntervalTimer } from '../../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { HighlightedLabel } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
-import { createMatches, FuzzyScore, IMatch } from '../../../../../base/common/filters.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IMarkdownString, MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { escapeControlAndFormatCharacters } from '../../../../../base/common/strings.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { Gesture } from '@vswork/core/browser/touch.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IntervalTimer } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { HighlightedLabel } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
+import { createMatches, FuzzyScore, IMatch } from '@vswork/core/common/filters.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { escapeControlAndFormatCharacters } from '@vswork/core/common/strings.js';
 import {
 	constObservable,
 	IObservable,
@@ -95,27 +95,27 @@ import {
 	derived,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../../base/common/observable.js';
-import { Color } from '../../../../../base/common/color.js';
+} from '@vswork/core/common/observable.js';
+import { Color } from '@vswork/core/common/color.js';
 import {
 	getSessionWorkspaceCssColor,
 	getSessionWorkspaceIcon,
 	isCustomSessionWorkspaceColor
 } from '../../../../services/sessions/common/sessionWorkspaceAppearance.js';
 import { getAppearanceIconKind } from '../../../../common/appearanceCustomization/appearanceValue.js';
-import { ThemeIcon, themeColorFromId } from '../../../../../base/common/themables.js';
-import { fromNow } from '../../../../../base/common/date.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import Severity from '../../../../../base/common/severity.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { getComparisonKey, isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { MenuId, IMenuService, MenuItemAction, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { DropdownWithPrimaryActionViewItem } from '../../../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
-import { createActionViewItem, getFlatContextMenuActions } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { ContextKeyValue, IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ThemeIcon, themeColorFromId } from '@vswork/core/common/themables.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import Severity from '@vswork/core/common/severity.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuId, IMenuService, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { DropdownWithPrimaryActionViewItem } from '@vswork/platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
+import { createActionViewItem, getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { ContextKeyValue, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	SessionSupportsDeleteContext,
 	SessionSupportsMultipleChatsContext,
@@ -126,29 +126,29 @@ import {
 import { ARCHIVE_SESSION_COMMAND_ID } from '../../common/sessionCommands.js';
 import { ExternalSessionApplicationBadgeMode } from '../../common/sessionConfig.js';
 import { UNKNOWN_SESSION_APPLICATION_ID } from '../../../../services/sessions/common/sessionApplication.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { defaultButtonStyles, defaultInputBoxStyles, defaultKeybindingLabelStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { chartsOrange } from '../../../../../platform/theme/common/colors/chartsColors.js';
-import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { defaultButtonStyles, defaultInputBoxStyles, defaultKeybindingLabelStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { chartsOrange } from '@vswork/platform/theme/common/colors/chartsColors.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
 import {
 	listActiveSelectionBackground,
 	listFocusBackground,
 	listHoverBackground,
 	listInactiveFocusBackground,
 	listInactiveSelectionBackground
-} from '../../../../../platform/theme/common/colors/listColors.js';
-import { isHighContrast } from '../../../../../platform/theme/common/theme.js';
-import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/theme/common/colors/listColors.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
 import { agentsBackground } from '../../common/theme.js';
-import { IConfigurationService, isConfigured } from '../../../../../platform/configuration/common/configuration.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import {
 	BRANCH_CHANGES_CHANGESET_ID,
 	getChatCapabilities,
@@ -170,18 +170,18 @@ import { getTerminalExecutionTargetDescription, getTerminalExecutionTargetMessag
 import { IVoicePlaybackService } from '../../../chat/common/voicePlaybackService.js';
 import { IChatSessionAttentionService } from '../../../chat/common/sessionObserver/chatSessionObserver.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { Action, ActionRunner, IAction, Separator, toAction } from '../../../../../base/common/actions.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { Action, ActionRunner, IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { createSessionActionViewItemProvider, getSessionArchiveActionViewItemOptions, SessionArchiveActionViewItem } from '../sessionActionViewItem.js';
-import { HoverStyle, IDelayedHoverOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { createInstantHoverDelegate, getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
+import { HoverStyle, IDelayedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { createInstantHoverDelegate, getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionGroup, ISessionGroupAppearance } from '../sessionGroupsService.js';
-import { IInputOptions, InputBox, MessageType } from '../../../../../base/browser/ui/inputbox/inputBox.js';
+import { IInputOptions, InputBox, MessageType } from '@vswork/core/browser/ui/inputbox/inputBox.js';
 import { IOnboardingFocusTarget, markOnboardingTarget } from '../../../onboarding/browser/spotlight/onboardingTarget.js';
 // =============================================================================
 // TEMPORARY (tracked by https://github.com/microsoft/vscode/issues/320480)
@@ -198,7 +198,7 @@ import { IOnboardingFocusTarget, markOnboardingTarget } from '../../../onboardin
 // =============================================================================
 // eslint-disable-next-line no-restricted-imports
 import { IAgentSessionsService } from '../../../chat/browser/agentSessions/agentSessionsService.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import {
 	appendNestedStatusHoverSection,
@@ -219,7 +219,7 @@ import { Menus } from '../menus.js';
 import { getSessionConversationStatusAriaLabel } from '../sessionConversationGroups.js';
 import { getChatCompletedStateIcon, getSessionCompletedStateIcon, ISessionAgentMergeConfiguration, ISessionAgentMergeService } from '../sessionAgentMerge.js';
 import { getSessionPullRequests } from '../../common/github/sessionGitHubReferences.js';
-import { KeybindingLabel } from '../../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
 import { IPinnedCanvas, PinnedCanvasState } from '../pinnedCanvases.js';
 import { SessionInboxSection, sessionInboxSections } from '../../common/sessionInbox.js';
 import { ISessionGridPane } from '../../../../services/sessions/browser/sessionGridPane.js';

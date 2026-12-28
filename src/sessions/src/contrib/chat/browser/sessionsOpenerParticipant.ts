@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IAgentSession } from '../../../../workbench/contrib/chat/browser/agentSessions/agentSessionsModel.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IAgentSession } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionsModel.js';
 import {
 	ISessionOpenerParticipant,
 	ISessionOpenOptions,
 	sessionOpenerRegistry
-} from '../../../../workbench/contrib/chat/browser/agentSessions/agentSessionsOpener.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionsOpener.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 
 /** Routes session open requests through the Agents window session services. */
 class SessionsOpenerParticipant implements ISessionOpenerParticipant {

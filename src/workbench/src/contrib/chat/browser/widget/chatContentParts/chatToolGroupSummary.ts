@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResourceSet } from '../../../../../../base/common/map.js';
-import { basename, IExtUri } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { basename, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatToolInvocation, IChatToolInvocationSerialized, ToolConfirmKind } from '../../../common/chatService/chatService.js';
 import { getToolInvocationSummary } from '../../../common/tools/toolInvocationSummary.js';
 import { isToolResultInputOutputDetails } from '../../../common/tools/languageModelToolsService.js';

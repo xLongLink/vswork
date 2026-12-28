@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionsPart.css';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { Parts, IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { LayoutPriority } from '../../../../base/browser/ui/splitview/splitview.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { LayoutPriority } from '@vswork/core/browser/ui/splitview/splitview.js';
 import { Part } from '../../part.js';
-import { $ } from '../../../../base/browser/dom.js';
-import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
-import { defaultProgressBarStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IProgressIndicator } from '../../../../platform/progress/common/progress.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { defaultProgressBarStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IProgressIndicator } from '@vswork/platform/progress/common/progress.js';
 import { AbstractProgressScope, ScopedProgressIndicator } from '../../../services/progress/browser/progressIndicator.js';
 import { applyAgentsPartCardStyles, getAgentsPartCardContentSize, getSessionsPartCardMarginRight, getSessionsPartFrameInset } from './agentsPartCard.js';
 import { isPhoneLayout } from './mobileLayout.js';

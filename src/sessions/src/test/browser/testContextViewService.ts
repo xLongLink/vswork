@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append, getActiveElement } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { IContextViewDelegate, IContextViewService, IOpenContextView } from '../../../platform/contextview/browser/contextView.js';
+import { $, append, getActiveElement } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IContextViewDelegate, IContextViewService, IOpenContextView } from '@vswork/platform/contextview/browser/contextView.js';
 
 /** Renders context views into the document so the real submenu `Menu` can be driven. */
 export class TestContextViewService extends mock<IContextViewService>() {

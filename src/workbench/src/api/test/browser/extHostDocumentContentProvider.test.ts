@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { ExtHostDocumentsAndEditors } from '../../common/extHostDocumentsAndEditors.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ExtHostDocumentContentProvider } from '../../common/extHostDocumentContentProviders.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { MainThreadDocumentContentProvidersShape } from '../../common/extHost.protocol.js';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
-import { CancellationError } from '../../../../base/common/errors.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
 
 suite('ExtHostDocumentContentProvider', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

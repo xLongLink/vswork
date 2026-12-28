@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { h } from '../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { booleanComparator, compareBy, numberComparator, tieBreakComparators } from '../../../../../base/common/arrays.js';
-import { findMaxIdx } from '../../../../../base/common/arraysFind.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { h } from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { booleanComparator, compareBy, numberComparator, tieBreakComparators } from '@vswork/core/common/arrays.js';
+import { findMaxIdx } from '@vswork/core/common/arraysFind.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	autorun,
@@ -21,8 +21,8 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	recomputeInitiallyAndOnChange
-} from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
+} from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { ICodeEditor } from '../../../editorBrowser.js';
 import { DiffEditorEditors } from '../components/diffEditorEditors.js';
 import { DiffEditorViewModel } from '../diffEditorViewModel.js';
@@ -31,7 +31,7 @@ import { EditorLayoutInfo } from '../../../../common/config/editorOptions.js';
 import { LineRange } from '../../../../common/core/ranges/lineRange.js';
 import { OffsetRange, OffsetRangeSet } from '../../../../common/core/ranges/offsetRange.js';
 import { MovedText } from '../../../../common/diff/linesDiffComputer.js';
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 export class MovedBlocksLinesFeature extends Disposable {
 	public static readonly movedCodeBlockPadding = 4;

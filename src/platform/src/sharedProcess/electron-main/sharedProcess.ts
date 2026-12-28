@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IpcMainEvent, MessagePortMain } from 'electron';
-import { validatedIpcMain } from '../../../base/parts/ipc/electron-main/ipcMain.js';
-import { Barrier, DeferredPromise } from '../../../base/common/async.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
+import { validatedIpcMain } from '@vswork/core/parts/ipc/electron-main/ipcMain.js';
+import { Barrier, DeferredPromise } from '@vswork/core/common/async.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
 import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService.js';
 import { ILogService } from '../../log/common/log.js';
@@ -17,9 +17,9 @@ import { ILoggerMainService } from '../../log/electron-main/loggerService.js';
 import { UtilityProcess } from '../../utilityProcess/electron-main/utilityProcess.js';
 import { NullTelemetryService } from '../../telemetry/common/telemetryUtils.js';
 import { parseSharedProcessDebugPort } from '../../environment/node/environmentService.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { SharedProcessChannelConnection, SharedProcessRawConnection, SharedProcessLifecycle } from '../common/sharedProcess.js';
-import { Emitter } from '../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 
 export class SharedProcess extends Disposable {
 	private readonly firstWindowConnectionBarrier = new Barrier();

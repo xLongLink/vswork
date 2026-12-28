@@ -4,37 +4,37 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IModelService } from '../../../../../../../editor/common/services/model.js';
-import { IDialogService } from '../../../../../../../platform/dialogs/common/dialogs.js';
-import { TestDialogService } from '../../../../../../../platform/dialogs/test/common/testDialogService.js';
-import { FileChangesEvent, FileChangeType, IFileService } from '../../../../../../../platform/files/common/files.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { FileChangesEvent, FileChangeType, IFileService } from '@vswork/platform/files/common/files.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IPlanReviewFeedbackService, PlanReviewFeedbackService } from '../../../../browser/planReviewFeedback/planReviewFeedbackService.js';
 import { ChatPlanReviewPart, IChatPlanReviewPartOptions } from '../../../../browser/widget/chatContentParts/chatPlanReviewPart.js';
 import { IChatContentPartRenderContext } from '../../../../browser/widget/chatContentParts/chatContentParts.js';
 import { IChatPlanApprovalAction, IChatPlanReview, IChatPlanReviewResult } from '../../../../common/chatService/chatService.js';
 import { IChatRendererContent } from '../../../../common/model/chatViewModel.js';
 import { ChatPlanReviewData } from '../../../../common/model/chatProgressTypes/chatPlanReviewData.js';
-import { IUserInteractionService, MockUserInteractionService } from '../../../../../../../platform/userInteraction/browser/userInteractionService.js';
+import { IUserInteractionService, MockUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 import { IEditorService } from '../../../../../../services/editor/common/editorService.js';
 import sinon from 'sinon';
-import { IResourceEditorInput, ITextEditorOptions } from '../../../../../../../platform/editor/common/editor.js';
+import { IResourceEditorInput, ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { ITextFileContent, ITextFileService } from '../../../../../../services/textfile/common/textfiles.js';
-import { DeferredPromise } from '../../../../../../../base/common/async.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 import {
 	AgentEditorCommentsBridge,
 	IAgentEditorComment,
 	IAgentEditorCommentsBridge
 } from '../../../../../../services/agentEditorComments/common/agentEditorComments.js';
-import { Emitter, Event as VSCodeEvent } from '../../../../../../../base/common/event.js';
-import { IContextMenuService } from '../../../../../../../platform/contextview/browser/contextView.js';
-import { INotificationService } from '../../../../../../../platform/notification/common/notification.js';
-import { toAgentHostUri, fromAgentHostUri } from '../../../../../../../platform/agentHost/common/agentHostUri.js';
+import { Emitter, Event as VSCodeEvent } from '@vswork/core/common/event.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { toAgentHostUri, fromAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { IChatInputSuggestionService } from '../../../../common/sessionObserver/chatSessionObserver.js';
 
 function createMockReview(overrides?: Partial<IChatPlanReview>): IChatPlanReview {

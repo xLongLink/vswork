@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { Barrier } from '../../../../base/common/async.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	ILifecycleService,
 	WillShutdownEvent,
@@ -16,9 +16,9 @@ import {
 	BeforeShutdownErrorEvent,
 	InternalBeforeShutdownEvent
 } from './lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { mark } from '../../../../base/common/performance.js';
-import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
 
 export abstract class AbstractLifecycleService extends Disposable implements ILifecycleService {
 	private static readonly LAST_SHUTDOWN_REASON_KEY = 'lifecyle.lastShutdownReason';

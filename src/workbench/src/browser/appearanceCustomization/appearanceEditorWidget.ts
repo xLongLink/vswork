@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../base/browser/dom.js';
-import { Button } from '../../../base/browser/ui/button/button.js';
-import { renderIcon } from '../../../base/browser/ui/iconLabel/iconLabels.js';
-import { InputBox } from '../../../base/browser/ui/inputbox/inputBox.js';
-import { Color } from '../../../base/common/color.js';
-import { KeyCode } from '../../../base/common/keyCodes.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { isWindows } from '../../../base/common/platform.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { localize } from '../../../nls.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { defaultButtonStyles, defaultInputBoxStyles } from '../../../platform/theme/browser/defaultStyles.js';
-import { asCssVariable } from '../../../platform/theme/common/colorUtils.js';
-import { editorBackground } from '../../../platform/theme/common/colors/editorColors.js';
-import { inputBackground } from '../../../platform/theme/common/colors/inputColors.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { Color } from '@vswork/core/common/color.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { defaultButtonStyles, defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { editorBackground } from '@vswork/platform/theme/common/colors/editorColors.js';
+import { inputBackground } from '@vswork/platform/theme/common/colors/inputColors.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { getAppearanceIconKind, normalizeHexColor } from '../../common/appearanceCustomization/appearanceValue.js';
 import { AppearanceCustomization, IEmbeddedAppearance } from './appearanceCustomization.js';
 import { AppearanceCustomizationValue, IAppearanceCustomizationOptions } from './appearanceCustomizationModel.js';

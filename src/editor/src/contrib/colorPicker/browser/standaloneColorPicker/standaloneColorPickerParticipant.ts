@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Color } from '../../../../../base/common/color.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IActiveCodeEditor, ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { LanguageFeatureRegistry } from '../../../../common/languageFeatureRegistry.js';
 import { DocumentColorProvider, IColorInformation } from '../../../../common/languages.js';
@@ -18,7 +18,7 @@ import { BaseColor, ColorPickerWidgetType, createColorHover, updateColorPresenta
 import { ColorPickerWidget } from '../colorPickerWidget.js';
 import { IRange, Range } from '../../../../common/core/range.js';
 import { EditorOption } from '../../../../common/config/editorOptions.js';
-import { Dimension } from '../../../../../base/browser/dom.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
 
 export class StandaloneColorPickerHover implements BaseColor {
 	constructor(

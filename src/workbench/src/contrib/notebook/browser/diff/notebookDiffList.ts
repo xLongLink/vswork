@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './notebookDiff.css';
-import { IListMouseEvent, IListRenderer, IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import * as domStylesheets from '../../../../../base/browser/domStylesheets.js';
-import { IListOptions, IListStyles, isMonacoEditor, IStyleController, MouseController } from '../../../../../base/browser/ui/list/listWidget.js';
-import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IListService, IWorkbenchListOptions, WorkbenchList } from '../../../../../platform/list/browser/listService.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { IListMouseEvent, IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import * as domStylesheets from '@vswork/core/browser/domStylesheets.js';
+import { IListOptions, IListStyles, isMonacoEditor, IStyleController, MouseController } from '@vswork/core/browser/ui/list/listWidget.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IListService, IWorkbenchListOptions, WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
 	DiffElementPlaceholderViewModel,
 	IDiffElementViewModelBase,
@@ -40,23 +40,23 @@ import {
 	NotebookDocumentMetadataElement,
 	UnchangedCellOverlayWidget
 } from './diffComponents.js';
-import { CodeEditorWidget } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { DiffEditorWidget } from '../../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
-import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { DiffEditorWidget } from '@vswork/editor/browser/widget/diffEditor/diffEditorWidget.js';
+import { IMenuService, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { CodiconActionViewItem } from '../view/cellParts/cellActionView.js';
-import { IMouseWheelEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { createBareFontInfoFromRawSettings } from '../../../../../editor/common/config/fontInfoFromSettings.js';
-import { PixelRatio } from '../../../../../base/browser/pixelRatio.js';
-import { WorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { createBareFontInfoFromRawSettings } from '@vswork/editor/common/config/fontInfoFromSettings.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
 import { fixedDiffEditorOptions, fixedEditorOptions } from './diffCellEditorOptions.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { localize } from '../../../../../nls.js';
-import { IEditorConstructionOptions } from '../../../../../editor/browser/config/editorConfiguration.js';
-import { IDiffEditorConstructionOptions } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorExtensionsRegistry } from '../../../../../editor/browser/editorExtensions.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEditorConstructionOptions } from '@vswork/editor/browser/config/editorConfiguration.js';
+import { IDiffEditorConstructionOptions } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
 
 export class NotebookCellTextDiffListDelegate implements IListVirtualDelegate<IDiffElementViewModelBase> {
 	private readonly lineHeight: number;

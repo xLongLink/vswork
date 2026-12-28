@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getActiveElement } from '../../../../../../base/browser/dom.js';
-import type { IRenderedMarkdown } from '../../../../../../base/browser/markdownRenderer.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import type { IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { AccessibleViewProviderId, AccessibleViewType, IAccessibleViewService } from '../../../../../../platform/accessibility/browser/accessibleView.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IMarkdownRendererService } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
+import { getActiveElement } from '@vswork/core/browser/dom.js';
+import type { IRenderedMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import type { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AccessibleViewProviderId, AccessibleViewType, IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { AccessibilityVerbositySettingId } from '../../../../accessibility/browser/accessibilityConfiguration.js';
 import { IDetachedTerminalInstance, ITerminalService } from '../../../../terminal/browser/terminal.js';
 import { ChatBackgroundShellOutputAccessibleView } from '../../../browser/accessibility/chatBackgroundShellOutputAccessibleView.js';

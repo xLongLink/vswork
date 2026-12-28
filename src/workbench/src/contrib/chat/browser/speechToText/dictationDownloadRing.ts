@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../../../base/browser/dom.js';
-import { IManagedHoverContent } from '../../../../../base/browser/ui/hover/hover.js';
-import { IMarkdownString, MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IManagedHoverContent } from '@vswork/core/browser/ui/hover/hover.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatSpeechToTextService } from './chatSpeechToTextService.js';
 
 /** Radius of the progress ring in the 16×16 viewBox used for the toolbar icon. */

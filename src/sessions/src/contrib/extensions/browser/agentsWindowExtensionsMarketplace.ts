@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IListRenderer } from '../../../../base/browser/ui/list/list.js';
-import { ActionRunner, IAction, Separator, toAction } from '../../../../base/common/actions.js';
-import { Delayer } from '../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, observableFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { ExtensionGalleryManifestStatus, IExtensionGalleryManifestService } from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IListRenderer } from '@vswork/core/browser/ui/list/list.js';
+import { ActionRunner, IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ExtensionGalleryManifestStatus, IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	ButtonWithDropDownExtensionAction,
 	ButtonWithDropdownExtensionActionViewItem,
 	ExtensionAction,
 	InstallDropdownAction,
 	InstallingLabelAction
-} from '../../../../workbench/contrib/extensions/browser/extensionsActions.js';
-import { ExtensionIconWidget, InstallCountWidget, PublisherWidget, RatingsWidget } from '../../../../workbench/contrib/extensions/browser/extensionsWidgets.js';
-import { ExtensionContainers, ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../../../workbench/contrib/extensions/common/extensions.js';
+} from '@vswork/workbench/contrib/extensions/browser/extensionsActions.js';
+import { ExtensionIconWidget, InstallCountWidget, PublisherWidget, RatingsWidget } from '@vswork/workbench/contrib/extensions/browser/extensionsWidgets.js';
+import { ExtensionContainers, ExtensionState, IExtension, IExtensionsWorkbenchService } from '@vswork/workbench/contrib/extensions/common/extensions.js';
 
 const $ = DOM.$;
 

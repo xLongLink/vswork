@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
 import { resolveWorkbenchCommonProperties } from '../../browser/workbenchCommonProperties.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { hasKey } from '../../../../../base/common/types.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { hasKey } from '@vswork/core/common/types.js';
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
 
 suite('Browser Telemetry - common properties', function () {

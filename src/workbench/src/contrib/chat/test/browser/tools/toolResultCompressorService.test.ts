@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ok, strictEqual } from 'assert';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { NullTelemetryService } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { ToolResultCompressorService } from '../../../browser/tools/toolResultCompressorService.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import { LanguageModelPartAudience } from '../../../common/languageModels.js';

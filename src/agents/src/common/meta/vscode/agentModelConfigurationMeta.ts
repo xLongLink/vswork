@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { UsageInfo } from '../../state/protocol/common/state.js';
+import type { UsageInfo } from '@vswork/platform/agentHost/common/state/protocol/common/state.js';
 
 export const agentModelConfigurationMetaKey = 'vscode.modelConfiguration';
 

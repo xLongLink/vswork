@@ -6,7 +6,7 @@
 import './media/notificationsCenter.css';
 import './media/notificationsActions.css';
 import { NOTIFICATIONS_CENTER_HEADER_FOREGROUND, NOTIFICATIONS_CENTER_HEADER_BACKGROUND, NOTIFICATIONS_CENTER_BORDER } from '../../../common/theme.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
 import {
 	INotificationsModel,
 	INotificationChangeEvent,
@@ -17,15 +17,15 @@ import {
 	getNotificationsPosition
 } from '../../../common/notifications.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { INotificationsCenterController, NotificationActionRunner } from './notificationsCommands.js';
 import { NotificationsList } from './notificationsList.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { $, Dimension, getActiveElement, isAncestorOfActiveElement, isHTMLElement } from '../../../../base/browser/dom.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { $, Dimension, getActiveElement, isAncestorOfActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { localize } from '../../../../nls.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import {
 	ClearAllNotificationsAction,
 	ConfigureDoNotDisturbAction,
@@ -36,25 +36,25 @@ import {
 	hideIcon,
 	hideUpIcon
 } from './notificationsActions.js';
-import { IAction, Separator, toAction } from '../../../../base/common/actions.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { createActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { assertReturnsAllDefined, assertReturnsDefined } from '../../../../base/common/types.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { createActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { assertReturnsAllDefined, assertReturnsDefined } from '@vswork/core/common/types.js';
 import { NotificationsCenterVisibleContext } from '../../../common/contextkeys.js';
-import { INotificationService, NotificationsFilter } from '../../../../platform/notification/common/notification.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { DropdownMenuActionViewItem } from '../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { DEFAULT_CUSTOM_TITLEBAR_HEIGHT } from '../../../../platform/window/common/window.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { INotificationService, NotificationsFilter } from '@vswork/platform/notification/common/notification.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { DropdownMenuActionViewItem } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { DEFAULT_CUSTOM_TITLEBAR_HEIGHT } from '@vswork/platform/window/common/window.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { onDidChangeNotificationRowHeight } from './notificationsViewer.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { logNotificationInteraction } from '../../../common/notificationTelemetry.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { getNotificationActivityBarColumnWidth, observeNotificationActivityBarColumn } from './notificationsLayout.js';
 
 export class NotificationsCenter extends Themable implements INotificationsCenterController {

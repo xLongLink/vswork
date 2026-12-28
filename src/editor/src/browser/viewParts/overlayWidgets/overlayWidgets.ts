@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './overlayWidgets.css';
-import { FastDomNode, createFastDomNode } from '../../../../base/browser/fastDomNode.js';
+import { FastDomNode, createFastDomNode } from '@vswork/core/browser/fastDomNode.js';
 import { IOverlayWidget, IOverlayWidgetPosition, IOverlayWidgetPositionCoordinates, OverlayWidgetPositionPreference } from '../../editorBrowser.js';
 import { PartFingerprint, PartFingerprints, ViewPart } from '../../view/viewPart.js';
 import { RenderingContext, RestrictedRenderingContext } from '../../view/renderingContext.js';
 import { ViewContext } from '../../../common/viewModel/viewContext.js';
 import * as viewEvents from '../../../common/viewEvents.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
-import * as dom from '../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 
 interface IWidgetData {
 	widget: IOverlayWidget;

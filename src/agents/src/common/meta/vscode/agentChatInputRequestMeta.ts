@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ChatInputRequest } from '../../state/protocol/channels-chat/state.js';
+import type { ChatInputRequest } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
 
 /**
  * Why the agent requested chat input.

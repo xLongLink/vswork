@@ -4,32 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { IMcpServerMatcher } from '../../../../platform/mcp/common/allowedMcpServers.js';
-import { AllowedMcpServersService } from '../../../../platform/mcp/common/allowedMcpServersService.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IMcpServerMatcher } from '@vswork/platform/mcp/common/allowedMcpServers.js';
+import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
 import {
 	IAllowedMcpServersService,
 	mcpAccessConfig,
 	mcpAllowedServersConfig,
 	mcpDeniedServersConfig,
 	McpAccessValue
-} from '../../../../platform/mcp/common/mcpManagement.js';
-import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
-import { StorageScope } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/mcp/common/mcpManagement.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IMcpHostDelegate, IMcpRegistry } from '../../../contrib/mcp/common/mcpRegistryTypes.js';
 import {
 	McpCollectionDefinition,
@@ -60,7 +60,7 @@ import { TestExtensionService } from '../../../test/common/workbenchTestServices
 import { IMcpServerAuthContext, MainThreadMcp, McpServerAuthTracker } from '../../browser/mainThreadMcp.js';
 import { ExtHostMcpShape, IMcpAuthenticationDetails } from '../../common/extHost.protocol.js';
 import { CommonRequestInit, CommonResponse, McpHTTPHandle } from '../../common/extHostMcp.js';
-import { createEnvVarResolver } from '../../../../platform/mcp/common/envVarResolution.js';
+import { createEnvVarResolver } from '@vswork/platform/mcp/common/envVarResolution.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 function createMainThreadMcp(

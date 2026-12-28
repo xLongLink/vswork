@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { Part } from '../../../../workbench/browser/part.js';
-import { clearAgentsPartCardStyles } from '../../../../workbench/browser/parts/sessions/agentsPartCard.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { Part } from '@vswork/workbench/browser/part.js';
+import { clearAgentsPartCardStyles } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
 import { CustomViewGridPart } from '../customViewGridPart.js';
-import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobileLayout.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
 
 /**
  * Mobile variant of {@link CustomViewGridPart}.

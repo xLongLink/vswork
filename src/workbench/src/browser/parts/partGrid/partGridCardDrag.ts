@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, EventHelper, EventType, getWindow, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
+import { $, addDisposableListener, append, EventHelper, EventType, getWindow, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import type { IPartGridRect, PartGridLocation } from './partGrid.js';
 import { getPartGridDropAt } from './partGridDnd.js';
 import { PART_GRID_MOTION_CLASS } from './partGridMotion.js';

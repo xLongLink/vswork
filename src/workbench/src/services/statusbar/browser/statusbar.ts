@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeColor } from '../../../../base/common/themables.js';
-import { Command } from '../../../../editor/common/languages.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { IManagedHoverTooltipHTMLElement, IManagedHoverTooltipMarkdownString } from '../../../../base/browser/ui/hover/hover.js';
-import { ColorIdentifier } from '../../../../platform/theme/common/colorRegistry.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
+import { Command } from '@vswork/editor/common/languages.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IManagedHoverTooltipHTMLElement, IManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
+import { ColorIdentifier } from '@vswork/platform/theme/common/colorRegistry.js';
 import { IAuxiliaryStatusbarPart, IStatusbarEntryContainer } from '../../../browser/parts/statusbar/statusbarPart.js';
 
 export const IStatusbarService = createDecorator<IStatusbarService>('statusbarService');

@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IQuickPickSeparator, IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { IPickerQuickAccessItem, PickerQuickAccessProvider, TriggerAction } from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
-import { matchesFuzzy } from '../../../../base/common/filters.js';
+import { localize } from '@vswork/core/nls.js';
+import { IQuickPickSeparator, IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IPickerQuickAccessItem, PickerQuickAccessProvider, TriggerAction } from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
+import { matchesFuzzy } from '@vswork/core/common/filters.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { ITaskService, Task } from '../common/taskService.js';
 import { CustomTask, ContributedTask, ConfiguringTask } from '../common/tasks.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { TaskQuickPick, ITaskTwoLevelQuickPickEntry } from './taskQuickPick.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { isString } from '../../../../base/common/types.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { isString } from '@vswork/core/common/types.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 
 export class TasksQuickAccessProvider extends PickerQuickAccessProvider<IPickerQuickAccessItem> {
 	static PREFIX = 'task ';

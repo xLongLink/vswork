@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isMacintosh } from '../../../base/common/platform.js';
-import { stripUTF8BOM } from '../../../base/common/strings.js';
-import { getMachineId, getSqmMachineId, getDevDeviceId } from '../../../base/node/id.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { stripUTF8BOM } from '@vswork/core/common/strings.js';
+import { getMachineId, getSqmMachineId, getDevDeviceId } from '@vswork/core/node/id.js';
 import { ILogService } from '../../log/common/log.js';
 import { IStateReadService } from '../../state/node/state.js';
 import { machineIdKey, sqmIdKey, devDeviceIdKey } from '../common/telemetry.js';

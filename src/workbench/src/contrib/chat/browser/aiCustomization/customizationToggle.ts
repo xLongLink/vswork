@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Switch } from '../../../../../base/browser/ui/toggle/switch.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Switch } from '@vswork/core/browser/ui/toggle/switch.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 export interface ICustomizationToggleOptions {
 	readonly ariaLabel: string;

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { EditorInputCapabilities, findViewStateForEditor, GroupIdentifier, IMoveResult, ISaveOptions, IUntypedEditorInput } from '../../../common/editor.js';
-import { IResourceEditorInput } from '../../../../platform/editor/common/editor.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { AbstractResourceEditorInput } from '../../../common/editor/resourceEditorInput.js';
 import { ICustomEditorLabelService } from '../../../services/editor/common/customEditorLabelService.js';

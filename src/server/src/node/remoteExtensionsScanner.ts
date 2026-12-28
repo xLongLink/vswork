@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isAbsolute, join, resolve } from '../../base/common/path.js';
-import * as platform from '../../base/common/platform.js';
-import { cwd } from '../../base/common/process.js';
-import { URI } from '../../base/common/uri.js';
-import * as performance from '../../base/common/performance.js';
-import { Event } from '../../base/common/event.js';
-import { IURITransformer, transformOutgoingURIs } from '../../base/common/uriIpc.js';
-import { IServerChannel } from '../../base/parts/ipc/common/ipc.js';
+import { isAbsolute, join, resolve } from '@vswork/core/common/path.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { cwd } from '@vswork/core/common/process.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as performance from '@vswork/core/common/performance.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IURITransformer, transformOutgoingURIs } from '@vswork/core/common/uriIpc.js';
+import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import {
 	ContextKeyDefinedExpr,
 	ContextKeyEqualsExpr,
@@ -27,24 +27,24 @@ import {
 	ContextKeySmallerExpr,
 	ContextKeyValue,
 	IContextKeyExprMapper
-} from '../../platform/contextkey/common/contextkey.js';
+} from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	IExtensionGalleryService,
 	IExtensionManagementService,
 	InstallExtensionSummary,
 	InstallOptions
-} from '../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionManagementCLI } from '../../platform/extensionManagement/common/extensionManagementCLI.js';
-import { IExtensionsScannerService, toExtensionDescription } from '../../platform/extensionManagement/common/extensionsScannerService.js';
-import { ExtensionType, IExtensionDescription } from '../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IUserDataProfilesService } from '../../platform/userDataProfile/common/userDataProfile.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ExtensionManagementCLI } from '@vswork/platform/extensionManagement/common/extensionManagementCLI.js';
+import { IExtensionsScannerService, toExtensionDescription } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
+import { ExtensionType, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IServerEnvironmentService } from './serverEnvironmentService.js';
-import { dedupExtensions } from '../../workbench/services/extensions/common/extensionsUtil.js';
-import { Schemas } from '../../base/common/network.js';
-import { IRemoteExtensionsScannerService } from '../../platform/remote/common/remoteExtensionsScanner.js';
-import { ILanguagePackService } from '../../platform/languagePacks/common/languagePacks.js';
-import { areSameExtensions } from '../../platform/extensionManagement/common/extensionManagementUtil.js';
+import { dedupExtensions } from '@vswork/workbench/services/extensions/common/extensionsUtil.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IRemoteExtensionsScannerService } from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
+import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 
 export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerService {
 	readonly _serviceBrand: undefined;

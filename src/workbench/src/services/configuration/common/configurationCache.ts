@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IConfigurationCache, ConfigurationKey } from './configuration.js';
-import { URI } from '../../../../base/common/uri.js';
-import { FileOperationError, FileOperationResult, IFileService } from '../../../../platform/files/common/files.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Queue } from '../../../../base/common/async.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FileOperationError, FileOperationResult, IFileService } from '@vswork/platform/files/common/files.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 
 export class ConfigurationCache implements IConfigurationCache {
 	private readonly cacheHome: URI;

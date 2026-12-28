@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { join } from '../../../../base/common/path.js';
-import { basename, dirname } from '../../../../base/common/resources.js';
-import { Promises } from '../../../../base/node/pfs.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import { basename, dirname } from '@vswork/core/common/resources.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export class LogsDataCleaner extends Disposable {
 	constructor(

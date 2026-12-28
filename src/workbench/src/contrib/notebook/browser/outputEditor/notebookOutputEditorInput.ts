@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../../nls.js';
-import { IDisposable, IReference } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { EditorInputCapabilities } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IResolvedNotebookEditorModel } from '../../common/notebookCommon.js';
 import { INotebookEditorModelResolverService } from '../../common/notebookEditorModelResolverService.js';
-import { isEqual } from '../../../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { NotebookCellTextModel } from '../../common/model/notebookCellTextModel.js';
 
 class ResolvedNotebookOutputEditorInputModel implements IDisposable {

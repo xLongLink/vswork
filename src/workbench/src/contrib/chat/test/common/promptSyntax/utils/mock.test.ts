@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import { mockObject, mockService } from './mock.js';
-import { typeCheck } from '../../../../../../../base/common/types.js';
-import { randomBoolean } from '../../../../../../../base/test/common/testUtils.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
+import { typeCheck } from '@vswork/core/common/types.js';
+import { randomBoolean } from '@vswork/core/test/common/testUtils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('mockService', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

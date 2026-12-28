@@ -6,8 +6,8 @@
 import { ICustomizationHarnessService, type IHarnessDescriptor } from '../../customizationHarnessService.js';
 import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService } from '../../languageModels.js';
 import { Target } from '../promptTypes.js';
-import { localize } from '../../../../../../nls.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export interface IAgentModelPreferences {
 	readonly models: readonly string[];

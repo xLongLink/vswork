@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IListRenderer, IListVirtualDelegate } from '../../../../../base/browser/ui/list/list.js';
-import { List } from '../../../../../base/browser/ui/list/listWidget.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { IListRenderer, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { List } from '@vswork/core/browser/ui/list/listWidget.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { OpenEditor } from '../../common/files.js';
 import { findFirstDirtyEditor } from '../../browser/views/openEditorsView.js';
 import { TestEditorGroupView, TestEditorInput } from '../../../../test/browser/workbenchTestServices.js';

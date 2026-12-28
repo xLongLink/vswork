@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { ITreeNode } from '../../../../../base/browser/ui/tree/tree.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 import { ExplorerItem } from '../../common/explorerModel.js';
 import { ExplorerView, getContext, shouldPreserveWorkspaceNameCase } from '../../browser/views/explorerView.js';
-import { listInvalidItemForeground } from '../../../../../platform/theme/common/colorRegistry.js';
+import { listInvalidItemForeground } from '@vswork/platform/theme/common/colorRegistry.js';
 import {
 	CompressedNavigationController,
 	ExplorerDataSource,
@@ -22,15 +22,15 @@ import {
 	FileSorter,
 	ICompressedNavigationController
 } from '../../browser/views/explorerViewer.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { provideDecorations } from '../../browser/views/explorerDecorationsProvider.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { NullFilesConfigurationService, TestContextService, TestFileService } from '../../../../test/common/workbenchTestServices.js';
 import { TestEnvironmentService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IWorkspaceFolderLocationService } from '../../../../../platform/workspace/common/folderLocations.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IWorkspace,
 	IWorkspaceContextService,
@@ -38,24 +38,24 @@ import {
 	toWorkspaceFolder,
 	WorkbenchMode,
 	WorkbenchState
-} from '../../../../../platform/workspace/common/workspace.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { TestClipboardService } from '../../../../../platform/clipboard/test/common/testClipboardService.js';
-import { IContextMenuMenuDelegate, IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { WorkbenchCompressibleAsyncDataTree } from '../../../../../platform/list/browser/listService.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { TestClipboardService } from '@vswork/platform/clipboard/test/common/testClipboardService.js';
+import { IContextMenuMenuDelegate, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { WorkbenchCompressibleAsyncDataTree } from '@vswork/platform/list/browser/listService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IViewContainerModel, IViewDescriptorService, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
 import { IEditorResolverService } from '../../../../services/editor/common/editorResolverService.js';
 import { IExplorerService } from '../../browser/files.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../browser/labels.js';
-import { hasKey } from '../../../../../base/common/types.js';
-import { testIWorkspace, Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { testIWorkspace, Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { LabelService } from '../../../../services/label/common/labelService.js';
 import { AgentsWorkspaceContextService } from '../../../../services/configuration/browser/agents/agentsWorkspaceContextService.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import '../../browser/media/explorerviewlet.css';
 
 class TestExplorerView extends ExplorerView {

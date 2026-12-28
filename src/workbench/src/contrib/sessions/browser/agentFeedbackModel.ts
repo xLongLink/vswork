@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { URI } from '../../../../base/common/uri.js';
-import type { IRange } from '../../../../editor/common/core/range.js';
-import type { AgentFeedbackAuthorValue, IFeedbackPullRequest } from '../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import type { IRange } from '@vswork/editor/common/core/range.js';
+import type { AgentFeedbackAuthorValue, IFeedbackPullRequest } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
 import type { ICodeReviewSuggestion } from './codeReviewService.js';
 
 /**

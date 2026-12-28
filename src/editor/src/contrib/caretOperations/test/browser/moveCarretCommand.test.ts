@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Selection } from '../../../../common/core/selection.js';
 import { MoveCaretCommand } from '../../browser/moveCaretCommand.js';
 import { testCommand } from '../../../../test/browser/testCommand.js';

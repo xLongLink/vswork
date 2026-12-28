@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { constObservable, IReader, ISettableObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { basename } from '../../../../../../base/common/resources.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../../platform/actionWidget/browser/actionList.js';
+import { constObservable, IReader, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
 import { ISessionFileChange } from '../../../../../services/sessions/common/session.js';
 import { WorktreeSuggestionVariant } from '../../../common/worktreeSuggestion.js';
 import { getChangedFileUri } from '../../../browser/worktreeSuggestion/worktreeSuggestionPresentation.js';

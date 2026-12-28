@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, DisposableResizeObserver, getWindow, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
-import { IPixelRatioMonitor, PixelRatio } from '../../../../../base/browser/pixelRatio.js';
-import { findLast } from '../../../../../base/common/arraysFind.js';
-import { raceCancellationError } from '../../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { $, addDisposableListener, append, DisposableResizeObserver, getWindow, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { IPixelRatioMonitor, PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { findLast } from '@vswork/core/common/arraysFind.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ChatConfiguration, ChatProgressAnimation } from '../../common/constants.js';
 import { chatWorkingProgressInsidersIconForeground, chatWorkingProgressStableIconForeground } from '../../common/widget/chatColors.js';
 import {

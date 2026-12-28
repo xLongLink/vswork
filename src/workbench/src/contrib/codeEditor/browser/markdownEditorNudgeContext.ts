@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../common/editor.js';
 import { EditorMatches, isUnconfiguredUniversalOptionalEditorMatch } from '../../../services/editor/common/editorResolverService.js';
 

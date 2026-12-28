@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IUserDataAutoSyncService } from '../../../../platform/userDataSync/common/userDataSync.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataAutoSyncService } from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';

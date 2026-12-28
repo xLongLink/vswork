@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, ISettableObservable, observableValue, transaction } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { SessionsHasClosedItemContext } from '../common/contextkeys.js';
 import { ISession, SessionStatus } from '../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../common/sessionsManagement.js';
 import { ISessionsPartService } from '../../../services/sessions/browser/sessionsPartService.js';
 import { VisibleSessions } from '../../../services/sessions/browser/visibleSessions.js';
-import { Direction } from '../../../../base/browser/ui/grid/grid.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
 
 export const enum ClosedItemKind {
 	Chat = 'chat',

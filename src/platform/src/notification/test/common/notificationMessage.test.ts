@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ILink, LinkedText } from '../../../../base/common/linkedText.js';
-import { stripIcons } from '../../../../base/common/iconLabels.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ILink, LinkedText } from '@vswork/core/common/linkedText.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { INotificationHandle, INotificationService, NotificationMessage } from '../../common/notification.js';
 import { isLegacyExtensionLinkParsing, legacyExtensionLinkParsing, type LegacyExtensionLinkParsing } from '../../common/notificationLegacy.js';
 import { NotificationText } from '../../common/notificationMessage.js';

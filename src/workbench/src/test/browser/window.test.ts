@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { setZoomFactor, setZoomLevel } from '../../../base/browser/browser.js';
-import { IRegisteredCodeWindow, trackAttributes } from '../../../base/browser/dom.js';
-import { IPixelRatioMonitor } from '../../../base/browser/pixelRatio.js';
-import { CodeWindow, mainWindow } from '../../../base/browser/window.js';
-import { timeout } from '../../../base/common/async.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { setZoomFactor, setZoomLevel } from '@vswork/core/browser/browser.js';
+import { IRegisteredCodeWindow, trackAttributes } from '@vswork/core/browser/dom.js';
+import { IPixelRatioMonitor } from '@vswork/core/browser/pixelRatio.js';
+import { CodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { BaseWindow } from '../../browser/window.js';
 import { TestContextMenuService, TestEnvironmentService, TestHostService, TestLayoutService } from './workbenchTestServices.js';
 

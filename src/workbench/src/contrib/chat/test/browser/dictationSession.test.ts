@@ -5,19 +5,19 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import * as dom from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { EditorOption } from '../../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { createTestCodeEditor } from '../../../../../editor/test/browser/testCodeEditor.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { createTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	ChatDictationSurface,
 	ChatSpeechToTextState,

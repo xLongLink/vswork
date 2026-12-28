@@ -4,32 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/bannerpart.css';
-import { localize, localize2 } from '../../../../nls.js';
-import { $, addDisposableListener, append, clearNode, EventType, isHTMLElement } from '../../../../base/browser/dom.js';
-import { asCSSUrl } from '../../../../base/browser/cssValue.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { $, addDisposableListener, append, clearNode, EventType, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { asCSSUrl } from '@vswork/core/browser/cssValue.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { Part } from '../../part.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
-import { Action } from '../../../../base/common/actions.js';
-import { Link } from '../../../../platform/opener/browser/link.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { IBannerItem, IBannerService } from '../../../services/banner/browser/bannerService.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { URI } from '../../../../base/common/uri.js';
-import { widgetClose } from '../../../../platform/theme/common/iconRegistry.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { widgetClose } from '@vswork/platform/theme/common/iconRegistry.js';
 import { BannerFocused } from '../../../common/contextkeys.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 // Banner Part
 

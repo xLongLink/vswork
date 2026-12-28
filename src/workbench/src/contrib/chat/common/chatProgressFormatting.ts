@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { fromNow, safeIntl } from '../../../../base/common/date.js';
-import { language, regionalLocale } from '../../../../base/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { fromNow, safeIntl } from '@vswork/core/common/date.js';
+import { language, regionalLocale } from '@vswork/core/common/platform.js';
 
 const dayInMilliseconds = 24 * 60 * 60 * 1000;
 

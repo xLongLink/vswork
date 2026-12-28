@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { Handler } from '../../../../editor/common/editorCommon.js';
-import { localize } from '../../../../nls.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { Handler } from '@vswork/editor/common/editorCommon.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 const terminalCommandPasteDontAskAgainStorageKey = 'chat.terminalCommandPaste.dontAskAgain';
 

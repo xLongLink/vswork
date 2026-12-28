@@ -6,15 +6,15 @@
 import * as fs from 'fs';
 import * as cp from 'child_process';
 import { userInfo } from 'os';
-import { distinct } from '../../../base/common/arrays.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { basename, delimiter, normalize, dirname, resolve, isAbsolute } from '../../../base/common/path.js';
-import { isLinux, isWindows } from '../../../base/common/platform.js';
-import { findExecutable } from '../../../base/node/processes.js';
-import { hasKey, isObject, isString } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import * as pfs from '../../../base/node/pfs.js';
-import { enumeratePowerShellInstallations } from '../../../base/node/powershell.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { basename, delimiter, normalize, dirname, resolve, isAbsolute } from '@vswork/core/common/path.js';
+import { isLinux, isWindows } from '@vswork/core/common/platform.js';
+import { findExecutable } from '@vswork/core/node/processes.js';
+import { hasKey, isObject, isString } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as pfs from '@vswork/core/node/pfs.js';
+import { enumeratePowerShellInstallations } from '@vswork/core/node/powershell.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { ILogService } from '../../log/common/log.js';
 import {
@@ -27,8 +27,8 @@ import {
 	TerminalIcon,
 	TerminalSettingId
 } from '../common/terminal.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { getWindowsBuildNumberAsync } from '../../../base/node/windowsVersion.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { getWindowsBuildNumberAsync } from '@vswork/core/node/windowsVersion.js';
 
 const enum Constants {
 	UnixShellsPath = '/etc/shells'

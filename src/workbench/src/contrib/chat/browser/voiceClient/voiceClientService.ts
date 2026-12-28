@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { localize } from '../../../../../nls.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Language } from '../../../../../base/common/platform.js';
-import { compare } from '../../../../../base/common/strings.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Language } from '@vswork/core/common/platform.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	IVoiceClientService,
 	IVoicePriorTimelineEntry,
@@ -42,7 +42,7 @@ import {
 	normalizeAgentsVoiceId
 } from '../../common/voiceClient/voiceClientService.js';
 import { isTerminalCloseCode, voiceCloseCodeInfo } from '../../common/voiceClient/voiceCloseCodes.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { getVoiceWebSocketUrl } from './voiceEndpoint.js';
 import { IMicCaptureService } from './micCaptureService.js';
 import { ITtsPlaybackService } from './ttsPlaybackService.js';

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Color } from '../../../../base/common/color.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Registry } from '../../../registry/common/platform.js';
 import { chartsOrange, ColorIdentifier, Extensions as ThemingExtensions, IColorRegistry } from '../../common/colorRegistry.js';
 import { ColorScheme } from '../../common/theme.js';

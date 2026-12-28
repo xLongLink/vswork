@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import * as DOM from '../../../../base/browser/dom.js';
-import { Event } from '../../../../base/common/event.js';
-import { ITableContextMenuEvent, ITableEvent, ITableRenderer, ITableVirtualDelegate } from '../../../../base/browser/ui/table/table.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IOpenEvent, IWorkbenchTableOptions, WorkbenchTable } from '../../../../platform/list/browser/listService.js';
-import { HighlightedLabel } from '../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
+import { localize } from '@vswork/core/nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ITableContextMenuEvent, ITableEvent, ITableRenderer, ITableVirtualDelegate } from '@vswork/core/browser/ui/table/table.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenEvent, IWorkbenchTableOptions, WorkbenchTable } from '@vswork/platform/list/browser/listService.js';
+import { HighlightedLabel } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
 import { compareMarkersByUri, Marker, MarkerTableItem, ResourceMarkers } from './markersModel.js';
-import { MarkerSeverity } from '../../../../platform/markers/common/markers.js';
-import { SeverityIcon } from '../../../../base/browser/ui/severityIcon/severityIcon.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { SeverityIcon } from '@vswork/core/browser/ui/severityIcon/severityIcon.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { FilterOptions } from './markersFilterOptions.js';
-import { Link } from '../../../../platform/opener/browser/link.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { MarkersViewModel } from './markersTreeViewer.js';
-import { IAction } from '../../../../base/common/actions.js';
+import { IAction } from '@vswork/core/common/actions.js';
 import { QuickFixAction, QuickFixActionViewItem } from './markersViewActions.js';
-import { DomEmitter } from '../../../../base/browser/event.js';
+import { DomEmitter } from '@vswork/core/browser/event.js';
 import Messages from './messages.js';
-import { isUndefinedOrNull } from '../../../../base/common/types.js';
+import { isUndefinedOrNull } from '@vswork/core/common/types.js';
 import { IProblemsWidget } from './markersView.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { unsupportedSchemas } from '../../../../platform/markers/common/markerService.js';
-import Severity from '../../../../base/common/severity.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IListElementRenderDetails } from '../../../../base/browser/ui/list/list.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { unsupportedSchemas } from '@vswork/platform/markers/common/markerService.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IListElementRenderDetails } from '@vswork/core/browser/ui/list/list.js';
 
 const $ = DOM.$;
 

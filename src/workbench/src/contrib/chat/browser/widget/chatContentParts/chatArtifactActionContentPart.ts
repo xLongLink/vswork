@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Action } from '../../../../../../base/common/actions.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactDetailsItem,
 	ArtifactDetailsItemRenderer,
@@ -15,13 +15,13 @@ import {
 	getArtifactDetailsItemLabel,
 	getArtifactThemeIcon,
 	renderArtifactIcon
-} from '../../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
-import { ArtifactAvailability, ArtifactRequestPresentation } from '../../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchList } from '../../../../../../platform/list/browser/listService.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
+} from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { ArtifactAvailability, ArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { ChatPillActionViewItem } from '../../../../../browser/chatPills.js';
 import { IChatRequestViewModel } from '../../../common/model/chatViewModel.js';
 import { ChatActionRequestContentPart } from './chatActionRequestContentPart.js';

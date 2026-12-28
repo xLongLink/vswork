@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationModelParser } from '../../../../../platform/configuration/common/configurationModels.js';
-import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationModelParser } from '@vswork/platform/configuration/common/configurationModels.js';
+import { Extensions, IConfigurationNode, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 import { WorkspaceConfigurationModelParser } from '../../../../services/configuration/common/configurationModels.js';
 import { terminalConfiguration } from '../../common/terminalConfiguration.js';
 

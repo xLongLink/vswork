@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Client as MessagePortClient } from '../../../../base/parts/ipc/common/ipc.mp.js';
-import { IChannel, IServerChannel, getDelayedChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ISharedProcessService } from '../../../../platform/ipc/electron-browser/services.js';
-import { SharedProcessChannelConnection, SharedProcessRawConnection } from '../../../../platform/sharedProcess/common/sharedProcess.js';
-import { mark } from '../../../../base/common/performance.js';
-import { Barrier, timeout } from '../../../../base/common/async.js';
-import { acquirePort } from '../../../../base/parts/ipc/electron-browser/ipc.mp.js';
+import { Client as MessagePortClient } from '@vswork/core/parts/ipc/common/ipc.mp.js';
+import { IChannel, IServerChannel, getDelayedChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { SharedProcessChannelConnection, SharedProcessRawConnection } from '@vswork/platform/sharedProcess/common/sharedProcess.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { Barrier, timeout } from '@vswork/core/common/async.js';
+import { acquirePort } from '@vswork/core/parts/ipc/electron-browser/ipc.mp.js';
 
 export class SharedProcessService extends Disposable implements ISharedProcessService {
 	declare readonly _serviceBrand: undefined;

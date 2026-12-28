@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
-import { localize } from '../../../../nls.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	INotificationViewItem,
 	INotificationsModel,
@@ -12,10 +12,10 @@ import {
 	INotificationChangeEvent,
 	NotificationViewItemContentChangeKind
 } from '../../../common/notifications.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { NotificationPriority, Severity } from '../../../../platform/notification/common/notification.js';
-import { Event } from '../../../../base/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { NotificationPriority, Severity } from '@vswork/platform/notification/common/notification.js';
+import { Event } from '@vswork/core/common/event.js';
 
 export class NotificationsAlerts extends Disposable {
 	constructor(private readonly model: INotificationsModel) {

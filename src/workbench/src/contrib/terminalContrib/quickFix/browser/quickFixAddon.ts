@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { ITerminalAddon } from '@xterm/headless';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable, type IDisposable } from '../../../../../base/common/lifecycle.js';
-import { ITerminalCapabilityStore, ITerminalCommand, TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { IAction } from '../../../../../base/common/actions.js';
-import { asArray } from '../../../../../base/common/arrays.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable, type IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ITerminalCapabilityStore, ITerminalCommand, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { DecorationSelector, updateLayout } from '../../../terminal/browser/xterm/decorationStyles.js';
 import type { IDecoration, Terminal } from '@xterm/xterm';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { ActionSet } from '../../../../../platform/actionWidget/common/actionWidget.js';
-import { getLinesForCommand } from '../../../../../platform/terminal/common/capabilities/commandDetectionCapability.js';
-import { IAnchor } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { ActionSet } from '@vswork/platform/actionWidget/common/actionWidget.js';
+import { getLinesForCommand } from '@vswork/platform/terminal/common/capabilities/commandDetectionCapability.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	ITerminalQuickFixInternalOptions,
 	ITerminalQuickFixResolvedExtensionOptions,
@@ -39,13 +39,13 @@ import {
 	TerminalQuickFixType,
 	ITerminalQuickFixCommandAction
 } from './quickFix.js';
-import { ITerminalCommandSelector, TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { CodeActionKind } from '../../../../../editor/contrib/codeAction/common/types.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { hasKey, type SingleOrMany } from '../../../../../base/common/types.js';
+import { ITerminalCommandSelector, TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { CodeActionKind } from '@vswork/editor/contrib/codeAction/common/types.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { hasKey, type SingleOrMany } from '@vswork/core/common/types.js';
 
 const enum QuickFixDecorationSelector {
 	QuickFix = 'quick-fix'

@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 import { FileEditorInput } from '../../browser/editors/fileEditorInput.js';
 import { workbenchInstantiationService, TestServiceAccessor, getLastResolvedFileStat } from '../../../../test/browser/workbenchTestServices.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IEditorFactoryRegistry, Verbosity, EditorExtensions, EditorInputCapabilities } from '../../../../common/editor.js';
 import { EncodingMode, TextFileOperationError, TextFileOperationResult } from '../../../../services/textfile/common/textfiles.js';
-import { FileOperationResult, NotModifiedSinceFileOperationError, TooLargeFileOperationError } from '../../../../../platform/files/common/files.js';
+import { FileOperationResult, NotModifiedSinceFileOperationError, TooLargeFileOperationError } from '@vswork/platform/files/common/files.js';
 import { TextFileEditorModel } from '../../../../services/textfile/common/textFileEditorModel.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../editor/common/languages/modesRegistry.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { BinaryEditorModel } from '../../../../common/editor/binaryEditorModel.js';
-import { IResourceEditorInput } from '../../../../../platform/editor/common/editor.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { FileEditorInputSerializer } from '../../browser/editors/fileEditorHandler.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
 import { TextEditorService } from '../../../../services/textfile/common/textEditorService.js';
 
 suite('Files - FileEditorInput', () => {

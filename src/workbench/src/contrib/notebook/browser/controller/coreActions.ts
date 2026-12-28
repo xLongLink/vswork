@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, IAction2Options, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, IAction2Options, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { getNotebookEditorFromEditorPane, IActiveNotebookEditor, ICellViewModel, cellRangeToViewCells, ICellOutputViewModel } from '../notebookBrowser.js';
 import {
 	INTERACTIVE_WINDOW_IS_ACTIVE_EDITOR,
@@ -23,13 +23,13 @@ import { ICellRange, isICellRange } from '../../common/notebookRange.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { isEditorCommandsContext } from '../../../../common/editor.js';
 import { INotebookEditorService } from '../services/notebookEditorService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../../../base/common/actions.js';
-import { TypeConstraint, hasKey } from '../../../../../base/common/types.js';
-import { IJSONSchema } from '../../../../../base/common/jsonSchema.js';
-import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { isEqual } from '../../../../../base/common/resources.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
+import { TypeConstraint, hasKey } from '@vswork/core/common/types.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 
 // Kernel Command
 export const SELECT_KERNEL_ID = '_notebook.selectKernel';

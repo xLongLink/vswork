@@ -8,7 +8,7 @@ import { CellKind } from '../../common/notebookCommon.js';
 import { withTestNotebook } from './testNotebookEditor.js';
 import assert from 'assert';
 import { ICellRange } from '../../common/notebookRange.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 interface IBeginningState {
 	startOrder: string[];

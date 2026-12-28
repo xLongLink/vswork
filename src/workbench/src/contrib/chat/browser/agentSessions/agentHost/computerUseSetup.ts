@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../nls.js';
-import { getComputerUseActivationMessage } from '../../../../../../platform/agentHost/common/meta/computerUse.js';
+import { localize } from '@vswork/core/nls.js';
+import { getComputerUseActivationMessage } from '@vswork/agents/common/meta/computerUse.js';
 
 export function getComputerUseSetupCardText(): { readonly title: string; readonly message: string } {
 	return {

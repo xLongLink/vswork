@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import { UriIdentityService } from '../../common/uriIdentityService.js';
-import { mock } from '../../../../base/test/common/mock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { IFileService, FileSystemProviderCapabilities } from '../../../files/common/files.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Event } from '../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('URI Identity', function () {
 	class FakeFileService extends mock<IFileService>() {

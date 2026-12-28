@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IViewportRange, IBufferRange, IBufferLine, IBuffer, IBufferCell, IBufferCellPosition } from '@xterm/xterm';
-import { findFirstIdxMonotonousOrArrLen } from '../../../../../base/common/arraysFind.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { IPath, posix, win32 } from '../../../../../base/common/path.js';
-import { ITerminalCapabilityStore, TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { ITerminalLogService } from '../../../../../platform/terminal/common/terminal.js';
+import { findFirstIdxMonotonousOrArrLen } from '@vswork/core/common/arraysFind.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { IPath, posix, win32 } from '@vswork/core/common/path.js';
+import { ITerminalCapabilityStore, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
 
 /** The text searched by one detector request and its mapping to visible buffer cells. */
 export class TerminalLinkLine {

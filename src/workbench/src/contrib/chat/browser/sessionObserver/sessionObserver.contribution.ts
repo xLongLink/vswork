@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	NextActionPredictionEnabledSettingId,
 	NextActionPredictionHarnessAnswerQuestionsSettingId,
@@ -18,7 +18,7 @@ import {
 	NextActionPredictionWorkIqSettingId
 } from '../../common/sessionObserver/chatSessionObserver.js';
 import '../agentSessions/agentHost/agentHostNextActionPredictionActions.js';
-import { AgentHostNextActionPredictionEnabledDefault } from '../../../../../platform/agentHost/common/agentHostSchema.js';
+import { AgentHostNextActionPredictionEnabledDefault } from '@vswork/agents/common/agentHostSchema.js';
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
 	id: 'chat',

@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { findNodeAtLocation, Node, parseTree } from '../../../../../base/common/json.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { getLeadingWhitespace } from '../../../../../base/common/strings.js';
-import { isString } from '../../../../../base/common/types.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { EditOperation } from '../../../../../editor/common/core/editOperation.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IEditorModel } from '../../../../../editor/common/editorCommon.js';
-import { registerEditorFeature } from '../../../../../editor/common/editorFeatures.js';
-import { CodeLens, CodeLensList, CodeLensProvider } from '../../../../../editor/common/languages.js';
-import { isITextModel, ITextModel } from '../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { localize } from '../../../../../nls.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { findNodeAtLocation, Node, parseTree } from '@vswork/core/common/json.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { getLeadingWhitespace } from '@vswork/core/common/strings.js';
+import { isString } from '@vswork/core/common/types.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { EditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IEditorModel } from '@vswork/editor/common/editorCommon.js';
+import { registerEditorFeature } from '@vswork/editor/common/editorFeatures.js';
+import { CodeLens, CodeLensList, CodeLensProvider } from '@vswork/editor/common/languages.js';
+import { isITextModel, ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { localize } from '@vswork/core/nls.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILanguageModelToolsService } from '../../common/tools/languageModelToolsService.js';
 import { showToolsPicker } from '../actions/chatToolPicker.js';
 

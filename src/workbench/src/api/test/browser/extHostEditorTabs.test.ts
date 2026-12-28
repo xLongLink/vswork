@@ -5,8 +5,8 @@
 
 import type * as vscode from 'vscode';
 import assert from 'assert';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import {
 	IEditorTabDto,
 	IEditorTabGroupDto,
@@ -18,7 +18,7 @@ import {
 import { ExtHostEditorTabs } from '../../common/extHostEditorTabs.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 import { TextMergeTabInput, TextTabInput } from '../../common/extHostTypes.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('ExtHostEditorTabs', function () {
 	const defaultTabDto: IEditorTabDto = {

@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getActiveElement, getActiveWindow, isAncestor } from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { raceTimeout, timeout } from '../../../../base/common/async.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, IReader } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { isDefined } from '../../../../base/common/types.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { TerminalLocation } from '../../../../platform/terminal/common/terminal.js';
-import { GroupModelChangeKind } from '../../../../workbench/common/editor.js';
-import { EditorInput } from '../../../../workbench/common/editor/editorInput.js';
-import { IChatWindow, IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
+import { getActiveElement, getActiveWindow, isAncestor } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { raceTimeout, timeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IReader } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { GroupModelChangeKind } from '@vswork/workbench/common/editor.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
 import {
 	ITerminalGroupService,
 	ITerminalInstance,
 	ITerminalLocationOptions,
 	ITerminalService
-} from '../../../../workbench/contrib/terminal/browser/terminal.js';
-import { TerminalEditorInput } from '../../../../workbench/contrib/terminal/browser/terminalEditorInput.js';
-import { editorGroupToColumn } from '../../../../workbench/services/editor/common/editorGroupColumn.js';
-import { GroupsOrder, IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { ISessionHost, ISessionHostService, SessionHostKind } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChat, ISession, isSessionArchiveConfirmed } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { TerminalEditorInput } from '@vswork/workbench/contrib/terminal/browser/terminalEditorInput.js';
+import { editorGroupToColumn } from '@vswork/workbench/services/editor/common/editorGroupColumn.js';
+import { GroupsOrder, IEditorGroup, IEditorGroupsService, IEditorPart } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { ISessionHost, ISessionHostService, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChat, ISession, isSessionArchiveConfirmed } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 
 /** What the terminals of chat windows need of the sessions' terminals. */
 export interface IChatWindowTerminalsSource {

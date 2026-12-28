@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { localize2 } from '../../../../nls.js';
-import { Action2, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { Menus, SessionActivityBarGroup } from '../../../../workbench/contrib/sessions/browser/menus.js';
-import { ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { sessionActivityBarChatActionContext, SessionHasPullRequestContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { resolveSessionCommandTarget } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { sessionActivityBarChatActionContext, SessionHasPullRequestContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { resolveSessionCommandTarget } from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
 import {
 	getSessionPullRequest,
 	IPullRequestActionContext,
 	isPullRequestActionContext,
 	openPullRequestCommand
-} from '../../../../workbench/contrib/sessions/browser/github/gitHubReferenceActions.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { OPEN_PULL_REQUEST_ACTION_ID, OPEN_PULL_REQUEST_CHANGES_ACTION_ID } from '../../../../workbench/contrib/sessions/common/github/types.js';
+} from '@vswork/workbench/contrib/sessions/browser/github/gitHubReferenceActions.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { OPEN_PULL_REQUEST_ACTION_ID, OPEN_PULL_REQUEST_CHANGES_ACTION_ID } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 import { createPullRequestChangesEditorInput } from './pullRequestChangesMultiDiffSourceResolver.js';
 
 MenuRegistry.appendMenuItems([

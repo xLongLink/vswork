@@ -4,49 +4,49 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../../../base/browser/dom.js';
-import { IListEvent } from '../../../../../../base/browser/ui/list/list.js';
-import { List } from '../../../../../../base/browser/ui/list/listWidget.js';
-import { DeferredPromise, Delayer, raceCancellationError, Sequencer, timeout } from '../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { CancellationError, errorHandler, setUnexpectedErrorHandler } from '../../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IListEvent } from '@vswork/core/browser/ui/list/list.js';
+import { List } from '@vswork/core/browser/ui/list/listWidget.js';
+import { DeferredPromise, Delayer, raceCancellationError, Sequencer, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationError, errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { SaveReason } from '../../../../../common/editor.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { derived, ISettableObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { dirname, isEqual } from '../../../../../../base/common/resources.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import type { IManagedHover } from '../../../../../../base/browser/ui/hover/hover.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { createInMemoryFileService } from '../../../../../../platform/files/test/common/inMemoryFileService.js';
-import { IConfigurationService, IConfigurationValue } from '../../../../../../platform/configuration/common/configuration.js';
-import { IConfirmation, IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { derived, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { dirname, isEqual } from '@vswork/core/common/resources.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import type { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { IConfirmation, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import {
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import {
 	CustomizationMarketplaceMediaType,
 	ICustomizationMarketplacePage,
 	ICustomizationMarketplaceQuery,
 	ICustomizationMarketplaceResource
-} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { toAgentHostUri } from '../../../../../../platform/agentHost/common/agentHostUri.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { NotificationTelemetryId, type NotificationTelemetry } from '../../../../../../platform/notification/common/notificationTelemetry.js';
-import { IProgressService, Progress, ProgressLocation } from '../../../../../../platform/progress/common/progress.js';
-import { URI } from '../../../../../../base/common/uri.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { NotificationTelemetryId, type NotificationTelemetry } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { IProgressService, Progress, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	CustomizationInstallationConfigurationService,
 	ICustomizationInstallationConfigurationService
@@ -97,7 +97,7 @@ import {
 } from '../../../browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
 import { IMcpServerDetailInput } from '../../../browser/aiCustomization/embeddedMcpServerDetail.js';
 import { TestProgressService, workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
-import { McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import type {
 	ICustomizationMigrationDashboardDestination,
 	ICustomizationMigrationDashboardItem,
@@ -110,14 +110,14 @@ import {
 	updateCustomizationMigrationRecovery
 } from '../../../browser/aiCustomization/customizationMigrationRecovery.js';
 import { CustomizationMigrationResultToolId } from '../../../browser/aiCustomization/customizationMigrationResultTool.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../../platform/storage/common/storage.js';
-import { NullTelemetryService } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import { IMcpWorkbenchService, McpServerInstallState, mcpOAuthClientSecretStorageKey } from '../../../../mcp/common/mcpTypes.js';
 import type { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { ICustomizationPlugin, ICustomizationPluginOperations } from '../../../common/customizationHarness/customizationPluginOperations.js';
-import { Severity } from '../../../../../../platform/notification/common/notification.js';
+import { Severity } from '@vswork/platform/notification/common/notification.js';
 
 function createHarnessPluginDetailInput(contentUri: URI, label: string): IHarnessPluginDetailInput {
 	const plugin: ICustomizationPlugin = {

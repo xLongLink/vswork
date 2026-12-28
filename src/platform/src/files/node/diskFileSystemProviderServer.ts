@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { DiskFileSystemProvider } from './diskFileSystemProvider.js';
-import { Disposable, dispose, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import { Disposable, dispose, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ILogService } from '../../log/common/log.js';
-import { IURITransformer } from '../../../base/common/uriIpc.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { ReadableStreamEventPayload, listenStream } from '../../../base/common/stream.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ReadableStreamEventPayload, listenStream } from '@vswork/core/common/stream.js';
 import {
 	IStat,
 	IFileReadStreamOptions,
@@ -25,8 +25,8 @@ import {
 	IFileAtomicReadOptions,
 	IFileRealpathOptions
 } from '../common/files.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { transformErrorForSerialization } from '../../../base/common/errors.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { transformErrorForSerialization } from '@vswork/core/common/errors.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { IRecursiveWatcherOptions } from '../common/watcher.js';
 

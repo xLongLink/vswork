@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { logSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	ENABLE_EARLY_STAGING_SETTING,
 	isEarlyStagingSupported,
@@ -16,7 +16,7 @@ import {
 	IUpdateService,
 	RESTART_WHEN_IDLE_SETTING,
 	StateType
-} from '../../../../platform/update/common/update.js';
+} from '@vswork/platform/update/common/update.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IPowerService } from '../../../services/power/common/powerService.js';
 

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatStatus.css';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import {
 	IStatusbarEntry,
@@ -23,33 +23,33 @@ import {
 	IChatEntitlementService,
 	isProUser
 } from '../../../../services/chat/common/chatEntitlementService.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { disposableLongTimeout, disposableTimeout } from '../../../../../base/common/async.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { disposableLongTimeout, disposableTimeout } from '@vswork/core/common/async.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { getCodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { IInlineCompletionsService } from '../../../../../editor/browser/services/inlineCompletionsService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { getCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IInlineCompletionsService } from '@vswork/editor/browser/services/inlineCompletionsService.js';
 
 import { ChatStatusDashboard } from './chatStatusDashboard.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { $ as h, disposableWindowInterval, getWindow } from '../../../../../base/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { $ as h, disposableWindowInterval, getWindow } from '@vswork/core/browser/dom.js';
 import { isNewUser, SHOW_CHAT_STATUS_DASHBOARD_COMMAND_ID } from './chatStatus.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { isCompletionsEnabled } from '../../../../../editor/common/services/completionsEnablement.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { isCompletionsEnabled } from '@vswork/editor/common/services/completionsEnablement.js';
 import { CHAT_SETUP_ACTION_ID } from '../actions/chatActions.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { isWeb } from '../../../../../base/common/platform.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { InEditorZenModeContext } from '../../../../common/contextkeys.js';
 import { UpdateTitleBarEditorVisibleContext } from '../../../update/common/update.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { IWorkbenchLayoutService, Parts } from '../../../../services/layout/browser/layoutService.js';
 import { ChatStatusPromo } from './chatStatusPromo.js';
 import { ILifecycleService, LifecyclePhase } from '../../../../services/lifecycle/common/lifecycle.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 
 /**
  * Tracks whether Copilot is currently blocked by a reached quota limit, has

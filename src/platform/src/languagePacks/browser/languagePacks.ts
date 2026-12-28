@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { URI } from '../../../base/common/uri.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IExtensionGalleryService } from '../../extensionManagement/common/extensionManagement.js';
 import { IExtensionResourceLoaderService } from '../../extensionResourceLoader/common/extensionResourceLoader.js';
 import { ILanguagePackItem, LanguagePackBaseService } from '../common/languagePacks.js';

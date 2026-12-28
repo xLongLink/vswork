@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { $, Dimension } from '../../../../base/browser/dom.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { ContextKeyExpression, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { equals } from '../../../../base/common/arrays.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { $, Dimension } from '@vswork/core/browser/dom.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { equals } from '@vswork/core/common/arrays.js';
 
 type GettingStartedIndexListOptions<T> = {
 	title: string;

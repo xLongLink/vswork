@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escapeMarkdownSyntaxTokens } from '../../../../../base/common/htmlContent.js';
-import { IChatPlanAwarenessTerminalAgent } from '../../../../../base/common/product.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { logExperimentTrigger, logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { IChatPlanAwarenessTerminalAgent } from '@vswork/core/common/product.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { logExperimentTrigger, logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
 import { IQuotaSnapshot } from '../../../../services/chat/common/chatEntitlementService.js';
 import { AUTO_RAW_MODEL_ID, ILanguageModelChatMetadata } from '../languageModels.js';
 import { AGENT_MD_FILENAME, CLAUDE_LOCAL_MD_FILENAME, CLAUDE_MD_FILENAME, getPromptFileType } from '../promptSyntax/config/promptFileLocations.js';

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { isAbsolute } from '../../../../../../base/common/path.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
-import * as nls from '../../../../../../nls.js';
-import { FileOperation, FileOperationError, FileOperationResult, IFileService } from '../../../../../../platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import * as nls from '@vswork/core/nls.js';
+import { FileOperation, FileOperationError, FileOperationResult, IFileService } from '@vswork/platform/files/common/files.js';
 import { getPromptFileLocationsConfigKey, isTildePath, PromptsConfig } from '../config/config.js';
-import { basename, dirname, isEqual, isEqualOrParent, joinPath, relativePath } from '../../../../../../base/common/resources.js';
-import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { CHAT_CUSTOMIZATION_LOCATION_PATTERN, isValidChatCustomizationLocation } from '../../../../../../platform/chat/common/chatSettings.js';
+import { basename, dirname, isEqual, isEqualOrParent, joinPath, relativePath } from '@vswork/core/common/resources.js';
+import { IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { CHAT_CUSTOMIZATION_LOCATION_PATTERN, isValidChatCustomizationLocation } from '@vswork/platform/chat/common/chatSettings.js';
 import {
 	AGENTS_SOURCE_FOLDER,
 	CLAUDE_CONFIG_FOLDER,
@@ -30,19 +30,19 @@ import {
 } from '../config/promptFileLocations.js';
 import { PromptFileSource, PromptsType } from '../promptTypes.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
-import { Schemas } from '../../../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { getExcludes, IFileQuery, ISearchConfiguration, ISearchService, QueryType } from '../../../../../services/search/common/search.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../../../base/common/errors.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
 import { AgentInstructionFileType, IPromptPath, IAgentInstructionFile, Logger, PromptsStorage } from '../service/promptsService.js';
 import { IUserDataProfileService } from '../../../../../services/userDataProfile/common/userDataProfile.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IPathService } from '../../../../../services/path/common/pathService.js';
-import { equalsIgnoreCase } from '../../../../../../base/common/strings.js';
-import { IWorkspaceTrustManagementService } from '../../../../../../platform/workspace/common/workspaceTrust.js';
-import { AGENT_HOST_SCHEME } from '../../../../../../platform/agentHost/common/agentHostUri.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { AGENT_HOST_SCHEME } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { findRepositoryRoot } from './repositoryRoot.js';
 
 /**

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, isActiveElement } from '../../../../../../base/browser/dom.js';
-import { Disposable, IDisposable, combinedDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
+import { addDisposableListener, isActiveElement } from '@vswork/core/browser/dom.js';
+import { Disposable, IDisposable, combinedDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { InlineAnchorWidget } from './chatInlineAnchorWidget.js';
 
 export const IChatMarkdownAnchorService = createDecorator<IChatMarkdownAnchorService>('chatMarkdownAnchorService');

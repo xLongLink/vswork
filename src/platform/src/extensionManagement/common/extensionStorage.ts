@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IProfileStorageValueChangeEvent, IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
 import { adoptToGalleryExtensionId, areSameExtensions, getExtensionId } from './extensionManagementUtil.js';
 import { IProductService } from '../../product/common/productService.js';
-import { distinct } from '../../../base/common/arrays.js';
+import { distinct } from '@vswork/core/common/arrays.js';
 import { ILogService } from '../../log/common/log.js';
 import { IExtension } from '../../extensions/common/extensions.js';
-import { isString } from '../../../base/common/types.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
+import { isString } from '@vswork/core/common/types.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
 import { IExtensionManagementService, IGalleryExtension } from './extensionManagement.js';
 
 export interface IExtensionIdWithVersion {

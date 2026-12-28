@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { InputNumber } from './model/modifiedBaseRange.js';
 export class MergeEditorTelemetry {
 	constructor(@ITelemetryService private readonly telemetryService: ITelemetryService) {}

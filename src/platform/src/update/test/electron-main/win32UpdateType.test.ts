@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { UpdateType } from '../../common/update.js';
 import { getWin32UpdateType, isInnoSetupInstall } from '../../electron-main/win32UpdateType.js';
 

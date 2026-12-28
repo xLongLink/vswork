@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as path from '../../../base/common/path.js';
+import * as path from '@vswork/core/common/path.js';
 
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { findExecutable } from '../../../base/node/processes.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { findExecutable } from '@vswork/core/node/processes.js';
 import * as types from '../common/extHostTypes.js';
 import { IExtHostWorkspace } from '../common/extHostWorkspace.js';
 import type * as vscode from 'vscode';
 import * as tasks from '../common/shared/tasks.js';
 import { IExtHostDocumentsAndEditors } from '../common/extHostDocumentsAndEditors.js';
 import { IExtHostConfiguration } from '../common/extHostConfiguration.js';
-import { IWorkspaceFolder, WorkspaceFolder } from '../../../platform/workspace/common/workspace.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { IWorkspaceFolder, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { IExtHostTerminalService } from '../common/extHostTerminalService.js';
 import { IExtHostRpcService } from '../common/extHostRpcService.js';
 import { IExtHostInitDataService } from '../common/extHostInitDataService.js';
 import { ExtHostTaskBase, TaskHandleDTO, TaskDTO, CustomExecutionDTO, HandlerData } from '../common/extHostTask.js';
-import { Schemas } from '../../../base/common/network.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IExtHostApiDeprecationService } from '../common/extHostApiDeprecationService.js';
-import * as resources from '../../../base/common/resources.js';
+import * as resources from '@vswork/core/common/resources.js';
 import { homedir } from 'os';
 import { IExtHostVariableResolverProvider } from '../common/extHostVariableResolverService.js';
 

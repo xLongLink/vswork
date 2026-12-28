@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IKeyboardLayoutService } from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IExtensionService } from '../../../../workbench/services/extensions/common/extensions.js';
-import { IHostService } from '../../../../workbench/services/host/browser/host.js';
-import { WorkbenchKeybindingService } from '../../../../workbench/services/keybinding/browser/keybindingService.js';
-import { IUserDataProfileService } from '../../../../workbench/services/userDataProfile/common/userDataProfile.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IKeyboardLayoutService } from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { WorkbenchKeybindingService } from '@vswork/workbench/services/keybinding/browser/keybindingService.js';
+import { IUserDataProfileService } from '@vswork/workbench/services/userDataProfile/common/userDataProfile.js';
 
 /**
  * Phone presentation of the keybinding service.

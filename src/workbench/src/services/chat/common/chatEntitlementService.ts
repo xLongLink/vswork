@@ -3,42 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import product from '../../../../platform/product/common/product.js';
-import { Barrier } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { IRequestContext } from '../../../../base/parts/request/common/request.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService, LogLevel } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { asText, IRequestService } from '../../../../platform/request/common/request.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
+import product from '@vswork/platform/product/common/product.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IRequestContext } from '@vswork/core/parts/request/common/request.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { asText, IRequestService } from '@vswork/platform/request/common/request.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import { AuthenticationSession, IAuthenticationService } from '../../authentication/common/authentication.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { URI } from '../../../../base/common/uri.js';
-import Severity from '../../../../base/common/severity.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import Severity from '@vswork/core/common/severity.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
-import { Mutable } from '../../../../base/common/types.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IObservable, observableFromEvent } from '../../../../base/common/observable.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import {
 	asGitHubAccount,
 	IDefaultAccount,
 	IEntitlementsData,
 	IQuotaSnapshotData,
 	MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID
-} from '../../../../base/common/defaultAccount.js';
-import { isInternalAccount } from '../../../../platform/assignment/common/assignment.js';
+} from '@vswork/core/common/defaultAccount.js';
+import { isInternalAccount } from '@vswork/platform/assignment/common/assignment.js';
 
 export namespace ChatEntitlementContextKeys {
 	export const Setup = {

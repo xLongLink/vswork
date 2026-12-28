@@ -7,8 +7,8 @@ import assert from 'assert';
 import { mockService } from '../utils/mock.js';
 import { PromptsConfig } from '../../../../common/promptSyntax/config/config.js';
 import { PromptsType } from '../../../../common/promptSyntax/promptTypes.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IConfigurationOverrides, IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationOverrides, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IPromptSourceFolder } from '../../../../common/promptSyntax/config/promptFileLocations.js';
 
 /**

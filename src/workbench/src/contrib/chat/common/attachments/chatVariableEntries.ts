@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { IOffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { isLocation, Location, SymbolKind } from '../../../../../editor/common/languages.js';
-import { localize } from '../../../../../nls.js';
-import { MarkerSeverity, IMarker } from '../../../../../platform/markers/common/markers.js';
-import type { IFeedbackPullRequest } from '../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { IOffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { isLocation, Location, SymbolKind } from '@vswork/editor/common/languages.js';
+import { localize } from '@vswork/core/nls.js';
+import { MarkerSeverity, IMarker } from '@vswork/platform/markers/common/markers.js';
+import type { IFeedbackPullRequest } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
 import { ISCMHistoryItem } from '../../../scm/common/history.js';
 import { IChatContentReference } from '../chatService/chatService.js';
 import { IChatRequestVariableValue } from './chatVariables.js';
 import { IToolData, IToolSet } from '../tools/languageModelToolsService.js';
 import type { ILanguageModelChatMetadata } from '../languageModels.js';
-import { decodeBase64, encodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { Mutable } from '../../../../../base/common/types.js';
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Mutable } from '@vswork/core/common/types.js';
 
 /**
  * An icon for a chat context item. Mirrors the `IconPath` type from the extension API:

@@ -11,14 +11,14 @@ import {
 } from './languageModels.js';
 import { isAgentHostTarget } from './chatSessionsService.js';
 import { ChatConfiguration } from './constants.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	getManagedDefaultModelId,
 	getManagedModelDefaultMode,
 	ManagedModelDefaultMode,
 	ManagedSettingsData
-} from '../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 
 /** Names a configured model value as the model it selects, or `undefined` when it selects no published model. */
 export type ConfiguredModelNamer = (value: string) => string | undefined;

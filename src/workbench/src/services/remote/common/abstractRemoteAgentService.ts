@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IChannel, IServerChannel, getDelayedChannel, IPCLogger } from '../../../../base/parts/ipc/common/ipc.js';
-import { Client } from '../../../../base/parts/ipc/common/ipc.net.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IChannel, IServerChannel, getDelayedChannel, IPCLogger } from '@vswork/core/parts/ipc/common/ipc.js';
+import { Client } from '@vswork/core/parts/ipc/common/ipc.net.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import {
 	ConnectionGainEvent,
@@ -13,19 +13,19 @@ import {
 	IConnectionOptions,
 	ManagementPersistentConnection,
 	PersistentConnectionEvent
-} from '../../../../platform/remote/common/remoteAgentConnection.js';
+} from '@vswork/platform/remote/common/remoteAgentConnection.js';
 import { IExtensionHostExitInfo, IRemoteAgentConnection, IRemoteAgentService } from './remoteAgentService.js';
-import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { RemoteAgentConnectionContext, IRemoteAgentEnvironment } from '../../../../platform/remote/common/remoteAgentEnvironment.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { RemoteAgentConnectionContext, IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 import { RemoteExtensionEnvironmentChannelClient } from './remoteAgentEnvironmentChannel.js';
-import { IDiagnosticInfoOptions, IDiagnosticInfo } from '../../../../platform/diagnostics/common/diagnostics.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { ISignService } from '../../../../platform/sign/common/sign.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ITelemetryData, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IDiagnosticInfoOptions, IDiagnosticInfo } from '@vswork/platform/diagnostics/common/diagnostics.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryData, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { IRemoteSocketFactoryService } from '../../../../platform/remote/common/remoteSocketFactoryService.js';
+import { IRemoteSocketFactoryService } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
 
 export abstract class AbstractRemoteAgentService extends Disposable implements IRemoteAgentService {
 	declare readonly _serviceBrand: undefined;

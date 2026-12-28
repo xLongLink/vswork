@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DefaultURITransformer } from '../../../base/common/uriIpc.js';
-import { ProxyChannel } from '../../../base/parts/ipc/common/ipc.js';
-import { Server as ChildProcessServer } from '../../../base/parts/ipc/node/ipc.cp.js';
-import { Server as UtilityProcessServer } from '../../../base/parts/ipc/node/ipc.mp.js';
-import { localize } from '../../../nls.js';
+import { DefaultURITransformer } from '@vswork/core/common/uriIpc.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { Server as ChildProcessServer } from '@vswork/core/parts/ipc/node/ipc.cp.js';
+import { Server as UtilityProcessServer } from '@vswork/core/parts/ipc/node/ipc.mp.js';
+import { localize } from '@vswork/core/nls.js';
 import { OPTIONS, parseArgs } from '../../environment/node/argv.js';
 import { NativeEnvironmentService } from '../../environment/node/environmentService.js';
 import { getLogLevel, isDevConsoleLogForwardingEnabled, registerDevConsoleLogForwarder } from '../../log/common/log.js';
@@ -19,10 +19,10 @@ import { IProductService } from '../../product/common/productService.js';
 import { IReconnectConstants, TerminalIpcChannels } from '../common/terminal.js';
 import { HeartbeatService } from './heartbeatService.js';
 import { PtyService } from './ptyService.js';
-import { isUtilityProcess } from '../../../base/parts/sandbox/node/electronTypes.js';
-import { timeout } from '../../../base/common/async.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { markNodeCompileCacheReady } from '../../../base/node/nodeCompileCache.js';
+import { isUtilityProcess } from '@vswork/core/parts/sandbox/node/electronTypes.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { markNodeCompileCacheReady } from '@vswork/core/node/nodeCompileCache.js';
 
 startPtyHost();
 

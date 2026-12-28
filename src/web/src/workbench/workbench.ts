@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isStandalone } from '../../../base/browser/browser.js';
-import { addDisposableListener } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { VSBuffer, decodeBase64, encodeBase64 } from '../../../base/common/buffer.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import { parse } from '../../../base/common/marshalling.js';
-import { Schemas } from '../../../base/common/network.js';
-import { posix } from '../../../base/common/path.js';
-import { isEqual } from '../../../base/common/resources.js';
-import { ltrim } from '../../../base/common/strings.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import product from '../../../platform/product/common/product.js';
-import { ISecretStorageProvider } from '../../../platform/secrets/common/secrets.js';
-import { isFolderToOpen, isWorkspaceToOpen } from '../../../platform/window/common/window.js';
-import type { IWorkbenchConstructionOptions, IWorkspace, IWorkspaceProvider } from '../../../workbench/browser/web.api.js';
-import { AuthenticationSessionInfo } from '../../../workbench/services/authentication/browser/authenticationService.js';
-import type { IURLCallbackProvider } from '../../../workbench/services/url/browser/urlService.js';
-import { create } from '../../../workbench/workbench.web.main.internal.js';
+import { isStandalone } from '@vswork/core/browser/browser.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { VSBuffer, decodeBase64, encodeBase64 } from '@vswork/core/common/buffer.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { parse } from '@vswork/core/common/marshalling.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { posix } from '@vswork/core/common/path.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ltrim } from '@vswork/core/common/strings.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import product from '@vswork/platform/product/common/product.js';
+import { ISecretStorageProvider } from '@vswork/platform/secrets/common/secrets.js';
+import { isFolderToOpen, isWorkspaceToOpen } from '@vswork/platform/window/common/window.js';
+import type { IWorkbenchConstructionOptions, IWorkspace, IWorkspaceProvider } from '@vswork/workbench/browser/web.api.js';
+import { AuthenticationSessionInfo } from '@vswork/workbench/services/authentication/browser/authenticationService.js';
+import type { IURLCallbackProvider } from '@vswork/workbench/services/url/browser/urlService.js';
+import { create } from '@vswork/workbench/workbench.web.main.internal.js';
 
 interface ISecretStorageCrypto {
 	seal(data: string): Promise<string>;

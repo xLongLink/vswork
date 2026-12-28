@@ -6,16 +6,16 @@
 import { deepStrictEqual, notStrictEqual, strictEqual } from 'assert';
 import { TestExtensionService, TestHistoryService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { EnvironmentVariableService } from '../../common/environmentVariableService.js';
-import { EnvironmentVariableMutatorType, IEnvironmentVariableMutator } from '../../../../../platform/terminal/common/environmentVariable.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { EnvironmentVariableMutatorType, IEnvironmentVariableMutator } from '@vswork/platform/terminal/common/environmentVariable.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { IProcessEnvironment, OperatingSystem } from '../../../../../base/common/platform.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IProcessEnvironment, OperatingSystem } from '@vswork/core/common/platform.js';
 import { IHistoryService } from '../../../../services/history/common/history.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IEnvironmentVariableCollectionWithPersistence } from '../../common/environmentVariable.js';
 
 class TestEnvironmentVariableService extends EnvironmentVariableService {

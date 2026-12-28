@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Language } from '../../../../../base/common/platform.js';
+import { Language } from '@vswork/core/common/platform.js';
 
 const NEMOTRON_LOCALES = new Set([
 	'ar-AR',

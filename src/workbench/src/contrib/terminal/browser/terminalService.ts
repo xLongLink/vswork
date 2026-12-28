@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as domStylesheets from '../../../../base/browser/domStylesheets.js';
-import * as cssValue from '../../../../base/browser/cssValue.js';
-import { DeferredPromise, disposableTimeout, RunOnceScheduler, timeout, type MaybePromise } from '../../../../base/common/async.js';
-import { debounce, memoize } from '../../../../base/common/decorators.js';
-import { DynamicListEventMultiplexer, Emitter, Event, IDynamicListEventMultiplexer } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IKeyMods } from '../../../../platform/quickinput/common/quickInput.js';
-import * as nls from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import * as domStylesheets from '@vswork/core/browser/domStylesheets.js';
+import * as cssValue from '@vswork/core/browser/cssValue.js';
+import { DeferredPromise, disposableTimeout, RunOnceScheduler, timeout, type MaybePromise } from '@vswork/core/common/async.js';
+import { debounce, memoize } from '@vswork/core/common/decorators.js';
+import { DynamicListEventMultiplexer, Emitter, Event, IDynamicListEventMultiplexer } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isMacintosh, isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IKeyMods } from '@vswork/platform/quickinput/common/quickInput.js';
+import * as nls from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	ICreateContributedTerminalProfileOptions,
 	IExtensionTerminalProfile,
@@ -36,14 +36,14 @@ import {
 	TerminalLocation,
 	TerminalSettingId,
 	TitleEventSource
-} from '../../../../platform/terminal/common/terminal.js';
-import { formatMessageForTerminal } from '../../../../platform/terminal/common/terminalStrings.js';
-import { iconForeground } from '../../../../platform/theme/common/colorRegistry.js';
-import { getIconRegistry } from '../../../../platform/theme/common/iconRegistry.js';
-import { isDark } from '../../../../platform/theme/common/theme.js';
-import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { formatMessageForTerminal } from '@vswork/platform/terminal/common/terminalStrings.js';
+import { iconForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { getIconRegistry } from '@vswork/platform/theme/common/iconRegistry.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { VirtualWorkspaceContext } from '../../../common/contextkeys.js';
 import {
 	ICreateTerminalOptions,
@@ -87,18 +87,18 @@ import { ILifecycleService, ShutdownReason, StartupKind, WillShutdownEvent } fro
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { XtermTerminal } from './xterm/xtermTerminal.js';
 import { TerminalInstance } from './terminalInstance.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { TerminalCapabilityStore } from '../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 import { ITimerService } from '../../../services/timer/browser/timerService.js';
 import { LayoutSettings } from '../../../services/layout/browser/layoutService.js';
-import { mark } from '../../../../base/common/performance.js';
+import { mark } from '@vswork/core/common/performance.js';
 import { DetachedTerminal } from './detachedTerminal.js';
-import { ITerminalCapabilityImplMap, TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalCapabilityImplMap, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { createInstanceCapabilityEventMultiplexer } from './terminalEvents.js';
-import { isAuxiliaryWindow, mainWindow } from '../../../../base/browser/window.js';
+import { isAuxiliaryWindow, mainWindow } from '@vswork/core/browser/window.js';
 import { GroupIdentifier } from '../../../common/editor.js';
-import { getActiveWindow } from '../../../../base/browser/dom.js';
-import { hasKey, isString } from '../../../../base/common/types.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
+import { hasKey, isString } from '@vswork/core/common/types.js';
 
 interface IBackgroundTerminal {
 	instance: ITerminalInstance;

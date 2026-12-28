@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { AgentsWindowOpenSource } from '../../../../platform/window/common/window.js';
+import { localize } from '@vswork/core/nls.js';
+import { AgentsWindowOpenSource } from '@vswork/platform/window/common/window.js';
 
 export interface IAgentsWindowInvitationCopy {
 	readonly title: string;

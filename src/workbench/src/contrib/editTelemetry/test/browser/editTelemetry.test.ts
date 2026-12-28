@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	constObservable,
 	IObservable,
@@ -13,33 +13,33 @@ import {
 	ITransaction,
 	observableValue,
 	subtransaction
-} from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { StringEdit, StringReplacement } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { StringText } from '../../../../../editor/common/core/text/abstractText.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+} from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { StringEdit, StringReplacement } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { StringText } from '@vswork/editor/common/core/text/abstractText.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { AnnotatedDocument, AnnotatedDocuments, IAnnotatedDocuments, UriVisibilityProvider } from '../../browser/helpers/annotatedDocuments.js';
 import { IObservableDocument, ObservableWorkspace, StringEditWithReason } from '../../browser/helpers/observableWorkspace.js';
 import { EditSourceTrackingImpl } from '../../browser/telemetry/editSourceTrackingImpl.js';
 import { ScmAdapter } from '../../browser/telemetry/scmAdapter.js';
-import { EditSources } from '../../../../../editor/common/textModelEditSource.js';
+import { EditSources } from '@vswork/editor/common/textModelEditSource.js';
 import { TestLifecycleService } from '../../../../test/common/workbenchTestServices.js';
 import { DiffService } from '../../browser/helpers/documentWithAnnotatedEdits.js';
-import { computeStringDiffWithMetadata } from '../../../../../editor/common/services/editorWebWorker.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { computeStringDiffWithMetadata } from '@vswork/editor/common/services/editorWebWorker.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IAiEditTelemetryService } from '../../browser/telemetry/aiEditTelemetry/aiEditTelemetryService.js';
-import { Random } from '../../../../../editor/test/common/core/random.js';
+import { Random } from '@vswork/editor/test/common/core/random.js';
 import { AiEditTelemetryServiceImpl } from '../../browser/telemetry/aiEditTelemetry/aiEditTelemetryServiceImpl.js';
 import { IRandomService, RandomService } from '../../browser/randomService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { UserAttentionService, UserAttentionServiceEnv } from '../../../../services/userAttention/browser/userAttentionBrowser.js';
 import { IUserAttentionService } from '../../../../services/userAttention/common/userAttentionService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';
 
 suite('Edit Telemetry', () => {

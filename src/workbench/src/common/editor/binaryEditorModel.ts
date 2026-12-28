@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { EditorModel } from './editorModel.js';
-import { URI } from '../../../base/common/uri.js';
-import { IFileService } from '../../../platform/files/common/files.js';
-import { Mimes } from '../../../base/common/mime.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { Mimes } from '@vswork/core/common/mime.js';
 
 /**
  * An editor model that just represents a resource that can be loaded.

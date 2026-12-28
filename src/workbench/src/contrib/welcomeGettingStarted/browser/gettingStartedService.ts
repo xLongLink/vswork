@@ -3,40 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator, IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { createDecorator, IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { Memento } from '../../../common/memento.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IUserDataSyncEnablementService } from '../../../../platform/userDataSync/common/userDataSync.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { URI } from '../../../../base/common/uri.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { FileAccess } from '../../../../base/common/network.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IUserDataSyncEnablementService } from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import {
 	EXTENSION_INSTALL_DEP_PACK_CONTEXT,
 	EXTENSION_INSTALL_SKIP_WALKTHROUGH_CONTEXT,
 	IExtensionManagementService
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { walkthroughs } from '../common/gettingStartedContent.js';
 import { IWorkbenchAssignmentService } from '../../../services/assignment/common/assignmentService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ILink, LinkedText, parseLinkedText } from '../../../../base/common/linkedText.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILink, LinkedText, parseLinkedText } from '@vswork/core/common/linkedText.js';
 import { walkthroughsExtensionPoint } from './gettingStartedExtensionPoint.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { dirname } from '../../../../base/common/path.js';
-import { coalesce } from '../../../../base/common/arrays.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { dirname } from '@vswork/core/common/path.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { checkGlobFileExists } from '../../../services/extensions/common/workspaceContains.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { asWebviewUri } from '../../webview/common/webview.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 import { extensionDefaultIcon } from '../../../services/extensionManagement/common/extensionsIcons.js';

@@ -3,45 +3,45 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../nls.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { EditorConfiguration } from '../../../../../../editor/browser/config/editorConfiguration.js';
-import { CoreEditingCommands } from '../../../../../../editor/browser/coreCommands.js';
-import { ICodeEditor, PastePayload } from '../../../../../../editor/browser/editorBrowser.js';
-import { RedoCommand, UndoCommand } from '../../../../../../editor/browser/editorExtensions.js';
-import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { IEditorConfiguration } from '../../../../../../editor/common/config/editorConfiguration.js';
+import { localize } from '@vswork/core/nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { EditorConfiguration } from '@vswork/editor/browser/config/editorConfiguration.js';
+import { CoreEditingCommands } from '@vswork/editor/browser/coreCommands.js';
+import { ICodeEditor, PastePayload } from '@vswork/editor/browser/editorBrowser.js';
+import { RedoCommand, UndoCommand } from '@vswork/editor/browser/editorExtensions.js';
+import { CodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { IEditorConfiguration } from '@vswork/editor/common/config/editorConfiguration.js';
 import {
 	cursorBlinkingStyleFromString,
 	cursorStyleFromString,
 	TextEditorCursorBlinkingStyle,
 	TextEditorCursorStyle
-} from '../../../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { Selection, SelectionDirection } from '../../../../../../editor/common/core/selection.js';
-import { IWordAtPosition, USUAL_WORD_SEPARATORS } from '../../../../../../editor/common/core/wordHelper.js';
-import { CommandExecutor, CursorsController } from '../../../../../../editor/common/cursor/cursor.js';
-import { DeleteOperations } from '../../../../../../editor/common/cursor/cursorDeleteOperations.js';
-import { CursorConfiguration, ICursorSimpleModel } from '../../../../../../editor/common/cursorCommon.js';
-import { CursorChangeReason } from '../../../../../../editor/common/cursorEvents.js';
-import { CompositionTypePayload, Handler, ITriggerEditorOperationEvent, ReplacePreviousCharPayload } from '../../../../../../editor/common/editorCommon.js';
-import { ILanguageConfigurationService } from '../../../../../../editor/common/languages/languageConfigurationRegistry.js';
-import { IModelDeltaDecoration, ITextModel, PositionAffinity } from '../../../../../../editor/common/model.js';
-import { indentOfLine } from '../../../../../../editor/common/model/textModel.js';
-import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { ViewModelEventsCollector } from '../../../../../../editor/common/viewModelEventDispatcher.js';
-import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
-import { MenuId, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IPastFutureElements, IUndoRedoElement, IUndoRedoService, UndoRedoElementType } from '../../../../../../platform/undoRedo/common/undoRedo.js';
+} from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection, SelectionDirection } from '@vswork/editor/common/core/selection.js';
+import { IWordAtPosition, USUAL_WORD_SEPARATORS } from '@vswork/editor/common/core/wordHelper.js';
+import { CommandExecutor, CursorsController } from '@vswork/editor/common/cursor/cursor.js';
+import { DeleteOperations } from '@vswork/editor/common/cursor/cursorDeleteOperations.js';
+import { CursorConfiguration, ICursorSimpleModel } from '@vswork/editor/common/cursorCommon.js';
+import { CursorChangeReason } from '@vswork/editor/common/cursorEvents.js';
+import { CompositionTypePayload, Handler, ITriggerEditorOperationEvent, ReplacePreviousCharPayload } from '@vswork/editor/common/editorCommon.js';
+import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
+import { IModelDeltaDecoration, ITextModel, PositionAffinity } from '@vswork/editor/common/model.js';
+import { indentOfLine } from '@vswork/editor/common/model/textModel.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ViewModelEventsCollector } from '@vswork/editor/common/viewModelEventDispatcher.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IPastFutureElements, IUndoRedoElement, IUndoRedoService, UndoRedoElementType } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../../common/contributions.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import {
@@ -62,7 +62,7 @@ import { CellEditorOptions } from '../../view/cellParts/cellEditorOptions.js';
 import { NotebookFindContrib } from '../find/notebookFindWidget.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { NotebookCellTextModel } from '../../../common/model/notebookCellTextModel.js';
-import { ICoordinatesConverter } from '../../../../../../editor/common/coordinatesConverter.js';
+import { ICoordinatesConverter } from '@vswork/editor/common/coordinatesConverter.js';
 
 const NOTEBOOK_ADD_FIND_MATCH_TO_SELECTION_ID = 'notebook.addFindMatchToSelection';
 const NOTEBOOK_SELECT_ALL_FIND_MATCHES_ID = 'notebook.selectAllFindMatches';

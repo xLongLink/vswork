@@ -5,17 +5,17 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Constants } from '../../../../../base/common/uint.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { upcastDeepPartial, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Constants } from '@vswork/core/common/uint.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { upcastDeepPartial, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { createDecorationsForStackFrame } from '../../browser/callStackEditorContribution.js';
 import {
 	getContext,

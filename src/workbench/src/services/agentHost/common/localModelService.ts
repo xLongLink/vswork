@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IDisposable } from '../../../../base/common/lifecycle.js';
-import type { IObservable } from '../../../../base/common/observable.js';
-import type { URI } from '../../../../base/common/uri.js';
-import type { ILocalModelConsent, ILocalModelFamilyV1, ILocalModelStatusV1 } from '../../../../platform/agentHost/common/localModel.js';
-import type { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { IObservable } from '@vswork/core/common/observable.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import type { ILocalModelConsent, ILocalModelFamilyV1, ILocalModelStatusV1 } from '@vswork/platform/agentHost/common/localModel.js';
+import type { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export const ILocalModelService = createDecorator<ILocalModelService>('localModelService');
 

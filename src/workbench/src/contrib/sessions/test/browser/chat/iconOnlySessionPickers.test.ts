@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IContextMenuDelegate } from '../../../../../../base/browser/contextmenu.js';
-import { StandardMouseEvent } from '../../../../../../base/browser/mouseEvent.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { IAction } from '../../../../../../base/common/actions.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { MockKeybindingService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import { FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_COMMAND_ID } from '../../../common/sessionCommands.js';
 import { IconOnlySessionPickers } from '../../../browser/chat/iconOnlySessionPickers.js';

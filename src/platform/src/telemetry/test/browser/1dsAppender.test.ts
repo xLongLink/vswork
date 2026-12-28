@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import type { ITelemetryItem, ITelemetryUnloadState } from '@microsoft/1ds-core-js';
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { OneDataSystemWebAppender } from '../../browser/1dsAppender.js';
 import { applyEnvelopeDefaults, IAppInsightsCore } from '../../common/1dsAppender.js';
 

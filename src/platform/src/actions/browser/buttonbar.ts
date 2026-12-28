@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../base/browser/dom.js';
-import { ButtonBar, ButtonWithDropdown, IButton } from '../../../base/browser/ui/button/button.js';
-import { createPixelSpinner } from '../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { ButtonBar, ButtonWithDropdown, IButton } from '@vswork/core/browser/ui/button/button.js';
+import { createPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
 import './buttonbar.css';
-import { createInstantHoverDelegate } from '../../../base/browser/ui/hover/hoverDelegateFactory.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
 import {
 	ActionRunner,
 	IAction,
@@ -16,14 +16,14 @@ import {
 	SubmenuAction,
 	WorkbenchActionExecutedClassification,
 	WorkbenchActionExecutedEvent
-} from '../../../base/common/actions.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../base/common/observable.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { localize } from '../../../nls.js';
+} from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 import { getActionBarActions } from './menuEntryActionViewItem.js';
 import { IToolBarRenderOptions } from './toolbar.js';
 import { MenuId, IMenuService, MenuItemAction, IMenuActionOptions } from '../common/actions.js';
@@ -32,8 +32,8 @@ import { IContextMenuService } from '../../contextview/browser/contextView.js';
 import { IHoverService } from '../../hover/browser/hover.js';
 import { IKeybindingService } from '../../keybinding/common/keybinding.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
-import { renderAsPlaintext } from '../../../base/browser/markdownRenderer.js';
-import { stripIcons } from '../../../base/common/iconLabels.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
 
 export interface IButtonConfig {
 	showIcon?: boolean;

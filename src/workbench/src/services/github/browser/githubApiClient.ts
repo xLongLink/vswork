@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellationError } from '../../../../base/common/async.js';
-import { CancellationToken, cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IGitHubAccountClient } from '../../../../platform/github/common/account/account.js';
-import { deriveGitHubEndpoints } from '../../../../platform/github/common/githubEndpoints.js';
-import { GitHubRequestError } from '../../../../platform/github/common/githubTypes.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken, cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { deriveGitHubEndpoints } from '@vswork/platform/github/common/githubEndpoints.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
 import { IWorkbenchGitHubService } from '../common/githubService.js';
 
 /** Retains the selected account's client and notifies models when its grant changes. */

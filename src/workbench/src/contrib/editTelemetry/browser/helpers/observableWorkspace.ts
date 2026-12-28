@@ -11,12 +11,12 @@ import {
 	IObservable,
 	autorun,
 	derived
-} from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { StringEdit, StringReplacement } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { StringText } from '../../../../../editor/common/core/text/abstractText.js';
-import { EditSources, TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
+} from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { StringEdit, StringReplacement } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { StringText } from '@vswork/editor/common/core/text/abstractText.js';
+import { EditSources, TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
 
 export abstract class ObservableWorkspace {
 	abstract get documents(): IObservable<readonly IObservableDocument[]>;

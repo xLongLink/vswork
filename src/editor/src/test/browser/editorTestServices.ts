@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { ICodeEditor } from '../../browser/editorBrowser.js';
 import { AbstractCodeEditorService, GlobalStyleSheet } from '../../browser/services/abstractCodeEditorService.js';
-import { CommandsRegistry, ICommandEvent, ICommandService } from '../../../platform/commands/common/commands.js';
-import { IResourceEditorInput } from '../../../platform/editor/common/editor.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import { CommandsRegistry, ICommandEvent, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export class TestCodeEditorService extends AbstractCodeEditorService {
 	public readonly globalStyleSheet = new TestGlobalStyleSheet();

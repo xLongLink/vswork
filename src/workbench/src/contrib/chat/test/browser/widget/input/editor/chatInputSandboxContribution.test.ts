@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { observableValue } from '../../../../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { EditorOption } from '../../../../../../../../editor/common/config/editorOptions.js';
-import { withTestCodeEditor } from '../../../../../../../../editor/test/browser/testCodeEditor.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { withTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
 import { bindSandboxPlaceholder } from '../../../../../browser/widget/input/editor/chatInputSandboxContribution.js';
 
 suite('ChatInputSandboxContribution', () => {

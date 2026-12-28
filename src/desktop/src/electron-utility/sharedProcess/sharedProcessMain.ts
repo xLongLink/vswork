@@ -4,56 +4,56 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { hostname, release } from 'os';
-import { MessagePortMain, MessageEvent } from '../../../base/parts/sandbox/node/electronTypes.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { onUnexpectedError, setUnexpectedErrorHandler } from '../../../base/common/errors.js';
-import { combinedDisposable, Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { Emitter } from '../../../base/common/event.js';
-import { ProxyChannel, StaticRouter } from '../../../base/parts/ipc/common/ipc.js';
-import { IClientConnectionFilter, Server as UtilityProcessMessagePortServer, once } from '../../../base/parts/ipc/node/ipc.mp.js';
+import { MessagePortMain, MessageEvent } from '@vswork/core/parts/sandbox/node/electronTypes.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { onUnexpectedError, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { combinedDisposable, Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ProxyChannel, StaticRouter } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IClientConnectionFilter, Server as UtilityProcessMessagePortServer, once } from '@vswork/core/parts/ipc/node/ipc.mp.js';
 import { CodeCacheCleaner } from './contrib/codeCacheCleaner.js';
 import { LanguagePackCachedDataCleaner } from './contrib/languagePackCachedDataCleaner.js';
 import { LocalizationsUpdater } from './contrib/localizationsUpdater.js';
 import { LogsDataCleaner } from './contrib/logsDataCleaner.js';
 import { UnusedWorkspaceStorageDataCleaner } from './contrib/storageDataCleaner.js';
-import { IChecksumService } from '../../../platform/checksum/common/checksumService.js';
-import { ChecksumService } from '../../../platform/checksum/node/checksumService.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { ConfigurationService } from '../../../platform/configuration/common/configurationService.js';
-import { IDiagnosticsService } from '../../../platform/diagnostics/common/diagnostics.js';
-import { DiagnosticsService } from '../../../platform/diagnostics/node/diagnosticsService.js';
-import { IDownloadService } from '../../../platform/download/common/download.js';
-import { DownloadService } from '../../../platform/download/common/downloadService.js';
-import { INativeEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { GlobalExtensionEnablementService } from '../../../platform/extensionManagement/common/extensionEnablementService.js';
-import { ExtensionGalleryService } from '../../../platform/extensionManagement/common/extensionGalleryService.js';
+import { IChecksumService } from '@vswork/platform/checksum/common/checksumService.js';
+import { ChecksumService } from '@vswork/platform/checksum/node/checksumService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationService } from '@vswork/platform/configuration/common/configurationService.js';
+import { IDiagnosticsService } from '@vswork/platform/diagnostics/common/diagnostics.js';
+import { DiagnosticsService } from '@vswork/platform/diagnostics/node/diagnosticsService.js';
+import { IDownloadService } from '@vswork/platform/download/common/download.js';
+import { DownloadService } from '@vswork/platform/download/common/downloadService.js';
+import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { GlobalExtensionEnablementService } from '@vswork/platform/extensionManagement/common/extensionEnablementService.js';
+import { ExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionGalleryService.js';
 import {
 	IAllowedExtensionsService,
 	IExtensionGalleryService,
 	IExtensionManagementService,
 	IExtensionTipsService,
 	IGlobalExtensionEnablementService
-} from '../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	ExtensionSignatureVerificationService,
 	IExtensionSignatureVerificationService
-} from '../../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
-import { ExtensionManagementChannel, ExtensionTipsChannel } from '../../../platform/extensionManagement/common/extensionManagementIpc.js';
-import { ExtensionManagementService, INativeServerExtensionManagementService } from '../../../platform/extensionManagement/node/extensionManagementService.js';
-import { IExtensionRecommendationNotificationService } from '../../../platform/extensionRecommendations/common/extensionRecommendations.js';
-import { IFileService } from '../../../platform/files/common/files.js';
-import { FileService } from '../../../platform/files/common/fileService.js';
-import { DiskFileSystemProvider } from '../../../platform/files/node/diskFileSystemProvider.js';
-import { IGitHubService } from '../../../platform/github/common/githubService.js';
-import { SharedProcessGitHubService } from '../../../platform/github/electron-utility/githubService.js';
-import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
-import { IInstantiationService, ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { InstantiationService } from '../../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
-import { ILanguagePackService } from '../../../platform/languagePacks/common/languagePacks.js';
-import { NativeLanguagePackService } from '../../../platform/languagePacks/node/languagePacks.js';
+} from '@vswork/platform/extensionManagement/node/extensionSignatureVerificationService.js';
+import { ExtensionManagementChannel, ExtensionTipsChannel } from '@vswork/platform/extensionManagement/common/extensionManagementIpc.js';
+import { ExtensionManagementService, INativeServerExtensionManagementService } from '@vswork/platform/extensionManagement/node/extensionManagementService.js';
+import { IExtensionRecommendationNotificationService } from '@vswork/platform/extensionRecommendations/common/extensionRecommendations.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { DiskFileSystemProvider } from '@vswork/platform/files/node/diskFileSystemProvider.js';
+import { IGitHubService } from '@vswork/platform/github/common/githubService.js';
+import { SharedProcessGitHubService } from '@vswork/platform/github/electron-utility/githubService.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
+import { NativeLanguagePackService } from '@vswork/platform/languagePacks/node/languagePacks.js';
 import {
 	ConsoleLogger,
 	ILoggerService,
@@ -61,18 +61,18 @@ import {
 	isDevConsoleLogForwardingEnabled,
 	LoggerGroup,
 	registerDevConsoleLogForwarder
-} from '../../../platform/log/common/log.js';
-import { LoggerChannelClient } from '../../../platform/log/common/logIpc.js';
-import product from '../../../platform/product/common/product.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { IRequestService } from '../../../platform/request/common/request.js';
-import { ISharedProcessConfiguration } from '../../../platform/sharedProcess/node/sharedProcess.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { resolveCommonProperties } from '../../../platform/telemetry/common/commonProperties.js';
-import { ICustomEndpointTelemetryService, ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { TelemetryAppenderChannel } from '../../../platform/telemetry/common/telemetryIpc.js';
-import { TelemetryLogAppender } from '../../../platform/telemetry/common/telemetryLogAppender.js';
-import { TelemetryService } from '../../../platform/telemetry/common/telemetryService.js';
+} from '@vswork/platform/log/common/log.js';
+import { LoggerChannelClient } from '@vswork/platform/log/common/logIpc.js';
+import product from '@vswork/platform/product/common/product.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
+import { ISharedProcessConfiguration } from '@vswork/platform/sharedProcess/node/sharedProcess.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { resolveCommonProperties } from '@vswork/platform/telemetry/common/commonProperties.js';
+import { ICustomEndpointTelemetryService, ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TelemetryAppenderChannel } from '@vswork/platform/telemetry/common/telemetryIpc.js';
+import { TelemetryLogAppender } from '@vswork/platform/telemetry/common/telemetryLogAppender.js';
+import { TelemetryService } from '@vswork/platform/telemetry/common/telemetryService.js';
 import {
 	supportsTelemetry,
 	ITelemetryAppender,
@@ -82,10 +82,10 @@ import {
 	getUserContentPathsFromEnvironment,
 	isInternalTelemetry,
 	isLoggingOnly
-} from '../../../platform/telemetry/common/telemetryUtils.js';
-import { CustomEndpointTelemetryService } from '../../../platform/telemetry/node/customEndpointTelemetryService.js';
-import { ExtensionStorageService, IExtensionStorageService } from '../../../platform/extensionManagement/common/extensionStorage.js';
-import { IgnoredExtensionsManagementService, IIgnoredExtensionsManagementService } from '../../../platform/userDataSync/common/ignoredExtensions.js';
+} from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { CustomEndpointTelemetryService } from '@vswork/platform/telemetry/node/customEndpointTelemetryService.js';
+import { ExtensionStorageService, IExtensionStorageService } from '@vswork/platform/extensionManagement/common/extensionStorage.js';
+import { IgnoredExtensionsManagementService, IIgnoredExtensionsManagementService } from '@vswork/platform/userDataSync/common/ignoredExtensions.js';
 import {
 	IUserDataSyncLocalStoreService,
 	IUserDataSyncLogService,
@@ -96,88 +96,88 @@ import {
 	IUserDataSyncUtilService,
 	registerConfiguration as registerUserDataSyncConfiguration,
 	IUserDataSyncResourceProviderService
-} from '../../../platform/userDataSync/common/userDataSync.js';
-import { IUserDataSyncAccountService, UserDataSyncAccountService } from '../../../platform/userDataSync/common/userDataSyncAccount.js';
-import { UserDataSyncLocalStoreService } from '../../../platform/userDataSync/common/userDataSyncLocalStoreService.js';
-import { UserDataSyncAccountServiceChannel, UserDataSyncStoreManagementServiceChannel } from '../../../platform/userDataSync/common/userDataSyncIpc.js';
-import { UserDataSyncLogService } from '../../../platform/userDataSync/common/userDataSyncLog.js';
-import { IUserDataSyncMachinesService, UserDataSyncMachinesService } from '../../../platform/userDataSync/common/userDataSyncMachines.js';
-import { UserDataSyncEnablementService } from '../../../platform/userDataSync/common/userDataSyncEnablementService.js';
-import { UserDataSyncService } from '../../../platform/userDataSync/common/userDataSyncService.js';
-import { UserDataSyncServiceChannel } from '../../../platform/userDataSync/common/userDataSyncServiceIpc.js';
-import { UserDataSyncStoreManagementService, UserDataSyncStoreService } from '../../../platform/userDataSync/common/userDataSyncStoreService.js';
-import { IUserDataProfileStorageService } from '../../../platform/userDataProfile/common/userDataProfileStorageService.js';
-import { markNodeCompileCacheReady } from '../../../base/node/nodeCompileCache.js';
-import { SharedProcessUserDataProfileStorageService } from '../../../platform/userDataProfile/node/userDataProfileStorageService.js';
-import { ActiveWindowManager } from '../../../platform/windows/node/windowTracker.js';
-import { ISignService } from '../../../platform/sign/common/sign.js';
-import { SignService } from '../../../platform/sign/node/signService.js';
-import { ISharedTunnelsService } from '../../../platform/tunnel/common/tunnel.js';
-import { SharedTunnelsService } from '../../../platform/tunnel/node/tunnelService.js';
-import { ipcSharedProcessTunnelChannelName, ISharedProcessTunnelService } from '../../../platform/remote/common/sharedProcessTunnelService.js';
-import { SharedProcessTunnelService } from '../../../platform/tunnel/node/sharedProcessTunnelService.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
-import { UriIdentityService } from '../../../platform/uriIdentity/common/uriIdentityService.js';
-import { isLinux } from '../../../base/common/platform.js';
-import { FileUserDataProvider } from '../../../platform/userData/common/fileUserDataProvider.js';
-import { DiskFileSystemProviderClient, LOCAL_FILE_SYSTEM_CHANNEL_NAME } from '../../../platform/files/common/diskFileSystemProviderClient.js';
-import { InspectProfilingService as V8InspectProfilingService } from '../../../platform/profiling/node/profilingService.js';
-import { IV8InspectProfilingService } from '../../../platform/profiling/common/profiling.js';
-import { IExtensionsScannerService } from '../../../platform/extensionManagement/common/extensionsScannerService.js';
-import { ExtensionsScannerService } from '../../../platform/extensionManagement/node/extensionsScannerService.js';
-import { IUserDataProfilesService } from '../../../platform/userDataProfile/common/userDataProfile.js';
-import { IExtensionsProfileScannerService } from '../../../platform/extensionManagement/common/extensionsProfileScannerService.js';
-import { PolicyChannelClient } from '../../../platform/policy/common/policyIpc.js';
-import { IPolicyService, NullPolicyService } from '../../../platform/policy/common/policy.js';
-import { UserDataProfilesService } from '../../../platform/userDataProfile/common/userDataProfileIpc.js';
-import { OneDataSystemAppender } from '../../../platform/telemetry/node/1dsAppender.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { IUserDataSyncAccountService, UserDataSyncAccountService } from '@vswork/platform/userDataSync/common/userDataSyncAccount.js';
+import { UserDataSyncLocalStoreService } from '@vswork/platform/userDataSync/common/userDataSyncLocalStoreService.js';
+import { UserDataSyncAccountServiceChannel, UserDataSyncStoreManagementServiceChannel } from '@vswork/platform/userDataSync/common/userDataSyncIpc.js';
+import { UserDataSyncLogService } from '@vswork/platform/userDataSync/common/userDataSyncLog.js';
+import { IUserDataSyncMachinesService, UserDataSyncMachinesService } from '@vswork/platform/userDataSync/common/userDataSyncMachines.js';
+import { UserDataSyncEnablementService } from '@vswork/platform/userDataSync/common/userDataSyncEnablementService.js';
+import { UserDataSyncService } from '@vswork/platform/userDataSync/common/userDataSyncService.js';
+import { UserDataSyncServiceChannel } from '@vswork/platform/userDataSync/common/userDataSyncServiceIpc.js';
+import { UserDataSyncStoreManagementService, UserDataSyncStoreService } from '@vswork/platform/userDataSync/common/userDataSyncStoreService.js';
+import { IUserDataProfileStorageService } from '@vswork/platform/userDataProfile/common/userDataProfileStorageService.js';
+import { markNodeCompileCacheReady } from '@vswork/core/node/nodeCompileCache.js';
+import { SharedProcessUserDataProfileStorageService } from '@vswork/platform/userDataProfile/node/userDataProfileStorageService.js';
+import { ActiveWindowManager } from '@vswork/platform/windows/node/windowTracker.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
+import { SignService } from '@vswork/platform/sign/node/signService.js';
+import { ISharedTunnelsService } from '@vswork/platform/tunnel/common/tunnel.js';
+import { SharedTunnelsService } from '@vswork/platform/tunnel/node/tunnelService.js';
+import { ipcSharedProcessTunnelChannelName, ISharedProcessTunnelService } from '@vswork/platform/remote/common/sharedProcessTunnelService.js';
+import { SharedProcessTunnelService } from '@vswork/platform/tunnel/node/sharedProcessTunnelService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { FileUserDataProvider } from '@vswork/platform/userData/common/fileUserDataProvider.js';
+import { DiskFileSystemProviderClient, LOCAL_FILE_SYSTEM_CHANNEL_NAME } from '@vswork/platform/files/common/diskFileSystemProviderClient.js';
+import { InspectProfilingService as V8InspectProfilingService } from '@vswork/platform/profiling/node/profilingService.js';
+import { IV8InspectProfilingService } from '@vswork/platform/profiling/common/profiling.js';
+import { IExtensionsScannerService } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
+import { ExtensionsScannerService } from '@vswork/platform/extensionManagement/node/extensionsScannerService.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/common/extensionsProfileScannerService.js';
+import { PolicyChannelClient } from '@vswork/platform/policy/common/policyIpc.js';
+import { IPolicyService, NullPolicyService } from '@vswork/platform/policy/common/policy.js';
+import { UserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfileIpc.js';
+import { OneDataSystemAppender } from '@vswork/platform/telemetry/node/1dsAppender.js';
 import { UserDataProfilesCleaner } from './contrib/userDataProfilesCleaner.js';
-import { IRemoteTunnelService } from '../../../platform/remoteTunnel/common/remoteTunnel.js';
-import { UserDataSyncResourceProviderService } from '../../../platform/userDataSync/common/userDataSyncResourceProvider.js';
+import { IRemoteTunnelService } from '@vswork/platform/remoteTunnel/common/remoteTunnel.js';
+import { UserDataSyncResourceProviderService } from '@vswork/platform/userDataSync/common/userDataSyncResourceProvider.js';
 import { ExtensionsContributions } from './contrib/extensions.js';
-import { localize } from '../../../nls.js';
-import { LogService } from '../../../platform/log/common/logService.js';
-import { ISharedProcessLifecycleService, SharedProcessLifecycleService } from '../../../platform/lifecycle/node/sharedProcessLifecycleService.js';
-import { RemoteTunnelService } from '../../../platform/remoteTunnel/node/remoteTunnelService.js';
-import { ITunnelProcessCoordinator, TunnelProcessCoordinator } from '../../../platform/remoteTunnel/node/tunnelProcessCoordinator.js';
-import { ExtensionsProfileScannerService } from '../../../platform/extensionManagement/node/extensionsProfileScannerService.js';
-import { ExtensionRecommendationNotificationServiceChannelClient } from '../../../platform/extensionRecommendations/common/extensionRecommendationsIpc.js';
-import { INativeHostService } from '../../../platform/native/common/native.js';
-import { NativeHostService } from '../../../platform/native/common/nativeHostService.js';
-import { UserDataAutoSyncService } from '../../../platform/userDataSync/node/userDataAutoSyncService.js';
-import { ExtensionTipsService } from '../../../platform/extensionManagement/node/extensionTipsService.js';
-import { IMainProcessService, MainProcessService } from '../../../platform/ipc/common/mainProcessService.js';
-import { RemoteStorageService } from '../../../platform/storage/common/storageService.js';
-import { IRemoteSocketFactoryService, RemoteSocketFactoryService } from '../../../platform/remote/common/remoteSocketFactoryService.js';
-import { RemoteConnectionType } from '../../../platform/remote/common/remoteAuthorityResolver.js';
-import { nodeSocketFactory } from '../../../platform/remote/node/nodeSocketFactory.js';
-import { NativeEnvironmentService } from '../../../platform/environment/node/environmentService.js';
-import { SharedProcessRawConnection, SharedProcessLifecycle } from '../../../platform/sharedProcess/common/sharedProcess.js';
-import { getOSReleaseInfo } from '../../../base/node/osReleaseInfo.js';
-import { getDesktopEnvironment } from '../../../base/common/desktopEnvironmentInfo.js';
-import { getCodeDisplayProtocol, getDisplayProtocol } from '../../../base/node/osDisplayProtocolInfo.js';
-import { RequestService } from '../../../platform/request/electron-utility/requestService.js';
+import { localize } from '@vswork/core/nls.js';
+import { LogService } from '@vswork/platform/log/common/logService.js';
+import { ISharedProcessLifecycleService, SharedProcessLifecycleService } from '@vswork/platform/lifecycle/node/sharedProcessLifecycleService.js';
+import { RemoteTunnelService } from '@vswork/platform/remoteTunnel/node/remoteTunnelService.js';
+import { ITunnelProcessCoordinator, TunnelProcessCoordinator } from '@vswork/platform/remoteTunnel/node/tunnelProcessCoordinator.js';
+import { ExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/node/extensionsProfileScannerService.js';
+import { ExtensionRecommendationNotificationServiceChannelClient } from '@vswork/platform/extensionRecommendations/common/extensionRecommendationsIpc.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { NativeHostService } from '@vswork/platform/native/common/nativeHostService.js';
+import { UserDataAutoSyncService } from '@vswork/platform/userDataSync/node/userDataAutoSyncService.js';
+import { ExtensionTipsService } from '@vswork/platform/extensionManagement/node/extensionTipsService.js';
+import { IMainProcessService, MainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { RemoteStorageService } from '@vswork/platform/storage/common/storageService.js';
+import { IRemoteSocketFactoryService, RemoteSocketFactoryService } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
+import { RemoteConnectionType } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { nodeSocketFactory } from '@vswork/platform/remote/node/nodeSocketFactory.js';
+import { NativeEnvironmentService } from '@vswork/platform/environment/node/environmentService.js';
+import { SharedProcessRawConnection, SharedProcessLifecycle } from '@vswork/platform/sharedProcess/common/sharedProcess.js';
+import { getOSReleaseInfo } from '@vswork/core/node/osReleaseInfo.js';
+import { getDesktopEnvironment } from '@vswork/core/common/desktopEnvironmentInfo.js';
+import { getCodeDisplayProtocol, getDisplayProtocol } from '@vswork/core/node/osDisplayProtocolInfo.js';
+import { RequestService } from '@vswork/platform/request/electron-utility/requestService.js';
 import { DefaultExtensionsInitializer } from './contrib/defaultExtensionsInitializer.js';
-import { AllowedExtensionsService } from '../../../platform/extensionManagement/common/allowedExtensionsService.js';
-import { IExtensionGalleryManifestService } from '../../../platform/extensionManagement/common/extensionGalleryManifest.js';
-import { ExtensionGalleryManifestIPCService } from '../../../platform/extensionManagement/common/extensionGalleryManifestServiceIpc.js';
-import { ISharedWebContentExtractorService } from '../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { SharedWebContentExtractorService } from '../../../platform/webContentExtractor/node/sharedWebContentExtractorService.js';
-import { McpManagementService } from '../../../platform/mcp/node/mcpManagementService.js';
-import { IAllowedMcpServersService, IMcpGalleryService, IMcpManagementService } from '../../../platform/mcp/common/mcpManagement.js';
-import { IMcpResourceScannerService, McpResourceScannerService } from '../../../platform/mcp/common/mcpResourceScannerService.js';
-import { McpGalleryService } from '../../../platform/mcp/common/mcpGalleryService.js';
-import { McpManagementChannel } from '../../../platform/mcp/common/mcpManagementIpc.js';
-import { AllowedMcpServersService } from '../../../platform/mcp/common/allowedMcpServersService.js';
-import { IMcpGalleryManifestService } from '../../../platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryManifestIPCService } from '../../../platform/mcp/common/mcpGalleryManifestServiceIpc.js';
-import { IMeteredConnectionService } from '../../../platform/meteredConnection/common/meteredConnection.js';
-import { MeteredConnectionChannelClient, METERED_CONNECTION_CHANNEL } from '../../../platform/meteredConnection/common/meteredConnectionIpc.js';
-import { PlaywrightChannel } from '../../../platform/browserView/node/playwrightChannel.js';
-import { AgentNetworkFilterService } from '../../../platform/networkFilter/common/networkFilterService.js';
-import { ILocalGitService } from '../../../platform/git/common/localGitService.js';
-import { LocalGitService } from '../../../platform/git/node/localGitService.js';
-import { registerGitHubChannel } from '../../../platform/github/common/remote/ipcServer.js';
+import { AllowedExtensionsService } from '@vswork/platform/extensionManagement/common/allowedExtensionsService.js';
+import { IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { ExtensionGalleryManifestIPCService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifestServiceIpc.js';
+import { ISharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { SharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/node/sharedWebContentExtractorService.js';
+import { McpManagementService } from '@vswork/platform/mcp/node/mcpManagementService.js';
+import { IAllowedMcpServersService, IMcpGalleryService, IMcpManagementService } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpResourceScannerService, McpResourceScannerService } from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
+import { McpGalleryService } from '@vswork/platform/mcp/common/mcpGalleryService.js';
+import { McpManagementChannel } from '@vswork/platform/mcp/common/mcpManagementIpc.js';
+import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
+import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { McpGalleryManifestIPCService } from '@vswork/platform/mcp/common/mcpGalleryManifestServiceIpc.js';
+import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
+import { MeteredConnectionChannelClient, METERED_CONNECTION_CHANNEL } from '@vswork/platform/meteredConnection/common/meteredConnectionIpc.js';
+import { PlaywrightChannel } from '@vswork/platform/browserView/node/playwrightChannel.js';
+import { AgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { ILocalGitService } from '@vswork/platform/git/common/localGitService.js';
+import { LocalGitService } from '@vswork/platform/git/node/localGitService.js';
+import { registerGitHubChannel } from '@vswork/platform/github/common/remote/ipcServer.js';
 
 class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 	private readonly server = this._register(new UtilityProcessMessagePortServer(this));

@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toAction } from '../../../base/common/actions.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { SerializedError, transformErrorFromSerialization } from '../../../base/common/errors.js';
-import { FileAccess } from '../../../base/common/network.js';
-import Severity from '../../../base/common/severity.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { ILocalExtension } from '../../../platform/extensionManagement/common/extensionManagement.js';
-import { areSameExtensions } from '../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { IExtensionLockService } from '../../../platform/extensions/common/extensionLock.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { SerializedError, transformErrorFromSerialization } from '@vswork/core/common/errors.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ILocalExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { IExtensionLockService } from '@vswork/platform/extensions/common/extensionLock.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	IRemoteConnectionData,
 	ManagedRemoteConnection,
@@ -24,7 +24,7 @@ import {
 	RemoteConnectionType,
 	ResolvedAuthority,
 	WebSocketRemoteConnection
-} from '../../../platform/remote/common/remoteAuthorityResolver.js';
+} from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { ExtHostContext, ExtHostExtensionServiceShape, MainContext, MainThreadExtensionServiceShape } from '../common/extHost.protocol.js';
 import { IExtension, IExtensionsWorkbenchService } from '../../contrib/extensions/common/extensions.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';

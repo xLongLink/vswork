@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64, VSBuffer } from '../../../base/common/buffer.js';
-import { disposableTimeout, Limiter } from '../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { type ISettableObservable, observableValue, waitForState } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { disposableTimeout, Limiter } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { type ISettableObservable, observableValue, waitForState } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	createFileSystemProviderError,
 	FileChangeType,
@@ -26,9 +26,9 @@ import {
 	IStat,
 	IWatchOptions,
 	toFileSystemProviderErrorCode
-} from '../../files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { getAgentHostPathStyle, type IAgentHostEnvironmentConnection } from './agentHostPathStyle.js';
-import { fromAgentHostUri, isAgentHostContentRefUri, toAgentHostUri } from './agentHostUri.js';
+import { fromAgentHostUri, isAgentHostContentRefUri, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { MCP_RESOURCE_SCHEME } from './mcpResourceUri.js';
 import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME, AGENT_BUILTIN_SKILL_SCHEME } from './agentHostCustomizationUri.js';
 import {
@@ -52,11 +52,11 @@ import {
 	type ResourceResolveResult,
 	type ResourceWriteParams,
 	type ResourceWriteResult
-} from './state/protocol/commands.js';
-import { AhpErrorCodes } from './state/protocol/errors.js';
-import { ProtocolError } from './state/sessionProtocol.js';
-import { ActionType, type ActionEnvelope } from './state/sessionActions.js';
-import { ROOT_STATE_URI } from './state/sessionState.js';
+} from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { AhpErrorCodes } from '@vswork/platform/agentHost/common/state/protocol/errors.js';
+import { ProtocolError } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+import { ActionType, type ActionEnvelope } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import { ROOT_STATE_URI } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /**
  * Interface for performing resource operations on a remote endpoint.

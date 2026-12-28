@@ -6,21 +6,21 @@
 import assert from 'assert';
 import type { IBuffer, Terminal } from '@xterm/xterm';
 import { SinonStub, stub, useFakeTimers } from 'sinon';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { timeout } from '../../../../../../base/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { CharPredictState, IPrediction, PredictionStats, TypeAheadAddon } from '../../browser/terminalTypeAheadAddon.js';
 import { IBeforeProcessDataEvent, ITerminalProcessManager } from '../../../../terminal/common/terminal.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { DEFAULT_LOCAL_ECHO_EXCLUDE, type ITerminalTypeAheadConfiguration } from '../../common/terminalTypeAheadConfiguration.js';
-import { isString } from '../../../../../../base/common/types.js';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
+import { isString } from '@vswork/core/common/types.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
 import { writeP } from '../../../../terminal/browser/terminalTestHelpers.js';
-import { IConfigurationChangeEvent } from '../../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
 import { IXtermCore, XtermAttributes } from '../../../../terminal/browser/xterm-private.js';
-import { Random } from '../../../../../../editor/test/common/core/random.js';
+import { Random } from '@vswork/editor/test/common/core/random.js';
 
 const CSI = `\x1b[`;
 

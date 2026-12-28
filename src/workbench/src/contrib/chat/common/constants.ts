@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IChatSessionsService, isAgentHostTarget, isRemoteAgentHostTarget, localChatSessionType, SessionType } from './chatSessionsService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IWorkspace, IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { hasVirtualWorkspaceContent, isVirtualWorkspace } from '../../../../platform/workspace/common/virtualWorkspace.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ICommandMetadata } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspace, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { hasVirtualWorkspaceContent, isVirtualWorkspace } from '@vswork/platform/workspace/common/virtualWorkspace.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ICommandMetadata } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatEntitlementContextKeys } from '../../../services/chat/common/chatEntitlementService.js';
 import { IsAuxiliaryWindowContext, IsSessionsWindowContext } from '../../../common/contextkeys.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getChatSessionType } from './model/chatUri.js';
 import { clearUserSelectedSessionType, getRememberedSessionType, storeUserSelectedSessionType } from './chatSessionTypePreference.js';
-import { IAgentHostEnablementService } from '../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { LOCAL_AGENT_HOST_SCHEME_PREFIX } from '../../../../platform/agentHost/common/agentHostSessionType.js';
-import { isLocalAgentHostProviderDisabledByPolicy } from '../../../../platform/agentHost/common/agentService.js';
+import { IAgentHostEnablementService } from '@vswork/agents/common/agentHostEnablementService.js';
+import { LOCAL_AGENT_HOST_SCHEME_PREFIX } from '@vswork/agents/common/agentHostSessionType.js';
+import { isLocalAgentHostProviderDisabledByPolicy } from '@vswork/agents/common/agentService.js';
 import {
 	requiresCopilotAgentHost,
 	IManagedSettingsService,
 	isTemporaryDefaultToLocalHarnessEnabled
-} from '../../../../platform/policy/common/copilotManagedSettings.js';
-import { localize } from '../../../../nls.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILocalChatAvailabilityService } from './localChatAvailability.js';
 
 export function managedPolicyRequiresAgentHostMessage(): string {
@@ -73,7 +73,7 @@ export function isLocalChatSessionSubjectToManagedPolicy(sessionResource: URI, l
 
 export const CONTINUE_AGENT_HOST_CHAT_IN_COPILOT_ACTION_ID = 'workbench.action.chat.continueAgentHostChatInCopilot';
 
-export { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';
+export { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
 
 export const enum BYOKUtilityModelDefault {
 	None = 'none',
@@ -975,7 +975,7 @@ export const MANAGE_CHAT_COMMAND_ID = 'workbench.action.chat.manage';
 /** The editor that lists model routers, which opens beside the Language Models editor. {@link MANAGE_CHAT_COMMAND_ID} takes it to show that one of the two. */
 export const MODEL_ROUTERS_EDITOR_ID = 'workbench.editor.modelRouters';
 export const CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID = 'workbench.action.chat.openAgentHostChat';
-export { CHAT_SUBAGENT_RESOURCE_QUERY_PARAM, getAgentHostSessionResource } from '../../../../platform/agentHost/common/agentHostSessionIdentity.js';
+export { CHAT_SUBAGENT_RESOURCE_QUERY_PARAM, getAgentHostSessionResource } from '@vswork/agents/common/agentHostSessionIdentity.js';
 
 export const OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID = 'workbench.action.openWorkspaceInAgentsWindow';
 export const OPEN_AGENTS_WINDOW_COMMAND_ID = 'workbench.action.openAgentsWindow';
@@ -1010,7 +1010,7 @@ export const AGENTS_LAUNCHER_COMMAND_METADATA: ICommandMetadata = {
 export const ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID = 'workbench.action.chat.attachAppWindowScreenshot';
 /** Turns Computer Use on for Copilot on the local Agent Host, as `/computer on` does. */
 export const TURN_ON_COMPUTER_USE_COMMAND_ID = 'workbench.action.chat.turnOnComputerUse';
-export { AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY } from '../../../../platform/chat/common/agentsWindowInvitation.js';
+export { AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY } from '@vswork/platform/chat/common/agentsWindowInvitation.js';
 export const OPEN_AGENTS_WINDOW_PRECONDITION = ContextKeyExpr.and(
 	ChatEntitlementContextKeys.Setup.hidden.negate(),
 	ChatEntitlementContextKeys.Setup.disabledInWorkspace.negate(),

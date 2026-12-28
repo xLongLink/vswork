@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../editor/browser/editorBrowser.js';
-import { RenderLineNumbersType, TextEditorCursorStyle, cursorStyleToString, EditorOption } from '../../../editor/common/config/editorOptions.js';
-import { IRange, Range } from '../../../editor/common/core/range.js';
-import { ISelection, Selection } from '../../../editor/common/core/selection.js';
-import { IDecorationOptions, ScrollType } from '../../../editor/common/editorCommon.js';
-import { ITextModel, ITextModelUpdateOptions } from '../../../editor/common/model.js';
-import { ISingleEditOperation } from '../../../editor/common/core/editOperation.js';
-import { IModelService } from '../../../editor/common/services/model.js';
-import { SnippetController2 } from '../../../editor/contrib/snippet/browser/snippetController2.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { RenderLineNumbersType, TextEditorCursorStyle, cursorStyleToString, EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { ISelection, Selection } from '@vswork/editor/common/core/selection.js';
+import { IDecorationOptions, ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { ITextModel, ITextModelUpdateOptions } from '@vswork/editor/common/model.js';
+import { ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import {
 	IApplyEditsOptions,
 	IEditorPropertiesChangeData,
@@ -23,12 +23,12 @@ import {
 	TextEditorRevealType
 } from '../common/extHost.protocol.js';
 import { IEditorPane } from '../../common/editor.js';
-import { equals } from '../../../base/common/arrays.js';
-import { CodeEditorStateFlag, EditorState } from '../../../editor/contrib/editorState/browser/editorState.js';
-import { IClipboardService } from '../../../platform/clipboard/common/clipboardService.js';
-import { SnippetParser } from '../../../editor/contrib/snippet/browser/snippetParser.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { CodeEditorStateFlag, EditorState } from '@vswork/editor/contrib/editorState/browser/editorState.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
 import { MainThreadDocuments } from './mainThreadDocuments.js';
-import { ISnippetEdit } from '../../../editor/contrib/snippet/browser/snippetSession.js';
+import { ISnippetEdit } from '@vswork/editor/contrib/snippet/browser/snippetSession.js';
 
 export interface IFocusTracker {
 	onGainedFocus(): void;

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../../base/common/errors.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../../../../base/common/jsonSchema.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IChatQuestion,
 	IChatQuestionAnswers,
@@ -23,10 +23,10 @@ import {
 import { ChatQuestionCarouselData } from '../../model/chatProgressTypes/chatQuestionCarouselData.js';
 import { IChatRequestModel } from '../../model/chatModel.js';
 import { ChatConfiguration, ChatPermissionLevel } from '../../constants.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { StopWatch } from '../../../../../../base/common/stopwatch.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	CountTokensCallback,
 	IPreparedToolInvocation,
@@ -38,10 +38,10 @@ import {
 	ToolDataSource,
 	ToolProgress
 } from '../languageModelToolsService.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { raceCancellation } from '../../../../../../base/common/async.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { raceCancellation } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { TerminalToolId } from '../terminalToolIds.js';
 
 /**

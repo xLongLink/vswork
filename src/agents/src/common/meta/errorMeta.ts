@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ErrorInfo } from '../state/protocol/common/state.js';
-import { readCopilotErrorDetail } from './copilotd/copilotdMetadataReader.js';
+import type { ErrorInfo } from '@vswork/platform/agentHost/common/state/protocol/common/state.js';
+import { readCopilotErrorDetail } from '@vswork/platform/agentHost/common/meta/copilotd/copilotdMetadataReader.js';
 import { readAgentErrorTelemetryMeta as readVSCodeErrorTelemetryMeta, readForwardedChatError } from './vscode/agentErrorMeta.js';
 
 export { isPolicyResolutionErrorData, readForwardedChatErrorFetchType, toPolicyResolutionErrorData } from './vscode/agentErrorMeta.js';

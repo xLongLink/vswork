@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IMouseWheelEvent } from '../../../../base/browser/mouseEvent.js';
+import type { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
 import type { WebviewMouseActivity } from '../common/webview.js';
 import type { WebviewStyles } from './webview.js';
 

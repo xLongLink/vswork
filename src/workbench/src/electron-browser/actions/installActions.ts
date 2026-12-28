@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../nls.js';
-import { Action2 } from '../../../platform/actions/common/actions.js';
-import { ILocalizedString } from '../../../platform/action/common/action.js';
-import product from '../../../platform/product/common/product.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { INativeHostService } from '../../../platform/native/common/native.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { isCancellationError } from '../../../base/common/errors.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import product from '@vswork/platform/product/common/product.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 
 const shellCommandCategory: ILocalizedString = localize2('shellCommand', 'Shell Command');
 

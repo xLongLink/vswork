@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { URI } from '../../../base/common/uri.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { Schemas } from '../../../base/common/network.js';
-import { basename, extname, normalize } from '../../../base/common/path.js';
-import { isLinux } from '../../../base/common/platform.js';
-import { extUri, extUriIgnorePathCase, joinPath } from '../../../base/common/resources.js';
-import { newWriteableStream, ReadableStreamEvents } from '../../../base/common/stream.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, extname, normalize } from '@vswork/core/common/path.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { extUri, extUriIgnorePathCase, joinPath } from '@vswork/core/common/resources.js';
+import { newWriteableStream, ReadableStreamEvents } from '@vswork/core/common/stream.js';
 import {
 	createFileSystemProviderError,
 	IFileDeleteOptions,
@@ -32,7 +32,7 @@ import {
 	FileChangeType
 } from '../common/files.js';
 import { FileSystemObserverRecord, WebFileSystemAccess, WebFileSystemObserver } from './webFileSystemAccess.js';
-import { IndexedDB } from '../../../base/browser/indexedDB.js';
+import { IndexedDB } from '@vswork/core/browser/indexedDB.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 
 export class HTMLFileSystemProvider

@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/extensionsViewlet.css';
-import { localize, localize2 } from '../../../../nls.js';
-import { timeout, Delayer } from '../../../../base/common/async.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { createErrorWithActions } from '../../../../base/common/errorMessage.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { timeout, Delayer } from '@vswork/core/common/async.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { createErrorWithActions } from '@vswork/core/common/errorMessage.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { Event } from '../../../../base/common/event.js';
-import { Action } from '../../../../base/common/actions.js';
-import { append, $, Dimension, hide, show, DragAndDropObserver, trackFocus } from '../../../../base/browser/dom.js';
-import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
-import { isMarkdownString } from '../../../../base/common/htmlContent.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { append, $, Dimension, hide, show, DragAndDropObserver, trackFocus } from '@vswork/core/browser/dom.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import {
 	IExtensionsNotification,
@@ -38,7 +38,7 @@ import {
 	CONTEXT_EXTENSIONS_GALLERY_STATUS
 } from '../common/extensions.js';
 import { InstallLocalExtensionsInRemoteAction, InstallRemoteExtensionsInLocalAction } from './extensionsActions.js';
-import { IExtensionManagementService, ILocalExtension } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionManagementService, ILocalExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	IWorkbenchExtensionEnablementService,
 	IExtensionManagementServerService,
@@ -66,12 +66,12 @@ import {
 	NONE_CATEGORY,
 	AbstractExtensionsListView
 } from './extensionsViews.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import Severity from '../../../../base/common/severity.js';
+import Severity from '@vswork/core/common/severity.js';
 import { IActivityService, IBadge, NumberBadge, WarningBadge } from '../../../services/activity/common/activity.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	IViewsRegistry,
 	IViewDescriptor,
@@ -82,12 +82,12 @@ import {
 	ViewContainerLocation,
 	IViewContainersRegistry
 } from '../../../common/views.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { IContextKeyService, ContextKeyExpr, RawContextKey, IContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService, IPromptChoice, NotificationPriority } from '../../../../platform/notification/common/notification.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IContextKeyService, ContextKeyExpr, RawContextKey, IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, IPromptChoice, NotificationPriority } from '@vswork/platform/notification/common/notification.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
 import { ViewPaneContainer } from '../../../browser/parts/views/viewPaneContainer.js';
@@ -95,33 +95,33 @@ import { ViewPane } from '../../../browser/parts/views/viewPane.js';
 import { ViewNotification } from '../../../browser/parts/views/viewNotification.js';
 import { Query } from '../common/extensionQuery.js';
 import { SuggestEnabledInput } from '../../codeEditor/browser/suggestEnabledInput/suggestEnabledInput.js';
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
-import { EXTENSION_CATEGORIES } from '../../../../platform/extensions/common/extensions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { EXTENSION_CATEGORIES } from '@vswork/platform/extensions/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { SIDE_BAR_DRAG_AND_DROP_BACKGROUND } from '../../../common/theme.js';
 import { VirtualWorkspaceContext, WorkbenchStateContext } from '../../../common/contextkeys.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { installLocalInRemoteIcon } from './extensionsIcons.js';
-import { registerAction2, Action2, MenuId } from '../../../../platform/actions/common/actions.js';
+import { registerAction2, Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
 import { IPaneComposite } from '../../../common/panecomposite.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { extractEditorsAndFilesDropData } from '../../../../platform/dnd/browser/dnd.js';
-import { extname } from '../../../../base/common/resources.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { extractEditorsAndFilesDropData } from '@vswork/platform/dnd/browser/dnd.js';
+import { extname } from '@vswork/core/common/resources.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
 import { registerNavigableContainer } from '../../../browser/actions/widgetNavigationCommands.js';
-import { MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { createActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { createActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import {
 	IExtensionGalleryManifest,
 	IExtensionGalleryManifestService,
 	ExtensionGalleryManifestStatus
-} from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
-import { URI } from '../../../../base/common/uri.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
 import { McpCommandIds } from '../../mcp/common/mcpCommandIds.js';
 

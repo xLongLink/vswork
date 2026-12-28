@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ActionListItemKind, IActionListItem } from '../../../../../../platform/actionWidget/browser/actionList.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
 import { IWorkbenchLayoutService } from '../../../../../services/layout/browser/layoutService.js';
 import { isPhoneLayout } from '../../../../../browser/parts/sessions/mobileLayout.js';
 import {
@@ -14,15 +14,15 @@ import {
 	MOBILE_PICKER_SHEET_HEADER_ACTION_PREFIX,
 	showMobilePickerSheet
 } from '../../mobile/mobilePickerSheet.js';
-import { localize } from '../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkspacePickerItem } from '../sessionWorkspacePicker.js';
-import { SubmenuAction, IAction } from '../../../../../../base/common/actions.js';
-import { isString } from '../../../../../../base/common/types.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
+import { SubmenuAction, IAction } from '@vswork/core/common/actions.js';
+import { isString } from '@vswork/core/common/types.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ISessionWorkspaceBrowseAction } from '../../../../../services/sessions/common/session.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../../base/common/event.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
 
 /** Prefix used for ids of dynamically-loaded folder rows in the sheet. */
 const SEARCH_RESULT_ID_PREFIX = 'searchResult:';

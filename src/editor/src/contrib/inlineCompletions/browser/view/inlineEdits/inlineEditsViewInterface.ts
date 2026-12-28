@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../../../base/browser/dom.js';
-import { IMouseEvent, StandardMouseEvent } from '../../../../../../base/browser/mouseEvent.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { IObservable } from '../../../../../../base/common/observable.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { IMouseEvent, StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 
 export enum InlineEditTabAction {
 	Jump = 'jump',

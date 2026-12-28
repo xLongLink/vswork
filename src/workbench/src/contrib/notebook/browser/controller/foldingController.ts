@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { NOTEBOOK_EDITOR_FOCUSED, NOTEBOOK_IS_ACTIVE_EDITOR } from '../../common/notebookContextKeys.js';
 import {
 	INotebookEditor,
@@ -16,17 +16,17 @@ import { FoldingModel } from '../viewModel/foldingModel.js';
 import { CellKind } from '../../common/notebookCommon.js';
 import { ICellRange } from '../../common/notebookRange.js';
 import { registerNotebookContribution } from '../notebookEditorExtensions.js';
-import { registerAction2, Action2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { InputFocusedContextKey } from '../../../../../platform/contextkey/common/contextkeys.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InputFocusedContextKey } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { NOTEBOOK_ACTIONS_CATEGORY } from './coreActions.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { FoldingRegion } from '../../../../../editor/contrib/folding/browser/foldingRanges.js';
-import { ICommandMetadata } from '../../../../../platform/commands/common/commands.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { FoldingRegion } from '@vswork/editor/contrib/folding/browser/foldingRanges.js';
+import { ICommandMetadata } from '@vswork/platform/commands/common/commands.js';
 import { NotebookViewModel } from '../viewModel/notebookViewModelImpl.js';
 
 export class FoldingController extends Disposable implements INotebookEditorContribution {

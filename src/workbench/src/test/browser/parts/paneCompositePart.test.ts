@@ -5,19 +5,19 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { $, append } from '../../../../base/browser/dom.js';
-import { ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { toAction } from '../../../../base/common/actions.js';
-import { Event } from '../../../../base/common/event.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { timeout } from '../../../../base/common/async.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../common/views.js';
 import { PanelPart } from '../../../browser/parts/panel/panelPart.js';
 import { CompositeBar } from '../../../browser/parts/compositeBar.js';
@@ -26,7 +26,7 @@ import { IWorkbenchLayoutService, LayoutSettings, Parts, Position } from '../../
 import { IActivityService } from '../../../services/activity/common/activity.js';
 import { ActivityService } from '../../../services/activity/browser/activityService.js';
 import { PaneComposite } from '../../../browser/panecomposite.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { TestLayoutService, workbenchInstantiationService } from '../workbenchTestServices.js';
 
 class TestPaneCompositeLayoutService extends TestLayoutService {

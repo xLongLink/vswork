@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas, VSCODE_AUTHORITY } from '../../base/common/network.js';
+import { Schemas, VSCODE_AUTHORITY } from '@vswork/core/common/network.js';
 
 const NATIVE_WORKBENCH_ORIGIN = `${Schemas.vscodeFileResource}://${VSCODE_AUTHORITY}`;
 

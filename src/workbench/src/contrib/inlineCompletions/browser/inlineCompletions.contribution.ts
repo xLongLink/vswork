@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { withoutDuplicates } from '../../../../base/common/arrays.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, observableFromEvent } from '../../../../base/common/observable.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
-import { inlineCompletionProviderGetMatcher, providerIdSchemaUri } from '../../../../editor/contrib/inlineCompletions/browser/controller/commands.js';
-import { Extensions, IJSONContributionRegistry } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { wrapInHotClass1 } from '../../../../platform/observable/common/wrapInHotClass.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { withoutDuplicates } from '@vswork/core/common/arrays.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableFromEvent } from '@vswork/core/common/observable.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { inlineCompletionProviderGetMatcher, providerIdSchemaUri } from '@vswork/editor/contrib/inlineCompletions/browser/controller/commands.js';
+import { Extensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { wrapInHotClass1 } from '@vswork/platform/observable/common/wrapInHotClass.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { InlineCompletionLanguageStatusBarContribution } from './inlineCompletionLanguageStatusBarContribution.js';
 

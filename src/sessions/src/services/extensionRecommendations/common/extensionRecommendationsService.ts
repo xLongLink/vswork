@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { Event } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IExtensionRecommendationReason,
 	IExtensionRecommendationsService
-} from '../../../../workbench/services/extensionRecommendations/common/extensionRecommendations.js';
+} from '@vswork/workbench/services/extensionRecommendations/common/extensionRecommendations.js';
 
 /**
  * The Agents window doesn't recommend extensions, but shows extension pages, which show why extensions are recommended.

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CharCode } from '../../../../base/common/charCode.js';
-import * as strings from '../../../../base/common/strings.js';
-import { assertSnapshot } from '../../../../base/test/common/snapshot.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { assertSnapshot } from '@vswork/core/test/common/snapshot.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { OffsetRange } from '../../../common/core/ranges/offsetRange.js';
 import { MetadataConsts } from '../../../common/encodedTokenAttributes.js';
 import { IViewLineTokens } from '../../../common/tokens/lineTokens.js';

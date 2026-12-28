@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { htmlAttributeEncodeValue } from '../../../../../base/common/strings.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
+import { htmlAttributeEncodeValue } from '@vswork/core/common/strings.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import type { ILevelUpIllustration } from '../../common/levelUp/illustrations/illustrationKit.js';
 
 /** Height in pixels of the row above an illustration that holds its playback button. */

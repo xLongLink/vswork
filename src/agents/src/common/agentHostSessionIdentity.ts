@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { AgentSession } from './agent.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { AgentSession } from '@vswork/platform/agentHost/common/agent.js';
 import { isNativeAgentHost, supportsAgentHostChatUris, supportsAgentHostSessionUris } from './meta/agentHostSessionUrisMeta.js';
-import type { InitializeResult } from './state/protocol/common/commands.js';
+import type { InitializeResult } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
 import { mintPeerChatUri, type ChatUriFormat, chatUriFormatOf } from './agentHostChatMinting.js';
-import type { RootState } from './state/sessionState.js';
+import type { RootState } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /** Workbench query parameter that selects a subagent chat inside an agent host session editor. */
 export const CHAT_SUBAGENT_RESOURCE_QUERY_PARAM = 'subagentChatResource';

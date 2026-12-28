@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TextFileEditorModel } from '../../common/textFileEditorModel.js';
 import { workbenchInstantiationService, TestServiceAccessor } from '../../../../test/browser/workbenchTestServices.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 import { TextFileEditorModelManager } from '../../common/textFileEditorModelManager.js';
-import { createTextBufferFactoryFromStream } from '../../../../../editor/common/model/textModel.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { bufferToStream, VSBuffer } from '../../../../../base/common/buffer.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { createTextBufferFactoryFromStream } from '@vswork/editor/common/model/textModel.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { bufferToStream, VSBuffer } from '@vswork/core/common/buffer.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 suite('Files - TextFileEditorModel (integration)', () => {
 	const disposables = new DisposableStore();

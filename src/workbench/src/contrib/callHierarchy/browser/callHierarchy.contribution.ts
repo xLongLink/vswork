@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../nls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { CallHierarchyProviderRegistry, CallHierarchyDirection, CallHierarchyModel } from '../common/callHierarchy.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { CallHierarchyTreePeekWidget } from './callHierarchyPeek.js';
-import { Event } from '../../../../base/common/event.js';
-import { registerEditorContribution, EditorAction2, EditorContributionInstantiation } from '../../../../editor/browser/editorExtensions.js';
-import { IEditorContribution } from '../../../../editor/common/editorCommon.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IContextKeyService, RawContextKey, IContextKey, ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { PeekContext } from '../../../../editor/contrib/peekView/browser/peekView.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { IPosition } from '../../../../editor/common/core/position.js';
-import { MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { registerEditorContribution, EditorAction2, EditorContributionInstantiation } from '@vswork/editor/browser/editorExtensions.js';
+import { IEditorContribution } from '@vswork/editor/common/editorCommon.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IContextKeyService, RawContextKey, IContextKey, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { PeekContext } from '@vswork/editor/contrib/peekView/browser/peekView.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 
 const _ctxHasCallHierarchyProvider = new RawContextKey<boolean>(
 	'editorHasCallHierarchyProvider',

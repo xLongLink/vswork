@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IURLService, IURLHandler, IOpenURLOptions } from '../../../../platform/url/common/url.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { URLHandlerChannel } from '../../../../platform/url/common/urlIpc.js';
-import { IOpenerService, IOpener } from '../../../../platform/opener/common/opener.js';
-import { matchesScheme } from '../../../../base/common/network.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { FocusMode, INativeHostService } from '../../../../platform/native/common/native.js';
-import { NativeURLService } from '../../../../platform/url/common/urlService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IURLService, IURLHandler, IOpenURLOptions } from '@vswork/platform/url/common/url.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { URLHandlerChannel } from '@vswork/platform/url/common/urlIpc.js';
+import { IOpenerService, IOpener } from '@vswork/platform/opener/common/opener.js';
+import { matchesScheme } from '@vswork/core/common/network.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { FocusMode, INativeHostService } from '@vswork/platform/native/common/native.js';
+import { NativeURLService } from '@vswork/platform/url/common/urlService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export interface IRelayOpenURLOptions extends IOpenURLOptions {
 	openToSide?: boolean;

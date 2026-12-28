@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { fromCopilotMcpServerConfiguration } from './mcpCopilotConfiguration.js';
 import { IInstallableMcpServer } from './mcpManagement.js';
 import { IMcpServerConfiguration, McpServerType } from './mcpPlatformTypes.js';

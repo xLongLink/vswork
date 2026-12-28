@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Dimension } from '../../../../../base/browser/dom.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
 // eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import { z } from 'zod';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { ValueWithChangeEvent } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { transaction } from '../../../../../base/common/observable.js';
-import { RefCounted } from '../../../../../editor/browser/widget/diffEditor/utils.js';
-import { IDocumentDiffItem, IMultiDiffEditorModel } from '../../../../../editor/browser/widget/multiDiffEditor/model.js';
-import { IDiffEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import type { MultiDiffEditorVariant } from '../../../../../editor/common/multiDiffEditor.js';
-import { DocumentSymbol, SymbolKind } from '../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { IOutlineModelService } from '../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { TestDiffProviderFactoryService } from '../../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { transaction } from '@vswork/core/common/observable.js';
+import { RefCounted } from '@vswork/editor/browser/widget/diffEditor/utils.js';
+import { IDocumentDiffItem, IMultiDiffEditorModel } from '@vswork/editor/browser/widget/multiDiffEditor/model.js';
+import { IDiffEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import type { MultiDiffEditorVariant } from '@vswork/editor/common/multiDiffEditor.js';
+import { DocumentSymbol, SymbolKind } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { IOutlineModelService } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { TestDiffProviderFactoryService } from '@vswork/editor/test/browser/diff/testDiffProviderFactoryService.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import {
 	createMultiDiffEditorFixtureDocument,
@@ -29,7 +29,7 @@ import {
 // eslint-disable-next-line local/code-import-patterns
 import chatInputChanges from './multiDiffEditorChatChanges.json' with { type: 'json' };
 
-import '../../../../../editor/contrib/diffEditorBreadcrumbs/browser/contribution.js';
+import '@vswork/editor/contrib/diffEditorBreadcrumbs/browser/contribution.js';
 
 const breadcrumbRangeSchema = z.object({
 	startLineNumber: z.number().int().positive(),

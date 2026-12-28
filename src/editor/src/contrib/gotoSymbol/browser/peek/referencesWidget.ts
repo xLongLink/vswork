@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { IMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { Orientation } from '../../../../../base/browser/ui/sash/sash.js';
-import { Sizing, SplitView } from '../../../../../base/browser/ui/splitview/splitview.js';
-import { Color } from '../../../../../base/common/color.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { DisposableStore, dispose, IDisposable, IReference } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { basenameOrAuthority, dirname } from '../../../../../base/common/resources.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Orientation } from '@vswork/core/browser/ui/sash/sash.js';
+import { Sizing, SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, dispose, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basenameOrAuthority, dirname } from '@vswork/core/common/resources.js';
 import './referencesWidget.css';
 import { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { EmbeddedCodeEditorWidget } from '../../../../browser/widget/codeEditor/embeddedCodeEditorWidget.js';
@@ -36,17 +36,17 @@ import {
 	TreeElement
 } from './referencesTree.js';
 import * as peekView from '../../../peekView/browser/peekView.js';
-import * as nls from '../../../../../nls.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IWorkbenchAsyncDataTreeOptions, WorkbenchAsyncDataTree } from '../../../../../platform/list/browser/listService.js';
-import { IColorTheme, IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import * as nls from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IWorkbenchAsyncDataTreeOptions, WorkbenchAsyncDataTree } from '@vswork/platform/list/browser/listService.js';
+import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { FileReferences, OneReference, ReferencesModel } from '../referencesModel.js';
-import { ITreeDragAndDrop, ITreeDragOverReaction } from '../../../../../base/browser/ui/tree/tree.js';
-import { DataTransfers, IDragAndDropData } from '../../../../../base/browser/dnd.js';
-import { ElementsDragAndDropData } from '../../../../../base/browser/ui/list/listView.js';
-import { withSelection } from '../../../../../platform/opener/common/opener.js';
+import { ITreeDragAndDrop, ITreeDragOverReaction } from '@vswork/core/browser/ui/tree/tree.js';
+import { DataTransfers, IDragAndDropData } from '@vswork/core/browser/dnd.js';
+import { ElementsDragAndDropData } from '@vswork/core/browser/ui/list/listView.js';
+import { withSelection } from '@vswork/platform/opener/common/opener.js';
 
 class DecorationsManager implements IDisposable {
 	private static readonly DecorationOptions = ModelDecorationOptions.register({

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { doHash } from '../../../base/common/hash.js';
-import { LRUCache } from '../../../base/common/map.js';
-import { clamp, MovingAverage, SlidingWindowAverage } from '../../../base/common/numbers.js';
+import { doHash } from '@vswork/core/common/hash.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { clamp, MovingAverage, SlidingWindowAverage } from '@vswork/core/common/numbers.js';
 import { LanguageFeatureRegistry } from '../languageFeatureRegistry.js';
 import { ITextModel } from '../model.js';
-import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { InstantiationType, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { matchesScheme } from '../../../base/common/network.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { matchesScheme } from '@vswork/core/common/network.js';
 
 export const ILanguageFeatureDebounceService = createDecorator<ILanguageFeatureDebounceService>('ILanguageFeatureDebounceService');
 

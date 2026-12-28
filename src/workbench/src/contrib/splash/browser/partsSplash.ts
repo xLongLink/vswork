@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onDidChangeFullscreen, isFullscreen } from '../../../../base/browser/browser.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { Color } from '../../../../base/common/color.js';
-import { Event } from '../../../../base/common/event.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { editorBackground, foreground } from '../../../../platform/theme/common/colorRegistry.js';
-import { getThemeTypeSelector, IPartsSplashPartBounds } from '../../../../platform/theme/common/themeService.js';
+import { onDidChangeFullscreen, isFullscreen } from '@vswork/core/browser/browser.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { editorBackground, foreground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { getThemeTypeSelector, IPartsSplashPartBounds } from '@vswork/platform/theme/common/themeService.js';
 import { DEFAULT_EDITOR_MIN_DIMENSIONS } from '../../../browser/parts/editor/editor.js';
 import * as themes from '../../../common/theme.js';
 import { IWorkbenchLayoutService, Parts, Position } from '../../../services/layout/browser/layoutService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import * as perf from '../../../../base/common/performance.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import * as perf from '@vswork/core/common/performance.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { ISplashStorageService } from './splash.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
-import { TitleBarSetting } from '../../../../platform/window/common/window.js';
+import { TitleBarSetting } from '@vswork/platform/window/common/window.js';
 import { IWorkbenchThemeService } from '../../../services/themes/common/workbenchThemeService.js';
-import { ISizeService } from '../../../../platform/theme/common/sizeService.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
 import {
 	activityBarCornerRadius,
 	secondarySideBarCornerRadius,
 	editorAreaCornerRadius,
 	toolsPanelCornerRadius,
 	primarySideBarCornerRadius
-} from '../../../../platform/theme/common/sizeRegistry.js';
+} from '@vswork/platform/theme/common/sizeRegistry.js';
 
 export class PartsSplash {
 	static readonly ID = 'workbench.contrib.partsSplash';

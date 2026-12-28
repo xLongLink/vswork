@@ -3,54 +3,54 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { resolveGridCommandView } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { resolveGridCommandView } from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
 import { BranchChatSessionAction } from './branchChatSessionAction.js';
 import './nullInlineChatSessionService.js';
 import './modelPicker.js';
 import './newSessionOnboardingTargets.js';
 import './newSessionPickerTryout.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { INewSessionComposerService, NewSessionComposerService } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { INewSessionComposerService, NewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { ISessionsTasksService, SessionsTasksService } from './sessionsTasksService.js';
 import { ISessionTaskRunnerRegistry, SessionTaskRunnerRegistry } from './sessionTaskRunner.js';
 import { AgenticSkillsService } from './agenticSkillsService.js';
-import { IAgenticSkillsService } from '../../../../workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.js';
-import { IAICustomizationWorkspaceService } from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { ICustomizationHarnessService } from '../../../../workbench/contrib/chat/common/customizationHarnessService.js';
+import { IAgenticSkillsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.js';
+import { IAICustomizationWorkspaceService } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { ICustomizationHarnessService } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
 import { SessionsAICustomizationWorkspaceService } from './aiCustomizationWorkspaceService.js';
 import { SessionsCustomizationHarnessService } from './customizationHarnessService.js';
-import { IActiveChatSessionService } from '../../../../workbench/contrib/chat/common/activeChatSessionService.js';
+import { IActiveChatSessionService } from '@vswork/workbench/contrib/chat/common/activeChatSessionService.js';
 import { SessionsActiveChatSessionService } from './activeChatSessionService.js';
-import { CHAT_CATEGORY } from '../../../../workbench/contrib/chat/browser/actions/chatActions.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
+import { CHAT_CATEGORY } from '@vswork/workbench/contrib/chat/browser/actions/chatActions.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import { SessionComparisonAccessibleView } from './sessionsChatAccessibilityHelp.js';
 import {
 	ArtifactDetailsAccessibilityHelp,
 	ArtifactDetailsAccessibleView
-} from '../../../../workbench/contrib/sessions/browser/chat/artifactDetailsContextView.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/artifactDetailsContextView.js';
 import { SessionsOpenerParticipantContribution } from './sessionsOpenerParticipant.js';
 import { ActiveSessionChatRevealerContribution } from './activeSessionChatRevealer.js';
-import { AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING } from '../../../../workbench/contrib/sessions/browser/chat/sessionsChatHistory.js';
+import { AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING } from '@vswork/workbench/contrib/sessions/browser/chat/sessionsChatHistory.js';
 import '../../sessions/browser/mobile/mobileOverlayContribution.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { sessionsListConfigurationProperties } from '../../../../workbench/contrib/sessions/browser/sessionsConfiguration.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { sessionsListConfigurationProperties } from '@vswork/workbench/contrib/sessions/browser/sessionsConfiguration.js';
 import {
 	AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING,
 	COLLAPSED_SESSION_OPTIONS_SHOW_ICONS_SETTING,
@@ -67,22 +67,22 @@ import {
 	NEW_SESSION_WELCOME_NAME_SETTING,
 	NEW_SESSION_WELCOME_PHRASES_SETTING,
 	WORKSPACE_OPT_OUT_SETTING
-} from '../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { DesktopLayoutContext, IsPhoneLayoutContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { SESSION_ACTIVITY_BAR_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
+} from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
+import { DesktopLayoutContext, IsPhoneLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { SESSION_ACTIVITY_BAR_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import { TOGGLE_SESSION_ACTIVITY_BAR_COMMAND_ID } from '../../../browser/layoutActions.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
-import { ISessionsChatViewStateService, SessionsChatViewStateService } from '../../../../workbench/contrib/sessions/browser/chat/chatViewStateService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ISessionsChatViewStateService, SessionsChatViewStateService } from '@vswork/workbench/contrib/sessions/browser/chat/chatViewStateService.js';
 import { SessionsChatResponseFileChangesService } from './sessionTurnChanges.js';
-import { IChatResponseFileChangesService } from '../../../../workbench/contrib/chat/browser/chatResponseFileChangesService.js';
+import { IChatResponseFileChangesService } from '@vswork/workbench/contrib/chat/browser/chatResponseFileChangesService.js';
 import {
 	ISessionArchiveNudgeService,
 	SESSION_ARCHIVE_NUDGE_SETTING,
 	SessionArchiveNudgeContribution,
 	SessionArchiveNudgeService
-} from '../../../../workbench/contrib/sessions/browser/chat/sessionArchiveNudge.js';
-import { NewChatInSessionsWindowAction } from '../../../../workbench/contrib/sessions/browser/chat/newSessionAction.js';
-import { HIDE_INACTIVE_COMPARISON_INPUTS_SETTING } from '../../../../workbench/contrib/sessions/common/sessionComparisonConstants.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/sessionArchiveNudge.js';
+import { NewChatInSessionsWindowAction } from '@vswork/workbench/contrib/sessions/browser/chat/newSessionAction.js';
+import { HIDE_INACTIVE_COMPARISON_INPUTS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionComparisonConstants.js';
 import { appendNewSessionTitleBarMenuItem } from './newSessionTitleBarMenu.js';
 import {
 	FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_COMMAND_ID,
@@ -91,7 +91,7 @@ import {
 	FOCUS_NEW_SESSION_BRANCH_PICKER_COMMAND_ID,
 	FOCUS_NEW_SESSION_WORKTREE_PICKER_COMMAND_ID,
 	FOCUS_SESSION_SYNC_ACTION_COMMAND_ID
-} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import {
 	FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_KEYBINDING,
 	FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN,
@@ -105,23 +105,23 @@ import {
 	FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN,
 	FOCUS_SESSION_SYNC_ACTION_KEYBINDING,
 	FOCUS_SESSION_SYNC_ACTION_WHEN
-} from '../../../../workbench/contrib/sessions/browser/chat/newChatPickerKeybinding.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/newChatPickerKeybinding.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import {
 	ISessionWorktreeCleanupService,
 	SessionWorktreeCleanupService
-} from '../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js';
-import '../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanup.contribution.js';
-import { INewChatVoiceTargetService, NewChatVoiceTargetService } from '../../../../workbench/contrib/sessions/browser/chat/newChatVoice.js';
+} from '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js';
+import '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanup.contribution.js';
+import { INewChatVoiceTargetService, NewChatVoiceTargetService } from '@vswork/workbench/contrib/sessions/browser/chat/newChatVoice.js';
 import {
 	ISessionChatPillsDebugService,
 	SessionChatPillsDebugService
-} from '../../../../workbench/contrib/sessions/browser/chat/sessionChatInputToolbarDebug.js';
-import { registerReplacePromptTemplatePlaceholderCommand } from '../../../../workbench/contrib/sessions/browser/chat/promptTemplatePlaceholder.js';
-import { registerCompareAgentsSpotlightDescriptor } from '../../../../workbench/contrib/sessions/browser/chat/compareAgentsSpotlight.js';
-import { registerWorktreeSuggestionTourDescriptor } from '../../../../workbench/contrib/sessions/browser/tours/worktreeSuggestionTour.js';
-import { registerSessionArchiveTourDescriptor } from '../../../../workbench/contrib/sessions/browser/tours/sessionArchiveTour.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/sessionChatInputToolbarDebug.js';
+import { registerReplacePromptTemplatePlaceholderCommand } from '@vswork/workbench/contrib/sessions/browser/chat/promptTemplatePlaceholder.js';
+import { registerCompareAgentsSpotlightDescriptor } from '@vswork/workbench/contrib/sessions/browser/chat/compareAgentsSpotlight.js';
+import { registerWorktreeSuggestionTourDescriptor } from '@vswork/workbench/contrib/sessions/browser/tours/worktreeSuggestionTour.js';
+import { registerSessionArchiveTourDescriptor } from '@vswork/workbench/contrib/sessions/browser/tours/sessionArchiveTour.js';
 
 registerAction2(NewChatInSessionsWindowAction);
 appendNewSessionTitleBarMenuItem();

@@ -5,19 +5,19 @@
 
 import assert from 'assert';
 import { spy } from 'sinon';
-import { addDisposableListener, isActiveElement } from '../../../../base/browser/dom.js';
-import { getBaseLayerHoverDelegate, setBaseLayerHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { EventType as TouchEventType } from '../../../../base/browser/touch.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { SubmenuAction, toAction } from '../../../../base/common/actions.js';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Event as CommonEvent } from '../../../../base/common/event.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
+import { addDisposableListener, isActiveElement } from '@vswork/core/browser/dom.js';
+import { getBaseLayerHoverDelegate, setBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event as CommonEvent } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { IContextViewService } from '../../../contextview/browser/contextView.js';
 import { IHoverService } from '../../../hover/browser/hover.js';
 import { NullHoverService } from '../../../hover/test/browser/nullHoverService.js';
@@ -28,7 +28,7 @@ import { ResolutionResult, ResultKind } from '../../../keybinding/common/keybind
 import { ILayoutService } from '../../../layout/browser/layoutService.js';
 import { IOpenerService } from '../../../opener/common/opener.js';
 import { NullOpenerService } from '../../../opener/test/common/nullOpenerService.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	acceptSelectedActionCommand,
 	ActionList,
@@ -37,7 +37,7 @@ import {
 	IActionListItem,
 	IActionListOptions
 } from '../../browser/actionList.js';
-import { AnchorPosition } from '../../../../base/common/layout.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
 
 interface ITestActionItem {
 	readonly id: string;

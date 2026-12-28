@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { compareBy, numberComparator } from '../../../../../base/common/arrays.js';
-import { BugIndicatingError } from '../../../../../base/common/errors.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
+import { compareBy, numberComparator } from '@vswork/core/common/arrays.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { DetailedLineRangeMapping } from './mapping.js';
 import { LineRangeEdit } from './editing.js';
 import { MergeEditorLineRange } from './lineRange.js';
-import { ReentrancyBarrier } from '../../../../../base/common/controlFlow.js';
+import { ReentrancyBarrier } from '@vswork/core/common/controlFlow.js';
 import { IMergeDiffComputer } from './diffComputer.js';
 import {
 	autorun,
@@ -20,8 +20,8 @@ import {
 	observableSignal,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { UndoRedoGroup } from '../../../../../platform/undoRedo/common/undoRedo.js';
+} from '@vswork/core/common/observable.js';
+import { UndoRedoGroup } from '@vswork/platform/undoRedo/common/undoRedo.js';
 
 export class TextModelDiffs extends Disposable {
 	private _recomputeCount = 0;

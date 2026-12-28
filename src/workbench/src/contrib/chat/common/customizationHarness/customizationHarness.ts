@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IReference } from '../../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { IReference } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICustomizationCatalogOperations } from './customizationCatalogOperations.js';
 import { ICustomizationMarketplaceOperations } from './customizationMarketplaceOperations.js';
 import { ICustomizationMcpServerOperations } from './customizationMcpServerOperations.js';

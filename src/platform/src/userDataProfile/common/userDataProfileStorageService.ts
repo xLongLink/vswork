@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, MutableDisposable, isDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { IStorage, IStorageDatabase, Storage } from '../../../base/parts/storage/common/storage.js';
+import { Disposable, DisposableMap, MutableDisposable, isDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IStorage, IStorageDatabase, Storage } from '@vswork/core/parts/storage/common/storage.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import {
 	AbstractStorageService,
@@ -14,7 +14,7 @@ import {
 	StorageTarget,
 	isProfileUsingDefaultStorage
 } from '../../storage/common/storage.js';
-import { Emitter, Event } from '../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IRemoteService } from '../../ipc/common/services.js';
 import { ILogService } from '../../log/common/log.js';
 import { ApplicationStorageDatabaseClient, ProfileStorageDatabaseClient } from '../../storage/common/storageIpc.js';

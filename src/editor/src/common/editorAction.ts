@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IEditorAction } from './editorCommon.js';
-import { ICommandMetadata } from '../../platform/commands/common/commands.js';
-import { ContextKeyExpression, IContextKeyService } from '../../platform/contextkey/common/contextkey.js';
+import { ICommandMetadata } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 
 export class InternalEditorAction implements IEditorAction {
 	constructor(

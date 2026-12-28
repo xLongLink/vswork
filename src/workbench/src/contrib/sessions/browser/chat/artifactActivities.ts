@@ -12,18 +12,18 @@ import {
 	isAncestorOfActiveElement,
 	isHTMLElement,
 	reset
-} from '../../../../../base/browser/dom.js';
-import { IListRenderer } from '../../../../../base/browser/ui/list/list.js';
-import { HoverStyle } from '../../../../../base/browser/ui/hover/hover.js';
-import { equals } from '../../../../../base/common/arrays.js';
-import { structuralEquals } from '../../../../../base/common/equals.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
-import { renderArtifactIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchList } from '../../../../../platform/list/browser/listService.js';
+} from '@vswork/core/browser/dom.js';
+import { IListRenderer } from '@vswork/core/browser/ui/list/list.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { renderArtifactIcon } from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
 import { ArtifactButtons } from './artifactButtons.js';
 import { ArtifactDetailsCard, IArtifactBounds, onDidFocusListRowByKeyboard } from './artifactDetailsCard.js';
 import { IArtifactActivitiesViewData, IArtifactActivityViewData } from './artifactDetailsView.js';

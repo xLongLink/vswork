@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHTMLElement } from '../../../../../../base/browser/dom.js';
+import { isHTMLElement } from '@vswork/core/browser/dom.js';
 import './media/chatInputStack.css';
 
 /**

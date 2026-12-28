@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { CompletionItem, CompletionTriggerKind } from '../../../../../../editor/common/languages.js';
-import { ILanguageFeaturesService } from '../../../../../../editor/common/services/languageFeatures.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import { createModelServices } from '../../../../../../editor/test/common/testTextModel.js';
-import { IMarkerService, MarkerSeverity } from '../../../../../../platform/markers/common/markers.js';
-import { MarkerService } from '../../../../../../platform/markers/common/markerService.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { CompletionItem, CompletionTriggerKind } from '@vswork/editor/common/languages.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { createModelServices } from '@vswork/editor/test/common/testTextModel.js';
+import { IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
 import { ModelRouterLanguageFeatures } from '../../../browser/chatManagement/modelRouterLanguageFeatures.js';
 
 suite('ModelRouterLanguageFeatures', () => {

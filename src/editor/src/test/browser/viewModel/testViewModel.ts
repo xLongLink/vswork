@@ -10,7 +10,7 @@ import { TestConfiguration } from '../config/testConfiguration.js';
 import { MonospaceLineBreaksComputerFactory } from '../../../common/viewModel/monospaceLineBreaksComputer.js';
 import { createTextModel } from '../../common/testTextModel.js';
 import { TestLanguageConfigurationService } from '../../common/modes/testLanguageConfigurationService.js';
-import { TestThemeService } from '../../../../platform/theme/test/common/testThemeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 
 export function testViewModel(
 	text: string[],

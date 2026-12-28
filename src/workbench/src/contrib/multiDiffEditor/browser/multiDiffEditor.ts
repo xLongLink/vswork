@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { MultiDiffEditorWidget } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
-import { MultiDiffEditorLogger } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorLogging.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { MultiDiffEditorWidget } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
+import { MultiDiffEditorLogger } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorLogging.js';
 import {
 	IResourceLabel,
 	IWorkbenchUIElementFactory,
 	MultiDiffEditorItemLabelKind
-} from '../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationService } from '../../../../platform/instantiation/common/instantiationService.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ResourceLabel } from '../../../browser/labels.js';
 import { AbstractEditorWithViewState } from '../../../browser/parts/editor/editorWithViewState.js';
 import { ICompositeControl } from '../../../common/composite.js';
@@ -29,20 +29,20 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IDocumentDiffItemWithMultiDiffEditorItem, MultiDiffEditorInput } from './multiDiffEditorInput.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { MultiDiffEditorViewModel } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
-import { IMultiDiffEditorLayoutDebugState, IMultiDiffEditorViewState } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidgetImpl.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IDiffEditor } from '../../../../editor/common/editorCommon.js';
-import { DiffEditorViewMode } from '../../../../editor/common/config/editorOptions.js';
-import { IMultiDiffEditorOptions } from '../../../../editor/common/multiDiffEditor.js';
-import { Range } from '../../../../editor/common/core/range.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MultiDiffEditorViewModel } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
+import { IMultiDiffEditorLayoutDebugState, IMultiDiffEditorViewState } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorWidgetImpl.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IDiffEditor } from '@vswork/editor/common/editorCommon.js';
+import { DiffEditorViewMode } from '@vswork/editor/common/config/editorOptions.js';
+import { IMultiDiffEditorOptions } from '@vswork/editor/common/multiDiffEditor.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { MultiDiffEditorItem } from './multiDiffSourceResolverService.js';
-import { IEditorProgressService } from '../../../../platform/progress/common/progress.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { autorun, derived, IObservable, observableValue } from '../../../../base/common/observable.js';
-import { FloatingEditorToolbarWidget } from '../../../../editor/contrib/floatingMenu/browser/floatingMenu.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { autorun, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { FloatingEditorToolbarWidget } from '@vswork/editor/contrib/floatingMenu/browser/floatingMenu.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	bindMultiDiffEditorFileListContextKeys,
 	MULTI_DIFF_EDITOR_ID,

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../base/common/assert.js';
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { Color, RGBA } from '../../../base/common/color.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IJSONSchema, IJSONSchemaSnippet } from '../../../base/common/jsonSchema.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IJSONSchema, IJSONSchemaSnippet } from '@vswork/core/common/jsonSchema.js';
 import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../jsonschemas/common/jsonContributionRegistry.js';
 import * as platform from '../../registry/common/platform.js';
 import { IColorTheme } from './themeService.js';
-import * as nls from '../../../nls.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 //  ------ API types
 

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ValueWithChangeEvent } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { derived, observableFromEvent, ValueWithChangeEventFromObservable, waitForState } from '../../../../base/common/observable.js';
-import { basename } from '../../../../base/common/path.js';
-import { comparePaths } from '../../../../base/common/comparers.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { IMultiDiffEditorOptions } from '../../../../editor/common/multiDiffEditor.js';
-import { localize2 } from '../../../../nls.js';
-import { Action2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyValue } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { ValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, observableFromEvent, ValueWithChangeEventFromObservable, waitForState } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/path.js';
+import { comparePaths } from '@vswork/core/common/comparers.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IMultiDiffEditorOptions } from '@vswork/editor/common/multiDiffEditor.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyValue } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IActivityService, ProgressBadge } from '../../../services/activity/common/activity.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ISCMProvider, ISCMRepository, ISCMResourceGroup, ISCMService } from '../../scm/common/scm.js';

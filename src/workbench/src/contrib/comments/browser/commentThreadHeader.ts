@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { Action, ActionRunner } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import * as strings from '../../../../base/common/strings.js';
-import * as languages from '../../../../editor/common/languages.js';
-import { IRange } from '../../../../editor/common/core/range.js';
-import * as nls from '../../../../nls.js';
-import { createActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenu, MenuItemAction, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Action, ActionRunner } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import * as strings from '@vswork/core/common/strings.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import * as nls from '@vswork/core/nls.js';
+import { createActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenu, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { CommentMenus } from './commentMenus.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { MarshalledId } from '../../../../base/common/marshallingIds.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { MarshalledCommentThread } from '../../../common/comments.js';
 import { CommentCommandId } from '../common/commentCommandIds.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
 
 const collapseIcon = registerIcon('review-comment-collapse', Codicon.chevronUp, nls.localize('collapseIcon', 'Icon to collapse a review comment.'));
 const threadIcon = registerIcon('review-comment-thread', Codicon.comment, nls.localize('threadIcon', 'Icon for a comment thread.'));

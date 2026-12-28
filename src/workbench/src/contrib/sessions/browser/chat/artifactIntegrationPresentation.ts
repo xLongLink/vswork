@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/artifactIntegrations.css';
-import { $, append, isAncestorOfActiveElement, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { HoverStyle, IDelayedHoverOptions, isManagedHoverTooltipHTMLElement } from '../../../../../base/browser/ui/hover/hover.js';
-import { Action, toAction } from '../../../../../base/common/actions.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, IObservable, IReader } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
+import { $, append, isAncestorOfActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { HoverStyle, IDelayedHoverOptions, isManagedHoverTooltipHTMLElement } from '@vswork/core/browser/ui/hover/hover.js';
+import { Action, toAction } from '@vswork/core/common/actions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, derived, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactActionView,
 	ArtifactContributionSnapshot,
@@ -27,12 +27,12 @@ import {
 	getArtifactMainContribution,
 	IArtifactModel,
 	isArtifactOptionEnabled
-} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { getArtifactThemeIcon as icon, renderArtifactIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { getArtifactThemeIcon as icon, renderArtifactIcon } from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import {
 	ChatPillActionViewItem,
 	getChatPillEntryHoverOptions,

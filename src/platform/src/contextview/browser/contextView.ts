@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IContextMenuDelegate } from '../../../base/browser/contextmenu.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import {
 	AnchorAlignment,
 	AnchorAxisAlignment,
@@ -12,11 +12,11 @@ import {
 	IContextViewCloseAnimation,
 	IContextViewProvider,
 	IContextViewRenderContext
-} from '../../../base/browser/ui/contextview/contextview.js';
-import { IAction } from '../../../base/common/actions.js';
-import { Event } from '../../../base/common/event.js';
-import { AnchorPosition } from '../../../base/common/layout.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
+} from '@vswork/core/browser/ui/contextview/contextview.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IMenuActionOptions, MenuId } from '../../actions/common/actions.js';
 import { IContextKeyService } from '../../contextkey/common/contextkey.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';

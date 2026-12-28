@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { FileAccess } from '../../base/common/network.js';
-import { join } from '../../base/common/path.js';
-import type { INLSConfiguration } from '../../nls.js';
-import { resolveNLSConfiguration } from '../../base/node/nls.js';
-import { Promises } from '../../base/node/pfs.js';
-import product from '../../platform/product/common/product.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { join } from '@vswork/core/common/path.js';
+import type { INLSConfiguration } from '@vswork/core/nls.js';
+import { resolveNLSConfiguration } from '@vswork/core/node/nls.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import product from '@vswork/platform/product/common/product.js';
 
 const nlsMetadataPath = join(FileAccess.asFileUri('').fsPath);
 const defaultMessagesFile = join(nlsMetadataPath, 'nls.messages.json');

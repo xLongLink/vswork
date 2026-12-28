@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { WorkspaceFileEditOptions } from '../../../../editor/common/languages.js';
-import { IFileService, FileSystemProviderCapabilities, IFileContent, IFileStatWithMetadata } from '../../../../platform/files/common/files.js';
-import { IProgress } from '../../../../platform/progress/common/progress.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { WorkspaceFileEditOptions } from '@vswork/editor/common/languages.js';
+import { IFileService, FileSystemProviderCapabilities, IFileContent, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { IProgress } from '@vswork/platform/progress/common/progress.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	IWorkingCopyFileService,
 	IFileOperationUndoRedoInfo,
@@ -23,16 +23,16 @@ import {
 	IUndoRedoService,
 	UndoRedoGroup,
 	UndoRedoSource
-} from '../../../../platform/undoRedo/common/undoRedo.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { ResourceFileEdit } from '../../../../editor/browser/services/bulkEditService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+} from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ResourceFileEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { extUriBiasedIgnorePathCase } from '../../../../base/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
 
 interface IFileOperation {
 	uris: URI[];

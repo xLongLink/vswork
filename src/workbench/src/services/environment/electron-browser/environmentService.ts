@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { PerformanceMark } from '../../../../base/common/performance.js';
+import { PerformanceMark } from '@vswork/core/common/performance.js';
 import { IBrowserWorkbenchEnvironmentService } from '../browser/environmentService.js';
 import {
 	IColorScheme,
@@ -12,16 +12,16 @@ import {
 	IPath,
 	IPathsToWaitFor,
 	IWindowFolderLocation
-} from '../../../../platform/window/common/window.js';
-import { IEnvironmentService, INativeEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { refineServiceDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { AbstractNativeEnvironmentService } from '../../../../platform/environment/common/environmentService.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { decodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
+} from '@vswork/platform/window/common/window.js';
+import { IEnvironmentService, INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { AbstractNativeEnvironmentService } from '@vswork/platform/environment/common/environmentService.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
 
 export const INativeWorkbenchEnvironmentService = refineServiceDecorator<IEnvironmentService, INativeWorkbenchEnvironmentService>(IEnvironmentService);
 

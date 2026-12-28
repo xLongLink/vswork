@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action } from '../../../../base/common/actions.js';
-import { URI } from '../../../../base/common/uri.js';
-import { getIconClasses } from '../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import * as nls from '../../../../nls.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import * as nls from '@vswork/core/nls.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { EditorExtensionsRegistry } from '../../../../editor/browser/editorExtensions.js';
-import { MenuId, MenuRegistry, isIMenuItem } from '../../../../platform/actions/common/actions.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { isLocalizedString } from '../../../../platform/action/common/action.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { MenuId, MenuRegistry, isIMenuItem } from '@vswork/platform/actions/common/actions.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { isLocalizedString } from '@vswork/platform/action/common/action.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import {
 	EnablementState,
 	IWorkbenchExtensionEnablementService,
 	IWorkbenchExtensionManagementService
 } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { timeout } from '../../../../base/common/async.js';
-import { ExtensionIdentifierSet } from '../../../../platform/extensions/common/extensions.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ExtensionIdentifierSet } from '@vswork/platform/extensions/common/extensions.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 
 export class ConfigureLanguageBasedSettingsAction extends Action {
 	static readonly ID = 'workbench.action.configureLanguageBasedSettings';

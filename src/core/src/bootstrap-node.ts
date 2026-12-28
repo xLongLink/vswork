@@ -7,8 +7,8 @@ import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { Buffer } from 'node:buffer';
 import { createRequire } from 'node:module';
-import type { IProductConfiguration } from './vs/base/common/product.js';
-import type { IBunPluginBuilder } from './vs/base/node/bunPlugin.js';
+import type { IProductConfiguration } from './common/product.js';
+import type { IBunPluginBuilder } from './node/bunPlugin.js';
 
 const require = createRequire(import.meta.url);
 const isWindows = process.platform === 'win32';

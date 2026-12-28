@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ISocket, PersistentProtocol, SocketCloseEvent, SocketDiagnosticsEventType } from '../../../../base/parts/ipc/common/ipc.net.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ISocket, PersistentProtocol, SocketCloseEvent, SocketDiagnosticsEventType } from '@vswork/core/parts/ipc/common/ipc.net.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { WebSocketRemoteConnection } from '../../common/remoteAuthorityResolver.js';
 import { ConnectionType, IConnectionOptions, PersistentConnection, PersistentConnectionEventType } from '../../common/remoteAgentConnection.js';

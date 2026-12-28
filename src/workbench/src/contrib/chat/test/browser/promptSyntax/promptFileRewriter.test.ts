@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import { ILanguageModelToolsService, IToolData, ToolDataSource } from '../../../common/tools/languageModelToolsService.js';
@@ -18,7 +18,7 @@ import { IPromptsService } from '../../../common/promptSyntax/service/promptsSer
 import { getLanguageIdForPromptsType, PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { PromptFileParser, PromptHeaderAttributes, parseCommaSeparatedList } from '../../../common/promptSyntax/promptFileParser.js';
 import { formatArrayValue } from '../../../common/promptSyntax/utils/promptEditHelper.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { PromptFileRewriter } from '../../../browser/promptSyntax/promptFileRewriter.js';
 
 suite('PromptFileRewriter', () => {
@@ -64,7 +64,7 @@ suite('PromptFileRewriter', () => {
 
 		const parser = new PromptFileParser();
 		instaService.stub(IPromptsService, {
-			getParsedPromptFile(model: import('../../../../../../editor/common/model.js').ITextModel) {
+			getParsedPromptFile(model: import('@vswork/editor/common/model.js').ITextModel) {
 				return parser.parse(model.uri, model.getValue());
 			}
 		});

@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IOutlineModelService, OutlineModelService } from '../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { localize } from '../../../../../nls.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IOutlineModelService, OutlineModelService } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { localize } from '@vswork/core/nls.js';
 import { ICellViewModel } from '../notebookBrowser.js';
 import { getMarkdownHeadersInCell } from './foldingModel.js';
 import { OutlineEntry } from './OutlineEntry.js';
 import { CellKind } from '../../common/notebookCommon.js';
 import { INotebookExecutionStateService } from '../../common/notebookExecutionStateService.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { SymbolKind } from '../../../../../editor/common/languages.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { SymbolKind } from '@vswork/editor/common/languages.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 
 export const enum NotebookOutlineConstants {
 	NonHeaderOutlineLevel = 7

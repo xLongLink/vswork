@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../../base/common/arrays.js';
-import { TypeFromJsonSchema, IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import * as nls from '../../../../nls.js';
-import { IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { TypeFromJsonSchema, IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { CustomEditorPriority } from './customEditor.js';
 import {
 	Extensions,

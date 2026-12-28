@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../base/common/observable.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 
 /** Provider-neutral metadata for an active background shell owned by a chat. */
 export interface IChatBackgroundShell {

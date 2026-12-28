@@ -6,15 +6,15 @@
 import { ProgressOptions } from 'vscode';
 import { MainThreadProgressShape, ExtHostProgressShape, MainContext, IProgressStepDto } from './extHost.protocol.js';
 import { ProgressLocation } from './extHostTypeConverters.js';
-import { Progress } from '../../../platform/progress/common/progress.js';
-import { CancellationTokenSource, CancellationToken } from '../../../base/common/cancellation.js';
-import { throttle } from '../../../base/common/decorators.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { onUnexpectedExternalError } from '../../../base/common/errors.js';
-import { INotificationSource } from '../../../platform/notification/common/notification.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
+import { CancellationTokenSource, CancellationToken } from '@vswork/core/common/cancellation.js';
+import { throttle } from '@vswork/core/common/decorators.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { INotificationSource } from '@vswork/platform/notification/common/notification.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
-import { NotificationTelemetryId } from '../../../platform/notification/common/notificationTelemetry.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
 import { checkProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 
 export interface IExtHostProgress extends ExtHostProgress {}

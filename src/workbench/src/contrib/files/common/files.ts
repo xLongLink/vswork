@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 import { IWorkbenchEditorConfiguration, IEditorIdentifier, EditorResourceAccessor, SideBySideEditor } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { IFilesConfiguration as PlatformIFilesConfiguration, FileChangeType, IFileService } from '../../../../platform/files/common/files.js';
-import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { ITextModelContentProvider } from '../../../../editor/common/services/resolverService.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService, ILanguageSelection } from '../../../../editor/common/languages/language.js';
+import { IFilesConfiguration as PlatformIFilesConfiguration, FileChangeType, IFileService } from '@vswork/platform/files/common/files.js';
+import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITextModelContentProvider } from '@vswork/editor/common/services/resolverService.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService, ILanguageSelection } from '@vswork/editor/common/languages/language.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
-import { InputFocusedContextKey } from '../../../../platform/contextkey/common/contextkeys.js';
+import { InputFocusedContextKey } from '@vswork/platform/contextkey/common/contextkeys.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
-import { Event } from '../../../../base/common/event.js';
-import { ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { localize } from '../../../../nls.js';
-import { IExpression } from '../../../../base/common/glob.js';
+import { localize } from '@vswork/core/nls.js';
+import { IExpression } from '@vswork/core/common/glob.js';
 
 /**
  * Explorer viewlet id.

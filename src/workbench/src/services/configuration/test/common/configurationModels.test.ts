@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { StandaloneConfigurationModelParser, Configuration } from '../../common/configurationModels.js';
-import { ConfigurationModelParser, ConfigurationModel, ConfigurationParseOptions } from '../../../../../platform/configuration/common/configurationModels.js';
+import { ConfigurationModelParser, ConfigurationModel, ConfigurationParseOptions } from '@vswork/platform/configuration/common/configurationModels.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 
 suite('FolderSettingsModelParser', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

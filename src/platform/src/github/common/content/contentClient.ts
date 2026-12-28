@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ApiRequestOptions, IApiRequestProvider } from '../client/request.js';
 import { pathSegment, pathSegments, repositoryPath, withQuery } from '../client/routing.js';
 import { parse } from '../client/schema.js';

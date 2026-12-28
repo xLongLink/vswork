@@ -6,8 +6,8 @@
 import { execFile } from 'child_process';
 import * as fs from 'fs';
 import { tmpdir } from 'os';
-import { join } from '../../../base/common/path.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { join } from '@vswork/core/common/path.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { ILogService } from '../../log/common/log.js';
 import { IScreenWindow, IScreenWindows } from '../common/appWindows.js';
 

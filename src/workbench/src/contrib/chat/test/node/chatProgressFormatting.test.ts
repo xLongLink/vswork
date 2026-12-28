@@ -8,8 +8,8 @@ import { execFile } from 'child_process';
 import { createRequire } from 'module';
 import { pathToFileURL } from 'url';
 import { promisify } from 'util';
-import { safeIntl } from '../../../../../base/common/date.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Chat timestamp regional formatting', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

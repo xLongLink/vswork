@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { editorInfoForeground, editorWarningForeground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { ColorScheme } from '../../../../../platform/theme/common/theme.js';
-import { Extensions, IThemingRegistry } from '../../../../../platform/theme/common/themeService.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { editorInfoForeground, editorWarningForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { Extensions, IThemingRegistry } from '@vswork/platform/theme/common/themeService.js';
 import { ColorThemeData } from '../../../../services/themes/common/colorThemeData.js';
 import { registerColors } from '../../browser/debugColors.js';
 

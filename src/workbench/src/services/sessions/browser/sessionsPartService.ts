@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChat, ISession } from '../common/session.js';
 import { ISelectNoWorkspaceOptions, ISelectWorkspaceOptions, WorkspaceSelectionResult } from '../common/workspaceSelection.js';
-import { URI } from '../../../../base/common/uri.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IAgentsWindowDraft } from '../../../../platform/window/common/window.js';
-import { IProgressIndicator } from '../../../../platform/progress/common/progress.js';
-import { Event } from '../../../../base/common/event.js';
-import { Direction, ISerializedGrid } from '../../../../base/browser/ui/grid/grid.js';
-import { IObservable } from '../../../../base/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IAgentsWindowDraft } from '@vswork/platform/window/common/window.js';
+import { IProgressIndicator } from '@vswork/platform/progress/common/progress.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Direction, ISerializedGrid } from '@vswork/core/browser/ui/grid/grid.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 import type { ISessionHost } from './sessionHost.js';
 import type { ISessionGridPane } from './sessionGridPane.js';
 import { ISessionGridPlacement } from '../../../browser/parts/sessions/sessionGridState.js';

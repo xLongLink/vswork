@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../../../base/common/assert.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { ResourceSet } from '../../../../../base/common/map.js';
-import { extname } from '../../../../../base/common/path.js';
-import { normalizePath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IWebContentExtractorService, WebContentExtractResult } from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { extname } from '@vswork/core/common/path.js';
+import { normalizePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IWebContentExtractorService, WebContentExtractResult } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { detectEncodingFromBuffer } from '../../../../services/textfile/common/encoding.js';
 import { ITrustedDomainService } from '../../../url/browser/trustedDomainService.js';
 import { IChatService } from '../../common/chatService/chatService.js';
@@ -33,10 +33,10 @@ import {
 	ToolProgress
 } from '../../common/tools/languageModelToolsService.js';
 import { InternalFetchWebPageToolId } from '../../common/tools/builtinTools/tools.js';
-import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
 import { WorkingDirectory } from '../../common/workingDirectory.js';
-import { isURLSafeForTrust } from '../../../../../platform/url/common/trustedDomains.js';
-import { normalizeURLPathSeparators } from '../../../../../platform/url/common/urlGlob.js';
+import { isURLSafeForTrust } from '@vswork/platform/url/common/trustedDomains.js';
+import { normalizeURLPathSeparators } from '@vswork/platform/url/common/urlGlob.js';
 
 export const FetchWebPageToolData: IToolData = {
 	id: InternalFetchWebPageToolId,

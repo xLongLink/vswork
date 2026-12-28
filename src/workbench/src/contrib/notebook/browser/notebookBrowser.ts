@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CodeWindow } from '../../../../base/browser/window.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IEditorContributionDescription } from '../../../../editor/browser/editorExtensions.js';
-import * as editorCommon from '../../../../editor/common/editorCommon.js';
-import { FontInfo } from '../../../../editor/common/config/fontInfo.js';
-import { IPosition } from '../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { FindMatch, IModelDeltaDecoration, IReadonlyTextBuffer, ITextModel, TrackedRangeStickiness } from '../../../../editor/common/model.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { ITextEditorOptions, ITextResourceEditorInput } from '../../../../platform/editor/common/editor.js';
-import { IConstructorSignature } from '../../../../platform/instantiation/common/instantiation.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IEditorContributionDescription } from '@vswork/editor/browser/editorExtensions.js';
+import * as editorCommon from '@vswork/editor/common/editorCommon.js';
+import { FontInfo } from '@vswork/editor/common/config/fontInfo.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { FindMatch, IModelDeltaDecoration, IReadonlyTextBuffer, ITextModel, TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ITextEditorOptions, ITextResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { IConstructorSignature } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IEditorPane, IEditorPaneWithSelection } from '../../../common/editor.js';
 import { CellViewModelStateChangeEvent, NotebookCellStateChangedEvent, NotebookLayoutInfo } from './notebookViewEvents.js';
 import { NotebookCellTextModel } from '../common/model/notebookCellTextModel.js';
@@ -39,10 +39,10 @@ import { INotebookKernel } from '../common/notebookKernelService.js';
 import { NotebookOptions } from './notebookOptions.js';
 import { cellRangesToIndexes, ICellRange, reduceCellRanges } from '../common/notebookRange.js';
 import { IWebviewElement } from '../../webview/browser/webview.js';
-import { IEditorCommentsOptions, IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IObservable } from '../../../../base/common/observable.js';
+import { IEditorCommentsOptions, IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 import { INotebookTextDiffEditor } from './diff/notebookDiffEditorBrowser.js';
 
 //#region Shared commands

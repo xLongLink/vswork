@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { TestColorTheme } from '../../../../platform/theme/test/common/testThemeService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { DynamicViewOverlay } from '../../../browser/view/dynamicViewOverlay.js';
 import { IViewLines, RenderingContext } from '../../../browser/view/renderingContext.js';
 import { ContentViewOverlays } from '../../../browser/view/viewOverlays.js';

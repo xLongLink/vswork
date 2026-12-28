@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../../base/common/arrays.js';
-import { IProductConfiguration } from '../../../../base/common/product.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { IProductConfiguration } from '@vswork/core/common/product.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IssueReporterData, IssueReporterExtensionData, IssueSource } from './issue.js';
 import { normalizeGitHubUrl } from './issueReporterUtil.js';
 

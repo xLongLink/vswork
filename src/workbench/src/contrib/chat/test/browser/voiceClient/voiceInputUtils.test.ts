@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { IChatWidget } from '../../../browser/chat.js';
 import { acceptVoiceInput, combineVoiceInput, retargetVoiceToInput } from '../../../browser/voiceClient/voiceInputUtils.js';
 import { ChatRequestQueueKind } from '../../../common/chatService/chatService.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
+import { constObservable } from '@vswork/core/common/observable.js';
 import { IChatModel } from '../../../common/model/chatModel.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IVoiceSessionController } from '../../../browser/voiceClient/voiceSessionController.js';
 
 suite('retargetVoiceToInput', () => {

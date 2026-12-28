@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import {
 	IProcessDataEvent,
 	IProcessProperty,
@@ -15,8 +15,8 @@ import {
 	ITerminalChildProcess,
 	ITerminalLaunchError,
 	ProcessPropertyType
-} from '../../../../platform/terminal/common/terminal.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 export const IEmbedderTerminalService = createDecorator<IEmbedderTerminalService>('embedderTerminalService');
 

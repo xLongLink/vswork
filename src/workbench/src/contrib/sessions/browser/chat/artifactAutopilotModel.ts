@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { SequencerByKey } from '../../../../../base/common/async.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableSignal } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { SequencerByKey } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableSignal } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactAutomationOption,
 	ArtifactContributionSnapshot,
@@ -15,9 +15,9 @@ import {
 	artifactOptionDisabledValue,
 	IArtifactModel,
 	isArtifactOptionEnabled
-} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { canEnableArtifactAutomationOption } from '../../../../../platform/artifactIntegrations/common/artifactAutomationConfiguration.js';
-import { describeArtifactAutomationConsent } from '../../../../../platform/artifactIntegrations/common/artifactAutomationConsent.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { canEnableArtifactAutomationOption } from '@vswork/platform/artifactIntegrations/common/artifactAutomationConfiguration.js';
+import { describeArtifactAutomationConsent } from '@vswork/platform/artifactIntegrations/common/artifactAutomationConsent.js';
 import { ArtifactDetailsViewState, artifactViewKey, IArtifactAutopilotGroupViewData, IArtifactAutopilotRuleViewData } from './artifactDetailsView.js';
 
 type EnumOption = Extract<ArtifactAutomationOption, { kind: 'enum' }>;

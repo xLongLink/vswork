@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as Types from '../../../../base/common/types.js';
-import * as resources from '../../../../base/common/resources.js';
-import { IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
-import * as Objects from '../../../../base/common/objects.js';
-import { UriComponents, URI } from '../../../../base/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import * as Types from '@vswork/core/common/types.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import * as Objects from '@vswork/core/common/objects.js';
+import { UriComponents, URI } from '@vswork/core/common/uri.js';
 
 import { ProblemMatcher } from './problemMatcher.js';
-import { IWorkspaceFolder, IWorkspace } from '../../../../platform/workspace/common/workspace.js';
-import { RawContextKey, ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
+import { IWorkspaceFolder, IWorkspace } from '@vswork/platform/workspace/common/workspace.js';
+import { RawContextKey, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
 import { TaskDefinitionRegistry } from './taskDefinitionRegistry.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { TerminalExitReason } from '../../../../platform/terminal/common/terminal.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { TerminalExitReason } from '@vswork/platform/terminal/common/terminal.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 
 export const USER_TASKS_GROUP_KEY = 'settings';
 

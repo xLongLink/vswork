@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeHex, encodeHex, VSBuffer } from '../../../base/common/buffer.js';
-import { isEqualAuthority } from '../../../base/common/resources.js';
+import { decodeHex, encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { isEqualAuthority } from '@vswork/core/common/resources.js';
 import { IRemoteAgentHostEntry, RemoteAgentHostEntryType } from './remoteAgentHostService.js';
 
 export interface IRemoteAgentHostTrustAuthorities {

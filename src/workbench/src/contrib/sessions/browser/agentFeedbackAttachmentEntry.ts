@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { basename, isEqualOrParent, relativePath } from '../../../../base/common/resources.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { authorForFeedbackKind } from '../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { basename, isEqualOrParent, relativePath } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { authorForFeedbackKind } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
 import { IAgentFeedbackVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
 import { IAgentFeedback } from './agentFeedbackModel.js';
 

@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { execFile, exec } from 'child_process';
-import { AutoOpenBarrier, ProcessTimeRunOnceScheduler, Promises, Queue, timeout } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { IProcessEnvironment, isLinux, isWindows, OperatingSystem, OS } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import { getSystemShell } from '../../../base/node/shell.js';
+import { AutoOpenBarrier, ProcessTimeRunOnceScheduler, Promises, Queue, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IProcessEnvironment, isLinux, isWindows, OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getSystemShell } from '@vswork/core/node/shell.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 import { RequestStore } from '../common/requestStore.js';
 import {
@@ -46,20 +46,20 @@ import type { Unicode11Addon as XtermUnicode11Addon } from '@xterm/addon-unicode
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs, ITerminalTabLayoutInfoDto } from '../common/terminalProcess.js';
 import { sanitizeEnvForLogging } from './terminalEnvironment.js';
 import { TerminalProcess } from './terminalProcess.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { ignoreProcessNames } from './childProcessMonitor.js';
-import { ErrorNoTelemetry } from '../../../base/common/errors.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
 import { ShellIntegrationAddon } from '../common/xterm/shellIntegrationAddon.js';
 import { formatMessageForTerminal } from '../common/terminalStrings.js';
 import { IPtyHostProcessReplayEvent } from '../common/capabilities/capabilities.js';
 import { IProductService } from '../../product/common/productService.js';
-import { join } from '../../../base/common/path.js';
-import { memoize } from '../../../base/common/decorators.js';
-import * as performance from '../../../base/common/performance.js';
+import { join } from '@vswork/core/common/path.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import * as performance from '@vswork/core/common/performance.js';
 import pkg from '@xterm/headless';
 import { AutoRepliesPtyServiceContribution } from './terminalContrib/autoReplies/autoRepliesContribController.js';
-import { hasKey, isFunction, isNumber, isString } from '../../../base/common/types.js';
-import { getWindowsBuildNumberAsync } from '../../../base/node/windowsVersion.js';
+import { hasKey, isFunction, isNumber, isString } from '@vswork/core/common/types.js';
+import { getWindowsBuildNumberAsync } from '@vswork/core/node/windowsVersion.js';
 
 type XtermTerminal = pkg.Terminal;
 const { Terminal: XtermTerminal } = pkg;

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ShutdownReason } from '../../../services/lifecycle/common/lifecycle.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { localize } from '../../../../nls.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { AgentSessionProviders } from '../browser/agentSessions/agentSessions.js';
 import { type IAgentSession, isSessionInProgressStatus } from '../browser/agentSessions/agentSessionsModel.js';
 

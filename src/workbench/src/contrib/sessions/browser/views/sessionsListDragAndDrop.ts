@@ -17,15 +17,15 @@ import {
 	isSessionItem
 } from './sessionsListCommon.js';
 import { DATE_SECTION_IDS, getChatTitle, isShortcutSection, isSessionGroupingSection } from './sessionsListHelpers.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { ListDragOverEffectPosition, ListDragOverEffectType } from '../../../../../base/browser/ui/list/list.js';
-import { ITreeNode, ITreeDragAndDrop, ITreeDragOverReaction, TreeDragOverBubble } from '../../../../../base/browser/ui/tree/tree.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { ListDragOverEffectPosition, ListDragOverEffectType } from '@vswork/core/browser/ui/list/list.js';
+import { ITreeNode, ITreeDragAndDrop, ITreeDragOverReaction, TreeDragOverBubble } from '@vswork/core/browser/ui/tree/tree.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChat, ISession } from '../../../../services/sessions/common/session.js';
 import { getSessionGroupIdOfSection, getSessionGroupSectionId, ISessionGroupPlacement } from '../sessionGroupsService.js';
-import { clearChatReferenceDragData, LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
+import { clearChatReferenceDragData, LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
 import { DraggedSessionIdentifier, fillSessionChatDragData, onDidEndSessionChatDrag, SessionsDataTransfers } from '../dnd.js';
 import {
 	getSessionsListChatDrop,
@@ -34,8 +34,8 @@ import {
 	SessionsListChatDrop,
 	SessionsListSessionDrop
 } from './sessionsListChatMove.js';
-import { IDragAndDropData } from '../../../../../base/browser/dnd.js';
-import { ElementsDragAndDropData, ListViewTargetSector } from '../../../../../base/browser/ui/list/listView.js';
+import { IDragAndDropData } from '@vswork/core/browser/dnd.js';
+import { ElementsDragAndDropData, ListViewTargetSector } from '@vswork/core/browser/ui/list/listView.js';
 
 //#region Drag and Drop
 

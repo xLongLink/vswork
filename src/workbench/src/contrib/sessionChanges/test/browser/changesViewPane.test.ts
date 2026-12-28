@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ICompressedTreeElement } from '../../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ICompressedTreeElement } from '@vswork/core/browser/ui/tree/compressedObjectTreeModel.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ModifiedFileEntryState } from '../../../chat/common/editing/chatEditingService.js';
 import { IChangesRepository } from '../../../sessions/common/changesRepositories.js';
 import { ChangesViewMode } from '../../../sessions/common/changes.js';

@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { IManagedHover } from '../../../../../base/browser/ui/hover/hover.js';
-import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { mcpAllowedServersConfig } from '../../../../../platform/mcp/common/mcpManagement.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { mcpAllowedServersConfig } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import {
 	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
 	COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_CONFIG,
 	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
 	getManagedSupportUrl,
 	IManagedSettingsService
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { appendContactAdministratorLink } from '../../../../services/policies/browser/organizationSupportLink.js';
 import { AICustomizationManagementSection } from '../../common/aiCustomizationWorkspaceService.js';
 import { ICustomizationOrganizationControl } from '../../common/customizationHarnessService.js';

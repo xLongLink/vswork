@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IObservableWithChange, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { AnnotatedStringEdit, StringEdit } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { StringText } from '../../../../../editor/common/core/text/abstractText.js';
-import { EditSources, TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservableWithChange, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { AnnotatedStringEdit, StringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { StringText } from '@vswork/editor/common/core/text/abstractText.js';
+import { EditSources, TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { EditKeySourceData, EditSourceData, IDocumentWithAnnotatedEdits } from '../../browser/helpers/documentWithAnnotatedEdits.js';
 import { DocumentEditSourceTracker } from '../../browser/telemetry/editTracker.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IExternalEditCorrelation, IExternalEditCorrelationResolution } from '../../browser/telemetry/agentHostEditMarkerService.js';
 
 suite('DocumentEditSourceTracker', () => {

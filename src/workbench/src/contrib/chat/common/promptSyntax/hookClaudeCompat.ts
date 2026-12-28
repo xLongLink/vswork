@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { toHookType, IHookCommand, extractHookCommandsFromItem } from './hookSchema.js';
 import { HOOKS_BY_TARGET, HookType } from './hookTypes.js';
 import { Target } from './promptTypes.js';

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/scm.css';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { basename, dirname, IExtUri } from '../../../../base/common/resources.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { basename, dirname, IExtUri } from '@vswork/core/common/resources.js';
 import {
 	IDisposable,
 	Disposable,
@@ -15,11 +15,11 @@ import {
 	toDisposable,
 	MutableDisposable,
 	DisposableMap
-} from '../../../../base/common/lifecycle.js';
+} from '@vswork/core/common/lifecycle.js';
 import { ViewPane, IViewPaneOptions, ViewAction } from '../../../browser/parts/views/viewPane.js';
-import { append, $, clearNode, isPointerEvent, isActiveElement, DisposableResizeObserver, getWindow } from '../../../../base/browser/dom.js';
-import { asCSSUrl } from '../../../../base/browser/cssValue.js';
-import { IListVirtualDelegate, IIdentityProvider } from '../../../../base/browser/ui/list/list.js';
+import { append, $, clearNode, isPointerEvent, isActiveElement, DisposableResizeObserver, getWindow } from '@vswork/core/browser/dom.js';
+import { asCSSUrl } from '@vswork/core/browser/cssValue.js';
+import { IListVirtualDelegate, IIdentityProvider } from '@vswork/core/browser/ui/list/list.js';
 import {
 	ISCMResourceGroup,
 	ISCMResource,
@@ -38,13 +38,13 @@ import {
 	ISCMRepositoryNoticeElement
 } from '../common/scm.js';
 import { ResourceLabels, IResourceLabel, IFileLabelOptions } from '../../../browser/labels.js';
-import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IContextKeyService, IContextKey, ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IContextKeyService, IContextKey, ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import {
 	MenuItemAction,
 	IMenuService,
@@ -54,10 +54,10 @@ import {
 	MenuRegistry,
 	Action2,
 	IMenu
-} from '../../../../platform/actions/common/actions.js';
-import { Action, IAction, ActionRunner, Separator, IActionRunner, toAction } from '../../../../base/common/actions.js';
-import { ActionBar, IActionViewItemProvider } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IThemeService, IFileIconTheme } from '../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/actions/common/actions.js';
+import { Action, IAction, ActionRunner, Separator, IActionRunner, toAction } from '@vswork/core/common/actions.js';
+import { ActionBar, IActionViewItemProvider } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IThemeService, IFileIconTheme } from '@vswork/platform/theme/common/themeService.js';
 import {
 	isSCMResource,
 	isSCMResourceGroup,
@@ -71,9 +71,9 @@ import {
 	connectPrimaryMenu,
 	isSCMRepositoryNotice
 } from './util.js';
-import { WorkbenchCompressibleAsyncDataTree, IOpenEvent } from '../../../../platform/list/browser/listService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { disposableTimeout, Sequencer, Throttler } from '../../../../base/common/async.js';
+import { WorkbenchCompressibleAsyncDataTree, IOpenEvent } from '@vswork/platform/list/browser/listService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { disposableTimeout, Sequencer, Throttler } from '@vswork/core/common/async.js';
 import {
 	ITreeNode,
 	ITreeFilter,
@@ -82,51 +82,51 @@ import {
 	ITreeDragAndDrop,
 	ITreeDragOverReaction,
 	IAsyncDataSource
-} from '../../../../base/browser/ui/tree/tree.js';
-import { ResourceTree, IResourceNode } from '../../../../base/common/resourceTree.js';
-import { ICompressibleTreeRenderer, ICompressibleKeyboardNavigationLabelProvider } from '../../../../base/browser/ui/tree/objectTree.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { ICompressedTreeNode } from '../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
-import { URI } from '../../../../base/common/uri.js';
-import { FileKind } from '../../../../platform/files/common/files.js';
-import { compareFileNames, comparePaths } from '../../../../base/common/comparers.js';
-import { FuzzyScore, createMatches, IMatch } from '../../../../base/common/filters.js';
+} from '@vswork/core/browser/ui/tree/tree.js';
+import { ResourceTree, IResourceNode } from '@vswork/core/common/resourceTree.js';
+import { ICompressibleTreeRenderer, ICompressibleKeyboardNavigationLabelProvider } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { ICompressedTreeNode } from '@vswork/core/browser/ui/tree/compressedObjectTreeModel.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { compareFileNames, comparePaths } from '@vswork/core/common/comparers.js';
+import { FuzzyScore, createMatches, IMatch } from '@vswork/core/common/filters.js';
 import { IViewDescriptorService } from '../../../common/views.js';
-import { localize } from '../../../../nls.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { localize } from '@vswork/core/nls.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../common/editor.js';
-import { compare } from '../../../../base/common/strings.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { RepositoryActionRunner, RepositoryRenderer } from './scmRepositoryRenderer.js';
-import { isDark } from '../../../../platform/theme/common/theme.js';
-import { LabelFuzzyScore } from '../../../../base/browser/ui/tree/abstractTree.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
+import { isDark } from '@vswork/platform/theme/common/theme.js';
+import { LabelFuzzyScore } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
 import { API_OPEN_DIFF_EDITOR_COMMAND_ID, API_OPEN_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
-import { getFlatContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { Button, ButtonWithDescription, ButtonWithDropdown } from '../../../../base/browser/ui/button/button.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { Button, ButtonWithDescription, ButtonWithDropdown } from '@vswork/core/browser/ui/button/button.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { RepositoryContextKeys } from './scmViewService.js';
-import { defaultButtonStyles, getCountBadgeStyle } from '../../../../platform/theme/browser/defaultStyles.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IDragAndDropData } from '../../../../base/browser/dnd.js';
+import { defaultButtonStyles, getCountBadgeStyle } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IDragAndDropData } from '@vswork/core/browser/dnd.js';
 import { fillEditorsDragData } from '../../../browser/dnd.js';
-import { ElementsDragAndDropData, ListViewTargetSector } from '../../../../base/browser/ui/list/listView.js';
-import { CodeDataTransfers } from '../../../../platform/dnd/browser/dnd.js';
-import { IAsyncDataTreeViewState, ITreeCompressionDelegate } from '../../../../base/browser/ui/tree/asyncDataTree.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { WorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { rot } from '../../../../base/common/numbers.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { ElementsDragAndDropData, ListViewTargetSector } from '@vswork/core/browser/ui/list/listView.js';
+import { CodeDataTransfers } from '@vswork/platform/dnd/browser/dnd.js';
+import { IAsyncDataTreeViewState, ITreeCompressionDelegate } from '@vswork/core/browser/ui/tree/asyncDataTree.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { WorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { rot } from '@vswork/core/common/numbers.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { OpenScmGroupAction } from '../../multiDiffEditor/browser/scmMultiDiffSourceResolver.js';
-import { autorun, runOnChange } from '../../../../base/common/observable.js';
-import { bindContextKey, observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
+import { autorun, runOnChange } from '@vswork/core/common/observable.js';
+import { bindContextKey, observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
 import { SCMInputWidget } from './scmInput.js';
 import {
@@ -138,10 +138,10 @@ import {
 	isSCMStructuralDiffElement
 } from '../common/scmStructuralDiff.js';
 import { SCMStructuralDiffRenderer, openSCMStructuralDiff } from './scmStructuralDiffRenderer.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
-import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
 
 type TreeElement =
 	| ISCMRepository

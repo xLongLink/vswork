@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { InitializeResult } from '../state/protocol/common/commands.js';
-import { MessageKind, type Message } from '../state/sessionState.js';
+import type { InitializeResult } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
+import { MessageKind, type Message } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import type {
 	ArtifactAutomationEnabledRules,
 	ArtifactAutomationNotice,
 	ArtifactAutomationNoticeChange
-} from '../../../artifactIntegrations/common/artifactRuntime.js';
-import { isObject } from '../../../../base/common/types.js';
-import { ArtifactRequestPresentation, ArtifactRunInitiator } from '../../../artifactIntegrations/common/artifactIntegration.js';
-import { isArtifactRequestPresentation } from '../../../artifactIntegrations/common/artifactPresentationValidation.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactRuntime.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { ArtifactRequestPresentation, ArtifactRunInitiator } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { isArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/common/artifactPresentationValidation.js';
 import {
 	hasArtifactAutomationEnabledRules,
 	isArtifactAutomationEnabledRules,
 	isArtifactAutomationNoticeChanges
-} from '../../../artifactIntegrations/common/artifactIntegrationNotices.js';
-import { isArtifactIntegrationLabel } from '../../../artifactIntegrations/common/artifactIntegrationValidation.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegrationNotices.js';
+import { isArtifactIntegrationLabel } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationValidation.js';
 
 export const AgentHostArtifactIntegrationsCapabilityMetaKey = 'vscode.artifactIntegrations';
 export const AgentHostArtifactNoticesCapabilityMetaKey = 'vscode.artifactIntegrationNotices';

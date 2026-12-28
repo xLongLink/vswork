@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../base/common/types.js';
-import { OperatingSystem } from '../../../base/common/platform.js';
-import { localize } from '../../../nls.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { normalizeSandboxFileSystemPath, type IAgentSandboxUserConfiguredPaths } from '../../sandbox/common/settings.js';
 
 export const SAVE_SANDBOX_PATH = 'save-sandbox-path';

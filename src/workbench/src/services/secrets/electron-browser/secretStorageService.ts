@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createSingleCallFunction } from '../../../../base/common/functional.js';
-import { isLinux } from '../../../../base/common/platform.js';
-import Severity from '../../../../base/common/severity.js';
-import { localize } from '../../../../nls.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import Severity from '@vswork/core/common/severity.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import {
 	IEncryptionService,
 	KnownStorageProvider,
 	PasswordStoreCLIOption,
 	isGnome,
 	isKwallet
-} from '../../../../platform/encryption/common/encryptionService.js';
-import { INativeEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService, IPromptChoice } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { BaseSecretStorageService, ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/encryption/common/encryptionService.js';
+import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, IPromptChoice } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { BaseSecretStorageService, ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
 
 export class NativeSecretStorageService extends BaseSecretStorageService {

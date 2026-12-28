@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAnchor } from '../../../base/browser/ui/contextview/contextview.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
-import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	AppearanceColorKind,
 	AppearanceIconKind,

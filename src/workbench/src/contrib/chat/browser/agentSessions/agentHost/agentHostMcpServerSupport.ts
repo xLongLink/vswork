@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Iterable } from '../../../../../../base/common/iterator.js';
-import { isEqual, isEqualOrParent } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Location } from '../../../../../../editor/common/languages.js';
-import { ConfigurationTarget } from '../../../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
-import { IMcpServerIdentity } from '../../../../../../platform/mcp/common/allowedMcpServers.js';
-import { IAllowedMcpServersService } from '../../../../../../platform/mcp/common/mcpManagement.js';
-import { IMcpSandboxConfiguration, IMcpServerConfiguration, McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { IWorkspaceFolderData } from '../../../../../../platform/workspace/common/workspace.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { isEqual, isEqualOrParent } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IMcpServerIdentity } from '@vswork/platform/mcp/common/allowedMcpServers.js';
+import { IAllowedMcpServersService } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IMcpSandboxConfiguration, IMcpServerConfiguration, McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { IWorkspaceFolderData } from '@vswork/platform/workspace/common/workspace.js';
 import { AICustomizationSource, AICustomizationSources } from '../../../common/aiCustomizationWorkspaceService.js';
 import { ContributionEnablementState } from '../../../common/enablement.js';
 import { IAgentHostMcpServerSupportCoverage } from '../../../common/promptSyntax/service/customizationMigrationService.js';

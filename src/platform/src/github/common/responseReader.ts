@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isSafari } from '../../../base/common/platform.js';
-import { raceCancellationError } from '../../../base/common/async.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
+import { isSafari } from '@vswork/core/common/platform.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ILogService } from '../../log/common/log.js';
 
 /** Parses JSON using the caller's domain error for invalid syntax, without exposing response content. */

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AsyncReferenceCollection, IReference, ReferenceCollection } from '../../../../../../base/common/lifecycle.js';
+import { AsyncReferenceCollection, IReference, ReferenceCollection } from '@vswork/core/common/lifecycle.js';
 import { IModifiedFileEntry } from '../../../../chat/common/editing/chatEditingService.js';
 import { INotebookService } from '../../../common/notebookService.js';
-import { bufferToStream, VSBuffer } from '../../../../../../base/common/buffer.js';
+import { bufferToStream, VSBuffer } from '@vswork/core/common/buffer.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
-import { createDecorator, IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 
 export const INotebookOriginalModelReferenceFactory = createDecorator<INotebookOriginalModelReferenceFactory>('INotebookOriginalModelReferenceFactory');
 

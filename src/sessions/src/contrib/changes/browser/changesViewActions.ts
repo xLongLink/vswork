@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { observableFromEvent } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, IAction2Options, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { bindContextKey } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { observableFromEvent } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, IAction2Options, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { bindContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
 import {
 	ActiveEditorContext,
 	AuxiliaryBarVisibleContext,
@@ -24,30 +24,30 @@ import {
 	IsSessionsWindowContext,
 	IsTopRightEditorGroupContext,
 	MainEditorAreaVisibleContext
-} from '../../../../workbench/common/contextkeys.js';
-import { isEditorCommandsContext } from '../../../../workbench/common/editor.js';
-import { DiffEditorInput } from '../../../../workbench/common/editor/diffEditorInput.js';
-import { TEXT_FILE_EDITOR_ID } from '../../../../workbench/contrib/files/common/files.js';
-import { OpenMultiDiffEditorLayoutDebugAction } from '../../../../workbench/contrib/multiDiffEditor/browser/actions.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { isEditorCommandsContext } from '@vswork/workbench/common/editor.js';
+import { DiffEditorInput } from '@vswork/workbench/common/editor/diffEditorInput.js';
+import { TEXT_FILE_EDITOR_ID } from '@vswork/workbench/contrib/files/common/files.js';
+import { OpenMultiDiffEditorLayoutDebugAction } from '@vswork/workbench/contrib/multiDiffEditor/browser/actions.js';
 import {
 	ActiveMultiDiffEditorHasFileListContext,
 	MultiDiffEditorFilesViewAndPositionMenu
-} from '../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import {
 	SessionArtifactIntegrationsEnabledContext,
 	SessionIsCreatedContext,
 	DesktopDiffEditorInputActiveContext,
 	DesktopLayoutContext
-} from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { CustomViewVisibleContext } from '../../../common/agentsWindowContextKeys.js';
-import { logChangesViewViewModeChange } from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
-import { resolveSessionCommandTarget } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { getMainWindowHost, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { OPEN_PULL_REQUEST_ACTION_ID } from '../../../../workbench/contrib/sessions/common/github/types.js';
+import { logChangesViewViewModeChange } from '@vswork/workbench/contrib/sessions/common/sessionsTelemetry.js';
+import { resolveSessionCommandTarget } from '@vswork/workbench/contrib/sessions/browser/sessionCommandTarget.js';
+import { getMainWindowHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { OPEN_PULL_REQUEST_ACTION_ID } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 import {
 	ActiveSessionContextKeys,
 	CHANGES_VIEW_ID,
@@ -57,13 +57,13 @@ import {
 	SessionChangesTestFilesSeparatedContext,
 	SESSIONS_CHANGES_OPEN_SINGLE_FILE_DIFF_SETTING,
 	toggleSessionChangesTestFilesSeparated
-} from '../../../../workbench/contrib/sessions/common/changes.js';
-import { getChangesOfSession, IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { SESSIONS_EDITOR_WORD_WRAP_SETTING } from '../../../../workbench/services/editor/common/diffEditorOptionsService.js';
-import { CHANGES_HEADER_ACTIONS_ID } from '../../../../workbench/contrib/sessionChanges/browser/changesView.js';
-import { SessionChangesEditor } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
-import { isChangesFileResource } from '../../../../workbench/contrib/sessionChanges/browser/changesViewRenderer.js';
-import { mainWindowChangesOwner } from '../../../../workbench/contrib/sessionChanges/browser/changesViewService.js';
+} from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { getChangesOfSession, IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { SESSIONS_EDITOR_WORD_WRAP_SETTING } from '@vswork/workbench/services/editor/common/diffEditorOptionsService.js';
+import { CHANGES_HEADER_ACTIONS_ID } from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
+import { SessionChangesEditor } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditor.js';
+import { isChangesFileResource } from '@vswork/workbench/contrib/sessionChanges/browser/changesViewRenderer.js';
+import { mainWindowChangesOwner } from '@vswork/workbench/contrib/sessionChanges/browser/changesViewService.js';
 import {
 	desktopChangesEditorActive,
 	desktopDiffEditorTitle,
@@ -71,7 +71,7 @@ import {
 	notChangesEditor,
 	toggleSessionsWordWrap,
 	wordWrapToggled
-} from '../../../../workbench/contrib/sessionChanges/browser/changesEditorActions.js';
+} from '@vswork/workbench/contrib/sessionChanges/browser/changesEditorActions.js';
 
 const openChangesViewActionOptions: IAction2Options = {
 	id: 'workbench.action.agentSessions.openChangesView',

@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, isShadowRoot } from '../../../base/browser/dom.js';
-import { Disposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { ContextViewDOMPosition, IContextViewRenderContext } from '../../../base/browser/ui/contextview/contextview.js';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../base/common/errors.js';
-import { ContextViewService } from '../../../platform/contextview/browser/contextViewService.js';
+import { $, isShadowRoot } from '@vswork/core/browser/dom.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ContextViewDOMPosition, IContextViewRenderContext } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
 import { TestLayoutService } from './workbenchTestServices.js';
 
 suite('ContextViewService', () => {

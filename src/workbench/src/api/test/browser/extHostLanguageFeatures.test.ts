@@ -5,72 +5,72 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { VSDataTransfer } from '../../../../base/common/dataTransfer.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { setUnexpectedErrorHandler, errorHandler } from '../../../../base/common/errors.js';
-import { URI } from '../../../../base/common/uri.js';
+import { VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { setUnexpectedErrorHandler, errorHandler } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
 import * as types from '../../common/extHostTypes.js';
-import { createTextModel } from '../../../../editor/test/common/testTextModel.js';
-import { Position as EditorPosition, Position } from '../../../../editor/common/core/position.js';
-import { Range as EditorRange } from '../../../../editor/common/core/range.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { Position as EditorPosition, Position } from '@vswork/editor/common/core/position.js';
+import { Range as EditorRange } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
 import { Cache } from '../../common/cache.js';
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
-import { IMarkerService } from '../../../../platform/markers/common/markers.js';
-import { MarkerService } from '../../../../platform/markers/common/markerService.js';
+import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
 import { ExtHostLanguageFeatures } from '../../common/extHostLanguageFeatures.js';
 import { MainThreadLanguageFeatures } from '../../browser/mainThreadLanguageFeatures.js';
 import { ExtHostCommands } from '../../common/extHostCommands.js';
 import { MainThreadCommands } from '../../browser/mainThreadCommands.js';
 import { ExtHostDocuments } from '../../common/extHostDocuments.js';
 import { ExtHostDocumentsAndEditors } from '../../common/extHostDocumentsAndEditors.js';
-import * as languages from '../../../../editor/common/languages.js';
-import { getCodeLensModel } from '../../../../editor/contrib/codelens/browser/codelens.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { getCodeLensModel } from '@vswork/editor/contrib/codelens/browser/codelens.js';
 import {
 	getDefinitionsAtPosition,
 	getImplementationsAtPosition,
 	getTypeDefinitionsAtPosition,
 	getDeclarationsAtPosition,
 	getReferencesAtPosition
-} from '../../../../editor/contrib/gotoSymbol/browser/goToSymbol.js';
-import { getHoversPromise } from '../../../../editor/contrib/hover/browser/getHover.js';
-import { getOccurrencesAtPosition } from '../../../../editor/contrib/wordHighlighter/browser/wordHighlighter.js';
-import { getCodeActions } from '../../../../editor/contrib/codeAction/browser/codeAction.js';
+} from '@vswork/editor/contrib/gotoSymbol/browser/goToSymbol.js';
+import { getHoversPromise } from '@vswork/editor/contrib/hover/browser/getHover.js';
+import { getOccurrencesAtPosition } from '@vswork/editor/contrib/wordHighlighter/browser/wordHighlighter.js';
+import { getCodeActions } from '@vswork/editor/contrib/codeAction/browser/codeAction.js';
 import { getWorkspaceSymbols } from '../../../contrib/search/common/search.js';
-import { rename } from '../../../../editor/contrib/rename/browser/rename.js';
-import { provideSignatureHelp } from '../../../../editor/contrib/parameterHints/browser/provideSignatureHelp.js';
-import { provideSuggestionItems, CompletionOptions } from '../../../../editor/contrib/suggest/browser/suggest.js';
+import { rename } from '@vswork/editor/contrib/rename/browser/rename.js';
+import { provideSignatureHelp } from '@vswork/editor/contrib/parameterHints/browser/provideSignatureHelp.js';
+import { provideSuggestionItems, CompletionOptions } from '@vswork/editor/contrib/suggest/browser/suggest.js';
 import {
 	getDocumentFormattingEditsUntilResult,
 	getDocumentRangeFormattingEditsUntilResult,
 	getOnTypeFormattingEdits
-} from '../../../../editor/contrib/format/browser/format.js';
-import { getLinks } from '../../../../editor/contrib/links/browser/getLinks.js';
+} from '@vswork/editor/contrib/format/browser/format.js';
+import { getLinks } from '@vswork/editor/contrib/links/browser/getLinks.js';
 import { MainContext, ExtHostContext } from '../../common/extHost.protocol.js';
 import { ExtHostDiagnostics } from '../../common/extHostDiagnostics.js';
 import type * as vscode from 'vscode';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { ITextModel, EndOfLineSequence } from '../../../../editor/common/model.js';
-import { getColors } from '../../../../editor/contrib/colorPicker/browser/color.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ITextModel, EndOfLineSequence } from '@vswork/editor/common/model.js';
+import { getColors } from '@vswork/editor/contrib/colorPicker/browser/color.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { nullExtensionDescription as defaultExtension } from '../../../services/extensions/common/extensions.js';
-import { provideSelectionRanges } from '../../../../editor/contrib/smartSelect/browser/smartSelect.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
+import { provideSelectionRanges } from '@vswork/editor/contrib/smartSelect/browser/smartSelect.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { NullApiDeprecationService } from '../../common/extHostApiDeprecationService.js';
-import { Progress } from '../../../../platform/progress/common/progress.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
 import { IExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';
 import { URITransformerService } from '../../common/extHostUriTransformerService.js';
-import { OutlineModel } from '../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
-import { LanguageFeaturesService } from '../../../../editor/common/services/languageFeaturesService.js';
-import { CodeActionTriggerSource } from '../../../../editor/contrib/codeAction/common/types.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { OutlineModel } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { LanguageFeaturesService } from '@vswork/editor/common/services/languageFeaturesService.js';
+import { CodeActionTriggerSource } from '@vswork/editor/contrib/codeAction/common/types.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IExtHostTelemetry } from '../../common/extHostTelemetry.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 
 suite('ExtHostLanguageFeatures', function () {
 	const defaultSelector = { scheme: 'far' };

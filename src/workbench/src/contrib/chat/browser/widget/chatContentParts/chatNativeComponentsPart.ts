@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../../base/browser/keyboardEvent.js';
-import { StandardMouseEvent } from '../../../../../../base/browser/mouseEvent.js';
-import { Action } from '../../../../../../base/common/actions.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { localize } from '../../../../../../nls.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { parseNativeComponents } from '../../../common/nativeComponents/nativeComponentsParser.js';
 import { describeNativeComponents } from '../../../common/nativeComponents/nativeComponentsText.js';
 import { IDisposableReference } from './chatCollections.js';

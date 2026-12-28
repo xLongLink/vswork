@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { SessionConfigKey } from '../../../../platform/agentHost/common/sessionConfigKeys.js';
-import { ResolveSessionConfigResult } from '../../../../platform/agentHost/common/state/protocol/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { SessionConfigKey } from '@vswork/agents/common/sessionConfigKeys.js';
+import { ResolveSessionConfigResult } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
 import {
 	getAvailableSessionApprovalValues,
 	getSessionApprovalProperty,
 	readSessionApprovalLevel,
 	writeSessionApprovalLevel
-} from '../../../../platform/agentHost/common/sessionConfigProperties.js';
-import { IAgentHostCompletionAction } from '../../../../platform/agentHost/common/meta/agentCompletionAttachmentMeta.js';
+} from '@vswork/agents/common/sessionConfigProperties.js';
+import { IAgentHostCompletionAction } from '@vswork/agents/common/meta/agentCompletionAttachmentMeta.js';
 import { isAutoApprovePolicyRestricted, usesHostApprovalPolicy } from '../common/agentHostConfigPolicy.js';
 import { maybeConfirmElevatedPermissionLevel } from '../common/chatPermissionWarnings.js';
 import { ChatConfiguration, ChatPermissionLevel, isChatPermissionLevel } from '../common/constants.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 function getCompletionConfig(
 	action: IAgentHostCompletionAction,

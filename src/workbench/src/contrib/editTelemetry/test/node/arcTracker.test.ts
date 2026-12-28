@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { StringText } from '../../../../../editor/common/core/text/abstractText.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { StringText } from '@vswork/editor/common/core/text/abstractText.js';
 import { ArcTracker } from '../../common/arcTracker.js';
-import { FileAccess } from '../../../../../base/common/network.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import { readFileSync } from 'fs';
-import { join, resolve } from '../../../../../base/common/path.js';
-import { StringEdit, StringReplacement } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { ensureDependenciesAreSet } from '../../../../../editor/common/core/text/positionToOffset.js';
-import { EditArcTracker, IArcTextEdit } from '../../../../../base/common/editArcTracker.js';
+import { join, resolve } from '@vswork/core/common/path.js';
+import { StringEdit, StringReplacement } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { ensureDependenciesAreSet } from '@vswork/editor/common/core/text/positionToOffset.js';
+import { EditArcTracker, IArcTextEdit } from '@vswork/core/common/editArcTracker.js';
 
 suite('ArcTracker', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

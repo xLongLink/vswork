@@ -5,9 +5,9 @@
 
 import * as fs from 'fs';
 import { tmpdir } from 'os';
-import { Queue } from '../../../base/common/async.js';
-import { randomPath } from '../../../base/common/extpath.js';
-import { resolveTerminalEncoding } from '../../../base/node/terminalEncoding.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { randomPath } from '@vswork/core/common/extpath.js';
+import { resolveTerminalEncoding } from '@vswork/core/node/terminalEncoding.js';
 
 export function hasStdinWithoutTty() {
 	try {

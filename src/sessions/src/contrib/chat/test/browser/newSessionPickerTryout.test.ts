@@ -5,38 +5,38 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { $ } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ChatOnboardingTarget } from '../../../../../workbench/contrib/chat/common/onboarding/modelPickerTryout.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ChatOnboardingTarget } from '@vswork/workbench/contrib/chat/common/onboarding/modelPickerTryout.js';
 import {
 	isNewSessionPickerTryoutPayload,
 	NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND
-} from '../../../../../workbench/contrib/chat/common/onboarding/newSessionPickerTryout.js';
-import { resolveOnboardingTarget } from '../../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
-import { IOnboardingScenario } from '../../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
+} from '@vswork/workbench/contrib/chat/common/onboarding/newSessionPickerTryout.js';
+import { resolveOnboardingTarget } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
+import { IOnboardingScenario } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
 import {
 	IOnboardingTryoutRunContext,
 	IOnboardingTryoutService,
 	onboardingTryoutPresentationRegistry,
 	OnboardingTryoutAvailability
-} from '../../../../../workbench/contrib/onboarding/common/onboardingTryout.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/contrib/onboarding/common/onboardingTryout.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	INewSessionComposer,
 	INewSessionComposerPicker,
 	INewSessionComposerService,
 	NewSessionComposerService
-} from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
+} from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
 import { NewSessionPickerTryoutContribution } from '../../browser/newSessionPickerTryout.js';
 import { NewSessionOnboardingTargets } from '../../browser/newSessionOnboardingTargets.js';
-import { ITestSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { ITestSessionsService } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 
 suite('New session picker tryout adapter', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

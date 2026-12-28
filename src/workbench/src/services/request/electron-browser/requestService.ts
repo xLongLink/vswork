@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { AbstractRequestService, AuthInfo, Credentials, IRequestService } from '../../../../platform/request/common/request.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IRequestContext, IRequestOptions } from '../../../../base/parts/request/common/request.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { request } from '../../../../base/parts/request/common/requestImpl.js';
-import { ILoggerService } from '../../../../platform/log/common/log.js';
-import { localize } from '../../../../nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { AbstractRequestService, AuthInfo, Credentials, IRequestService } from '@vswork/platform/request/common/request.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IRequestContext, IRequestOptions } from '@vswork/core/parts/request/common/request.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { request } from '@vswork/core/parts/request/common/requestImpl.js';
+import { ILoggerService } from '@vswork/platform/log/common/log.js';
+import { localize } from '@vswork/core/nls.js';
 import { windowLogGroup } from '../../log/common/logConstants.js';
-import { LogService } from '../../../../platform/log/common/logService.js';
+import { LogService } from '@vswork/platform/log/common/logService.js';
 
 export class NativeRequestService extends AbstractRequestService implements IRequestService {
 	declare readonly _serviceBrand: undefined;

@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IMouseWheelEvent, StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, type IReference } from '../../../../../base/common/lifecycle.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IMouseWheelEvent, StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, type IReference } from '@vswork/core/common/lifecycle.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { CellFoldingState, INotebookEditor } from '../notebookBrowser.js';
 import { INotebookCellList } from '../view/notebookRenderingCommon.js';
 import { OutlineEntry } from '../viewModel/OutlineEntry.js';
 import { NotebookCellOutlineDataSource } from '../viewModel/notebookOutlineDataSource.js';
 import { CellKind } from '../../common/notebookCommon.js';
-import { Delayer } from '../../../../../base/common/async.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { foldingCollapsedIcon, foldingExpandedIcon } from '../../../../../editor/contrib/folding/browser/foldingDecorations.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { foldingCollapsedIcon, foldingExpandedIcon } from '@vswork/editor/contrib/folding/browser/foldingDecorations.js';
 import { MarkupCellViewModel } from '../viewModel/markupCellViewModel.js';
 import { FoldingController } from '../controller/foldingController.js';
 import { NotebookOptionsChangeEvent } from '../notebookOptions.js';
 import { NotebookOutlineEntryArgs } from '../controller/sectionActions.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { INotebookCellOutlineDataSourceFactory } from '../viewModel/notebookOutlineDataSourceFactory.js';
 
 export class NotebookStickyLine extends Disposable {

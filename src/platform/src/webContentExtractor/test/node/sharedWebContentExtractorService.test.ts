@@ -6,10 +6,10 @@
 import assert from 'assert';
 import type { Server } from 'http';
 import type { AddressInfo } from 'net';
-import { decodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { SharedWebContentExtractorService } from '../../node/sharedWebContentExtractorService.js';
 
 suite('Shared web content image extraction', () => {

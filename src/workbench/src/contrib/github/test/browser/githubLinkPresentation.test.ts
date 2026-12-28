@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IDisposable, ImmortalReference, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable, ImmortalReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ILinkPresentationProvider,
 	ILinkPresentationProviderRegistration,
 	ILinkPresentationService
-} from '../../../../../platform/dataChannel/common/dataChannel.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { FragmentState, PullRequestCore, PullRequestSnapshot } from '../../../../../platform/github/common/githubPullRequestService.js';
-import { GitHubIssue, GitHubRepository } from '../../../../../platform/github/common/githubQueryService.js';
-import { IGitHubClient } from '../../../../../platform/github/common/githubService.js';
-import { GitHubRequestError } from '../../../../../platform/github/common/githubTransport.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService, NeverShowAgainScope, NoOpNotification, Severity } from '../../../../../platform/notification/common/notification.js';
+} from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { FragmentState, PullRequestCore, PullRequestSnapshot } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { GitHubIssue, GitHubRepository } from '@vswork/platform/github/common/githubQueryService.js';
+import { IGitHubClient } from '@vswork/platform/github/common/githubService.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTransport.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, NeverShowAgainScope, NoOpNotification, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IWorkbenchGitHubService } from '../../../../services/github/common/githubService.js';
 import { GitHubLinkPresentationContribution } from '../../browser/githubLinkPresentation.contribution.js';
 

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/extensionsWidgets.css';
-import * as semver from '../../../../base/common/semver/semver.js';
-import { Disposable, toDisposable, DisposableStore, MutableDisposable, IDisposable } from '../../../../base/common/lifecycle.js';
+import * as semver from '@vswork/core/common/semver/semver.js';
+import { Disposable, toDisposable, DisposableStore, MutableDisposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IExtension,
 	IExtensionsWorkbenchService,
@@ -14,24 +14,24 @@ import {
 	ExtensionEditorTab,
 	IExtensionsViewState
 } from '../common/extensions.js';
-import { append, $, reset, addDisposableListener, EventType, finalHandler } from '../../../../base/browser/dom.js';
-import * as platform from '../../../../base/common/platform.js';
-import { localize } from '../../../../nls.js';
+import { append, $, reset, addDisposableListener, EventType, finalHandler } from '@vswork/core/browser/dom.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';
 import {
 	IExtensionIgnoredRecommendationsService,
 	IExtensionRecommendationsService
 } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { extensionButtonProminentBackground, ExtensionStatusAction } from './extensionsActions.js';
-import { IThemeService, registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { IThemeService, registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { EXTENSION_BADGE_BACKGROUND, EXTENSION_BADGE_FOREGROUND } from '../../../common/theme.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IUserDataSyncEnablementService } from '../../../../platform/userDataSync/common/userDataSync.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IUserDataSyncEnablementService } from '@vswork/platform/userDataSync/common/userDataSync.js';
 import {
 	activationTimeIcon,
 	errorIcon,
@@ -49,38 +49,38 @@ import {
 	syncIgnoredIcon,
 	warningIcon
 } from './extensionsIcons.js';
-import { registerColor, textLinkForeground } from '../../../../platform/theme/common/colorRegistry.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { createCommandUri, escapeMarkdownLinkText, escapeUntrustedMarkdown, isMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { matchesSomeScheme, Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
+import { registerColor, textLinkForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { createCommandUri, escapeMarkdownLinkText, escapeUntrustedMarkdown, isMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import Severity from '../../../../base/common/severity.js';
-import { Color } from '../../../../base/common/color.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { defaultCountBadgeStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import type { IManagedHover } from '../../../../base/browser/ui/hover/hover.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import Severity from '@vswork/core/common/severity.js';
+import { Color } from '@vswork/core/common/color.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { defaultCountBadgeStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import type { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { Extensions, IExtensionFeaturesManagementService, IExtensionFeaturesRegistry } from '../../../services/extensionManagement/common/extensionFeatures.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import {
 	extensionDefaultIcon,
 	extensionVerifiedPublisherIconColor,
 	verifiedPublisherIcon
 } from '../../../services/extensionManagement/common/extensionsIcons.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IExplorerService } from '../../files/browser/files.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { VIEW_ID as EXPLORER_VIEW_ID } from '../../files/common/files.js';
-import { IExtensionGalleryManifest, IExtensionGalleryManifestService } from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
+import { IExtensionGalleryManifest, IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 
 export abstract class ExtensionWidget extends Disposable implements IExtensionContainer {
 	private _extension: IExtension | null = null;

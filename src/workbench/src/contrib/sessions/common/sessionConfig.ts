@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../../../base/common/observable.js';
-import type { ResolveSessionConfigResult } from '../../../../platform/agentHost/common/state/protocol/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import type { ResolveSessionConfigResult } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 export const USE_WORKTREE_SETTING = 'sessions.useWorktree';
 

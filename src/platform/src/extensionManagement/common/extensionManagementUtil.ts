@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { compareIgnoreCase } from '../../../base/common/strings.js';
-import * as nls from '../../../nls.js';
-import { IMarkdownString, MarkdownString } from '../../../base/common/htmlContent.js';
+import { compareIgnoreCase } from '@vswork/core/common/strings.js';
+import * as nls from '@vswork/core/nls.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
 import {
 	IExtensionIdentifier,
 	IGalleryExtension,
@@ -17,13 +17,13 @@ import {
 } from './extensionManagement.js';
 import { ExtensionIdentifier, IExtension, TargetPlatform, UNDEFINED_PUBLISHER } from '../../extensions/common/extensions.js';
 import { IFileService } from '../../files/common/files.js';
-import { isLinux, platform } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
-import { getErrorMessage } from '../../../base/common/errors.js';
+import { isLinux, platform } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
 import { ILogService } from '../../log/common/log.js';
-import { arch } from '../../../base/common/process.js';
+import { arch } from '@vswork/core/common/process.js';
 import { TelemetryTrustedValue } from '../../telemetry/common/telemetryUtils.js';
-import { isString } from '../../../base/common/types.js';
+import { isString } from '@vswork/core/common/types.js';
 
 export function areSameExtensions(a: IExtensionIdentifier, b: IExtensionIdentifier): boolean {
 	if (a.uuid && b.uuid) {

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { AbstractSideBySideEditorInputSerializer, SideBySideEditorInput } from './sideBySideEditorInput.js';
 import { EditorInput, IUntypedEditorOptions } from './editorInput.js';
 import { EditorModel } from './editorModel.js';
@@ -23,10 +23,10 @@ import {
 import { BaseTextEditorModel } from './textEditorModel.js';
 import { DiffEditorModel } from './diffEditorModel.js';
 import { TextDiffEditorModel } from './textDiffEditorModel.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
-import { shorten } from '../../../base/common/labels.js';
-import { isResolvedEditorModel } from '../../../platform/editor/common/editor.js';
+import { shorten } from '@vswork/core/common/labels.js';
+import { isResolvedEditorModel } from '@vswork/platform/editor/common/editor.js';
 
 interface IDiffEditorInputLabels {
 	readonly name: string;

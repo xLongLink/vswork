@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout, raceCancellation } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../../base/common/map.js';
-import { derived, observableSignalFromEvent, waitForState } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { getComparisonKey, isEqual } from '../../../../../base/common/resources.js';
-import { localize } from '../../../../../nls.js';
-import { ConfirmationOptionKind } from '../../../../../platform/agentHost/common/state/protocol/channels-chat/state.js';
+import { disposableTimeout, raceCancellation } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { derived, observableSignalFromEvent, waitForState } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfirmationOptionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
 import {
 	getAutomationDisableConditionsError,
 	getAutomationAfterDate,
 	isAutomationDisableConditions,
 	isAutomationAfterDateExpired
-} from '../../../../../platform/agentHost/common/automationDisableConditions.js';
-import { type AutomationAfterDateCondition } from '../../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
-import { validateAutomationRunAt } from '../../../../../platform/agentHost/common/automationRequest.js';
-import { AutomationClientToolName } from '../../../../../platform/agentHost/common/vscodeClientToolNames.js';
-import { ChatAIDisabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/agents/common/automationDisableConditions.js';
+import { type AutomationAfterDateCondition } from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { validateAutomationRunAt } from '@vswork/agents/common/automationRequest.js';
+import { AutomationClientToolName } from '@vswork/agents/common/vscodeClientToolNames.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import {
 	AutomationInterval,

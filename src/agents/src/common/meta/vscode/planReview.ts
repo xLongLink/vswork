@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../../../base/common/types.js';
+import { isObject } from '@vswork/core/common/types.js';
 import type { ChatInputRequestWithPlanReview, IAgentHostPlanReview } from '../../agentHostPlanReview.js';
-import type { ChatInputRequest } from '../../state/protocol/state.js';
+import type { ChatInputRequest } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 export function readVSCodePlanReview(request: ChatInputRequest): IAgentHostPlanReview | undefined {
 	const review = (request as ChatInputRequestWithPlanReview).planReview;

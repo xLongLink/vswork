@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenPool } from '../../../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { ParseError, parse as parseJSONC } from '../../../../../../base/common/json.js';
-import { getParseErrorMessage } from '../../../../../../base/common/jsonErrorMessages.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { StopWatch } from '../../../../../../base/common/stopwatch.js';
-import { autorun, IReader, observableFromEvent } from '../../../../../../base/common/observable.js';
-import { ResourceMap, ResourceSet } from '../../../../../../base/common/map.js';
-import { basename, dirname, isEqual, joinPath } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { OffsetRange } from '../../../../../../editor/common/core/ranges/offsetRange.js';
-import { type ITextModel } from '../../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import { localize } from '../../../../../../nls.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { isAgentBuiltinCustomizationUri } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { FileOperationError, FileOperationResult, IFileService } from '../../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+import { CancellationToken, CancellationTokenPool } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ParseError, parse as parseJSONC } from '@vswork/core/common/json.js';
+import { getParseErrorMessage } from '@vswork/core/common/jsonErrorMessages.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { autorun, IReader, observableFromEvent } from '@vswork/core/common/observable.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { basename, dirname, isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { type ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { isAgentBuiltinCustomizationUri } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { FileOperationError, FileOperationResult, IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IUserDataProfileService } from '../../../../../services/userDataProfile/common/userDataProfile.js';
 import { IVariableReference } from '../../chatModes.js';
 import { PromptsConfig } from '../config/config.js';
@@ -80,26 +80,26 @@ import {
 	IResolvedChatPromptSlashCommand,
 	matchesSessionType
 } from './promptsService.js';
-import { Delayer, Limiter, raceCancellationError } from '../../../../../../base/common/async.js';
-import { Schemas } from '../../../../../../base/common/network.js';
+import { Delayer, Limiter, raceCancellationError } from '@vswork/core/common/async.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { ChatRequestHooks, parseSubagentHooksFromYaml } from '../hookSchema.js';
-import { type IParsedHookCommand } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
+import { type IParsedHookCommand } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import { HookType } from '../hookTypes.js';
 import { HookSourceFormat, parseHooksFromFile } from '../hookCompatibility.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
-import { IWorkspaceTrustManagementService } from '../../../../../../platform/workspace/common/workspaceTrust.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IPathService } from '../../../../../services/path/common/pathService.js';
 import { getTarget, mapClaudeModels, mapClaudeTools } from '../languageProviders/promptFileAttributes.js';
 import { getCanonicalPluginCommandId, IAgentPlugin, IAgentPluginService } from '../../plugins/agentPluginService.js';
 import { isContributionEnabled } from '../../enablement.js';
-import { assertNever } from '../../../../../../base/common/assert.js';
+import { assertNever } from '@vswork/core/common/assert.js';
 import { IChatExtensionCustomizationsService } from './chatExtensionCustomizationsService.js';
 import { IAgenticSkillsService } from './agenticSkillsService.js';
 import { readDisabledPromptFiles, storeDisabledPromptFiles } from './disabledPromptFilesStorage.js';
 import {
 	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
 	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
-} from '../../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { isPromptTypeBlocked, StrictPluginOnlyCustomization } from '../../customizationLockdown.js';
 import { isAgentPluginForceEnabledByPolicy } from '../../plugins/agentPluginEnablement.js';
 import { ChatConfiguration } from '../../constants.js';

@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './externalSessionBanner.fixture.css';
-import * as dom from '../../../../../base/browser/dom.js';
-import { Dialog } from '../../../../../base/browser/ui/dialog/dialog.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ChatExternalSessionsMode } from '../../../../../platform/chat/common/chatSettings.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultDialogStyles, defaultInputBoxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Dialog } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ChatExternalSessionsMode } from '@vswork/platform/chat/common/chatSettings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { defaultButtonStyles, defaultCheckboxStyles, defaultDialogStyles, defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import {
 	ExternalSessionBanner,
 	getExternalSessionVisibilityConfirmation
-} from '../../../../../workbench/contrib/sessions/browser/chat/externalSessionBanner.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/externalSessionBanner.js';
 
 export default defineThemedFixtureGroup(
 	{ path: 'sessions/externalSessionBanner/' },

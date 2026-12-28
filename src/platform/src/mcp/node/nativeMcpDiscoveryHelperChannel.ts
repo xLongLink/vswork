@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { IURITransformer, transformOutgoingURIs } from '../../../base/common/uriIpc.js';
-import { IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IURITransformer, transformOutgoingURIs } from '@vswork/core/common/uriIpc.js';
+import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { RemoteAgentConnectionContext } from '../../remote/common/remoteAgentEnvironment.js';
 import { INativeMcpDiscoveryHelperService } from '../common/nativeMcpDiscoveryHelper.js';
 

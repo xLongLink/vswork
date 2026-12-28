@@ -2,12 +2,12 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { IDiffChange, ISequence, LcsDiff } from '../../../../../base/common/diff/diff.js';
-import { doHash, hash, numberHash } from '../../../../../base/common/hash.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IWebWorkerServerRequestHandler } from '../../../../../base/common/worker/webWorker.js';
-import { PieceTreeTextBufferBuilder } from '../../../../../editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.js';
+import { IDiffChange, ISequence, LcsDiff } from '@vswork/core/common/diff/diff.js';
+import { doHash, hash, numberHash } from '@vswork/core/common/hash.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IWebWorkerServerRequestHandler } from '@vswork/core/common/worker/webWorker.js';
+import { PieceTreeTextBufferBuilder } from '@vswork/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.js';
 import {
 	CellKind,
 	IMainCellDto,
@@ -21,15 +21,15 @@ import {
 	NotebookDocumentMetadata,
 	TransientDocumentMetadata
 } from '../notebookCommon.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { SearchParams } from '../../../../../editor/common/model/textModelSearch.js';
-import { MirrorModel } from '../../../../../editor/common/services/textModelSync/textModelSync.impl.js';
-import { DefaultEndOfLine } from '../../../../../editor/common/model.js';
-import { IModelChangedEvent } from '../../../../../editor/common/model/mirrorTextModel.js';
-import { filter } from '../../../../../base/common/objects.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { SearchParams } from '@vswork/editor/common/model/textModelSearch.js';
+import { MirrorModel } from '@vswork/editor/common/services/textModelSync/textModelSync.impl.js';
+import { DefaultEndOfLine } from '@vswork/editor/common/model.js';
+import { IModelChangedEvent } from '@vswork/editor/common/model/mirrorTextModel.js';
+import { filter } from '@vswork/core/common/objects.js';
 import { matchCellBasedOnSimilarties } from './notebookCellMatching.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { DiffChange } from '../../../../../base/common/diff/diffChange.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { DiffChange } from '@vswork/core/common/diff/diffChange.js';
 import { computeDiff } from '../notebookDiff.js';
 
 const PREFIX_FOR_UNMATCHED_ORIGINAL_CELLS = `unmatchedOriginalCell`;

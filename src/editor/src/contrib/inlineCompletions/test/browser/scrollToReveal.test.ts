@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { OffsetRange } from '../../../../common/core/ranges/offsetRange.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { scrollToReveal } from '../../browser/view/inlineEdits/inlineEditsViews/longDistanceHint/inlineEditsLongDistanceHint.js';
 
 suite('scrollToReveal', () => {

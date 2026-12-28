@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ISpotlightStep } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { AgentsWindowGetStartedTour } from '../../../../../workbench/contrib/chat/common/onboarding/agentsWindowTryouts.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ISpotlightStep } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { AgentsWindowGetStartedTour } from '@vswork/workbench/contrib/chat/common/onboarding/agentsWindowTryouts.js';
 import { GET_STARTED_ITEM_IDS, GetStartedItemId } from '../../common/getStartedChecklist.js';
 import { createGetStartedTourSteps, IGetStartedTourContext, IGetStartedTourNavigation } from '../../browser/getStartedTours.js';
 

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, Dimension } from '../../../../base/browser/dom.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { EditorPane } from '../../../../workbench/browser/parts/editor/editorPane.js';
-import { IEditorOpenContext } from '../../../../workbench/common/editor.js';
-import { IEditorGroup } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { WindowCanvasInput, IWindowCanvasPresentation, IWindowCanvasService } from '../../../../workbench/contrib/sessions/browser/windowCanvas.js';
+import { $, Dimension } from '@vswork/core/browser/dom.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { EditorPane } from '@vswork/workbench/browser/parts/editor/editorPane.js';
+import { IEditorOpenContext } from '@vswork/workbench/common/editor.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { WindowCanvasInput, IWindowCanvasPresentation, IWindowCanvasService } from '@vswork/workbench/contrib/sessions/browser/windowCanvas.js';
 
 export class WindowCanvasEditor extends EditorPane {
 	private container: HTMLElement | undefined;

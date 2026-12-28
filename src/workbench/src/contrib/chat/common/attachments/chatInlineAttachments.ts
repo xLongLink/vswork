@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as marked from '../../../../../base/common/marked/marked.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IPosition, Position } from '../../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { PositionOffsetTransformer } from '../../../../../editor/common/core/text/positionToOffset.js';
-import { isLocation } from '../../../../../editor/common/languages.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { PositionOffsetTransformer } from '@vswork/editor/common/core/text/positionToOffset.js';
+import { isLocation } from '@vswork/editor/common/languages.js';
 import {
 	chatAgentLeader,
 	ChatRequestDynamicVariablePart,

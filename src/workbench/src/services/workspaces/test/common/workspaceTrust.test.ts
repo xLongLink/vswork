@@ -4,53 +4,53 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { getSingletonServiceDescriptors } from '../../../../../platform/instantiation/common/extensions.js';
-import { InstantiationService } from '../../../../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IRemoteAuthorityResolverService, WebSocketRemoteConnection } from '../../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IWorkspaceContextService, toWorkspaceFolder, Workspace as BaseWorkspace, WorkbenchState } from '../../../../../platform/workspace/common/workspace.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IRemoteAuthorityResolverService, WebSocketRemoteConnection } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IWorkspaceContextService, toWorkspaceFolder, Workspace as BaseWorkspace, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	IWorkspaceTrustEnablementService,
 	IWorkspaceTrustInfo,
 	IWorkspaceTrustManagementService,
 	WorkspaceTrustUriResponse
-} from '../../../../../platform/workspace/common/workspaceTrust.js';
-import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { Memento } from '../../../../common/memento.js';
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import {
 	WorkspaceTrustEnablementService,
 	WorkspaceTrustManagementService,
 	WorkspaceTrustRequestService,
 	WORKSPACE_TRUST_STORAGE_KEY
 } from '../../common/workspaceTrust.js';
-import { AGENT_HOST_SCHEME, toAgentHostContentUri, toAgentHostUri } from '../../../../../platform/agentHost/common/agentHostUri.js';
+import { AGENT_HOST_SCHEME, toAgentHostContentUri, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { TestContextService, TestStorageService, TestWorkspaceTrustEnablementService } from '../../../../test/common/workbenchTestServices.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Mutable } from '../../../../../base/common/types.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { ICanonicalUriService } from '../../../../../platform/workspace/common/canonicalUri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ICanonicalUriService } from '@vswork/platform/workspace/common/canonicalUri.js';
 import { CanonicalUriService } from '../../common/canonicalUriService.js';
-import { encodeHex, VSBuffer } from '../../../../../base/common/buffer.js';
-import { INotificationService, NotificationMessage } from '../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
+import { encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { INotificationService, NotificationMessage } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 
 /**
  * A window that shows another workspace in place under its own workspace id, as an editor window in Agents mode does.

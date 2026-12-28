@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Color } from '../../../../base/common/color.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ColorId, TokenMetadata } from '../../../../editor/common/encodedTokenAttributes.js';
-import { TokenizationRegistry } from '../../../../editor/common/languages.js';
-import { LanguageService } from '../../../../editor/common/services/languageService.js';
-import { IExtensionResourceLoaderService } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { ThemeTypeSelector } from '../../../../platform/theme/common/theme.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
-import { editorForeground } from '../../../../platform/theme/common/colors/editorColors.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Color } from '@vswork/core/common/color.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ColorId, TokenMetadata } from '@vswork/editor/common/encodedTokenAttributes.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { LanguageService } from '@vswork/editor/common/services/languageService.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { ThemeTypeSelector } from '@vswork/platform/theme/common/theme.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { editorForeground } from '@vswork/platform/theme/common/colors/editorColors.js';
 import { ColorThemeData } from '../../../services/themes/common/colorThemeData.js';
 import { ExtensionData } from '../../../services/themes/common/workbenchThemeService.js';
 import { fixtureResourceUri, readFixtureTextResource } from '../../browser/componentFixtures/fixtureResourceLoader.js';

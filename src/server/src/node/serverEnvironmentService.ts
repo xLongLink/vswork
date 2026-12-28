@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
-import { NativeEnvironmentService } from '../../platform/environment/node/environmentService.js';
-import { OPTIONS, OptionDescriptions } from '../../platform/environment/node/argv.js';
-import { refineServiceDecorator } from '../../platform/instantiation/common/instantiation.js';
-import { IEnvironmentService, INativeEnvironmentService } from '../../platform/environment/common/environment.js';
-import { memoize } from '../../base/common/decorators.js';
-import { URI } from '../../base/common/uri.js';
-import { joinPath } from '../../base/common/resources.js';
-import { join } from '../../base/common/path.js';
-import { ProtocolConstants } from '../../base/parts/ipc/common/ipc.net.js';
+import { NativeEnvironmentService } from '@vswork/platform/environment/node/environmentService.js';
+import { OPTIONS, OptionDescriptions } from '@vswork/platform/environment/node/argv.js';
+import { refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IEnvironmentService, INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { join } from '@vswork/core/common/path.js';
+import { ProtocolConstants } from '@vswork/core/parts/ipc/common/ipc.net.js';
 
 /**
  * Returns server arguments with connection tokens redacted for logging.

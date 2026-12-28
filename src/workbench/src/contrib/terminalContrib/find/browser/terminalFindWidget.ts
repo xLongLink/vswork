@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 import { SimpleFindWidget } from '../../../codeEditor/browser/find/simpleFindWidget.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IContextKeyService, IContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IContextKeyService, IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IDetachedTerminalInstance, ITerminalInstance, IXtermTerminal, XtermTerminalConstants } from '../../../terminal/browser/terminal.js';
 import { TerminalContextKeys } from '../../../terminal/common/terminalContextKey.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { Event } from '../../../../../base/common/event.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { Event } from '@vswork/core/common/event.js';
 import type { ISearchOptions } from '@xterm/addon-search';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { TerminalFindCommandId } from '../common/terminal.find.js';
 import { TerminalClipboardContribution } from '../../clipboard/browser/terminal.clipboard.contribution.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { createTextInputActions } from '../../../../browser/actions/textInputActions.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 const TERMINAL_FIND_WIDGET_INITIAL_WIDTH = 419;
 

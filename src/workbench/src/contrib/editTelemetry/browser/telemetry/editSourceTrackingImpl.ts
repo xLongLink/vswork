@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { reverseOrder, compareBy, numberComparator, sumBy } from '../../../../../base/common/arrays.js';
-import { IntervalTimer } from '../../../../../base/common/async.js';
-import { groupByMap } from '../../../../../base/common/collections.js';
-import { toDisposable, Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { mapObservableArrayCached, derived, IObservable, observableSignal, runOnChange, autorun } from '../../../../../base/common/observable.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { reverseOrder, compareBy, numberComparator, sumBy } from '@vswork/core/common/arrays.js';
+import { IntervalTimer } from '@vswork/core/common/async.js';
+import { groupByMap } from '@vswork/core/common/collections.js';
+import { toDisposable, Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { mapObservableArrayCached, derived, IObservable, observableSignal, runOnChange, autorun } from '@vswork/core/common/observable.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	EditTelemetryMode,
 	EditTelemetryTrigger,
 	sendEditSourcesDetailsTelemetry,
 	sendEditSourcesStatsTelemetry
-} from '../../../../../platform/telemetry/common/editTelemetry.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
+} from '@vswork/platform/telemetry/common/editTelemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
 import { IUserAttentionService } from '../../../../services/userAttention/common/userAttentionService.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { AnnotatedDocument, IAnnotatedDocuments } from '../helpers/annotatedDocuments.js';
 import {
 	CreateSuggestionIdForChatOrInlineChatCaller,

@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IProgressService, Progress } from '../../../../../platform/progress/common/progress.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IProgressService, Progress } from '@vswork/platform/progress/common/progress.js';
 import {
 	TimelineActionRunner,
 	TimelineKeyboardNavigationLabelProvider,
@@ -20,19 +20,19 @@ import {
 	TimelinePaneCommands,
 	TimelineTreeRenderer
 } from '../../browser/timelinePane.js';
-import { Event } from '../../../../../base/common/event.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
 import { ITimelineService, Timeline, TimelineEditable, TimelineItem, TimelineRequest, TimelineTriggerKind } from '../../common/timeline.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { extUri, isEqual } from '../../../../../base/common/resources.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { ITreeNode } from '../../../../../base/browser/ui/tree/tree.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { extUri, isEqual } from '@vswork/core/common/resources.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../browser/labels.js';
 import { IDecoration, IDecorationsService } from '../../../../services/decorations/common/decorations.js';
 import { TestDecorationsService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

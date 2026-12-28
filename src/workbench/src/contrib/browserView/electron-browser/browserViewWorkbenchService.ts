@@ -25,8 +25,8 @@ import {
 	reviveBrowserViewInfo,
 	IBrowserViewSessionOptions,
 	toBrowserViewSessionOptions
-} from '../../../../platform/browserView/common/browserView.js';
-import { matchesBrowserViewSandboxSession } from '../../../../platform/browserView/common/browserViewGroup.js';
+} from '@vswork/platform/browserView/common/browserView.js';
+import { matchesBrowserViewSandboxSession } from '@vswork/platform/browserView/common/browserViewGroup.js';
 import {
 	BrowserRemoteProxyEnabledSettingId,
 	BrowserViewEventEmitters,
@@ -46,14 +46,14 @@ import {
 	IBrowserViewSessionRequest,
 	normalizeBrowserViewUrl
 } from '../common/browserView.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, IReference, toDisposable } from '../../../../base/common/lifecycle.js';
-import { CancellationError } from '../../../../base/common/errors.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
 import {
 	ACTIVE_GROUP,
 	AUX_WINDOW_GROUP,
@@ -63,11 +63,11 @@ import {
 	USE_MODAL_EDITOR_SETTING,
 	UseModalEditorMode
 } from '../../../services/editor/common/editorService.js';
-import { getWindow, getWindowById } from '../../../../base/browser/dom.js';
+import { getWindow, getWindowById } from '@vswork/core/browser/dom.js';
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { BrowserEditorInput, IBrowserEditorInputData } from '../common/browserEditorInput.js';
 import {
 	getWindowMainPart,
@@ -76,43 +76,43 @@ import {
 	IEditorGroupsService,
 	preferredSideBySideGroupDirection
 } from '../../../services/editor/common/editorGroupsService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { ChatConfiguration } from '../../chat/common/constants.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { contrastBorder, descriptionForeground, focusBorder } from '../../../../platform/theme/common/colors/baseColors.js';
-import { buttonForeground, buttonBackground, inputPlaceholderForeground } from '../../../../platform/theme/common/colors/inputColors.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { contrastBorder, descriptionForeground, focusBorder } from '@vswork/platform/theme/common/colors/baseColors.js';
+import { buttonForeground, buttonBackground, inputPlaceholderForeground } from '@vswork/platform/theme/common/colors/inputColors.js';
 import {
 	editorWidgetBackground,
 	editorWidgetBorder,
 	editorWidgetForeground,
 	toolbarHoverBackground,
 	widgetShadow
-} from '../../../../platform/theme/common/colors/editorColors.js';
-import { DEFAULT_FONT_FAMILY } from '../../../../base/browser/fonts.js';
+} from '@vswork/platform/theme/common/colors/editorColors.js';
+import { DEFAULT_FONT_FAMILY } from '@vswork/core/browser/fonts.js';
 import { findGroup, handOffFromSelfTitledEditor } from '../../../services/editor/common/editorGroupFinder.js';
 import { ChatEditorInput } from '../../chat/browser/widgetHosts/editor/chatEditorInput.js';
 import { IChatWidgetService } from '../../chat/browser/chat.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { URI } from '../../../../base/common/uri.js';
-import { extUri, isEqual } from '../../../../base/common/resources.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { getCopilotRootPaths } from '../../../../platform/environment/common/copilotHome.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { extUri, isEqual } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { getCopilotRootPaths } from '@vswork/platform/environment/common/copilotHome.js';
 import { ICopilotHomeService } from '../../../services/environment/common/copilotHomeService.js';
 import { localChatSessionType } from '../../chat/common/chatSessionsService.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
-import { FileSystemProviderCapabilities, IFileService } from '../../../../platform/files/common/files.js';
-import { AGENT_HOST_SCHEME } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { ITunnelProxyInfo } from '../../../../platform/tunnel/common/tunnelProxy.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { DeferredPromise, raceCancellationError, raceTimeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource, cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { AgentNetworkDomainSettingId } from '../../../../platform/networkFilter/common/settings.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { localize } from '../../../../nls.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+import { FileSystemProviderCapabilities, IFileService } from '@vswork/platform/files/common/files.js';
+import { AGENT_HOST_SCHEME } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { ITunnelProxyInfo } from '@vswork/platform/tunnel/common/tunnelProxy.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { DeferredPromise, raceCancellationError, raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource, cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 
 export const BrowserMaxHistoryEntriesSettingId = 'workbench.browser.maxHistoryEntries';
 export const BrowserUserAgentSettingId = 'workbench.browser.userAgent';

@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stripIcons } from '../../../../base/common/iconLabels.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
 import { IEditor } from '../../../common/editorCommon.js';
-import { ILocalizedString } from '../../../../nls.js';
-import { isLocalizedString } from '../../../../platform/action/common/action.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { ILocalizedString } from '@vswork/core/nls.js';
+import { isLocalizedString } from '@vswork/platform/action/common/action.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import {
 	AbstractCommandsQuickAccessProvider,
 	ICommandQuickPick,
 	ICommandsQuickAccessOptions
-} from '../../../../platform/quickinput/browser/commandsQuickAccess.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/quickinput/browser/commandsQuickAccess.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 export abstract class AbstractEditorCommandsQuickAccessProvider extends AbstractCommandsQuickAccessProvider {
 	constructor(

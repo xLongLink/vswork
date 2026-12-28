@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import Severity from '../../../../base/common/severity.js';
-import { ICodeEditor, getCodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { EditorContributionInstantiation, registerEditorContribution } from '../../../../editor/browser/editorExtensions.js';
-import { EditorOption, filterValidationDecorations } from '../../../../editor/common/config/editorOptions.js';
-import { IEditorContribution } from '../../../../editor/common/editorCommon.js';
-import { IMarkerDecorationsService } from '../../../../editor/common/services/markerDecorations.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
+import { ICodeEditor, getCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorContributionInstantiation, registerEditorContribution } from '@vswork/editor/browser/editorExtensions.js';
+import { EditorOption, filterValidationDecorations } from '@vswork/editor/common/config/editorOptions.js';
+import { IEditorContribution } from '@vswork/editor/common/editorCommon.js';
+import { IMarkerDecorationsService } from '@vswork/editor/common/services/markerDecorations.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ILanguageStatus, ILanguageStatusService } from '../../../services/languageStatus/common/languageStatusService.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import * as nls from '../../../../nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import * as nls from '@vswork/core/nls.js';
 
-import { FoldingController } from '../../../../editor/contrib/folding/browser/folding.js';
-import { ColorDetector } from '../../../../editor/contrib/colorPicker/browser/colorDetector.js';
+import { FoldingController } from '@vswork/editor/contrib/folding/browser/folding.js';
+import { ColorDetector } from '@vswork/editor/contrib/colorPicker/browser/colorDetector.js';
 
 const openSettingsCommand = 'workbench.action.openSettings';
 const configureSettingsLabel = nls.localize('status.button.configure', 'Configure');

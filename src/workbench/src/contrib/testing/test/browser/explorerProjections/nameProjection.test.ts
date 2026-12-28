@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ListProjection } from '../../../browser/explorerProjections/listProjection.js';
 import { TestId } from '../../../common/testId.js';
 import { TestResultItemChange } from '../../../common/testResult.js';
 import { TestDiffOpType, TestItemExpandState } from '../../../common/testTypes.js';
 import { TestTreeTestHarness } from '../testObjectTree.js';
 import { TestTestItem } from '../../common/testStubs.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ITestResultService } from '../../../common/testResultService.js';
 
 suite('Workbench - Testing Explorer Hierarchal by Name Projection', () => {

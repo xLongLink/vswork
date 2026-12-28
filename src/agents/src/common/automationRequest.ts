@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
-import { MessageAttachmentKind, type Message } from './state/protocol/channels-chat/state.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { MessageAttachmentKind, type Message } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
 
 /** Validates an absolute ISO 8601 instant with `Z` or an explicit offset, and returns it in UTC. */
 export function validateAutomationRunAt(runAt: string | undefined): string {

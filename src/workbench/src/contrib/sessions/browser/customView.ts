@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, ITransaction } from '../../../../base/common/observable.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, ITransaction } from '@vswork/core/common/observable.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 /**
  * How a custom view renders the actions in its header: as an icon toolbar or as

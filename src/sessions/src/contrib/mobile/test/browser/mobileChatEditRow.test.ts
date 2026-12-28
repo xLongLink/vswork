@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { LineRange } from '../../../../../editor/common/core/ranges/lineRange.js';
-import { DetailedLineRangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IResolvedTextEditorModel } from '../../../../../editor/common/services/resolverService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { ChatEditCompareModelFactory, IChatEditDiff } from '../../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
-import { IChatEditingService, IChatEditingSession, IModifiedFileEntry } from '../../../../../workbench/contrib/chat/common/editing/chatEditingService.js';
-import { IChatTextEditGroup } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { IChatResponseViewModel } from '../../../../../workbench/contrib/chat/common/model/chatViewModel.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { LineRange } from '@vswork/editor/common/core/ranges/lineRange.js';
+import { DetailedLineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IResolvedTextEditorModel } from '@vswork/editor/common/services/resolverService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ChatEditCompareModelFactory, IChatEditDiff } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
+import { IChatEditingService, IChatEditingSession, IModifiedFileEntry } from '@vswork/workbench/contrib/chat/common/editing/chatEditingService.js';
+import { IChatTextEditGroup } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { IChatResponseViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
 import { MobileChatEditRow } from '../../browser/mobileChatEditRow.js';
 
 suite('MobileChatEditRow', () => {

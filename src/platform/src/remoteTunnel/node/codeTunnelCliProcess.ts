@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancelablePromise, createCancelablePromise } from '../../../base/common/async.js';
-import { dirname, join } from '../../../base/common/path.js';
-import { isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { StreamSplitter } from '../../../base/node/nodeStreams.js';
+import { CancelablePromise, createCancelablePromise } from '@vswork/core/common/async.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { StreamSplitter } from '@vswork/core/node/nodeStreams.js';
 import { ChildProcess, spawn, SpawnOptions, StdioOptions } from 'child_process';
 import { homedir } from 'os';
 

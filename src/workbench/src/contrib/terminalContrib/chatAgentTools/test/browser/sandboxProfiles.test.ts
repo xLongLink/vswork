@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../../base/common/async.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { AgentNetworkDomainSettingId } from '../../../../../../platform/networkFilter/common/settings.js';
-import { readSandboxProfiles } from '../../../../../../platform/sandbox/common/sandboxProfiles.js';
-import { AgentSandboxSettingId as Sandbox } from '../../../../../../platform/sandbox/common/settings.js';
-import { InMemoryStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../../../platform/storage/common/storage.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { readSandboxProfiles } from '@vswork/platform/sandbox/common/sandboxProfiles.js';
+import { AgentSandboxSettingId as Sandbox } from '@vswork/platform/sandbox/common/settings.js';
+import { InMemoryStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
 import { SandboxProfilesInput } from '../../browser/sandboxProfilesInput.js';
 
 suite('Sandbox profiles editor', () => {

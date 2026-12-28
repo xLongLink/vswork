@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IMarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import type { IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import type { OperatingSystem } from '../../../../../../../base/common/platform.js';
-import type { URI } from '../../../../../../../base/common/uri.js';
-import type { ConfigurationTarget } from '../../../../../../../platform/configuration/common/configuration.js';
+import type { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { OperatingSystem } from '@vswork/core/common/platform.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import type { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
 import type { ToolConfirmationAction } from '../../../../../chat/common/tools/languageModelToolsService.js';
 import type { INpmScriptAutoApproveResult } from './autoApprove/npmScriptAutoApprover.js';
 import type { TreeSitterCommandParserLanguage } from '../../treeSitterCommandParser.js';

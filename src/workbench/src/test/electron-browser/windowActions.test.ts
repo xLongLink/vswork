@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { mainWindow } from '../../../base/browser/window.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { INativeHostService } from '../../../platform/native/common/native.js';
-import { ContextKeyValue, IContext } from '../../../platform/contextkey/common/contextkey.js';
-import { IAction2Options, MenuId } from '../../../platform/actions/common/actions.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { ContextKeyValue, IContext } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IAction2Options, MenuId } from '@vswork/platform/actions/common/actions.js';
 import { DisableWindowAlwaysOnTopAction, EnableWindowAlwaysOnTopAction, ToggleWindowAlwaysOnTopAction } from '../../electron-browser/actions/windowActions.js';
 import { IsAuxiliaryWindowContext, IsWindowAlwaysOnTopContext } from '../../common/contextkeys.js';
 

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../base/browser/dom.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Event } from '../../../base/common/event.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { FloatingAuxiliaryBarController } from '../../browser/floatingAuxiliaryBarController.js';
 
 function renderFocusedPanel({ container, disposableStore, theme, focus, overrideFocus }: ComponentFixtureContext): void {

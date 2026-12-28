@@ -5,41 +5,41 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise, installFakeRunWhenIdle, timeout } from '../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { observableValue, waitForState } from '../../../../../../base/common/observable.js';
-import { isWeb, isWindows } from '../../../../../../base/common/platform.js';
-import { basename, joinPath } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { AGENT_PLUGIN_SCHEMA } from '../../../../../../platform/agentPlugins/common/agentPluginParser.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IEnvironmentService } from '../../../../../../platform/environment/common/environment.js';
-import { FileService } from '../../../../../../platform/files/common/fileService.js';
-import { FileOperationError, FileOperationResult, IFileService, IFileSystemWatcher } from '../../../../../../platform/files/common/files.js';
-import { InMemoryFileSystemProvider } from '../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { GitHubService } from '../../../../../../platform/github/common/githubService.js';
-import { RequestFetch } from '../../../../../../platform/github/common/types.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IMeteredConnectionService } from '../../../../../../platform/meteredConnection/common/meteredConnection.js';
-import { TestMeteredConnectionService } from '../../../../../../platform/meteredConnection/test/common/testMeteredConnectionService.js';
+import { DeferredPromise, installFakeRunWhenIdle, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { observableValue, waitForState } from '@vswork/core/common/observable.js';
+import { isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { basename, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AGENT_PLUGIN_SCHEMA } from '@vswork/platform/agentPlugins/common/agentPluginParser.js';
+import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { FileOperationError, FileOperationResult, IFileService, IFileSystemWatcher } from '@vswork/platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { GitHubService } from '@vswork/platform/github/common/githubService.js';
+import { RequestFetch } from '@vswork/platform/github/common/types.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
+import { TestMeteredConnectionService } from '@vswork/platform/meteredConnection/test/common/testMeteredConnectionService.js';
 import {
 	COPILOT_STRICT_MARKETPLACES_KEY,
 	IManagedSettingsService,
 	ManagedSettingsData,
 	NullManagedSettingsService
-} from '../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { NullTelemetryService } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IWorkspaceTrustManagementService } from '../../../../../../platform/workspace/common/workspaceTrust.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchGitHubService } from '../../../../../services/github/common/githubService.js';
 import { IPathService } from '../../../../../services/path/common/pathService.js';
 import { TestContextService, TestUserDataProfileService } from '../../../../../test/common/workbenchTestServices.js';

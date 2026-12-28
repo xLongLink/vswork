@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
 	AGENTS_WINDOW_LAST_SESSION_CREATED_STORAGE_KEY,
 	AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY,
 	isActiveAgentsWindowUser
-} from '../../../../platform/chat/common/agentsWindowInvitation.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/chat/common/agentsWindowInvitation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 /** Reads and records machine-local Agents Window session creation across workspaces and profiles. */
 export class AgentsWindowUsage {

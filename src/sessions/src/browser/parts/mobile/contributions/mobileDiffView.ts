@@ -5,19 +5,19 @@
 
 import './media/mobileOverlayViews.css';
 import './mobileDiffColors.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Gesture, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
-import { ITextFileService } from '../../../../../workbench/services/textfile/common/textfiles.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { TokenizationRegistry } from '../../../../../editor/common/languages.js';
-import { generateTokensCSSForColorMap } from '../../../../../editor/common/languages/supports/tokenization.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ITextFileService } from '@vswork/workbench/services/textfile/common/textfiles.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { generateTokensCSSForColorMap } from '@vswork/editor/common/languages/supports/tokenization.js';
 import {
 	computeUnifiedDiff,
 	hasMultipleTokenClasses,

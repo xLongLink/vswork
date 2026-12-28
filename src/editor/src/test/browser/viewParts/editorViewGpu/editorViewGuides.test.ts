@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Color } from '../../../../../base/common/color.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { EditorViewBracketGuideColors, toEditorViewBracketGuide } from '../../../../browser/viewParts/editorViewGpu/editorViewGuides.js';
 import { BracketPairGuidesClassNames } from '../../../../common/model/guidesTextModelPart.js';
 import { IndentGuide, IndentGuideHorizontalLine } from '../../../../common/textModelGuides.js';

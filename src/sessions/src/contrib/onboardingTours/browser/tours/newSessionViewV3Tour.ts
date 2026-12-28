@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { RUN_ONBOARDING_STEP_KIND, IRunOnboardingStepPayload } from '../../../../../workbench/contrib/onboarding/browser/sequence/runOnboardingStep.js';
-import { SPOTLIGHT_PRESENTATION_KIND } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { onboardingScenarioRegistry } from '../../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { IOnboardingScenario } from '../../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { IOnboardingSequencePayload, ONBOARDING_SEQUENCE_PRESENTATION_KIND } from '../../../../../workbench/contrib/onboarding/common/onboardingSequence.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { RUN_ONBOARDING_STEP_KIND, IRunOnboardingStepPayload } from '@vswork/workbench/contrib/onboarding/browser/sequence/runOnboardingStep.js';
+import { SPOTLIGHT_PRESENTATION_KIND } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { IOnboardingScenario } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
+import { IOnboardingSequencePayload, ONBOARDING_SEQUENCE_PRESENTATION_KIND } from '@vswork/workbench/contrib/onboarding/common/onboardingSequence.js';
 import { NEW_SESSION_ONBOARDING_SEEN_KEY } from './newSessionTour.js';
 import { createNewSessionViewRecentTourWhen, createNewSessionViewWorkspaceStep } from './newSessionViewTourShared.js';
 

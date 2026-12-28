@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import minimist from 'minimist';
-import { isWindows } from '../../../base/common/platform.js';
-import { localize } from '../../../nls.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { NativeParsedArgs } from '../common/argv.js';
 
 /**

@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IDelayedHoverOptions, IHoverLifecycleOptions } from '../../../../../../base/browser/ui/hover/hover.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { ILanguageService } from '../../../../../../editor/common/languages/language.js';
-import { IContextViewDelegate, IContextViewService, IOpenContextView } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
+import { IDelayedHoverOptions, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { Event } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IContextViewDelegate, IContextViewService, IOpenContextView } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../common/agentHostSessionsProvider.js';
 import { ISession, SessionStatus } from '../../../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../common/sessionsManagement.js';
 import { IChatWidget, IChatWidgetService } from '../../../../chat/browser/chat.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { AgentFeedbackAttachmentContribution } from '../../../browser/agentFeedback/agentFeedbackAttachment.js';
 import { AgentFeedbackAttachmentWidget } from '../../../browser/agentFeedback/agentFeedbackAttachmentWidget.js';
 import { IAgentFeedbackChangeEvent, IAgentFeedbackService } from '../../../browser/agentFeedback.js';

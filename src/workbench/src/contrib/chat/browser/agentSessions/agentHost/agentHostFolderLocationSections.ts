@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 /** What a folder that a picker offers is: a folder of the window, such as its primary checkout, or a worktree of it. */
 export type FolderLocationKind = 'folder' | 'worktree';

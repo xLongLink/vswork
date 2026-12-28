@@ -5,19 +5,19 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import * as dom from '../../../../../../base/browser/dom.js';
-import type { IManagedHoverContentOrFactory } from '../../../../../../base/browser/ui/hover/hover.js';
-import type { IHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { getDefaultHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { Action, IAction, Separator, toAction } from '../../../../../../base/common/actions.js';
-import { DeferredPromise, raceTimeout, retry, timeout } from '../../../../../../base/common/async.js';
-import { decodeBase64, encodeBase64, readUInt16LE, VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { safeIntl } from '../../../../../../base/common/date.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import type { IManagedHoverContentOrFactory } from '@vswork/core/browser/ui/hover/hover.js';
+import type { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action, IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { DeferredPromise, raceTimeout, retry, timeout } from '@vswork/core/common/async.js';
+import { decodeBase64, encodeBase64, readUInt16LE, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import {
 	Disposable,
 	DisposableMap,
@@ -26,24 +26,24 @@ import {
 	MutableDisposable,
 	toDisposable,
 	trackDisposable
-} from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { revive } from '../../../../../../base/common/marshalling.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { autorun, constObservable, derived, IObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { isWeb, regionalLocale } from '../../../../../../base/common/platform.js';
-import { isLinuxWebKit } from '../../../../../../base/test/browser/linuxWebKit.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { OffsetRange } from '../../../../../../editor/common/core/ranges/offsetRange.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { ICodeEditorService } from '../../../../../../editor/browser/services/codeEditorService.js';
-import { ITextResourcePropertiesService } from '../../../../../../editor/common/services/textResourceConfiguration.js';
-import { IActionViewItemFactory, IActionViewItemService, NullActionViewItemService } from '../../../../../../platform/actions/browser/actionViewItemService.js';
-import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
-import { IActionWidgetService } from '../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { agentHostAuthority, toAgentHostContentUri } from '../../../../../../platform/agentHost/common/agentHostUri.js';
-import { remoteAgentHostSessionTypeId } from '../../../../../../platform/agentHost/common/agentHostSessionType.js';
-import { CLOUD_SANDBOX_AGENT_PROVIDER, cloudSandboxAddress } from '../../../../../../platform/agentHost/common/cloudSandboxAgentHost.js';
+} from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun, constObservable, derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { isWeb, regionalLocale } from '@vswork/core/common/platform.js';
+import { isLinuxWebKit } from '@vswork/core/test/browser/linuxWebKit.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { ITextResourcePropertiesService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IActionViewItemFactory, IActionViewItemService, NullActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { agentHostAuthority, toAgentHostContentUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { remoteAgentHostSessionTypeId } from '@vswork/agents/common/agentHostSessionType.js';
+import { CLOUD_SANDBOX_AGENT_PROVIDER, cloudSandboxAddress } from '@vswork/agents/common/cloudSandboxAgentHost.js';
 import {
 	ConfirmationOptionKind,
 	McpServerStatus,
@@ -53,29 +53,29 @@ import {
 	ToolResultContentType,
 	type ToolCallCompletedState,
 	type ToolCallRunningState
-} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { CommandsRegistry, ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IFileDialogService, ISaveDialogOptions } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { FileService } from '../../../../../../platform/files/common/fileService.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { InMemoryFileSystemProvider } from '../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { ISharedWebContentExtractorService } from '../../../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { IUserInteractionService, MockUserInteractionService } from '../../../../../../platform/userInteraction/browser/userInteractionService.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { buildAgentSessionLinkPresentation } from '../../../../../../platform/agentHost/common/openSessionLink.js';
-import { ILinkPresentationService } from '../../../../../../platform/dataChannel/common/dataChannel.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IFileDialogService, ISaveDialogOptions } from '@vswork/platform/dialogs/common/dialogs.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ISharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { IUserInteractionService, MockUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { buildAgentSessionLinkPresentation } from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { ILinkPresentationService } from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestMenuService, workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { TestFileService } from '../../../../../test/common/workbenchTestServices.js';
 import { IViewDescriptorService } from '../../../../../common/views.js';
@@ -248,20 +248,20 @@ import {
 import { MockLanguageModelToolsService } from '../../common/tools/mockLanguageModelToolsService.js';
 import { MockLanguageModelToolsConfirmationService } from '../../common/tools/mockLanguageModelToolsConfirmationService.js';
 import { IAiEditTelemetryService } from '../../../../editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.js';
-import { setARIAContainer } from '../../../../../../base/browser/ui/aria/aria.js';
-import { EditorMarkdownCodeBlockRenderer } from '../../../../../../editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
-import { EditSuggestionId } from '../../../../../../editor/common/textModelEditSource.js';
-import { IAccessibleViewService } from '../../../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { descriptionForeground, focusBorder, foreground } from '../../../../../../platform/theme/common/colorRegistry.js';
-import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { TestColorTheme, TestThemeService } from '../../../../../../platform/theme/test/common/testThemeService.js';
-import { IMarkdownRendererService } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { captureGlobalTimeApi, createVirtualTimeApi, pushGlobalTimeApi, VirtualClock } from '../../../../../../base/test/common/virtualScheduling/index.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { EditorMarkdownCodeBlockRenderer } from '@vswork/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
+import { EditSuggestionId } from '@vswork/editor/common/textModelEditSource.js';
+import { IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { descriptionForeground, focusBorder, foreground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { captureGlobalTimeApi, createVirtualTimeApi, pushGlobalTimeApi, VirtualClock } from '@vswork/core/test/common/virtualScheduling/index.js';
 import { IResourceMultiDiffEditorInput, isResourceMultiDiffEditorInput, IUntypedEditorInput } from '../../../../../common/editor.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IWorkbenchGitHubService } from '../../../../../services/github/common/githubService.js';

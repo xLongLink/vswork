@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IAgentSession, isLocalAgentSessionItem } from './agentSessionsModel.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
 import { IChatEditorOptions } from '../widgetHosts/editor/chatEditor.js';
 import { ChatViewPaneTarget, IChatWidget, IChatWidgetService, isIChatViewViewContext } from '../chat.js';
 import { ChatConfiguration, ChatViewSessionsOpenChatIn } from '../../common/constants.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { ACTIVE_GROUP, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { IChatSessionsService, localChatSessionType } from '../../common/chatSessionsService.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { localize } from '../../../../../nls.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { localize } from '@vswork/core/nls.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IAgentSessionsService } from './agentSessionsService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 
 //#region Session Opener Registry
 

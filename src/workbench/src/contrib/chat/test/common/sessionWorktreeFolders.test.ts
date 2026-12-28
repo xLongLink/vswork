@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getSessionWorktreeFolder, getWorktreeFilterOptions, WorktreeLastSessions } from '../../common/sessionWorktreeFolders.js';
-import { extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
 
 suite('getWorktreeFilterOptions', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

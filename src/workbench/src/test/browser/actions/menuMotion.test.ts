@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../base/browser/dom.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getWorkbenchMenuMotionContextMenuOptions, WORKBENCH_MENU_MOTION_CLASS, workbenchMenuCloseAnimation } from '../../../browser/actions/menuMotion.js';
 
 suite('MenuMotion', () => {

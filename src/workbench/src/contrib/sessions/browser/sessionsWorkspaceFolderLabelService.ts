@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { basename, removeTrailingPathSeparator } from '../../../../base/common/resources.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchMode } from '../../../../platform/workspace/common/workspace.js';
+import { basename, removeTrailingPathSeparator } from '@vswork/core/common/resources.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchMode } from '@vswork/platform/workspace/common/workspace.js';
 import { IFocusedSessionHostService } from '../../../services/sessions/browser/sessionHost.js';
 import { ISessionFolder } from '../../../services/sessions/common/session.js';
 import { IWorkspaceFolderLabelService } from '../../../services/workspaces/common/workspaceFolderLabelService.js';

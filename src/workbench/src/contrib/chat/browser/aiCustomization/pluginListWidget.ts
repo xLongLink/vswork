@@ -4,35 +4,35 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/aiCustomizationManagement.css';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { localize } from '../../../../../nls.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchObjectTree } from '../../../../../platform/list/browser/listService.js';
-import { IListVirtualDelegate, IListRenderer, IListContextMenuEvent } from '../../../../../base/browser/ui/list/list.js';
-import { RenderIndentGuides } from '../../../../../base/browser/ui/tree/abstractTree.js';
-import { IObjectTreeElement, ITreeContextMenuEvent } from '../../../../../base/browser/ui/tree/tree.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Button, ButtonWithDropdown } from '../../../../../base/browser/ui/button/button.js';
-import { defaultButtonStyles, defaultInputBoxStyles, getButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { autorun, derived, IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { getManagedSupportUrl, IManagedSettingsService } from '../../../../../platform/policy/common/copilotManagedSettings.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
+import { IListVirtualDelegate, IListRenderer, IListContextMenuEvent } from '@vswork/core/browser/ui/list/list.js';
+import { RenderIndentGuides } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { IObjectTreeElement, ITreeContextMenuEvent } from '@vswork/core/browser/ui/tree/tree.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Button, ButtonWithDropdown } from '@vswork/core/browser/ui/button/button.js';
+import { defaultButtonStyles, defaultInputBoxStyles, getButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { autorun, derived, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { getManagedSupportUrl, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { appendContactAdministratorLink } from '../../../../services/policies/browser/organizationSupportLink.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { InputBox, MessageType } from '../../../../../base/browser/ui/inputbox/inputBox.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Delayer } from '../../../../../base/common/async.js';
-import { Action, IAction, Separator } from '../../../../../base/common/actions.js';
-import { dirname, isEqual, joinPath } from '../../../../../base/common/resources.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { HoverStyle } from '../../../../../base/browser/ui/hover/hover.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { InputBox, MessageType } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Delayer } from '@vswork/core/common/async.js';
+import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
+import { dirname, isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { ICustomizationPlugin, ICustomizationPluginOperations } from '../../common/customizationHarness/customizationPluginOperations.js';
 import { ICustomizationHarnessOperations } from '../../common/customizationHarness/customizationHarness.js';
 import { ICustomizationInventory } from '../../common/customizationHarness/customizationHarnessTypes.js';
@@ -62,7 +62,7 @@ import {
 } from './customizationHarnessPlugins.js';
 import { formatDisplayName, truncateToFirstLine } from './aiCustomizationListWidget.js';
 import { MiddleEllipsisPathLabel } from './aiCustomizationListWidgetUtils.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import {
 	CustomizationGroupHeaderRenderer,
 	getCustomizationGroupAriaLabel,
@@ -79,18 +79,18 @@ import {
 	type ICustomizationItemAction,
 	type ICustomizationPluginUpdateResult
 } from '../../common/customizationHarnessService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { ICustomizationMarketplaceService } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { ICustomizationMarketplaceService } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { getHarnessPluginDisplayName, IAICustomizationItemsModel, partitionSessionPlugins } from './aiCustomizationItemsModel.js';
 import { IPluginUpdatesService, isManualPluginUpdateMarketplace } from './pluginUpdatesService.js';
 import { UpdateAgentPluginsCommandId } from '../chat.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { getErrorMessage, isCancellationError } from '../../../../../base/common/errors.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
 import { AICustomizationScope, AICustomizationScopes, IAICustomizationWorkspaceService } from '../../common/aiCustomizationWorkspaceService.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
 import { focusFirstCustomizationTreeItem, setVirtualizedRowActionsTabbable, stopListRowActionKeyDownPropagation } from './customizationCardList.js';
 import { getCustomizationContributionSourceLabel } from './customizationContributionSource.js';
 import {
@@ -102,14 +102,14 @@ import {
 } from './customizationTree.js';
 import { CustomizationToggle } from './customizationToggle.js';
 import { affectsCustomizationDiscoveryAvailability, isCustomizationDiscoveryAvailable } from './customizationMarketplaceConfiguration.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	getAICustomizationWorkspaceGroupForResource,
 	getAICustomizationWorkspaceGroups,
 	isAICustomizationWorkspaceGroupKey
 } from './aiCustomizationWorkspaceGroups.js';
 import { MANAGE_PLUGIN_MARKETPLACES_COMMAND_ID } from '../actions/chatPluginActions.js';
-import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
 
 const $ = DOM.$;
 

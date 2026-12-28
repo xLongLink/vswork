@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/menubarControl.css';
-import { localize, localize2 } from '../../../../nls.js';
-import { IMenuService, MenuId, IMenu, SubmenuItemAction, registerAction2, Action2, MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { MenuBarVisibility, IWindowOpenable, getMenuBarVisibility, MenuSettings, hasNativeMenu } from '../../../../platform/window/common/window.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IMenuService, MenuId, IMenu, SubmenuItemAction, registerAction2, Action2, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { MenuBarVisibility, IWindowOpenable, getMenuBarVisibility, MenuSettings, hasNativeMenu } from '@vswork/platform/window/common/window.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	IAction,
 	Action,
@@ -18,41 +18,41 @@ import {
 	WorkbenchActionExecutedEvent,
 	WorkbenchActionExecutedClassification,
 	toAction
-} from '../../../../base/common/actions.js';
-import { addDisposableListener, Dimension, EventType } from '../../../../base/browser/dom.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { isMacintosh, isWeb, isIOS, isNative } from '../../../../base/common/platform.js';
-import { IConfigurationService, IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IRecentlyOpened, isRecentFolder, IRecent, isRecentWorkspace, IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILabelService, Verbosity } from '../../../../platform/label/common/label.js';
-import { IUpdateService, StateType } from '../../../../platform/update/common/update.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+} from '@vswork/core/common/actions.js';
+import { addDisposableListener, Dimension, EventType } from '@vswork/core/browser/dom.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { isMacintosh, isWeb, isIOS, isNative } from '@vswork/core/common/platform.js';
+import { IConfigurationService, IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IRecentlyOpened, isRecentFolder, IRecent, isRecentWorkspace, IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILabelService, Verbosity } from '@vswork/platform/label/common/label.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { MenuBar, IMenuBarOptions } from '../../../../base/browser/ui/menu/menubar.js';
-import { HorizontalDirection, IMenuDirection, VerticalDirection } from '../../../../base/browser/ui/menu/menu.js';
-import { mnemonicMenuLabel, unmnemonicLabel } from '../../../../base/common/labels.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { isFullscreen, onDidChangeFullscreen } from '../../../../base/browser/browser.js';
+import { MenuBar, IMenuBarOptions } from '@vswork/core/browser/ui/menu/menubar.js';
+import { HorizontalDirection, IMenuDirection, VerticalDirection } from '@vswork/core/browser/ui/menu/menu.js';
+import { mnemonicMenuLabel, unmnemonicLabel } from '@vswork/core/common/labels.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { isFullscreen, onDidChangeFullscreen } from '@vswork/core/browser/browser.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { BrowserFeatures } from '../../../../base/browser/canIUse.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { BrowserFeatures } from '@vswork/core/browser/canIUse.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { OpenRecentAction } from '../../actions/windowActions.js';
-import { isICommandActionToggleInfo } from '../../../../platform/action/common/action.js';
-import { getFlatContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { defaultMenuStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { isICommandActionToggleInfo } from '@vswork/platform/action/common/action.js';
+import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { defaultMenuStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { ActivityBarPosition, isCompactMenuInTitlebar } from '../../../services/layout/browser/layoutService.js';
-import { truncateMiddle } from '../../../../base/common/strings.js';
+import { truncateMiddle } from '@vswork/core/common/strings.js';
 
 export type IOpenRecentAction = IAction & { uri: URI; remoteAuthority?: string };
 

@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../nls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { IStatusbarService } from '../../../services/statusbar/browser/statusbar.js';
-import { Action } from '../../../../base/common/actions.js';
+import { Action } from '@vswork/core/common/actions.js';
 import { Parts, IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { StatusbarViewModel } from './statusbarModel.js';
 import { StatusBarFocused } from '../../../common/contextkeys.js';
-import { getActiveWindow } from '../../../../base/browser/dom.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { MANAGE_EXTENSION_COMMAND_ID } from '../../../../platform/extensions/common/extensions.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { MANAGE_EXTENSION_COMMAND_ID } from '@vswork/platform/extensions/common/extensions.js';
 
 export class ToggleStatusbarEntryVisibilityAction extends Action {
 	constructor(

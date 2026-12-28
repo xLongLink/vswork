@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IdleDeadline } from '../../../../../base/common/async.js';
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { IdleDeadline } from '@vswork/core/common/async.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ICustomizationJobScheduler } from '../../common/agentHostSessionCustomizations.js';
 
 /**

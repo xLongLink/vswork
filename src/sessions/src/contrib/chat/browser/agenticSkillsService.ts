@@ -3,39 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../base/common/map.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { basename, isEqualOrParent, joinPath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { SKILL_FILENAME } from '../../../../workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.js';
-import { PromptFileParser } from '../../../../workbench/contrib/chat/common/promptSyntax/promptFileParser.js';
-import { PromptsType } from '../../../../workbench/contrib/chat/common/promptSyntax/promptTypes.js';
-import { IAgenticSkillsService } from '../../../../workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { basename, isEqualOrParent, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { SKILL_FILENAME } from '@vswork/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.js';
+import { PromptFileParser } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptFileParser.js';
+import { PromptsType } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptTypes.js';
+import { IAgenticSkillsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.js';
 import {
 	readDisabledPromptFiles,
 	storeDisabledPromptFiles
-} from '../../../../workbench/contrib/chat/common/promptSyntax/service/disabledPromptFilesStorage.js';
-import { IBuiltinPromptPath, PromptsStorage } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
-import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { ChatConfiguration } from '../../../../workbench/contrib/chat/common/constants.js';
-import { getChatNativeComponentsRenderer } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponents.js';
-import { getChatWorkPresentationRenderer } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatWorkPresentation.js';
-import { WorkPresentationSettingId } from '../../../../platform/agentHost/common/workPresentationConfiguration.js';
-import { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';
-import { RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
+} from '@vswork/workbench/contrib/chat/common/promptSyntax/service/disabledPromptFilesStorage.js';
+import { IBuiltinPromptPath, PromptsStorage } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
+import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { ChatConfiguration } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { getChatNativeComponentsRenderer } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponents.js';
+import { getChatWorkPresentationRenderer } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatWorkPresentation.js';
+import { WorkPresentationSettingId } from '@vswork/agents/common/workPresentationConfiguration.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { RemoteAgentHostsEnabledSettingId } from '@vswork/agents/common/remoteAgentHostService.js';
 import {
 	DevContainerAgentHostEnabledSettingId,
 	DevContainerEnvironmentsEnabledSettingId,
 	DevContainerHandoffEnabledSettingId,
 	isDevContainerHandoffEnabled
-} from '../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
+} from '@vswork/workbench/contrib/sessions/common/devContainerAgentHostService.js';
 
 /** URI root for built-in skills bundled with the Agents app. */
 export const BUILTIN_SKILLS_URI = FileAccess.asFileUri('vs/sessions/skills');

@@ -16,11 +16,11 @@ import {
 	parseIpAddress,
 	tryFindRootPorts
 } from '../../node/extHostTunnelService.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { ISignService } from '../../../../platform/sign/common/sign.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
 import { MainThreadTunnelServiceShape } from '../../common/extHost.protocol.js';
 import { ExtHostConfigProvider, IExtHostConfiguration } from '../../common/extHostConfiguration.js';
 import { IExtHostInitDataService } from '../../common/extHostInitDataService.js';

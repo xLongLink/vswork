@@ -9,8 +9,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { product, pkg } from './bootstrap-meta.js';
 import './bootstrap-node.js';
-import * as performance from './vs/base/common/performance.js';
-import { INLSConfiguration } from './vs/nls.js';
+import * as performance from './common/performance.js';
+import { INLSConfiguration } from './nls.js';
 
 // Prepare globals that are needed for running
 globalThis._VSCODE_PRODUCT_JSON = { ...product };

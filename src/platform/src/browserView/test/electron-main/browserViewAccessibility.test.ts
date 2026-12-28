@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import type { AXNode } from '../../../webContentExtractor/electron-main/cdpAccessibilityDomain.js';
 import { formatBrowserViewAccessibility, readBrowserViewAccessibilityTree } from '../../electron-main/browserViewAccessibility.js';
 

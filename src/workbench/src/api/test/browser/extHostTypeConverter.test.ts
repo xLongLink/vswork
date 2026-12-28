@@ -16,12 +16,12 @@ import {
 	LanguageSelector,
 	WorkspaceEdit
 } from '../../common/extHostTypeConverters.js';
-import { isEmptyObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
+import { isEmptyObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IWorkspaceTextEditDto } from '../../common/extHost.protocol.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { MarshalledId } from '../../../../base/common/marshallingIds.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { ChatAgentLocation } from '../../../contrib/chat/common/constants.js';
 import { IChatAgentRequest } from '../../../contrib/chat/common/participants/chatAgents.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';

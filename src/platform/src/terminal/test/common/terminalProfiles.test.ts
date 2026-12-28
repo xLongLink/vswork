@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from 'assert';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ITerminalProfile } from '../../common/terminal.js';
 import { createProfileSchemaEnums } from '../../common/terminalProfiles.js';
 

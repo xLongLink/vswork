@@ -13,15 +13,16 @@ import { MonacoGenerator } from '../lib/monacoGenerator.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
 import { runTypeScript } from '../lib/typescript.ts';
 import { buildExtensions } from '../extensions/compile.ts';
+import { runtimePath } from './layout.ts';
 import { clientFiles, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, needsBomAdded, transpileFiles, UTF8_BOM } from './transpile.ts';
 
-const project = path.resolve('src/tsconfig.json');
+const project = path.resolve('build/config/tsconfig.json');
 
 async function emitClient() {
 	const { sources, resources } = clientFiles(['**/*.d.ts', '**/*.tsbuildinfo']);
 	await transpileFiles('src', 'out', sources, true);
 	await mapWithConcurrency(resources, MAX_CONCURRENT_FILE_OPERATIONS, async source => {
-		const destination = path.join('out', path.relative('src', source));
+		const destination = path.join('out', runtimePath(path.relative('src', source).replaceAll('\\', '/')));
 		await fs.mkdir(path.dirname(destination), { recursive: true });
 		let contents = await fs.readFile(source);
 		// Preserve UTF-8 markers only on encoding test fixtures.
@@ -50,7 +51,7 @@ export async function compileClient() {
 	await Promise.all([emitClient(), runTypeScript(project, 'compile-src')]);
 }
 
-export const checkMonaco = () => runTypeScript(path.resolve('src/tsconfig.monaco.json'), 'monaco');
+export const checkMonaco = () => runTypeScript(path.resolve('build/config/tsconfig.monaco.json'), 'monaco');
 
 if (import.meta.main) {
 	Promise.all([compileClient(), checkMonaco(), buildExtensions('compile')]).catch(error => {

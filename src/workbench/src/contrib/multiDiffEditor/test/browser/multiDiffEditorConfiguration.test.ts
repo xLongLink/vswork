@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { autorun, constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import '../../../../../editor/common/config/editorConfigurationSchema.js';
-import { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import '@vswork/editor/common/config/editorConfigurationSchema.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationScope, Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	defaultMultiDiffEditorExperimentalVariant,
 	getWorkbenchMultiDiffEditorVariant,

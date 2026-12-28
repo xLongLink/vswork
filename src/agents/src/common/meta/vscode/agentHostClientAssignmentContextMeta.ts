@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { vObj, vString } from '../../../../../base/common/validation.js';
-import { isValidAssignmentContext } from '../../../../telemetry/common/assignmentContext.js';
-import type { InitializeParams, InitializeResult, ReconnectParams } from '../../state/protocol/common/commands.js';
+import { vObj, vString } from '@vswork/core/common/validation.js';
+import { isValidAssignmentContext } from '@vswork/platform/telemetry/common/assignmentContext.js';
+import type { InitializeParams, InitializeResult, ReconnectParams } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
 
 /**
  * In `initialize` and `reconnect` params, the client's experiment assignment context, which

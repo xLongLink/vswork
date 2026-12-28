@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { join } from '../../../base/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 import { tmpdir } from 'os';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { IExtHostCommands } from '../common/extHostCommands.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { MainContext } from '../common/extHost.protocol.js';
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IExtHostRpcService } from '../common/extHostRpcService.js';
 
 export class ExtHostDownloadService extends Disposable {

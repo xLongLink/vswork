@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/notificationsList.css';
-import { localize } from '../../../../nls.js';
-import { $, addDisposableListener, getWindow, isAncestorOfActiveElement, scheduleAtNextAnimationFrame, trackFocus } from '../../../../base/browser/dom.js';
-import { WorkbenchList } from '../../../../platform/list/browser/listService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IListAccessibilityProvider, IListOptions } from '../../../../base/browser/ui/list/listWidget.js';
+import { localize } from '@vswork/core/nls.js';
+import { $, addDisposableListener, getWindow, isAncestorOfActiveElement, scheduleAtNextAnimationFrame, trackFocus } from '@vswork/core/browser/dom.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IListAccessibilityProvider, IListOptions } from '@vswork/core/browser/ui/list/listWidget.js';
 import { NOTIFICATIONS_BACKGROUND } from '../../../common/theme.js';
 import { INotificationViewItem, NotificationsPosition } from '../../../common/notifications.js';
 import { NotificationsListDelegate, NotificationRenderer } from './notificationsViewer.js';
 import { CopyNotificationMessageAction } from './notificationsActions.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { assertReturnsAllDefined } from '../../../../base/common/types.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { assertReturnsAllDefined } from '@vswork/core/common/types.js';
 import { NotificationFocusedContext } from '../../../common/contextkeys.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { AriaRole } from '../../../../base/browser/ui/aria/aria.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { AriaRole } from '@vswork/core/browser/ui/aria/aria.js';
 import { NotificationActionRunner } from './notificationsCommands.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { withSeverityPrefix } from '../../../../platform/notification/common/notification.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { withSeverityPrefix } from '@vswork/platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { logNotificationExpansion, logNotificationShown, NotificationTelemetrySurface } from '../../../common/notificationTelemetry.js';
 
 export interface INotificationsListOptions extends IListOptions<INotificationViewItem> {

@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import { SmartSnippetInserter } from '../../common/smartSnippetInserter.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('SmartSnippetInserter', () => {
 	function testSmartSnippetInserter(

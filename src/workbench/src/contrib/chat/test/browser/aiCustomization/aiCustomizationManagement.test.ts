@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { MarshalledId } from '../../../../../../base/common/marshallingIds.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	AICustomizationManagementSection,
 	resolveAICustomizationManagementOpenEditorTarget
 } from '../../../browser/aiCustomization/aiCustomizationManagement.js';
 import { CustomizationMigrationCategoryId } from '../../../browser/aiCustomization/customizationMigrationCategories.js';
 import { CustomizationMigrationType } from '../../../common/promptSyntax/service/customizationMigrationService.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { IChatWidget } from '../../../browser/chat.js';
 
 suite('aiCustomizationManagement', () => {

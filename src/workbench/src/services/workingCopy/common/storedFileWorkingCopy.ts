@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import {
 	ETAG_DISABLED,
 	FileOperationError,
@@ -17,30 +17,30 @@ import {
 	IFileStreamContent,
 	IWriteFileOptions,
 	NotModifiedSinceFileOperationError
-} from '../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { ISaveOptions, IRevertOptions, SaveReason } from '../../../common/editor.js';
 import { IWorkingCopyService } from './workingCopyService.js';
 import { IWorkingCopyBackup, IWorkingCopyBackupMeta, IWorkingCopySaveEvent, WorkingCopyCapabilities } from './workingCopy.js';
-import { raceCancellation, TaskSequentializer, timeout } from '../../../../base/common/async.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { raceCancellation, TaskSequentializer, timeout } from '@vswork/core/common/async.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { IWorkingCopyFileService } from './workingCopyFileService.js';
-import { VSBufferReadableStream } from '../../../../base/common/buffer.js';
+import { VSBufferReadableStream } from '@vswork/core/common/buffer.js';
 import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
 import { IWorkingCopyBackupService, IResolvedWorkingCopyBackup } from './workingCopyBackup.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { hash } from '../../../../base/common/hash.js';
-import { isErrorWithActions, toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { IAction, toAction } from '../../../../base/common/actions.js';
-import { isWindows } from '../../../../base/common/platform.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { isErrorWithActions, toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { isWindows } from '@vswork/core/common/platform.js';
 import { IWorkingCopyEditorService } from './workingCopyEditorService.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IElevatedFileService } from '../../files/common/elevatedFileService.js';
 import { IResourceWorkingCopy, ResourceWorkingCopy } from './resourceWorkingCopy.js';
 import { IFileWorkingCopy, IFileWorkingCopyModel, IFileWorkingCopyModelFactory, SnapshotContext } from './fileWorkingCopy.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { IProgress, IProgressService, IProgressStep, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IProgress, IProgressService, IProgressStep, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 
 /**
  * Stored file specific working copy model factory.

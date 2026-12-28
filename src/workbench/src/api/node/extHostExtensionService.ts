@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as performance from '../../../base/common/performance.js';
+import * as performance from '@vswork/core/common/performance.js';
 import type * as vscode from 'vscode';
 import { createApiFactoryAndRegisterActors } from '../common/extHost.api.impl.js';
 import { INodeModuleFactory, RequireInterceptor } from '../common/extHostRequireInterceptor.js';
@@ -11,21 +11,21 @@ import { ExtensionActivationTimesBuilder } from '../common/extHostExtensionActiv
 import { connectProxyResolver } from './proxyResolver.js';
 import { AbstractExtHostExtensionService } from '../common/extHostExtensionService.js';
 import { ExtHostDownloadService } from './extHostDownloadService.js';
-import { URI } from '../../../base/common/uri.js';
-import { Schemas } from '../../../base/common/network.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { ExtensionRuntime } from '../common/extHostTypes.js';
 import { CLIServer } from './extHostCLIServer.js';
-import { realpathSync } from '../../../base/node/pfs.js';
+import { realpathSync } from '@vswork/core/node/pfs.js';
 import { ExtHostConsoleForwarder } from './extHostConsoleForwarder.js';
 import { ExtHostDiskFileSystemProvider } from './extHostDiskFileSystemProvider.js';
 import nodeModule from 'node:module';
-import { assertType } from '../../../base/common/types.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { BidirectionalMap } from '../../../base/common/map.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { markNodeCompileCacheReady } from '../../../base/node/nodeCompileCache.js';
-import type { IBunPluginBuilder } from '../../../base/node/bunPlugin.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { BidirectionalMap } from '@vswork/core/common/map.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { markNodeCompileCacheReady } from '@vswork/core/node/nodeCompileCache.js';
+import type { IBunPluginBuilder } from '@vswork/core/node/bunPlugin.js';
 const require = nodeModule.createRequire(import.meta.url);
 
 class NodeModuleRequireInterceptor extends RequireInterceptor {

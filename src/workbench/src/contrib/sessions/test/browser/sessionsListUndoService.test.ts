@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { TestLifecycleService } from '../../../../test/common/workbenchTestServices.js';
 import { ISessionsListChange, ISessionsListNotice, ISessionsListUndoPresenter, SessionsListUndoService } from '../../browser/sessionsListUndoService.js';
 

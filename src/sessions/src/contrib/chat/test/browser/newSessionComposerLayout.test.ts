@@ -4,41 +4,41 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { ConfigurationService } from '../../../../../platform/configuration/common/configurationService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { NullPolicyService } from '../../../../../platform/policy/common/policy.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import '../../../../../workbench/contrib/chat/browser/agentSessionsConfiguration.js';
-import { SharedChatInputComposer } from '../../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ConfigurationService } from '@vswork/platform/configuration/common/configurationService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { NullPolicyService } from '@vswork/platform/policy/common/policy.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import '@vswork/workbench/contrib/chat/browser/agentSessionsConfiguration.js';
+import { SharedChatInputComposer } from '@vswork/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
 import {
 	areNewSessionWelcomePhrasesEnabled,
 	isSessionEnvironmentPickerEnabled,
 	isSessionWorkspaceOptOutEnabled
-} from '../../../../../workbench/contrib/sessions/browser/chat/newChatWidget.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/newChatWidget.js';
 import {
 	AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING,
 	ENVIRONMENT_PICKER_SETTING,
 	NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING,
 	NEW_SESSION_WELCOME_PHRASES_SETTING,
 	WORKSPACE_OPT_OUT_SETTING
-} from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+} from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import '../../browser/chat.contribution.js';
 
 // Capture the registered schema before configuration tests reset the shared registry.

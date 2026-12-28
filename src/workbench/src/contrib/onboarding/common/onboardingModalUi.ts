@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { derived, IObservable, observableFromEvent } from '../../../../base/common/observable.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
+import { Event } from '@vswork/core/common/event.js';
+import { derived, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 
 /**
  * Modal UI that onboarding never shows over: a dialog, showing or queued, or the Quick Input. An automatic

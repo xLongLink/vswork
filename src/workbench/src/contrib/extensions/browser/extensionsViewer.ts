@@ -3,41 +3,41 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { localize } from '../../../../nls.js';
-import { IDisposable, dispose, Disposable, DisposableStore, toDisposable, isDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { Action, ActionRunner, IAction, Separator } from '../../../../base/common/actions.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDisposable, dispose, Disposable, DisposableStore, toDisposable, isDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Action, ActionRunner, IAction, Separator } from '@vswork/core/common/actions.js';
 import { IExtensionsWorkbenchService, IExtension, IExtensionsViewState } from '../common/extensions.js';
-import { Event } from '../../../../base/common/event.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IListService, IWorkbenchPagedListOptions, WorkbenchAsyncDataTree, WorkbenchPagedList } from '../../../../platform/list/browser/listService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { registerThemingParticipant, IColorTheme, ICssStyleCollector } from '../../../../platform/theme/common/themeService.js';
-import { IAsyncDataSource, ITreeNode } from '../../../../base/browser/ui/tree/tree.js';
-import { IListVirtualDelegate, IListRenderer, IListContextMenuEvent } from '../../../../base/browser/ui/list/list.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { IModalEditorPartOptions } from '../../../../platform/editor/common/editor.js';
-import { isNonEmptyArray } from '../../../../base/common/arrays.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IListService, IWorkbenchPagedListOptions, WorkbenchAsyncDataTree, WorkbenchPagedList } from '@vswork/platform/list/browser/listService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { registerThemingParticipant, IColorTheme, ICssStyleCollector } from '@vswork/platform/theme/common/themeService.js';
+import { IAsyncDataSource, ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { IListVirtualDelegate, IListRenderer, IListContextMenuEvent } from '@vswork/core/browser/ui/list/list.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IModalEditorPartOptions } from '@vswork/platform/editor/common/editor.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
 import { Delegate, Renderer } from './extensionsList.js';
-import { listFocusForeground, listFocusBackground, foreground, editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { IListStyles } from '../../../../base/browser/ui/list/listWidget.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { IStyleOverride } from '../../../../platform/theme/browser/defaultStyles.js';
+import { listFocusForeground, listFocusBackground, foreground, editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IListStyles } from '@vswork/core/browser/ui/list/listWidget.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IStyleOverride } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../common/views.js';
 import { IWorkbenchLayoutService, Position } from '../../../services/layout/browser/layoutService.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import { ExtensionAction, getContextMenuActions, ManageExtensionAction } from './extensionsActions.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { getLocationBasedViewColors } from '../../../browser/parts/views/viewPane.js';
-import { DelayedPagedModel, IPagedModel } from '../../../../base/common/paging.js';
+import { DelayedPagedModel, IPagedModel } from '@vswork/core/common/paging.js';
 import { ExtensionIconWidget } from './extensionsWidgets.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 
 function getAriaLabelForExtension(extension: IExtension | null): string {
 	if (!extension) {

@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IContextMenuDelegate } from '../../../../../../base/browser/contextmenu.js';
-import { ModifierKeyEmitter } from '../../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { KeyCodeChord } from '../../../../../../base/common/keybindings.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { OperatingSystem } from '../../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { USLayoutResolvedKeybinding } from '../../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { KeyCodeChord } from '@vswork/core/common/keybindings.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
 import { FeedbackInputWidget } from '../../../../../browser/feedbackInputWidget.js';
 
 suite('FeedbackInputWidget', () => {

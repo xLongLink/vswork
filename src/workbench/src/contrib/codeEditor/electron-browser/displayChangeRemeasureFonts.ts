@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThrottledDelayer } from '../../../../base/common/async.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { FontMeasurements } from '../../../../editor/browser/config/fontMeasurements.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { FontMeasurements } from '@vswork/editor/browser/config/fontMeasurements.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 
 class DisplayChangeRemeasureFonts extends Disposable implements IWorkbenchContribution {

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatDebugEvent } from '../../common/chatDebugService.js';
-import { safeIntl } from '../../../../../base/common/date.js';
+import { safeIntl } from '@vswork/core/common/date.js';
 
 const numberFormatter = safeIntl.NumberFormat();
 

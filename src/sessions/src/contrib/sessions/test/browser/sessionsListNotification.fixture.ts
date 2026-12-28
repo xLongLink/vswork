@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { transaction } from '../../../../../base/common/observable.js';
-import { ChatSessionArchiveActionWording, ChatSessionArchiveActionWordingSettingId } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { transaction } from '@vswork/core/common/observable.js';
+import { ChatSessionArchiveActionWording, ChatSessionArchiveActionWordingSettingId } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { SessionsListNotification } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListNotification.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { SessionsListNotification } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListNotification.js';
 import { renderSessionsListFixture } from './sessionsListFixtureUtils.js';
 
 function addReplayButton({ container, disposableStore }: ComponentFixtureContext, show: () => void): void {

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as strings from '../../../../../base/common/strings.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { DefaultEndOfLine } from '../../../../common/model.js';
 import { createTextBufferFactory } from '../../../../common/model/textModel.js';
 

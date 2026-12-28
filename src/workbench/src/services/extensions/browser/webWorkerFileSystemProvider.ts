@@ -13,11 +13,11 @@ import {
 	FileSystemProviderErrorCode,
 	IFileSystemProviderWithFileReadWriteCapability,
 	createFileSystemProviderError
-} from '../../../../platform/files/common/files.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable, Disposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { NotSupportedError } from '../../../../base/common/errors.js';
+} from '@vswork/platform/files/common/files.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable, Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { NotSupportedError } from '@vswork/core/common/errors.js';
 
 export class FetchFileSystemProvider implements IFileSystemProviderWithFileReadWriteCapability {
 	readonly capabilities =

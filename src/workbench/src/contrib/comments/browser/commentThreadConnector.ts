@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { CursorColumns } from '../../../../editor/common/core/cursorColumns.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { CursorColumns } from '@vswork/editor/common/core/cursorColumns.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
 import { commentThreadStateColorVar } from './commentColors.js';
 import { EDGE_MARGIN, getConnectorPath, getRowsOutlinePath, IConnectorAnchor, IRect } from './commentThreadFloatingWidgetLayout.js';
 

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MonotonousIndexTransformer } from '../../browser/indexTransformer.js';
-import { LengthEdit, LengthReplacement } from '../../../../../editor/common/core/edits/lengthEdit.js';
+import { LengthEdit, LengthReplacement } from '@vswork/editor/common/core/edits/lengthEdit.js';
 
 suite('array operation', () => {
 	function seq(start: number, end: number) {

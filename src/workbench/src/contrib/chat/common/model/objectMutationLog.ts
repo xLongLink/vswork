@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../../../base/common/assert.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { isUndefinedOrNull } from '../../../../../base/common/types.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { isUndefinedOrNull } from '@vswork/core/common/types.js';
 
 /**
  * Updates an error's message and stack trace with a prefix. In V8 the stack

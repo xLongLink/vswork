@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { decodeKeybinding } from '../../../../../base/common/keybindings.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IContext } from '../../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContext } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import '../../browser/sessionsActions.js';
 
 const REOPEN_CLOSED_ITEM_ID = 'sessions.reopenLastClosedItem';

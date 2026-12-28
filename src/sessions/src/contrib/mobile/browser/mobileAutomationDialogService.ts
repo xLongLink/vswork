@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/mobileAutomations.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { ButtonBar, unthemedButtonStyles } from '../../../../base/browser/ui/button/button.js';
-import { SelectBoxNative } from '../../../../base/browser/ui/selectBox/selectBoxNative.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { isDefined } from '../../../../base/common/types.js';
-import { ResultKind } from '../../../../platform/keybinding/common/keybindingResolver.js';
-import { defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { showMobileContentSheet } from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
-import { trackMobileSheetNavigation } from '../../../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { ButtonBar, unthemedButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { SelectBoxNative } from '@vswork/core/browser/ui/selectBox/selectBoxNative.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { defaultSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { showMobileContentSheet } from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+import { trackMobileSheetNavigation } from '@vswork/workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
 import {
 	IAutomationFormPresentation,
 	isAutomationDialogPopupTarget,

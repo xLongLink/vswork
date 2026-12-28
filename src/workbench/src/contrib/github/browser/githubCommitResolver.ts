@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, autorun, observableValue } from '../../../../base/common/observable.js';
-import { GitHubCommit } from '../../../../platform/github/common/githubQueryService.js';
-import { IGitHubCommitTarget } from '../../../../platform/github/common/githubUrls.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, autorun, observableValue } from '@vswork/core/common/observable.js';
+import { GitHubCommit } from '@vswork/platform/github/common/githubQueryService.js';
+import { IGitHubCommitTarget } from '@vswork/platform/github/common/githubUrls.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchGitHubService } from '../../../services/github/common/githubService.js';
 
 interface IGitHubCommitEntry {

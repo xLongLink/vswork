@@ -7,12 +7,12 @@ import {
 	ComponentFixtureContext,
 	defineComponentFixture,
 	defineThemedFixtureGroup
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { IRunScriptCustomTaskWidgetState, RunScriptCustomTaskWidget, WORKTREE_CREATED_RUN_ON } from '../../browser/runScriptCustomTaskWidget.js';
 
 // Ensure color registrations are loaded
-import '../../../../../workbench/contrib/sessions/common/theme.js';
-import '../../../../../platform/theme/common/colors/inputColors.js';
+import '@vswork/workbench/contrib/sessions/common/theme.js';
+import '@vswork/platform/theme/common/colors/inputColors.js';
 
 const filledLabel = 'Start Dev Server';
 const filledCommand = 'npm run dev';

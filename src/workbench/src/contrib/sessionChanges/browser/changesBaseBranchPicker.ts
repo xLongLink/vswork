@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, SubmenuAction, toAction } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../../../platform/actionWidget/browser/actionList.js';
-import { getBaseBranchLabel } from '../../../../platform/agentHost/common/agentHostGitService.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { IAction, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { getBaseBranchLabel } from '@vswork/agents/common/agentHostGitService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { ISessionChangesetBaseBranchCandidates, ISessionChangesetBaseBranchSelection } from '../../../services/sessions/common/session.js';
 import {
 	createBranchPickerActionItem,

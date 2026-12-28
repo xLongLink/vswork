@@ -15,7 +15,7 @@
  * tests.
  */
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 /**
  * Identifier of the integrated browser address bar search engine.

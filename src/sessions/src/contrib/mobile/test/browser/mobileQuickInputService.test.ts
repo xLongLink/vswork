@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IQuickPickItem, IQuickTreeItem, QuickInputType, QuickPickFocus } from '../../../../../platform/quickinput/common/quickInput.js';
-import { QuickInputService } from '../../../../../workbench/services/quickinput/browser/quickInputService.js';
-import { TestLayoutService, workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IQuickPickItem, IQuickTreeItem, QuickInputType, QuickPickFocus } from '@vswork/platform/quickinput/common/quickInput.js';
+import { QuickInputService } from '@vswork/workbench/services/quickinput/browser/quickInputService.js';
+import { TestLayoutService, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { MobileQuickInputService } from '../../browser/mobileQuickInputService.js';
 import '../../../../browser/media/phoneLayout.css';
 import '../../../../browser/mobile/media/mobileWorkbench.css';

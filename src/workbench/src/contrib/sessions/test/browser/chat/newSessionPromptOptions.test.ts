@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { HoverStyle, IDelayedHoverOptions, IHoverLifecycleOptions } from '../../../../../../base/browser/ui/hover/hover.js';
-import { DeferredPromise, timeout } from '../../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { isMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { withAsyncTestCodeEditor } from '../../../../../../editor/test/browser/testCodeEditor.js';
-import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
+import { HoverStyle, IDelayedHoverOptions, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { withAsyncTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import {
 	INewSessionPromptOption,
 	INewSessionPromptOptionsController,

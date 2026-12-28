@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { EXTENSION_IDENTIFIER_PATTERN } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { localize } from '@vswork/core/nls.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { EXTENSION_IDENTIFIER_PATTERN } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 
 export const ExtensionsConfigurationSchemaId = 'vscode://schemas/extensions';
 export const ExtensionsConfigurationSchema: IJSONSchema = {

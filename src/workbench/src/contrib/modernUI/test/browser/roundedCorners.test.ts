@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, getWindow } from '../../../../../base/browser/dom.js';
-import { Dialog } from '../../../../../base/browser/ui/dialog/dialog.js';
-import { List } from '../../../../../base/browser/ui/list/listWidget.js';
-import { ResizableHTMLElement } from '../../../../../base/browser/ui/resizable/resizable.js';
-import { range } from '../../../../../base/common/arrays.js';
-import { retry } from '../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultDialogStyles, defaultInputBoxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import '../../../../../editor/contrib/suggest/browser/media/suggest.css';
+import { $, append, getWindow } from '@vswork/core/browser/dom.js';
+import { Dialog } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { List } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ResizableHTMLElement } from '@vswork/core/browser/ui/resizable/resizable.js';
+import { range } from '@vswork/core/common/arrays.js';
+import { retry } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { defaultButtonStyles, defaultCheckboxStyles, defaultDialogStyles, defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import '@vswork/editor/contrib/suggest/browser/media/suggest.css';
 import '../../../../services/suggest/browser/media/suggest.css';
 import '../../browser/media/roundedCorners.css';
 import '../../browser/media/frostedGlass.css';

@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/searchEditorEmptyState.css';
-import { $, append, isHTMLElement } from '../../../../base/browser/dom.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, constObservable } from '../../../../base/common/observable.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { EditorContributionInstantiation, registerEditorContribution } from '../../../../editor/browser/editorExtensions.js';
-import { observableCodeEditor } from '../../../../editor/browser/observableCodeEditor.js';
-import { IEditorContribution } from '../../../../editor/common/editorCommon.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { InSearchEditor, SearchEditorScheme } from '../../../../workbench/contrib/searchEditor/browser/constants.js';
-import { SearchEditor } from '../../../../workbench/contrib/searchEditor/browser/searchEditor.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { searchViewIcon } from '../../../../workbench/contrib/search/browser/searchIcons.js';
+import { $, append, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable } from '@vswork/core/common/observable.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorContributionInstantiation, registerEditorContribution } from '@vswork/editor/browser/editorExtensions.js';
+import { observableCodeEditor } from '@vswork/editor/browser/observableCodeEditor.js';
+import { IEditorContribution } from '@vswork/editor/common/editorCommon.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InSearchEditor, SearchEditorScheme } from '@vswork/workbench/contrib/searchEditor/browser/constants.js';
+import { SearchEditor } from '@vswork/workbench/contrib/searchEditor/browser/searchEditor.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { searchViewIcon } from '@vswork/workbench/contrib/search/browser/searchIcons.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
-import { SessionsEmptyStateActions } from '../../../../workbench/browser/parts/sessions/sessionsEmptyStateActions.js';
-import { SessionsEmptyStateLayout } from '../../../../workbench/browser/parts/sessions/sessionsEmptyStateLayout.js';
-import { NEW_FILE_TAB_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { SessionsEmptyStateActions } from '@vswork/workbench/browser/parts/sessions/sessionsEmptyStateActions.js';
+import { SessionsEmptyStateLayout } from '@vswork/workbench/browser/parts/sessions/sessionsEmptyStateLayout.js';
+import { NEW_FILE_TAB_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 
 export const RUN_EMPTY_SEARCH_COMMAND_ID = 'sessions.searchEditor.runSearch';
 

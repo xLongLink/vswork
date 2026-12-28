@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../../base/common/arrays.js';
+import { equals } from '@vswork/core/common/arrays.js';
 import { PolicyDto } from './policyDto.js';
 
 /** Nullable settings accept the same managed values; null represents an unset personal preference. */

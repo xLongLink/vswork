@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { normalize, isAbsolute } from '../../../../base/common/path.js';
-import * as resources from '../../../../base/common/resources.js';
+import * as nls from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { normalize, isAbsolute } from '@vswork/core/common/path.js';
+import * as resources from '@vswork/core/common/resources.js';
 import { DEBUG_SCHEME } from './debug.js';
-import { IRange } from '../../../../editor/common/core/range.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
 import { IEditorService, SIDE_GROUP, ACTIVE_GROUP } from '../../../services/editor/common/editorService.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { isUriString } from './debugUtils.js';
 import { IEditorPane } from '../../../common/editor.js';
-import { TextEditorSelectionRevealType } from '../../../../platform/editor/common/editor.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { TextEditorSelectionRevealType } from '@vswork/platform/editor/common/editor.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export const UNKNOWN_SOURCE_LABEL = nls.localize('unknownSource', 'Unknown Source');
 

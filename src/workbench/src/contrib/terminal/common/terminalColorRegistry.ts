@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { editorOverviewRulerBorder } from '../../../../editor/common/core/editorColorRegistry.js';
-import * as nls from '../../../../nls.js';
+import { editorOverviewRulerBorder } from '@vswork/editor/common/core/editorColorRegistry.js';
+import * as nls from '@vswork/core/nls.js';
 
 import {
 	registerColor,
@@ -16,7 +16,7 @@ import {
 	editorSelectionBackground,
 	transparent,
 	editorHoverHighlight
-} from '../../../../platform/theme/common/colorRegistry.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
 import { EDITOR_DRAG_AND_DROP_BACKGROUND, PANEL_BORDER, TAB_ACTIVE_BORDER } from '../../../common/theme.js';
 
 /**

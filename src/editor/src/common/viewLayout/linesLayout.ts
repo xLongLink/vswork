@@ -10,7 +10,7 @@ import {
 	IViewWhitespaceViewportData,
 	IWhitespaceChangeAccessor
 } from '../viewModel.js';
-import * as strings from '../../../base/common/strings.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { CustomLineHeightData, ICustomLineHeight, LineHeightsManager } from './lineHeights.js';
 
 interface IPendingChange {

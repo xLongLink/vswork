@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import product from '../../../../../platform/product/common/product.js';
-import { localize } from '../../../../../nls.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import product from '@vswork/platform/product/common/product.js';
+import { localize } from '@vswork/core/nls.js';
 import { EnablementState } from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 

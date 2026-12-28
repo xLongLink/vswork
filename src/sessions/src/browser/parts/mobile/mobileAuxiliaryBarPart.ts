@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { AbstractPaneCompositePart } from '../../../../workbench/browser/parts/paneCompositePart.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { AbstractPaneCompositePart } from '@vswork/workbench/browser/parts/paneCompositePart.js';
 import { AuxiliaryBarPart } from '../auxiliaryBarPart.js';
-import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobileLayout.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
 
 /**
  * Mobile variant of AuxiliaryBarPart.

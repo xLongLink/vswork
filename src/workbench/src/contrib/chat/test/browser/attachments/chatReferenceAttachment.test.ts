@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../../base/common/event.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { type IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
-import { AgentSession, type IAgentSessionMetadata } from '../../../../../../platform/agentHost/common/agent.js';
-import type { IActiveSubscriptionInfo, IAgentSubscription } from '../../../../../../platform/agentHost/common/state/agentSubscription.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { type IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { AgentSession, type IAgentSessionMetadata } from '@vswork/platform/agentHost/common/agent.js';
+import type { IActiveSubscriptionInfo, IAgentSubscription } from '@vswork/agents/common/state/agentSubscription.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { AGENT_HOST_CHAT_OWNER_TIMEOUT_MS, resolveAgentHostChatOwner } from '../../../browser/agentSessions/agentHost/agentHostChatOwner.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	buildChatUri,
 	buildDefaultChatUri,
@@ -20,7 +20,7 @@ import {
 	StateComponents,
 	type ComponentToState,
 	type SessionState
-} from '../../../../../../platform/agentHost/common/state/sessionState.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { ChatAttachmentWidgetRegistry, IChatAttachmentWidgetInstance } from '../../../browser/attachments/chatAttachmentWidgetRegistry.js';
 import { createChatReferenceVariableEntry, IChatRequestVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 

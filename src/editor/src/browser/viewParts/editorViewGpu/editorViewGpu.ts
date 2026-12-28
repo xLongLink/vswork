@@ -22,22 +22,22 @@ import type {
 	SelectionInput,
 	TokenInput
 } from './editorViewTypes.js';
-import { addDisposableListener, EventType, getComputedStyle, getWindow, onDidUnregisterWindow, WindowIntervalTimer } from '../../../../base/browser/dom.js';
-import { createFastDomNode, type FastDomNode } from '../../../../base/browser/fastDomNode.js';
-import { Color } from '../../../../base/common/color.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter, type Event } from '../../../../base/common/event.js';
-import { markAsSingleton, toDisposable, type IDisposable } from '../../../../base/common/lifecycle.js';
-import { resolveAmdNodeModulePath } from '../../../../amdX.js';
+import { addDisposableListener, EventType, getComputedStyle, getWindow, onDidUnregisterWindow, WindowIntervalTimer } from '@vswork/core/browser/dom.js';
+import { createFastDomNode, type FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { Color } from '@vswork/core/common/color.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, type Event } from '@vswork/core/common/event.js';
+import { markAsSingleton, toDisposable, type IDisposable } from '@vswork/core/common/lifecycle.js';
+import { resolveAmdNodeModulePath } from '@vswork/core/amdX.js';
 import {
 	editorBackground,
 	editorForeground,
 	editorSelectionBackground,
 	editorSelectionForeground,
 	editorInactiveSelection
-} from '../../../../platform/theme/common/colorRegistry.js';
-import { isHighContrast } from '../../../../platform/theme/common/theme.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
 import {
 	editorActiveLineNumber,
 	editorDimmedLineNumber,
@@ -104,7 +104,7 @@ import { EditorViewModelSync } from './editorViewModelSync.js';
 import type { IEditorViewLineWidthProvider } from '../viewLines/viewLines.js';
 import type { IViewLineHitTestProvider } from '../../controller/mouseHandler.js';
 import { EditorMouseEvent, type CoordinatesRelativeToEditor } from '../../editorDom.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { EditorViewBracketGuideColors, toEditorViewBracketGuide } from './editorViewGuides.js';
 import { EditorViewLineState } from './editorViewLineState.js';
 import { EditorViewMinimapPainter } from './editorViewMinimap.js';
@@ -112,7 +112,7 @@ import { EditorViewOverviewRulerPainter } from './editorViewOverviewRuler.js';
 import type { IEditorViewSurfaceHost } from './editorViewSurfaces.js';
 import type { IMinimapPainter } from '../minimap/minimap.js';
 import type { IOverviewRulerPainter } from '../overviewRuler/decorationsOverviewRuler.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 /**
  * Which editor surfaces the `@vscode/editor-view` (Rust/WASM) renderer draws

@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableMap, DisposableStore } from '../../../base/common/lifecycle.js';
-import { FileOperation, IFileService, IWatchOptions } from '../../../platform/files/common/files.js';
+import { DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { FileOperation, IFileService, IWatchOptions } from '@vswork/platform/files/common/files.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostContext, ExtHostFileSystemEventServiceShape, MainContext, MainThreadFileSystemEventServiceShape } from '../common/extHost.protocol.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IWorkingCopyFileOperationParticipant,
 	IWorkingCopyFileService,
 	SourceTargetPair,
 	IFileOperationUndoRedoInfo
 } from '../../services/workingCopy/common/workingCopyFileService.js';
-import { IBulkEditService } from '../../../editor/browser/services/bulkEditService.js';
-import { IProgressService, ProgressLocation } from '../../../platform/progress/common/progress.js';
-import { NotificationTelemetryId } from '../../../platform/notification/common/notificationTelemetry.js';
-import { raceCancellation } from '../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import Severity from '../../../base/common/severity.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
-import { Action2, registerAction2 } from '../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
+import { IBulkEditService } from '@vswork/editor/browser/services/bulkEditService.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
+import { raceCancellation } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { reviveWorkspaceEditDto } from './mainThreadBulkEdits.js';
-import { UriComponents, URI } from '../../../base/common/uri.js';
+import { UriComponents, URI } from '@vswork/core/common/uri.js';
 
 @extHostNamedCustomer(MainContext.MainThreadFileSystemEventService)
 export class MainThreadFileSystemEventService implements MainThreadFileSystemEventServiceShape {

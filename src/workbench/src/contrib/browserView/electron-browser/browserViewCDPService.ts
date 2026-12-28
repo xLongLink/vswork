@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { CDPEvent, CDPRequest, CDPResponse } from '../../../../platform/browserView/common/cdp/types.js';
-import { IBrowserViewGroupService, ipcBrowserViewGroupChannelName } from '../../../../platform/browserView/common/browserViewGroup.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { CDPEvent, CDPRequest, CDPResponse } from '@vswork/platform/browserView/common/cdp/types.js';
+import { IBrowserViewGroupService, ipcBrowserViewGroupChannelName } from '@vswork/platform/browserView/common/browserViewGroup.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
 import { IBrowserViewCDPService } from '../common/browserView.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { BrowserViewStorageScope, IBrowserViewNetwork } from '../../../../platform/browserView/common/browserView.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { BrowserViewStorageScope, IBrowserViewNetwork } from '@vswork/platform/browserView/common/browserView.js';
 
 export class BrowserViewCDPService extends Disposable implements IBrowserViewCDPService {
 	declare readonly _serviceBrand: undefined;

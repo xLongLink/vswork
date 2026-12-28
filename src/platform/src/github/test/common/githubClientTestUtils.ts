@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../base/common/event.js';
-import { isObject } from '../../../../base/common/types.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isObject } from '@vswork/core/common/types.js';
 import { IGitHubClient } from '../../common/githubService.js';
 import { GitHubTransport } from '../../common/githubTransport.js';
 import { IGitHubEndpointProvider } from '../../common/githubTypes.js';

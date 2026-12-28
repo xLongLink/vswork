@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import {
 	IKeyboardLayoutInfo,
 	IKeyboardLayoutService,
@@ -14,19 +14,19 @@ import {
 	IMacLinuxKeyboardMapping,
 	IWindowsKeyboardLayoutInfo,
 	IWindowsKeyboardMapping
-} from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { OperatingSystem, OS } from '../../../../base/common/platform.js';
-import { CachedKeyboardMapper, IKeyboardMapper } from '../../../../platform/keyboardLayout/common/keyboardMapper.js';
+} from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { CachedKeyboardMapper, IKeyboardMapper } from '@vswork/platform/keyboardLayout/common/keyboardMapper.js';
 import { WindowsKeyboardMapper } from '../common/windowsKeyboardMapper.js';
 import { FallbackKeyboardMapper } from '../common/fallbackKeyboardMapper.js';
 import { MacLinuxKeyboardMapper } from '../common/macLinuxKeyboardMapper.js';
-import { DispatchConfig, readKeyboardConfig } from '../../../../platform/keyboardLayout/common/keyboardConfig.js';
-import { IKeyboardEvent } from '../../../../platform/keybinding/common/keybinding.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { DispatchConfig, readKeyboardConfig } from '@vswork/platform/keyboardLayout/common/keyboardConfig.js';
+import { IKeyboardEvent } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { INativeKeyboardLayoutService } from './nativeKeyboardLayoutService.js';
-import { WAYLAND_KEYMAP_SETTING_ID } from '../../../../platform/keyboardLayout/common/keyboardLayoutService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { WAYLAND_KEYMAP_SETTING_ID } from '@vswork/platform/keyboardLayout/common/keyboardLayoutService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 
 export class KeyboardLayoutService extends Disposable implements IKeyboardLayoutService {
 	declare readonly _serviceBrand: undefined;

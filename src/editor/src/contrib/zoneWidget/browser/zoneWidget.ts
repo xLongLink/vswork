@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import * as domStylesheetsJs from '../../../../base/browser/domStylesheets.js';
-import { IHorizontalSashLayoutProvider, ISashEvent, Orientation, Sash, SashState } from '../../../../base/browser/ui/sash/sash.js';
-import { Color, RGBA } from '../../../../base/common/color.js';
-import { IdGenerator } from '../../../../base/common/idGenerator.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import * as objects from '../../../../base/common/objects.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as domStylesheetsJs from '@vswork/core/browser/domStylesheets.js';
+import { IHorizontalSashLayoutProvider, ISashEvent, Orientation, Sash, SashState } from '@vswork/core/browser/ui/sash/sash.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { IdGenerator } from '@vswork/core/common/idGenerator.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import * as objects from '@vswork/core/common/objects.js';
 import './zoneWidget.css';
 import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition, IViewZone, IViewZoneChangeAccessor } from '../../../browser/editorBrowser.js';
 import { EditorLayoutInfo, EditorOption } from '../../../common/config/editorOptions.js';

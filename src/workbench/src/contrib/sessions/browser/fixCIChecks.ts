@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatWidget } from '../../chat/browser/chat.js';
 import { GitHubPullRequestCIModel } from './github/models/githubPullRequestCIModel.js';
 import { GitHubCheckStatus, IGitHubCICheck } from '../common/github/types.js';
-import { PullRequestCheck } from '../../../../platform/github/common/githubPullRequestService.js';
-import { getPullRequestCheckState, isUnreportedCheckSuite, RequiredPullRequestChecks } from '../../../../platform/github/common/pullRequestRequiredChecks.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { bindContextKey } from '../../../../platform/observable/common/platformObservableUtils.js';
+import { PullRequestCheck } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { getPullRequestCheckState, isUnreportedCheckSuite, RequiredPullRequestChecks } from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { bindContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { IGitHubSessionPullRequestObservables } from './github/githubService.js';
 
 /** Command that opens the Changes view and reveals (expands + focuses) the CI checks section. */

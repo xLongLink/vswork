@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/languageStatus.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { renderLabelWithIcons } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Disposable, DisposableStore, dispose, toDisposable } from '../../../../base/common/lifecycle.js';
-import Severity from '../../../../base/common/severity.js';
-import { getCodeEditor, ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Disposable, DisposableStore, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
+import { getCodeEditor, ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ILanguageStatus, ILanguageStatusService } from '../../../services/languageStatus/common/languageStatusService.js';
@@ -22,23 +22,23 @@ import {
 	StatusbarAlignment,
 	StatusbarEntryKind
 } from '../../../services/statusbar/browser/statusbar.js';
-import { LinkedText } from '../../../../base/common/linkedText.js';
-import { Link } from '../../../../platform/opener/browser/link.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { Action } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Action2 } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { IAccessibilityInformation } from '../../../../platform/accessibility/common/accessibility.js';
+import { LinkedText } from '@vswork/core/common/linkedText.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { IAccessibilityInformation } from '@vswork/platform/accessibility/common/accessibility.js';
 import { IEditorGroupsService, IEditorPart } from '../../../services/editor/common/editorGroupsService.js';
-import { IHoverService, nativeHoverDelegate } from '../../../../platform/hover/browser/hover.js';
-import { Event } from '../../../../base/common/event.js';
-import { joinStrings } from '../../../../base/common/strings.js';
+import { IHoverService, nativeHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
+import { Event } from '@vswork/core/common/event.js';
+import { joinStrings } from '@vswork/core/common/strings.js';
 
 class LanguageStatusViewModel {
 	constructor(

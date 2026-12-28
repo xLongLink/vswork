@@ -3,59 +3,59 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ServiceCollection } from '../../platform/instantiation/common/serviceCollection.js';
-import { ConsoleLogger, getLogLevel, ILoggerService, ILogService } from '../../platform/log/common/log.js';
-import { SyncDescriptor } from '../../platform/instantiation/common/descriptors.js';
-import { ConfigurationService } from '../../platform/configuration/common/configurationService.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { IRequestService } from '../../platform/request/common/request.js';
-import { RequestService } from '../../platform/request/node/requestService.js';
-import { NullTelemetryService } from '../../platform/telemetry/common/telemetryUtils.js';
-import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
-import { IAllowedExtensionsService, IExtensionGalleryService, InstallOptions } from '../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionGalleryServiceWithNoStorageService } from '../../platform/extensionManagement/common/extensionGalleryService.js';
-import { ExtensionManagementService, INativeServerExtensionManagementService } from '../../platform/extensionManagement/node/extensionManagementService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ConsoleLogger, getLogLevel, ILoggerService, ILogService } from '@vswork/platform/log/common/log.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ConfigurationService } from '@vswork/platform/configuration/common/configurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
+import { RequestService } from '@vswork/platform/request/node/requestService.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IAllowedExtensionsService, IExtensionGalleryService, InstallOptions } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ExtensionGalleryServiceWithNoStorageService } from '@vswork/platform/extensionManagement/common/extensionGalleryService.js';
+import { ExtensionManagementService, INativeServerExtensionManagementService } from '@vswork/platform/extensionManagement/node/extensionManagementService.js';
 import {
 	ExtensionSignatureVerificationService,
 	IExtensionSignatureVerificationService
-} from '../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
-import { InstantiationService } from '../../platform/instantiation/common/instantiationService.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import product from '../../platform/product/common/product.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { FileService } from '../../platform/files/common/fileService.js';
-import { DiskFileSystemProvider } from '../../platform/files/node/diskFileSystemProvider.js';
-import { Schemas } from '../../base/common/network.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { IProductService } from '../../platform/product/common/productService.js';
+} from '@vswork/platform/extensionManagement/node/extensionSignatureVerificationService.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import product from '@vswork/platform/product/common/product.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { DiskFileSystemProvider } from '@vswork/platform/files/node/diskFileSystemProvider.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { getRedactedServerParsedArgs, IServerEnvironmentService, ServerEnvironmentService, ServerParsedArgs } from './serverEnvironmentService.js';
-import { ExtensionManagementCLI } from '../../platform/extensionManagement/common/extensionManagementCLI.js';
-import { ILanguagePackService } from '../../platform/languagePacks/common/languagePacks.js';
-import { NativeLanguagePackService } from '../../platform/languagePacks/node/languagePacks.js';
-import { getErrorMessage } from '../../base/common/errors.js';
-import { URI } from '../../base/common/uri.js';
-import { isAbsolute, join } from '../../base/common/path.js';
-import { cwd } from '../../base/common/process.js';
-import { DownloadService } from '../../platform/download/common/downloadService.js';
-import { IDownloadService } from '../../platform/download/common/download.js';
-import { IUriIdentityService } from '../../platform/uriIdentity/common/uriIdentity.js';
-import { UriIdentityService } from '../../platform/uriIdentity/common/uriIdentityService.js';
-import { buildHelpMessage, buildVersionMessage, OptionDescriptions } from '../../platform/environment/node/argv.js';
-import { isWindows } from '../../base/common/platform.js';
-import { IExtensionsScannerService } from '../../platform/extensionManagement/common/extensionsScannerService.js';
+import { ExtensionManagementCLI } from '@vswork/platform/extensionManagement/common/extensionManagementCLI.js';
+import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
+import { NativeLanguagePackService } from '@vswork/platform/languagePacks/node/languagePacks.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isAbsolute, join } from '@vswork/core/common/path.js';
+import { cwd } from '@vswork/core/common/process.js';
+import { DownloadService } from '@vswork/platform/download/common/downloadService.js';
+import { IDownloadService } from '@vswork/platform/download/common/download.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { buildHelpMessage, buildVersionMessage, OptionDescriptions } from '@vswork/platform/environment/node/argv.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { IExtensionsScannerService } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
 import { ExtensionsScannerService } from './extensionsScannerService.js';
-import { IUserDataProfilesService } from '../../platform/userDataProfile/common/userDataProfile.js';
-import { IExtensionsProfileScannerService } from '../../platform/extensionManagement/common/extensionsProfileScannerService.js';
-import { NullPolicyService } from '../../platform/policy/common/policy.js';
-import { ServerUserDataProfilesService } from '../../platform/userDataProfile/node/userDataProfile.js';
-import { ExtensionsProfileScannerService } from '../../platform/extensionManagement/node/extensionsProfileScannerService.js';
-import { LogService } from '../../platform/log/common/logService.js';
-import { LoggerService } from '../../platform/log/node/loggerService.js';
-import { localize } from '../../nls.js';
-import { addUNCHostToAllowlist, disableUNCAccessRestrictions } from '../../base/node/unc.js';
-import { AllowedExtensionsService } from '../../platform/extensionManagement/common/allowedExtensionsService.js';
-import { IExtensionGalleryManifestService } from '../../platform/extensionManagement/common/extensionGalleryManifest.js';
-import { ExtensionGalleryManifestService } from '../../platform/extensionManagement/common/extensionGalleryManifestService.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/common/extensionsProfileScannerService.js';
+import { NullPolicyService } from '@vswork/platform/policy/common/policy.js';
+import { ServerUserDataProfilesService } from '@vswork/platform/userDataProfile/node/userDataProfile.js';
+import { ExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/node/extensionsProfileScannerService.js';
+import { LogService } from '@vswork/platform/log/common/logService.js';
+import { LoggerService } from '@vswork/platform/log/node/loggerService.js';
+import { localize } from '@vswork/core/nls.js';
+import { addUNCHostToAllowlist, disableUNCAccessRestrictions } from '@vswork/core/node/unc.js';
+import { AllowedExtensionsService } from '@vswork/platform/extensionManagement/common/allowedExtensionsService.js';
+import { IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { ExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifestService.js';
 
 class CliMain extends Disposable {
 	constructor(

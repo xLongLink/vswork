@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { IAnchor } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { parse } from '../../../../../base/common/marshalling.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { ActionListItemKind, IActionListDelegate, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextViewDelegate, IContextViewService, IOpenContextView } from '../../../../../platform/contextview/browser/contextView.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { $, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { parse } from '@vswork/core/common/marshalling.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ActionListItemKind, IActionListDelegate, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextViewDelegate, IContextViewService, IOpenContextView } from '@vswork/platform/contextview/browser/contextView.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import {
 	IPickOptions,
 	IQuickInputHideEvent,
@@ -30,8 +30,8 @@ import {
 	IQuickWidget,
 	QuickInputHideReason,
 	QuickPickInput
-} from '../../../../../platform/quickinput/common/quickInput.js';
-import { InMemoryStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { InMemoryStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { ChatInteractivity, IChat, ISession, SessionStatus } from '../../../../services/sessions/common/session.js';

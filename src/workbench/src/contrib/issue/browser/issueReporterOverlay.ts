@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
-import { OS } from '../../../../base/common/platform.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { OS } from '@vswork/core/common/platform.js';
 import './media/issueReporterOverlay.css';
 import {
 	$,
@@ -16,43 +16,43 @@ import {
 	EventType,
 	getWindow,
 	isHTMLElement
-} from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { IContextMenuProvider } from '../../../../base/browser/contextmenu.js';
-import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { InputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { ISelectOptionItem, SelectBox } from '../../../../base/browser/ui/selectBox/selectBox.js';
-import { Checkbox } from '../../../../base/browser/ui/toggle/toggle.js';
-import { Action, Separator } from '../../../../base/common/actions.js';
-import { DeferredPromise, raceTimeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { isRemoteDiagnosticError } from '../../../../platform/diagnostics/common/diagnostics.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { IContextMenuProvider } from '@vswork/core/browser/contextmenu.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { ISelectOptionItem, SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { Action, Separator } from '@vswork/core/common/actions.js';
+import { DeferredPromise, raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { isRemoteDiagnosticError } from '@vswork/platform/diagnostics/common/diagnostics.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	defaultButtonStyles,
 	defaultCheckboxStyles,
 	defaultInputBoxStyles,
 	defaultKeybindingLabelStyles,
 	defaultSelectBoxStyles
-} from '../../../../platform/theme/browser/defaultStyles.js';
-import product from '../../../../platform/product/common/product.js';
+} from '@vswork/platform/theme/browser/defaultStyles.js';
+import product from '@vswork/platform/product/common/product.js';
 import {
 	IIssueReporterAttachmentUpload,
 	IIssueReporterFileAttachment,

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../../base/browser/dom.js';
+import { $ } from '@vswork/core/browser/dom.js';
 import { VSCODE_LOGO_PATH } from './vscodeLogoPath.js';
 
 /**

@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { UriComponents, URI } from '../../../base/common/uri.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { UriComponents, URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ExtHostTimelineShape, MainThreadTimelineShape, IMainContext, MainContext } from './extHost.protocol.js';
 import { Timeline, TimelineItem, TimelineOptions, TimelineTriggerKind } from '../../contrib/timeline/common/timeline.js';
-import { IDisposable, toDisposable, DisposableStore } from '../../../base/common/lifecycle.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
+import { IDisposable, toDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { CommandsConverter, ExtHostCommands } from './extHostCommands.js';
 import {
 	ThemeColor,
@@ -19,9 +19,9 @@ import {
 	TimelineTriggerKind as TimelineTriggerKindType
 } from './extHostTypes.js';
 import { MarkdownString } from './extHostTypeConverters.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { MarshalledId } from '../../../base/common/marshallingIds.js';
-import { hasKey, isString } from '../../../base/common/types.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { hasKey, isString } from '@vswork/core/common/types.js';
 
 export interface IExtHostTimeline extends ExtHostTimelineShape {
 	readonly _serviceBrand: undefined;

@@ -7,9 +7,9 @@ import { deepStrictEqual } from 'assert';
 import {
 	deserializeEnvironmentVariableCollection,
 	serializeEnvironmentVariableCollection
-} from '../../../../../platform/terminal/common/environmentVariableShared.js';
-import { EnvironmentVariableMutatorType, IEnvironmentVariableMutator } from '../../../../../platform/terminal/common/environmentVariable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+} from '@vswork/platform/terminal/common/environmentVariableShared.js';
+import { EnvironmentVariableMutatorType, IEnvironmentVariableMutator } from '@vswork/platform/terminal/common/environmentVariable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('EnvironmentVariable - deserializeEnvironmentVariableCollection', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

@@ -4,38 +4,38 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './simpleFindWidget.css';
-import * as nls from '../../../../../nls.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import { FindInput } from '../../../../../base/browser/ui/findinput/findInput.js';
-import { Widget } from '../../../../../base/browser/ui/widget.js';
-import { Delayer, disposableTimeout, TimeoutTimer } from '../../../../../base/common/async.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { FindReplaceState, INewFindReplaceState } from '../../../../../editor/contrib/find/browser/findState.js';
-import { IMessage as InputBoxMessage } from '../../../../../base/browser/ui/inputbox/inputBox.js';
+import * as nls from '@vswork/core/nls.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { FindInput } from '@vswork/core/browser/ui/findinput/findInput.js';
+import { Widget } from '@vswork/core/browser/ui/widget.js';
+import { Delayer, disposableTimeout, TimeoutTimer } from '@vswork/core/common/async.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { FindReplaceState, INewFindReplaceState } from '@vswork/editor/contrib/find/browser/findState.js';
+import { IMessage as InputBoxMessage } from '@vswork/core/browser/ui/inputbox/inputBox.js';
 import {
 	SimpleButton,
 	findPreviousMatchIcon,
 	findNextMatchIcon,
 	NLS_NO_RESULTS,
 	NLS_MATCHES_LOCATION
-} from '../../../../../editor/contrib/find/browser/findWidget.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextScopedFindInput } from '../../../../../platform/history/browser/contextScopedHistoryWidget.js';
-import { widgetClose } from '../../../../../platform/theme/common/iconRegistry.js';
-import { registerThemingParticipant } from '../../../../../platform/theme/common/themeService.js';
-import * as strings from '../../../../../base/common/strings.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { showHistoryKeybindingHint } from '../../../../../platform/history/browser/historyWidgetKeybindingHint.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { defaultInputBoxStyles, defaultToggleStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { ISashEvent, IVerticalSashLayoutProvider, Orientation, Sash } from '../../../../../base/browser/ui/sash/sash.js';
-import { registerColor } from '../../../../../platform/theme/common/colorRegistry.js';
-import type { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import type { IHoverLifecycleOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
+} from '@vswork/editor/contrib/find/browser/findWidget.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextScopedFindInput } from '@vswork/platform/history/browser/contextScopedHistoryWidget.js';
+import { widgetClose } from '@vswork/platform/theme/common/iconRegistry.js';
+import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { showHistoryKeybindingHint } from '@vswork/platform/history/browser/historyWidgetKeybindingHint.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { defaultInputBoxStyles, defaultToggleStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { ISashEvent, IVerticalSashLayoutProvider, Orientation, Sash } from '@vswork/core/browser/ui/sash/sash.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
+import type { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import type { IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 const NLS_FIND_INPUT_LABEL = nls.localize('label.find', 'Find');
 const NLS_FIND_INPUT_PLACEHOLDER = nls.localize('placeholder.find', 'Find');

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getFontSnippets } from '../../../../base/browser/fonts.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as nls from '../../../../nls.js';
-import { Extensions as DragAndDropExtensions, IDragAndDropContributionRegistry, IDraggedResourceEditorInput } from '../../../../platform/dnd/browser/dnd.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { ITerminalLogService } from '../../../../platform/terminal/common/terminal.js';
-import { TerminalLogService } from '../../../../platform/terminal/common/terminalLogService.js';
-import { registerTerminalPlatformConfiguration } from '../../../../platform/terminal/common/terminalPlatformConfiguration.js';
+import { getFontSnippets } from '@vswork/core/browser/fonts.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { Extensions as DragAndDropExtensions, IDragAndDropContributionRegistry, IDraggedResourceEditorInput } from '@vswork/platform/dnd/browser/dnd.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
+import { TerminalLogService } from '@vswork/platform/terminal/common/terminalLogService.js';
+import { registerTerminalPlatformConfiguration } from '@vswork/platform/terminal/common/terminalPlatformConfiguration.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { AppearanceEditor, AppearanceEditorInput } from '../../../browser/appearanceCustomization/appearanceEditor.js';
 import { ViewPaneContainer } from '../../../browser/parts/views/viewPaneContainer.js';

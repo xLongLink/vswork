@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { HierarchicalKind } from '../../../../base/common/hierarchicalKind.js';
-import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
-import { Lazy } from '../../../../base/common/lazy.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
 import { CodeAction } from '../../../common/languages.js';
 import { codeActionCommandId, fixAllCommandId, organizeImportsCommandId, refactorCommandId, sourceActionCommandId } from './codeAction.js';
 import { CodeActionAutoApply, CodeActionCommandArgs, CodeActionKind } from '../common/types.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 
 interface ResolveCodeActionKeybinding {
 	readonly kind: HierarchicalKind;

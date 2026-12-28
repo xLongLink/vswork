@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IssueReporterModel } from '../../browser/issueReporterModel.js';
 import { IssueType } from '../../common/issue.js';
 import { normalizeGitHubUrl } from '../../common/issueReporterUtil.js';

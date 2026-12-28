@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import * as UUID from '../../../../../base/common/uuid.js';
-import * as editorCommon from '../../../../../editor/common/editorCommon.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import * as UUID from '@vswork/core/common/uuid.js';
+import * as editorCommon from '@vswork/editor/common/editorCommon.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	CellEditState,
 	CellFindMatch,
@@ -22,11 +22,11 @@ import {
 import { BaseCellViewModel } from './baseCellViewModel.js';
 import { NotebookCellTextModel } from '../../common/model/notebookCellTextModel.js';
 import { CellKind, INotebookFindOptions } from '../../common/notebookCommon.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { ViewContext } from './viewContext.js';
-import { IUndoRedoService } from '../../../../../platform/undoRedo/common/undoRedo.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { NotebookOptionsChangeEvent } from '../notebookOptions.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { NotebookCellStateChangedEvent, NotebookLayoutInfo } from '../notebookViewEvents.js';
 import { IInlineChatSessionService } from '../../../inlineChat/browser/inlineChatSessionService.js';
 

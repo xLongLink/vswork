@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../../../services/agentHost/browser/localModelService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { AgentNetworkFilterService, IAgentNetworkFilterService } from '../../../../platform/networkFilter/common/networkFilterService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { AgentNetworkFilterService, IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
 import { IChatVariablesService } from '../common/attachments/chatVariables.js';
 import { IChatDebugService } from '../common/chatDebugService.js';
 import { ChatDebugServiceImpl } from '../common/chatDebugServiceImpl.js';

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Repository } from '../../../../../../platform/github/common/core/repositories.js';
-import { RepositorySearchItem } from '../../../../../../platform/github/common/core/search.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Repository } from '@vswork/platform/github/common/core/repositories.js';
+import { RepositorySearchItem } from '@vswork/platform/github/common/core/search.js';
 import { IGitHubRepository } from '../../../common/github/types.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 

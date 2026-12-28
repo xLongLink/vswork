@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { CellFocusMode, ICellViewModel } from '../notebookBrowser.js';
 import { CodeCellViewModel } from '../viewModel/codeCellViewModel.js';
 import { CellKind, NotebookCellExecutionState, NotebookSetting } from '../../common/notebookCommon.js';
 import { INotebookExecutionStateService } from '../../common/notebookExecutionStateService.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ScrollEvent } from '../../../../../base/common/scrollable.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IListView } from '../../../../../base/browser/ui/list/listView.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ScrollEvent } from '@vswork/core/common/scrollable.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IListView } from '@vswork/core/browser/ui/list/listView.js';
 import { CellViewModel } from '../viewModel/notebookViewModelImpl.js';
 
 export class NotebookCellAnchor implements IDisposable {

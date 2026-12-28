@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import '../../../../../editor/common/config/editorConfigurationSchema.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { Configuration, ConfigurationModelParser } from '../../../../../platform/configuration/common/configurationModels.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { ITelemetryData, ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IUserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
-import { Workspace } from '../../../../../platform/workspace/common/workspace.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import '@vswork/editor/common/config/editorConfigurationSchema.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Configuration, ConfigurationModelParser } from '@vswork/platform/configuration/common/configurationModels.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryData, ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { Workspace } from '@vswork/platform/workspace/common/workspace.js';
 import { LayoutSettings } from '../../../../services/layout/browser/layoutService.js';
 import { ConfigurationTelemetryContribution } from '../../browser/telemetry.contribution.js';
 

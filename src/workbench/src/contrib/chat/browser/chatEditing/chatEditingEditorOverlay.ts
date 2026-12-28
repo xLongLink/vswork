@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatEditingEditorOverlay.css';
-import { combinedDisposable, Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { combinedDisposable, Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	derived,
@@ -14,9 +14,9 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/core/common/observable.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	findChatEditingSessionEntry,
 	IChatEditReviewSession,
@@ -24,27 +24,27 @@ import {
 	IModifiedFileEntry,
 	ModifiedFileEntryState
 } from '../../common/editing/chatEditingService.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
-import { ActionViewItem, IActionViewItemOptions } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IAction, IActionRunner } from '../../../../../base/common/actions.js';
-import { $, addDisposableGenericMouseMoveListener, append } from '../../../../../base/browser/dom.js';
-import { assertType } from '../../../../../base/common/types.js';
-import { localize } from '../../../../../nls.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IAction, IActionRunner } from '@vswork/core/common/actions.js';
+import { $, addDisposableGenericMouseMoveListener, append } from '@vswork/core/browser/dom.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import { AcceptAction, navigationBearingFakeActionId, RejectAction } from './chatEditingEditorActions.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { EditorGroupView } from '../../../../browser/parts/editor/editorGroupView.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../../common/editor.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { getCodeEditor } from '../../../../../editor/browser/editorBrowser.js';
+import { getCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { CustomEditorInput } from '../../../customEditor/browser/customEditorInput.js';
 import { ICustomEditorService } from '../../../customEditor/common/customEditor.js';
 

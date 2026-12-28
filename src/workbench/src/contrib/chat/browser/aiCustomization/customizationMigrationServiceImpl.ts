@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { basename, extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { basename, extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { isClaudeHookFile } from '../../common/promptSyntax/hookCompatibility.js';
-import { isCopilotAgentHostSessionType } from '../../../../../platform/agentHost/common/agentHostSessionType.js';
+import { isCopilotAgentHostSessionType } from '@vswork/agents/common/agentHostSessionType.js';
 import { isAgentHostSessionResource } from '../../common/chatSessionsService.js';
 import {
 	ICustomizationHarnessService,
@@ -53,7 +53,7 @@ import { IMcpService } from '../../../mcp/common/mcpTypes.js';
 import { parseMarketplaceReferences } from '../../common/plugins/marketplaceReference.js';
 import { IChatAgentService } from '../../common/participants/chatAgents.js';
 import { ILanguageModelToolsService } from '../../common/tools/languageModelToolsService.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { isChatExtensionItem } from './aiCustomizationItemSource.js';
 import { readLocalFormatHookEvents } from './localFormatHooks.js';
 

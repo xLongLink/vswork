@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { disposableTimeout, raceTimeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { disposableTimeout, raceTimeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import {
 	autorun,
 	derived,
@@ -18,21 +18,21 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { language } from '../../../../../base/common/platform.js';
-import { localize } from '../../../../../nls.js';
-import { IAgentHostEnablementService } from '../../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { observableConfigValue, observableContextKey } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { logSettingKeyExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TelemetryTrustedValue } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+} from '@vswork/core/common/observable.js';
+import { language } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentHostEnablementService } from '@vswork/agents/common/agentHostEnablementService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { observableConfigValue, observableContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { logSettingKeyExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { ViewContainerLocation, IViewDescriptorService } from '../../../../common/views.js';
 import { ChatEntitlement, getChatPlanName, IChatEntitlementService, isProUser } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IExperimentalSettingsService } from '../../../../services/configuration/common/experimentalSettings.js';
@@ -73,7 +73,7 @@ import {
 import { ACTION_ID_NEW_CHAT, CHAT_OPEN_ACTION_ID, IChatViewOpenOptions } from '../actions/chatActions.js';
 import { AgentSessionProviders, AgentSessionTarget } from '../agentSessions/agentSessions.js';
 import { SessionTypeAvailability } from '../agentSessions/sessionTypeAvailability.js';
-import { IManagedSettingsService } from '../../../../../platform/policy/common/copilotManagedSettings.js';
+import { IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { IChatSessionsService } from '../../common/chatSessionsService.js';
 import { getConfiguredSessionTypePickerAvailability } from '../widget/input/sessionTargetPickerActionItem.js';
 import { IAgentSessionsService } from '../agentSessions/agentSessionsService.js';

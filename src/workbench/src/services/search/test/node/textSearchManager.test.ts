@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Progress } from '../../../../../platform/progress/common/progress.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
 import { DEFAULT_MAX_SEARCH_RESULTS, IFileMatch, ITextQuery, ITextSearchMatch, QueryType } from '../../common/search.js';
 import {
 	ProviderResult,

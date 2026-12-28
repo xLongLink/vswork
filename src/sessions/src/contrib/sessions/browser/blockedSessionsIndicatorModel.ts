@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { autorun, derived, IObservable, IReader, observableFromEvent, observableValue } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun, derived, IObservable, IReader, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import {
 	AgentSessionApprovalKind,
 	AgentSessionApprovalModel,
 	agentSessionApprovalId
-} from '../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
-import { IAgentHostFilterService } from '../../../../workbench/contrib/sessions/common/agentHostFilter.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
+import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	BlockedSessionReason,
 	BlockedSessions,
 	describeBlockedSessions,
 	IBlockedSession
-} from '../../../../workbench/contrib/sessions/browser/blockedSessions.js';
+} from '@vswork/workbench/contrib/sessions/browser/blockedSessions.js';
 import { BlockedSessionsCIFixModel } from './blockedSessionsCIFixModel.js';
-import { IApprovedSession } from '../../../../workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
-import { getFirstApprovalAcrossChats } from '../../../../workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
-import { readPaneSessions } from '../../../../workbench/services/sessions/browser/sessionGridPane.js';
+import { IApprovedSession } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
+import { getFirstApprovalAcrossChats } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
+import { readPaneSessions } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
 
 const LOG_PREFIX = '[BlockedSessionsIndicator]';
 const ACKNOWLEDGED_OCCURRENCES_STORAGE_KEY = 'sessions.blockedIndicator.ignoredOccurrences';

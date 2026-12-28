@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { DisposableStore, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { TerminalCapabilityStore } from '../../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 import { IDetachedTerminalInstance, ITerminalExternalLinkProvider, ITerminalInstance, IXtermTerminal } from '../../../../terminal/browser/terminal.js';
 import { IDetachedCompatibleTerminalContributionContext, ITerminalContributionContext } from '../../../../terminal/browser/terminalExtensions.js';
 import { TerminalWidgetManager } from '../../../../terminal/browser/widgets/widgetManager.js';

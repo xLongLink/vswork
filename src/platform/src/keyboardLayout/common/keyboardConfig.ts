@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { OS, OperatingSystem } from '../../../base/common/platform.js';
+import { OS, OperatingSystem } from '@vswork/core/common/platform.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigExtensions,

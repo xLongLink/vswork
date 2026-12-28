@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { isEmptyWorkspaceIdentifier } from '../../../../../platform/workspace/common/workspace.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { isEmptyWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
 import { IAgentsModeService } from '../../../../services/agentsMode/common/agentsMode.js';
 import { ISession } from '../../../../services/sessions/common/session.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';

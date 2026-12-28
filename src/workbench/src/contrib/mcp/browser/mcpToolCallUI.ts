@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Gesture } from '../../../../base/browser/touch.js';
-import { decodeBase64 } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableFromEvent } from '../../../../base/common/observable.js';
-import { isMobile, isWeb, locale } from '../../../../base/common/platform.js';
-import { hasKey } from '../../../../base/common/types.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ColorScheme } from '../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { Gesture } from '@vswork/core/browser/touch.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { isMobile, isWeb, locale } from '@vswork/core/common/platform.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { McpServer } from '../common/mcpServer.js';
 import { IMcpServer, IMcpService, IMcpSamplingService, IMcpToolCallUIData, McpToolVisibility } from '../common/mcpTypes.js';
 import { findMcpServer, startServerAndWaitForLiveTools, translateMcpLogMessage } from '../common/mcpTypesUtils.js';

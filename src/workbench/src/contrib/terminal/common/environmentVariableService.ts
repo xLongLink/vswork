@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { debounce, throttle } from '../../../../base/common/decorators.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { debounce, throttle } from '@vswork/core/common/decorators.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { MergedEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariableCollection.js';
+import { MergedEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableCollection.js';
 import {
 	deserializeEnvironmentDescriptionMap,
 	deserializeEnvironmentVariableCollection,
 	serializeEnvironmentDescriptionMap,
 	serializeEnvironmentVariableCollection
-} from '../../../../platform/terminal/common/environmentVariableShared.js';
+} from '@vswork/platform/terminal/common/environmentVariableShared.js';
 import { IEnvironmentVariableCollectionWithPersistence, IEnvironmentVariableService } from './environmentVariable.js';
 import { TerminalStorageKeys } from './terminalStorageKeys.js';
 import {
 	IMergedEnvironmentVariableCollection,
 	ISerializableEnvironmentDescriptionMap,
 	ISerializableEnvironmentVariableCollection
-} from '../../../../platform/terminal/common/environmentVariable.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { OperatingSystem } from '../../../../base/common/platform.js';
+} from '@vswork/platform/terminal/common/environmentVariable.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 
 interface ISerializableExtensionEnvironmentVariableCollection {
 	extensionIdentifier: string;

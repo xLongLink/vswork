@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceTimeout } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../../base/common/observable.js';
-import { format } from '../../../../base/common/strings.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IGitHubRemoteInfo } from '../../../../workbench/contrib/git/common/utils.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { format } from '@vswork/core/common/strings.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IGitHubRemoteInfo } from '@vswork/workbench/contrib/git/common/utils.js';
 import {
 	getOnboardingDeveloperModeVariation,
 	isOnboardingDeveloperModeEnabled,
 	OnboardingDeveloperModeVariations,
 	ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG
-} from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { IWorkbenchAssignmentService } from '../../../../workbench/services/assignment/common/assignmentService.js';
-import { isAgentHostProviderId } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+} from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/common/assignmentService.js';
+import { isAgentHostProviderId } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import {
 	INewSessionComposer,
 	INewSessionComposerService,
@@ -33,23 +33,23 @@ import {
 	NEW_SESSION_PROMPT_TYPING_DURATION_MS,
 	NewSessionPromptOptionsProgress,
 	NewSessionPromptOptionsState
-} from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { getGitHubRepositoryFromUri } from '../../../../workbench/contrib/sessions/common/github/utils.js';
-import { GitHubRequestError } from '../../../../platform/github/common/githubTypes.js';
-import { ApiRequestOptions } from '../../../../platform/github/common/client/request.js';
+} from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { getGitHubRepositoryFromUri } from '@vswork/workbench/contrib/sessions/common/github/utils.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
 import {
 	IGitHubRecentIssue,
 	IGitHubRecentPullRequest,
 	IGitHubRecentUserWork
-} from '../../../../workbench/contrib/sessions/browser/github/fetchers/githubRecentUserWorkFetcher.js';
-import { IGitHubService } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
+} from '@vswork/workbench/contrib/sessions/browser/github/fetchers/githubRecentUserWorkFetcher.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
 import {
 	computeIssueIcon,
 	computePullRequestIcon,
 	GitHubIssueState,
 	GitHubPullRequestState
-} from '../../../../workbench/contrib/sessions/common/github/types.js';
-import { resolveGitHubRepositoryFromGitConfig } from '../../../../workbench/contrib/sessions/browser/gitHubRepositoryResolver.js';
+} from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { resolveGitHubRepositoryFromGitConfig } from '@vswork/workbench/contrib/sessions/browser/gitHubRepositoryResolver.js';
 import {
 	NEW_SESSION_VIEW_V3_GITHUB_PROMPT_VARIATION,
 	NEW_SESSION_VIEW_V3_OPTIONS_VARIATION,
@@ -57,7 +57,7 @@ import {
 	NEW_SESSION_VIEW_V3_TOUR_ID,
 	NEW_SESSION_VIEW_V3_VARIATION_TREATMENT
 } from './tours/newSessionViewV3Tour.js';
-import { isSessionCreated, ISession } from '../../../../workbench/services/sessions/common/session.js';
+import { isSessionCreated, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 /**
  * Per-stage budgets are sized so the longest dependent chain of timed lookups fits inside `totalMs`:

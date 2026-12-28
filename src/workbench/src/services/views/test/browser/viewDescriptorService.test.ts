@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import assert from 'assert';
 import {
 	IViewsRegistry,
@@ -14,18 +14,18 @@ import {
 	ViewContainer,
 	ViewContainerLocationToString
 } from '../../../../common/views.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { ViewDescriptorService } from '../../browser/viewDescriptorService.js';
-import { assertReturnsDefined } from '../../../../../base/common/types.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { compare } from '../../../../../base/common/strings.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 const ViewsRegistry = Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsRegistry);
 const ViewContainersRegistry = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry);

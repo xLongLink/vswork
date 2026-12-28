@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable, IReader, observableValue } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, IReader, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import type { IChatPillSection } from '../../../../browser/chatPills.js';
 import { createSessionSubagentsPillData, type IChatSubagentPillEntry } from '../../../chat/browser/sessionSubagentsPill.js';
 import { ISessionChatPillVisibilityService } from '../../../chat/common/sessionChatPills.js';

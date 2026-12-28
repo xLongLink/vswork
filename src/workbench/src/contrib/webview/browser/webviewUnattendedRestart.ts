@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Iterable } from '../../../../base/common/iterator.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 import { IWebviewService } from './webview.js';

@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { Gesture } from '../../../../../base/browser/touch.js';
-import '../../../../../base/browser/ui/segmentedIconToggle/segmentedIconToggle.css';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Gesture } from '@vswork/core/browser/touch.js';
+import '@vswork/core/browser/ui/segmentedIconToggle/segmentedIconToggle.css';
 import './media/voiceInputMode.css';
-import { getActiveWindow, getWindow } from '../../../../../base/browser/dom.js';
-import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { BaseActionViewItem } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { IAction } from '../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, IObservable, observableFromEvent } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IsDevelopmentContext } from '../../../../../platform/contextkey/common/contextkeys.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { getActiveWindow, getWindow } from '@vswork/core/browser/dom.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { BaseActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IsDevelopmentContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { resolveVoiceGlowColors } from '../voiceClient/voiceGlow.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { ChatAgentLocation } from '../../common/constants.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { IVoiceSessionController } from '../voiceClient/voiceSessionController.js';
@@ -45,7 +45,7 @@ import { SegmentedVoiceInputModePillActive } from './voiceInputModeContextKeys.j
 import { AGENTS_VOICE_ENABLED, AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID } from '../../../agentsVoice/common/agentsVoice.js';
 import { IChatExecuteActionContext } from '../actions/chatExecuteActions.js';
 import { focusChatInputIfElsewhere, retargetVoiceToInput } from '../voiceClient/voiceInputUtils.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 
 /** Built-in on-device dictation toggle (start/stop). */
 const DICTATION_TOGGLE_COMMAND_ID = 'workbench.action.chat.toggleSpeechToText';

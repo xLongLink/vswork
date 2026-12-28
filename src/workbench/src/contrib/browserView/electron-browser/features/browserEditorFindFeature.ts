@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../../nls.js';
-import { $, DisposableResizeObserver, getWindow } from '../../../../../base/browser/dom.js';
-import { IContextKey, IContextKeyService, ContextKeyExpr, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { Action2, registerAction2, MenuId } from '../../../../../platform/actions/common/actions.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { $, DisposableResizeObserver, getWindow } from '@vswork/core/browser/dom.js';
+import { IContextKey, IContextKeyService, ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Action2, registerAction2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Lazy } from '../../../../../base/common/lazy.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
-import { BrowserViewCommandId } from '../../../../../platform/browserView/common/browserView.js';
+import { BrowserViewCommandId } from '@vswork/platform/browserView/common/browserView.js';
 import { SimpleFindWidget } from '../../../codeEditor/browser/find/simpleFindWidget.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import {
 	BrowserEditor,
 	BrowserEditorContribution,
@@ -33,7 +33,7 @@ import {
 	CONTEXT_BROWSER_HAS_URL,
 	IBrowserEditorWidget
 } from '../browserEditor.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 const CONTEXT_BROWSER_FIND_WIDGET_VISIBLE = new RawContextKey<boolean>(
 	'browserFindWidgetVisible',

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { n } from '../../../../../../../base/browser/dom.js';
-import { KeybindingLabel } from '../../../../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { RunOnceScheduler } from '../../../../../../../base/common/async.js';
-import { ResolvedKeybinding } from '../../../../../../../base/common/keybindings.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, DebugLocation, derived, IObservable, observableFromEvent } from '../../../../../../../base/common/observable.js';
-import { OS } from '../../../../../../../base/common/platform.js';
-import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../../../../platform/keybinding/common/keybinding.js';
-import { defaultKeybindingLabelStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
-import { asCssVariable } from '../../../../../../../platform/theme/common/colorUtils.js';
-import { IThemeService } from '../../../../../../../platform/theme/common/themeService.js';
+import { n } from '@vswork/core/browser/dom.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, DebugLocation, derived, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { defaultKeybindingLabelStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ObservableCodeEditor } from '../../../../../../browser/observableCodeEditor.js';
 import { Rect } from '../../../../../../common/core/2d/rect.js';
 import { Position } from '../../../../../../common/core/position.js';

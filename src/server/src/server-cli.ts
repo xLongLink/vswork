@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import './bootstrap-server.js'; // this MUST come before other imports as it changes global state
+import '@vswork/core/bootstrap-server.js'; // this MUST come before other imports as it changes global state
 import { join } from 'node:path';
-import { devInjectNodeModuleLookupPath } from './bootstrap-node.js';
-import { bootstrapESM } from './bootstrap-esm.js';
-import { resolveNLSConfiguration } from './vs/base/node/nls.js';
-import { product } from './bootstrap-meta.js';
+import { devInjectNodeModuleLookupPath } from '@vswork/core/bootstrap-node.js';
+import { bootstrapESM } from '@vswork/core/bootstrap-esm.js';
+import { resolveNLSConfiguration } from '@vswork/core/node/nls.js';
+import { product } from '@vswork/core/bootstrap-meta.js';
 
 // NLS
 const nlsConfiguration = await resolveNLSConfiguration({
@@ -25,7 +25,7 @@ if (process.env['VSCODE_DEV']) {
 	// When running out of sources, we need to load node modules from build/runtimes/server/node_modules,
 	// which are compiled against nodejs, not electron
 	process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] =
-		process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] || join(import.meta.dirname, '..', 'build/runtimes/server', 'node_modules');
+		process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] || join(import.meta.dirname, import.meta.url.endsWith('.ts') ? '../../..' : '..', 'build/runtimes/server', 'node_modules');
 	devInjectNodeModuleLookupPath(process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH']);
 } else {
 	delete process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'];
@@ -35,4 +35,4 @@ if (process.env['VSCODE_DEV']) {
 await bootstrapESM();
 
 // Load Server
-await import('./vs/server/node/server.cli.js');
+await import('./node/server.cli.js');

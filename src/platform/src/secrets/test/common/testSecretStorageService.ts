@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { ISecretStorageService } from '../../common/secrets.js';
 
 export class TestSecretStorageService implements ISecretStorageService {

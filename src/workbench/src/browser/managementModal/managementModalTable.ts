@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../base/browser/dom.js';
-import { HoverStyle, IHoverLifecycleOptions } from '../../../base/browser/ui/hover/hover.js';
-import { renderIcon } from '../../../base/browser/ui/iconLabel/iconLabels.js';
-import { ITableRenderer } from '../../../base/browser/ui/table/table.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { HoverStyle, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { ITableRenderer } from '@vswork/core/browser/ui/table/table.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 
 /** How a sortable column reads and orders its rows. */
 export interface IManagementModalColumnSort<T> {

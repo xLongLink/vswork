@@ -5,10 +5,10 @@
 
 import type { IExtendedConfiguration, IExtendedTelemetryItem, ITelemetryItem, ITelemetryUnloadState } from '@microsoft/1ds-core-js';
 import type { IChannelConfiguration, IXHROverride, PostChannel } from '@microsoft/1ds-post-js';
-import { importAMDNodeModule } from '../../../amdX.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { mixin } from '../../../base/common/objects.js';
-import { isWeb } from '../../../base/common/platform.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { mixin } from '@vswork/core/common/objects.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { ITelemetryAppender, validateTelemetryData } from './telemetryUtils.js';
 
 // Interface type which is a subset of @microsoft/1ds-core-js AppInsightsCore.

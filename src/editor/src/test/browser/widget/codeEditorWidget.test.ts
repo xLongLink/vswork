@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IME } from '../../../../base/common/ime.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IME } from '@vswork/core/common/ime.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TabFocus } from '../../../browser/config/tabFocus.js';
 import { ContentWidgetPositionPreference, MouseTargetType } from '../../../browser/editorBrowser.js';
 import { CodeEditorWidget } from '../../../browser/widget/codeEditor/codeEditorWidget.js';
@@ -21,12 +21,12 @@ import { ILanguageConfigurationService } from '../../../common/languages/languag
 import { GlyphMarginLane } from '../../../common/model.js';
 import { createTextModel } from '../../common/testTextModel.js';
 import { createCodeEditorServices, createTestCodeEditor, withTestCodeEditor } from '../testCodeEditor.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { MockContextKeyService } from '../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { NotificationText } from '../../../../platform/notification/common/notificationMessage.js';
-import { TestNotificationService } from '../../../../platform/notification/test/common/testNotificationService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 
 suite('CodeEditorWidget', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

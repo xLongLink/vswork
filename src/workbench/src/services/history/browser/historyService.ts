@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IResourceEditorInput, IEditorOptions } from '../../../../platform/editor/common/editor.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IResourceEditorInput, IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import {
 	IEditorPane,
 	IEditorCloseEvent,
@@ -39,32 +39,32 @@ import {
 	FILES_EXCLUDE_CONFIG,
 	FileOperationEvent,
 	FileOperation
-} from '../../../../platform/files/common/files.js';
-import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { withoutTrailingSeparator } from '../../../../platform/workspace/common/folderLocations.js';
-import { Disposable, DisposableStore, IDisposable, DisposableMap } from '../../../../base/common/lifecycle.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+} from '@vswork/platform/files/common/files.js';
+import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { withoutTrailingSeparator } from '@vswork/platform/workspace/common/folderLocations.js';
+import { Disposable, DisposableStore, IDisposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IEditorGroup, IEditorGroupsService } from '../../editor/common/editorGroupsService.js';
 import { getExcludes, ISearchConfiguration, SEARCH_EXCLUDE_CONFIG } from '../../search/common/search.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { EditorServiceImpl } from '../../../browser/parts/editor/editor.js';
 import { IWorkbenchLayoutService } from '../../layout/browser/layoutService.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { addDisposableListener, EventType, EventHelper, WindowIdleValue } from '../../../../base/browser/dom.js';
-import { IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { addDisposableListener, EventType, EventHelper, WindowIdleValue } from '@vswork/core/browser/dom.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { ExcludeResourceGlobMatcher } from '../../../common/resources.js';
 import { IPathService } from '../../path/common/pathService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ILifecycleService, LifecyclePhase } from '../../lifecycle/common/lifecycle.js';
-import { ILogService, LogLevel } from '../../../../platform/log/common/log.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { indexOfPath } from '../../../../base/common/extpath.js';
+import { ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { indexOfPath } from '@vswork/core/common/extpath.js';
 
 interface ISerializedEditorHistoryEntry {
 	readonly editor: Omit<IResourceEditorInput, 'resource'> & { resource: string };

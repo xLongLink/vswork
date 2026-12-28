@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, getWindow } from '../../../../../base/browser/dom.js';
-import { assert } from '../../../../../base/common/assert.js';
-import { DeferredPromise, RunOnceScheduler, timeout } from '../../../../../base/common/async.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { themeColorFromId } from '../../../../../base/common/themables.js';
-import { assertType } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { EditOperation, ISingleEditOperation } from '../../../../../editor/common/core/editOperation.js';
-import { StringEdit } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IDocumentDiff, nullDocumentDiff } from '../../../../../editor/common/diff/documentDiffProvider.js';
-import { DetailedLineRangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
-import { TextEdit, VersionedExtensionId } from '../../../../../editor/common/languages.js';
-import { IModelDeltaDecoration, ITextModel, ITextSnapshot, MinimapPosition, OverviewRulerLane } from '../../../../../editor/common/model.js';
-import { ModelDecorationOptions } from '../../../../../editor/common/model/textModel.js';
+import { addDisposableListener, getWindow } from '@vswork/core/browser/dom.js';
+import { assert } from '@vswork/core/common/assert.js';
+import { DeferredPromise, RunOnceScheduler, timeout } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { themeColorFromId } from '@vswork/core/common/themables.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { EditOperation, ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { StringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IDocumentDiff, nullDocumentDiff } from '@vswork/editor/common/diff/documentDiffProvider.js';
+import { DetailedLineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { TextEdit, VersionedExtensionId } from '@vswork/editor/common/languages.js';
+import { IModelDeltaDecoration, ITextModel, ITextSnapshot, MinimapPosition, OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
 import {
 	offsetEditFromContentChanges,
 	offsetEditFromLineRangeMapping,
 	offsetEditToEditOperations
-} from '../../../../../editor/common/model/textModelStringEdit.js';
-import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
-import { EditSources, TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
-import { IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { editorSelectionBackground } from '../../../../../platform/theme/common/colorRegistry.js';
+} from '@vswork/editor/common/model/textModelStringEdit.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { EditSources, TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { editorSelectionBackground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
 import { IChatEditMetadata, IChatResponseModel } from '../../common/model/chatModel.js';

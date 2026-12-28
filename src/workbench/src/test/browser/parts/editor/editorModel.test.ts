@@ -4,40 +4,40 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { BaseTextEditorModel } from '../../../../common/editor/textEditorModel.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { LanguageService } from '../../../../../editor/common/services/languageService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ModelService } from '../../../../../editor/common/services/modelService.js';
-import { ITextBufferFactory } from '../../../../../editor/common/model.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { createTextBufferFactory } from '../../../../../editor/common/model/textModel.js';
-import { ITextResourcePropertiesService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { IUndoRedoService } from '../../../../../platform/undoRedo/common/undoRedo.js';
-import { UndoRedoService } from '../../../../../platform/undoRedo/common/undoRedoService.js';
-import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { LanguageService } from '@vswork/editor/common/services/languageService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ModelService } from '@vswork/editor/common/services/modelService.js';
+import { ITextBufferFactory } from '@vswork/editor/common/model.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createTextBufferFactory } from '@vswork/editor/common/model/textModel.js';
+import { ITextResourcePropertiesService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { UndoRedoService } from '@vswork/platform/undoRedo/common/undoRedoService.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { TestStorageService, TestTextResourcePropertiesService } from '../../../common/workbenchTestServices.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { EditorModel } from '../../../../common/editor/editorModel.js';
-import { Mimes } from '../../../../../base/common/mime.js';
+import { Mimes } from '@vswork/core/common/mime.js';
 import { LanguageDetectionService } from '../../../../services/languageDetection/browser/languageDetectionWorkerServiceImpl.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { TestEditorService, TestEnvironmentService } from '../../workbenchTestServices.js';
-import { TestLanguageConfigurationService } from '../../../../../editor/test/common/modes/testLanguageConfigurationService.js';
-import { ILanguageConfigurationService } from '../../../../../editor/common/languages/languageConfigurationRegistry.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
+import { TestLanguageConfigurationService } from '@vswork/editor/test/common/modes/testLanguageConfigurationService.js';
+import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ITreeSitterLibraryService } from '../../../../../editor/common/services/treeSitter/treeSitterLibraryService.js';
-import { TestTreeSitterLibraryService } from '../../../../../editor/test/common/services/testTreeSitterLibraryService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITreeSitterLibraryService } from '@vswork/editor/common/services/treeSitter/treeSitterLibraryService.js';
+import { TestTreeSitterLibraryService } from '@vswork/editor/test/common/services/testTreeSitterLibraryService.js';
 
 suite('EditorModel', () => {
 	class MyEditorModel extends EditorModel {}

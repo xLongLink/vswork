@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { basename } from '../../../../../../base/common/resources.js';
-import { isDefined } from '../../../../../../base/common/types.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isRemoteAgentHostSessionType, parseAgentHostHarness } from '../../../../../../platform/agentHost/common/agentHostSessionType.js';
-import { withCustomizationEnablement } from '../../../../../../platform/agentHost/common/customizationEnablement.js';
-import { toAgentCustomizationMeta } from '../../../../../../platform/agentHost/common/meta/agentCustomizationMeta.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isRemoteAgentHostSessionType, parseAgentHostHarness } from '@vswork/agents/common/agentHostSessionType.js';
+import { withCustomizationEnablement } from '@vswork/agents/common/customizationEnablement.js';
+import { toAgentCustomizationMeta } from '@vswork/platform/agentHost/common/meta/agentCustomizationMeta.js';
 import {
 	CustomizationEnablementKind,
 	type AgentCustomization,
 	CustomizationType,
 	type URI as ProtocolURI
-} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { customizationId, type ClientPluginCustomization } from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { customizationId, type ClientPluginCustomization } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { AICustomizationSources } from '../../../common/aiCustomizationWorkspaceService.js';
 import { PromptFileParser } from '../../../common/promptSyntax/promptFileParser.js';
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';

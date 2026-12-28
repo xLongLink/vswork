@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { combinedDisposable, Disposable, DisposableMap, IDisposable } from '../../../../../base/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { combinedDisposable, Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IChatRequestFileEntry, IChatRequestVariableEntry, isPromptFileVariableEntry } from '../../common/attachments/chatVariableEntries.js';
-import { FileChangeType, IFileService } from '../../../../../platform/files/common/files.js';
-import { ISharedWebContentExtractorService } from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { FileChangeType, IFileService } from '@vswork/platform/files/common/files.js';
+import { ISharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IChatAttachmentResolveService } from './chatAttachmentResolveService.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 
 export interface IChatAttachmentChangeEvent {
 	readonly deleted: readonly string[];

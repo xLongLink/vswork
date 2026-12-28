@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { IMarker, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IMarker, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { Range } from '../../../../common/core/range.js';
 import { IMarkerDecorationsService } from '../../../../common/services/markerDecorations.js';
 import { withTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';

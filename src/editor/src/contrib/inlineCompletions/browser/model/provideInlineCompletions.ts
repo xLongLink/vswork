@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../../../base/common/assert.js';
-import { AsyncIterableProducer } from '../../../../../base/common/async.js';
-import { CachedFunction } from '../../../../../base/common/cache.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { groupByMap } from '../../../../../base/common/collections.js';
-import { BugIndicatingError, onUnexpectedError, onUnexpectedExternalError } from '../../../../../base/common/errors.js';
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { hasKey, isDefined } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { prefixedUuid } from '../../../../../base/common/uuid.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { AsyncIterableProducer } from '@vswork/core/common/async.js';
+import { CachedFunction } from '@vswork/core/common/cache.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { groupByMap } from '@vswork/core/common/collections.js';
+import { BugIndicatingError, onUnexpectedError, onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { hasKey, isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { prefixedUuid } from '@vswork/core/common/uuid.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ISingleEditOperation } from '../../../../common/core/editOperation.js';
 import { StringReplacement } from '../../../../common/core/edits/stringEdit.js';
 import { TextReplacement } from '../../../../common/core/edits/textEdit.js';

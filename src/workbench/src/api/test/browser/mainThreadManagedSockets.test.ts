@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { disposableTimeout, timeout } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { SocketCloseEvent } from '../../../../base/parts/ipc/common/ipc.net.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { RemoteSocketHalf } from '../../../../platform/remote/common/managedSocket.js';
+import { disposableTimeout, timeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { SocketCloseEvent } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { RemoteSocketHalf } from '@vswork/platform/remote/common/managedSocket.js';
 import { MainThreadManagedSocket } from '../../browser/mainThreadManagedSockets.js';
 import { ExtHostManagedSocketsShape } from '../../common/extHost.protocol.js';
 

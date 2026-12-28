@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { buildAgentMergePrompt } from '../../../../../platform/agentHost/common/agentMergePrompt.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { buildAgentMergePrompt } from '@vswork/agents/common/agentMergePrompt.js';
 import { getChatRequestText, stripSystemNotificationWrapper, getChatRequestAccessibleText } from '../../browser/chatRequestText.js';
-import { createTestArtifactRequestPresentation } from '../../../../../platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
+import { createTestArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
 import { getAgentMergeRequestSummary } from '../../browser/widget/chatContentParts/chatAgentMergeContentPart.js';
 import { IChatRequestViewModel } from '../../common/model/chatViewModel.js';
 

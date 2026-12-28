@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, EventType, getWindow, isHTMLElement, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
+import { $, addDisposableListener, EventType, getWindow, isHTMLElement, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
 import {
 	Direction,
 	ISerializedBranchNode,
@@ -12,10 +12,10 @@ import {
 	IViewSize,
 	Orientation,
 	orthogonal
-} from '../../../../base/browser/ui/grid/grid.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { combinedDisposable, Disposable, DisposableMap, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, constObservable, IObservable, observableValue } from '../../../../base/common/observable.js';
+} from '@vswork/core/browser/ui/grid/grid.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { combinedDisposable, Disposable, DisposableMap, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
 import {
 	IPartGridPartFactory,
 	IPartGridPartOptions,

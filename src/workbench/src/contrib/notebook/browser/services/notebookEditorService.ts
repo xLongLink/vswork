@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CodeWindow } from '../../../../../base/browser/window.js';
-import { createDecorator, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { createDecorator, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { INotebookEditor, INotebookEditorCreationOptions } from '../notebookBrowser.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Dimension } from '../../../../../base/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
 import { NotebookEditorWidget } from '../notebookEditorWidget.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 
 export const INotebookEditorService = createDecorator<INotebookEditorService>('INotebookEditorWidgetService');
 

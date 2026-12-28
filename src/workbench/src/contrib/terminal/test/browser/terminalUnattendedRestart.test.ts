@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ICommandDetectionCapability,
 	ITerminalCapabilityImplMap,
 	ITerminalCapabilityStore,
 	ITerminalCommand,
 	TerminalCapability
-} from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { IPromptInputModel, PromptInputState } from '../../../../../platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
-import { GeneralShellType, PosixShellType, TerminalShellType } from '../../../../../platform/terminal/common/terminal.js';
+} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { IPromptInputModel, PromptInputState } from '@vswork/platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
+import { GeneralShellType, PosixShellType, TerminalShellType } from '@vswork/platform/terminal/common/terminal.js';
 import { getTerminalInstanceBlocker } from '../../browser/terminalUnattendedRestart.js';
 
 suite('getTerminalInstanceBlocker', () => {

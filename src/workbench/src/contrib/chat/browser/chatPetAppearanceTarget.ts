@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { Radio } from '../../../../base/browser/ui/radio/radio.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, IObservable, ISettableObservable } from '../../../../base/common/observable.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { Radio } from '@vswork/core/browser/ui/radio/radio.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, ISettableObservable } from '@vswork/core/common/observable.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import { ChatPetAccessoryId } from './chatPetAchievements.js';
 import { ChatPetColor } from './chatPetColors.js';
 import { ChatPetAppearanceTarget, ChatPetWindowKind, getChatPetAppearanceTargetWindows, IChatPetService } from './chatPetService.js';

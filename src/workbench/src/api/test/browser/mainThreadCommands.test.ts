@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { MainThreadCommands } from '../../browser/mainThreadCommands.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IExtHostContext } from '../../../services/extensions/common/extHostCustomers.js';
 import { RPCProtocol } from '../../../services/extensions/common/rpcProtocol.js';
-import { mock, upcastPartial } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { createChatInputToolbarContext } from '../../../contrib/chat/browser/actions/chatExecuteActions.js';
 import { isChatViewTitleActionContext } from '../../../contrib/chat/common/actions/chatActions.js';
 import { createCircularChatWidget } from '../../../contrib/chat/test/browser/widget/mockChatWidget.js';

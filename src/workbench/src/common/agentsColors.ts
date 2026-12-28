@@ -5,18 +5,18 @@
 
 // Shared agent color tokens for both workbenches and component fixtures.
 
-import { localize } from '../../nls.js';
-import { Color } from '../../base/common/color.js';
-import { darken, lighten, registerColor, transparent } from '../../platform/theme/common/colorUtils.js';
-import { contrastBorder, focusBorder } from '../../platform/theme/common/colorRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { Color } from '@vswork/core/common/color.js';
+import { darken, lighten, registerColor, transparent } from '@vswork/platform/theme/common/colorUtils.js';
+import { contrastBorder, focusBorder } from '@vswork/platform/theme/common/colorRegistry.js';
 import {
 	editorWidgetBackground,
 	editorWidgetBorder,
 	editorBackground,
 	editorWarningForeground,
 	toolbarHoverBackground
-} from '../../platform/theme/common/colors/editorColors.js';
-import { foreground } from '../../platform/theme/common/colors/baseColors.js';
+} from '@vswork/platform/theme/common/colors/editorColors.js';
+import { foreground } from '@vswork/platform/theme/common/colors/baseColors.js';
 import {
 	buttonBackground,
 	buttonSecondaryBorder,
@@ -24,8 +24,8 @@ import {
 	inputBorder,
 	inputForeground,
 	inputPlaceholderForeground
-} from '../../platform/theme/common/colors/inputColors.js';
-import { listWarningForeground } from '../../platform/theme/common/colors/listColors.js';
+} from '@vswork/platform/theme/common/colors/inputColors.js';
+import { listWarningForeground } from '@vswork/platform/theme/common/colors/listColors.js';
 import { ACTIVITY_BAR_BADGE_BACKGROUND, ACTIVITY_BAR_BADGE_FOREGROUND, SIDE_BAR_BACKGROUND, SIDE_BAR_FOREGROUND } from './theme.js';
 
 export const agentSessionNeedsInputForeground = registerColor(

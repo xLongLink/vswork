@@ -5,13 +5,13 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { $, append, ModifierKeyEmitter } from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { ActionRunner, IAction } from '../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
+import { $, append, ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { ChatCopyActionViewItem } from '../../../browser/actions/chatCopyActions.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 

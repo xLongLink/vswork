@@ -5,7 +5,7 @@
 
 import * as sinon from 'sinon';
 import assert from 'assert';
-import * as uuid from '../../../../../base/common/uuid.js';
+import * as uuid from '@vswork/core/common/uuid.js';
 import {
 	IExtensionGalleryService,
 	IGalleryExtensionAssets,
@@ -13,43 +13,43 @@ import {
 	IExtensionManagementService,
 	IExtensionTipsService,
 	getTargetPlatform
-} from '../../../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	IWorkbenchExtensionEnablementService,
 	IWorkbenchExtensionManagementService
 } from '../../../../services/extensionManagement/common/extensionManagement.js';
-import { ExtensionGalleryService } from '../../../../../platform/extensionManagement/common/extensionGalleryService.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { ExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionGalleryService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { TestLifecycleService } from '../../../../test/browser/workbenchTestServices.js';
 import { TestContextService, TestProductService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { TestExtensionTipsService, TestSharedProcessService } from '../../../../test/electron-browser/workbenchTestServices.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { testWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IPager } from '../../../../../base/common/paging.js';
-import { getGalleryExtensionId } from '../../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IPager } from '@vswork/core/common/paging.js';
+import { getGalleryExtensionId } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { ConfigurationKey, IExtensionsWorkbenchService } from '../../common/extensions.js';
 import { TestExtensionEnablementService } from '../../../../services/extensionManagement/test/browser/extensionEnablementService.test.js';
-import { IURLService } from '../../../../../platform/url/common/url.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
-import { INotificationService, Severity, IPromptChoice, IPromptOptions } from '../../../../../platform/notification/common/notification.js';
-import { NativeURLService } from '../../../../../platform/url/common/urlService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ExtensionType } from '../../../../../platform/extensions/common/extensions.js';
-import { ISharedProcessService } from '../../../../../platform/ipc/electron-browser/services.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { NullLogService, ILogService } from '../../../../../platform/log/common/log.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { INotificationService, Severity, IPromptChoice, IPromptOptions } from '@vswork/platform/notification/common/notification.js';
+import { NativeURLService } from '@vswork/platform/url/common/urlService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ExtensionType } from '@vswork/platform/extensions/common/extensions.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { NullLogService, ILogService } from '@vswork/platform/log/common/log.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ExtensionRecommendationsService } from '../../browser/extensionRecommendationsService.js';
 import { NoOpWorkspaceTagsService } from '../../../tags/browser/workspaceTagsService.js';
 import { IWorkspaceTagsService } from '../../../tags/common/workspaceTags.js';
@@ -61,27 +61,27 @@ import {
 } from '../../../../services/extensionRecommendations/common/workspaceExtensionsConfig.js';
 import { IExtensionIgnoredRecommendationsService } from '../../../../services/extensionRecommendations/common/extensionRecommendations.js';
 import { ExtensionIgnoredRecommendationsService } from '../../../../services/extensionRecommendations/common/extensionIgnoredRecommendationsService.js';
-import { IExtensionRecommendationNotificationService } from '../../../../../platform/extensionRecommendations/common/extensionRecommendations.js';
+import { IExtensionRecommendationNotificationService } from '@vswork/platform/extensionRecommendations/common/extensionRecommendations.js';
 import { ExtensionRecommendationNotificationService } from '../../browser/extensionRecommendationNotificationService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { platform } from '../../../../../base/common/platform.js';
-import { arch } from '../../../../../base/common/process.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { IUpdateService, State } from '../../../../../platform/update/common/update.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { IMeteredConnectionService } from '../../../../../platform/meteredConnection/common/meteredConnection.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { platform } from '@vswork/core/common/platform.js';
+import { arch } from '@vswork/core/common/process.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { IUpdateService, State } from '@vswork/platform/update/common/update.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
 import {
 	ExtensionGalleryManifestStatus,
 	IExtensionGalleryManifestService
-} from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 
 const ROOT = URI.file('tests').with({ scheme: 'vscode-tests' });

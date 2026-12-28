@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { SortBy } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { EXTENSION_CATEGORIES } from '../../../../platform/extensions/common/extensions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { SortBy } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { EXTENSION_CATEGORIES } from '@vswork/platform/extensions/common/extensions.js';
 import {
 	CountTokensCallback,
 	IToolData,
@@ -18,7 +18,7 @@ import {
 	ToolDataSource,
 	ToolProgress
 } from '../../chat/common/tools/languageModelToolsService.js';
-import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '../common/extensions.js';
+import { ExtensionState, IExtension, IExtensionsWorkbenchService } from './extensions.js';
 
 export const SearchExtensionsToolId = 'vscode_searchExtensions_internal';
 

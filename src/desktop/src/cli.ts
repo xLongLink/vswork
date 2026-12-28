@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import './bootstrap-cli.js'; // this MUST come before other imports as it changes global state
-import { configurePortable } from './bootstrap-node.js';
-import { bootstrapESM } from './bootstrap-esm.js';
-import { resolveNLSConfiguration } from './vs/base/node/nls.js';
-import { product } from './bootstrap-meta.js';
+import '@vswork/core/bootstrap-cli.js'; // this MUST come before other imports as it changes global state
+import { configurePortable } from '@vswork/core/bootstrap-node.js';
+import { bootstrapESM } from '@vswork/core/bootstrap-esm.js';
+import { resolveNLSConfiguration } from '@vswork/core/node/nls.js';
+import { product } from '@vswork/core/bootstrap-meta.js';
 
 // NLS
 const nlsConfiguration = await resolveNLSConfiguration({
@@ -30,4 +30,4 @@ process.env['VSCODE_CLI'] = '1';
 await bootstrapESM();
 
 // Load Server
-await import('./vs/code/node/cli.js');
+await import('./node/cli.js');

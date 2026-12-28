@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { disposableTimeout } from '../../../base/common/async.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	BrowserElementSelectionMode,
 	IBrowserElementCommentsUpdate,
@@ -19,7 +19,7 @@ import {
 import { CDPTargetInfo, ICDPConnection } from '../common/cdp/types.js';
 import type { BrowserView } from './browserView.js';
 import { BrowserViewFrameInspector } from './browserViewFrameInspector.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 const localizedStrings: IBrowserViewPreloadLocalizedStrings = {
 	addComment: localize('browserView.addComment', 'Add Comment'),

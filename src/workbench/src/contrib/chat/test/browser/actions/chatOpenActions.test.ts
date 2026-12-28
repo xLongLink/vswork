@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../../base/common/async.js';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/virtualScheduling/runWithFakedTimers.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/runWithFakedTimers.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IAgentHostActiveClientService } from '../../../browser/agentSessions/agentHost/agentHostActiveClientService.js';
-import { ServiceIdentifier } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { INotificationHandle, INotificationService } from '../../../../../../platform/notification/common/notification.js';
+import { ServiceIdentifier } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { INotificationHandle, INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IChatViewOpenOptions, ModeOpenChatGlobalAction } from '../../../browser/actions/chatActions.js';
 import { IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent } from '../../../browser/chat.js';
 import { IChatViewModel } from '../../../common/model/chatViewModel.js';
 import { IChatRequestVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 import { IChatViewHostService, IChatViewHostSessionStart } from '../../../browser/chatViewHost.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IEditorGroupsService } from '../../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import { IResourceEditorInput } from '../../../../../../platform/editor/common/editor.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import { AgentSessionProviders, AgentSessionsViewerOrientation, IAgentSessionsControl } from '../../../browser/agentSessions/agentSessions.js';
 import { ChatSessionPosition, openChatSessionAndSend } from '../../../browser/chatSessions/chatSessions.contribution.js';
 import { IChatSessionsService } from '../../../common/chatSessionsService.js';
@@ -48,15 +48,15 @@ import { ContinueInlineChatInChatViewAction } from '../../../../inlineChat/brows
 import { CTX_INLINE_CHAT_HAS_AGENT, CTX_INLINE_CHAT_TERMINATED, CTX_INLINE_CHAT_VISIBLE } from '../../../../inlineChat/common/inlineChat.js';
 
 import { IChatAgentData, IChatAgentService } from '../../../common/participants/chatAgents.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { ISCMService } from '../../../../scm/common/scm.js';
 import { IHostService } from '../../../../../services/host/browser/host.js';
 import { ILanguageModelsService } from '../../../common/languageModels.js';
 import { ChatSendResult, IChatService } from '../../../common/chatService/chatService.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 
 suite('Open Chat', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

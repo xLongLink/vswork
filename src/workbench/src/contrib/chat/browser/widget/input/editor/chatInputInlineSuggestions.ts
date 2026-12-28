@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 
 /**
  * The Copilot setting that opts into inline completions in chat inputs. No other

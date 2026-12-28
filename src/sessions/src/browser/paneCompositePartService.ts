@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../base/common/event.js';
-import { assertReturnsDefined } from '../../base/common/types.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { IProgressIndicator } from '../../platform/progress/common/progress.js';
-import { IPaneComposite } from '../../workbench/common/panecomposite.js';
-import { ViewContainerLocation } from '../../workbench/common/views.js';
-import { IPaneCompositePartService, IPinnedViewContainerState } from '../../workbench/services/panecomposite/browser/panecomposite.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { PaneCompositeDescriptor } from '../../workbench/browser/panecomposite.js';
-import { IPaneCompositePart } from '../../workbench/browser/parts/paneCompositePart.js';
-import { SINGLE_WINDOW_PARTS } from '../../workbench/services/layout/browser/layoutService.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IProgressIndicator } from '@vswork/platform/progress/common/progress.js';
+import { IPaneComposite } from '@vswork/workbench/common/panecomposite.js';
+import { ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { IPaneCompositePartService, IPinnedViewContainerState } from '@vswork/workbench/services/panecomposite/browser/panecomposite.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { PaneCompositeDescriptor } from '@vswork/workbench/browser/panecomposite.js';
+import { IPaneCompositePart } from '@vswork/workbench/browser/parts/paneCompositePart.js';
+import { SINGLE_WINDOW_PARTS } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { PanelPart } from './parts/panelPart.js';
 import { SidebarPart } from './parts/sidebarPart.js';
 import { AuxiliaryBarPart } from './parts/auxiliaryBarPart.js';
 import { MobilePanelPart } from './parts/mobile/mobilePanelPart.js';
 import { MobileSidebarPart } from './parts/mobile/mobileSidebarPart.js';
 import { MobileAuxiliaryBarPart } from './parts/mobile/mobileAuxiliaryBarPart.js';
-import { getClientArea } from '../../base/browser/dom.js';
-import { mainWindow } from '../../base/browser/window.js';
-import { InstantiationType, registerSingleton } from '../../platform/instantiation/common/extensions.js';
-import { IEditorGroupsService } from '../../workbench/services/editor/common/editorGroupsService.js';
+import { getClientArea } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import { IAgentWorkbenchLayoutService } from './workbench.js';
-import { AgentWorkbenchLayout } from '../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { DesktopMainEditorPart } from './parts/desktopEditorPart.js';
-import { createMainWindowInstantiationService } from '../../workbench/services/sessions/browser/sessionHost.js';
+import { createMainWindowInstantiationService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 
 export class AgenticPaneCompositePartService extends Disposable implements IPaneCompositePartService {
 	declare readonly _serviceBrand: undefined;

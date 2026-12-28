@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { CodeWindow } from '../../../../../../base/browser/window.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { EditorExtensionsRegistry } from '../../../../../../editor/browser/editorExtensions.js';
-import { MenuId } from '../../../../../../platform/actions/common/actions.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { NotebookDiffEditorInput } from '../../../common/notebookDiffEditorInput.js';
 import { NotebookInlineDiffDecorationContribution } from './notebookInlineDiff.js';

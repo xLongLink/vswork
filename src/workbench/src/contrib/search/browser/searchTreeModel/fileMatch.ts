@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Lazy } from '../../../../../base/common/lazy.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { themeColorFromId } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { TrackedRangeStickiness, MinimapPosition, ITextModel, FindMatch, IModelDeltaDecoration } from '../../../../../editor/common/model.js';
-import { ModelDecorationOptions } from '../../../../../editor/common/model/textModel.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { IFileStatWithPartialMetadata, IFileService } from '../../../../../platform/files/common/files.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { overviewRulerFindMatchForeground, minimapFindMatch } from '../../../../../platform/theme/common/colorRegistry.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { themeColorFromId } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { TrackedRangeStickiness, MinimapPosition, ITextModel, FindMatch, IModelDeltaDecoration } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IFileStatWithPartialMetadata, IFileService } from '@vswork/platform/files/common/files.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { overviewRulerFindMatchForeground, minimapFindMatch } from '@vswork/platform/theme/common/colorRegistry.js';
 import {
 	IFileMatch,
 	IPatternInfo,
@@ -27,9 +27,9 @@ import { editorMatchesToTextSearchResults, getTextSearchMatchWithModelContext } 
 import { FindMatchDecorationModel } from '../../../notebook/browser/contrib/find/findMatchDecorationModel.js';
 import { IReplaceService } from '../replace.js';
 import { FILE_MATCH_PREFIX, ISearchTreeFileMatch, ISearchTreeFolderMatch, ISearchTreeFolderMatchWorkspaceRoot, ISearchTreeMatch } from './searchTreeCommon.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { textSearchResultToMatches } from './match.js';
-import { OverviewRulerLane } from '../../../../../editor/common/standalone/standaloneEnums.js';
+import { OverviewRulerLane } from '@vswork/editor/common/standalone/standaloneEnums.js';
 
 export class FileMatchImpl extends Disposable implements ISearchTreeFileMatch {
 	private static readonly _CURRENT_FIND_MATCH = ModelDecorationOptions.register({

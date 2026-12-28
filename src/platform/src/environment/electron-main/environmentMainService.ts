@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { memoize } from '../../../base/common/decorators.js';
-import { join } from '../../../base/common/path.js';
-import { isLinux } from '../../../base/common/platform.js';
-import { createStaticIPCHandle } from '../../../base/parts/ipc/node/ipc.net.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { join } from '@vswork/core/common/path.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { createStaticIPCHandle } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import { IEnvironmentService, INativeEnvironmentService } from '../common/environment.js';
 import { NativeEnvironmentService } from '../node/environmentService.js';
 import { refineServiceDecorator } from '../../instantiation/common/instantiation.js';

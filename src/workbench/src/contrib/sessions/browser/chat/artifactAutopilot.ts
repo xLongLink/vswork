@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append, getActiveElement, isAncestorOfActiveElement, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { HoverStyle, IHoverLifecycleOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { Radio } from '../../../../../base/browser/ui/radio/radio.js';
-import { Switch } from '../../../../../base/browser/ui/toggle/switch.js';
-import { equals } from '../../../../../base/common/arrays.js';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { $, append, getActiveElement, isAncestorOfActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { HoverStyle, IHoverLifecycleOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { Radio } from '@vswork/core/browser/ui/radio/radio.js';
+import { Switch } from '@vswork/core/browser/ui/toggle/switch.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { ArtifactDetailsCard, placeArtifactChildren } from './artifactDetailsCard.js';
 import { IArtifactAutopilotChoiceViewData, IArtifactAutopilotGroupViewData, IArtifactAutopilotRuleViewData } from './artifactDetailsView.js';
 import './media/artifactAutopilot.css';

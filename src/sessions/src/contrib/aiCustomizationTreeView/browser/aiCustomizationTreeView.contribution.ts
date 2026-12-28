@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { AI_CUSTOMIZATION_CATEGORY, AI_CUSTOMIZATION_VIEW_ID, AICustomizationItemMenuId, FOCUS_AI_CUSTOMIZATION_VIEW_ID } from './aiCustomizationTreeView.js';
 import {
 	AICustomizationItemDisabledContextKey,
@@ -14,23 +14,23 @@ import {
 	AICustomizationItemTypeContextKey,
 	AICustomizationViewPane
 } from './aiCustomizationTreeViewViews.js';
-import { PromptsType } from '../../../../workbench/contrib/chat/common/promptSyntax/promptTypes.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { IFileService, FileSystemProviderCapabilities } from '../../../../platform/files/common/files.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IPromptsService, PromptsStorage } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { SessionsView, SessionsViewId } from '../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { TerminalContextKeys } from '../../../../workbench/contrib/terminal/common/terminalContextKey.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { IsPhoneLayoutContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import { PromptsType } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptTypes.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IFileService, FileSystemProviderCapabilities } from '@vswork/platform/files/common/files.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IPromptsService, PromptsStorage } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { SessionsView, SessionsViewId } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { TerminalContextKeys } from '@vswork/workbench/contrib/terminal/common/terminalContextKey.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IsPhoneLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 
 //#region Utilities
 

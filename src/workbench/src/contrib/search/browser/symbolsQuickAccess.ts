@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IPickerQuickAccessItem, PickerQuickAccessProvider, TriggerAction } from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ThrottledDelayer } from '../../../../base/common/async.js';
+import { localize } from '@vswork/core/nls.js';
+import { IPickerQuickAccessItem, PickerQuickAccessProvider, TriggerAction } from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
 import { getWorkspaceSymbols, IWorkspaceSymbol, IWorkspaceSymbolProvider } from '../common/search.js';
-import { SymbolKinds, SymbolTag, SymbolKind } from '../../../../editor/common/languages.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { SymbolKinds, SymbolTag, SymbolKind } from '@vswork/editor/common/languages.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IEditorService, SIDE_GROUP, ACTIVE_GROUP } from '../../../services/editor/common/editorService.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchEditorConfiguration } from '../../../common/editor.js';
-import { IKeyMods, IQuickPickItemWithResource } from '../../../../platform/quickinput/common/quickInput.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { getSelectionSearchString } from '../../../../editor/contrib/find/browser/findController.js';
-import { prepareQuery, IPreparedQuery, scoreFuzzy2, pieceToQuery } from '../../../../base/common/fuzzyScorer.js';
-import { IMatch } from '../../../../base/common/filters.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { IKeyMods, IQuickPickItemWithResource } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { getSelectionSearchString } from '@vswork/editor/contrib/find/browser/findController.js';
+import { prepareQuery, IPreparedQuery, scoreFuzzy2, pieceToQuery } from '@vswork/core/common/fuzzyScorer.js';
+import { IMatch } from '@vswork/core/common/filters.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IChatWidgetService } from '../../chat/browser/chat.js';
 import { ISymbolVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
 

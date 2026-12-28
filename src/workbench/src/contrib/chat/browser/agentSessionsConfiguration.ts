@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { CopilotImageGenerationEnabledSettingId, CopilotImageGenerationModelSettingId } from '../../../../platform/agentHost/common/copilotCliConfig.js';
-import { migrateLegacyImageGenerationSetting } from '../../../../platform/agentHost/common/imageGenerationConfiguration.js';
-import { AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING } from '../../../../platform/chat/common/chatSettings.js';
+import * as nls from '@vswork/core/nls.js';
+import { CopilotImageGenerationEnabledSettingId, CopilotImageGenerationModelSettingId } from '@vswork/agents/common/copilotCliConfig.js';
+import { migrateLegacyImageGenerationSetting } from '@vswork/agents/common/imageGenerationConfiguration.js';
+import { AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING } from '@vswork/platform/chat/common/chatSettings.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationPropertySchema,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import product from '../../../../platform/product/common/product.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import product from '@vswork/platform/product/common/product.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ConfigurationKeyValuePairs, Extensions as WorkbenchConfigurationExtensions, IConfigurationMigrationRegistry } from '../../../common/configuration.js';
 import {
 	AGENT_SESSION_CLEANUP_SETTINGS_TAG,

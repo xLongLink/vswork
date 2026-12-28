@@ -3,55 +3,55 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mnemonicButtonLabel } from '../../../../../base/common/labels.js';
-import * as dom from '../../../../../base/browser/dom.js';
-import * as touch from '../../../../../base/browser/touch.js';
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { CountBadge } from '../../../../../base/browser/ui/countBadge/countBadge.js';
-import { IAction, SubmenuAction, toAction } from '../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { disposableTimeout, Limiter, RunOnceScheduler } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { getOrSet, ResourceMap } from '../../../../../base/common/map.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { basename, dirname } from '../../../../../base/common/resources.js';
-import { autorun, IObservable, IReader, observableValue, waitForState } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { ActionListItemKind, IActionListDelegate, IActionListItem, IActionListOptions } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { ITabDescriptor } from '../../../../../platform/actionWidget/browser/tabbedActionListWidget.js';
-import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { RemoteAgentHostConnectionStatus, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
+import { mnemonicButtonLabel } from '@vswork/core/common/labels.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as touch from '@vswork/core/browser/touch.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { CountBadge } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { IAction, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { disposableTimeout, Limiter, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { getOrSet, ResourceMap } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename, dirname } from '@vswork/core/common/resources.js';
+import { autorun, IObservable, IReader, observableValue, waitForState } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { ActionListItemKind, IActionListDelegate, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { ITabDescriptor } from '@vswork/platform/actionWidget/browser/tabbedActionListWidget.js';
+import { IMenuService, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { RemoteAgentHostConnectionStatus, RemoteAgentHostsEnabledSettingId } from '@vswork/agents/common/remoteAgentHostService.js';
 import {
 	DevContainerSample,
 	devContainerSamples,
 	devContainerSampleUri,
 	findDevContainerSample,
 	getDevContainerSampleUrl
-} from '../../../../../platform/agentHost/common/devContainerSamples.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpression, IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IDialogService, IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../../platform/files/common/files.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { IProgressService, ProgressLocation } from '../../../../../platform/progress/common/progress.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IFolderLocation } from '../../../../../platform/workspace/common/folderLocations.js';
-import { WORKSPACE_FILTER } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/agents/common/devContainerSamples.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpression, IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { FileOperationResult, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IFolderLocation } from '@vswork/platform/workspace/common/folderLocations.js';
+import { WORKSPACE_FILTER } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	FolderLocationKind,
 	getCurrentFolderLocationDescription,
@@ -88,7 +88,7 @@ import {
 	SessionWorkspaceError
 } from '../../../../services/sessions/common/sessionWorkspaces.js';
 import { observableSessionWorkspacesEnabled } from '../../common/sessionConfig.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { DEFAULT_SESSION_WORKSPACE_ICON, getSessionWorkspaceIcon } from '../../../../services/sessions/common/sessionWorkspaceAppearance.js';
 import {
 	EDIT_SESSION_WORKSPACE_COMMAND_ID,
@@ -98,9 +98,9 @@ import {
 	REMOVE_SESSION_WORKSPACE_COMMAND_ID,
 	SESSION_WORKSPACE_EDITOR_WHEN
 } from '../workspaceEditor/sessionWorkspaceEditorCommands.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { defaultButtonStyles, defaultCountBadgeStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { defaultButtonStyles, defaultCountBadgeStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import {
 	areDevContainerSamplesEnabled,
 	DevContainerAgentHostEnabledSettingId,

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from '../../../base/common/async.js';
-import { structuralEquals } from '../../../base/common/equals.js';
-import { deepClone } from '../../../base/common/objects.js';
-import { IObservable, observableValue } from '../../../base/common/observable.js';
-import { localize } from '../../../nls.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactAutomationConfiguration,
 	ArtifactAutomationOption,

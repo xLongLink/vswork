@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mapFindFirst } from '../../../base/common/arraysFind.js';
-import { disposableTimeout, RunOnceScheduler } from '../../../base/common/async.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { autorun, ISettableObservable, observableValue } from '../../../base/common/observable.js';
-import Severity from '../../../base/common/severity.js';
-import { URI } from '../../../base/common/uri.js';
-import * as nls from '../../../nls.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { IDialogService, IPromptButton } from '../../../platform/dialogs/common/dialogs.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { LogLevel } from '../../../platform/log/common/log.js';
-import { IAllowedMcpServersService } from '../../../platform/mcp/common/mcpManagement.js';
-import { McpServerPolicyValues } from '../../../platform/mcp/common/allowedMcpServers.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { ISecretStorageService } from '../../../platform/secrets/common/secrets.js';
+import { mapFindFirst } from '@vswork/core/common/arraysFind.js';
+import { disposableTimeout, RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import Severity from '@vswork/core/common/severity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { LogLevel } from '@vswork/platform/log/common/log.js';
+import { IAllowedMcpServersService } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { McpServerPolicyValues } from '@vswork/platform/mcp/common/allowedMcpServers.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 import { IMcpMessageTransport, IMcpRegistry } from '../../contrib/mcp/common/mcpRegistryTypes.js';
 import {
 	extensionPrefixedIdentifier,

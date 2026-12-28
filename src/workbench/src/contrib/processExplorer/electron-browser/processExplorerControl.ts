@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IProcessService, IResolvedProcessInformation } from '../../../../platform/process/common/process.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IProcessService, IResolvedProcessInformation } from '@vswork/platform/process/common/process.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ProcessExplorerControl } from '../browser/processExplorerControl.js';
 
 export class NativeProcessExplorerControl extends ProcessExplorerControl {

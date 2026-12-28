@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 import {
 	getSelectionSearchString,
 	NextMatchFindAction,
 	PreviousMatchFindAction,
 	StartFindAction
-} from '../../../../../editor/contrib/find/browser/findController.js';
-import { localize2 } from '../../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
+} from '@vswork/editor/contrib/find/browser/findController.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { IChatFindController, IChatWidget, IChatWidgetService } from '../chat.js';
 import { ChatFindCommandId } from '../widget/chatFind/chatFindCommandIds.js';

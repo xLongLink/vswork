@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ExtHostDocuments } from '../../common/extHostDocuments.js';
 import { ExtHostDocumentsAndEditors } from '../../common/extHostDocumentsAndEditors.js';
 import { TextDocumentSaveReason, TextEdit, Position, EndOfLine } from '../../common/extHostTypes.js';
@@ -12,10 +12,10 @@ import { ExtHostDocumentSaveParticipant } from '../../common/extHostDocumentSave
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 import { SaveReason } from '../../../common/editor.js';
 import type * as vscode from 'vscode';
-import { mock } from '../../../../base/test/common/mock.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { SerializableObjectWithBuffers } from '../../../services/extensions/common/proxyIdentifier.js';
 
 function timeout(n: number) {

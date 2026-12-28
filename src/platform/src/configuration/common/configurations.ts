@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { deepClone, equals } from '../../../base/common/objects.js';
-import { isEmptyObject, isString } from '../../../base/common/types.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { deepClone, equals } from '@vswork/core/common/objects.js';
+import { isEmptyObject, isString } from '@vswork/core/common/types.js';
 import { ConfigurationModel } from './configurationModels.js';
 import { Extensions, IConfigurationRegistry, IRegisteredConfigurationPropertySchema } from './configurationRegistry.js';
 import { ILogService, NullLogService } from '../../log/common/log.js';
 import { IPolicyService, PolicyDefinition, PolicyValue } from '../../policy/common/policy.js';
 import { Registry } from '../../registry/common/platform.js';
-import { getErrorMessage } from '../../../base/common/errors.js';
-import * as json from '../../../base/common/json.js';
-import { PolicyName } from '../../../base/common/policy.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import * as json from '@vswork/core/common/json.js';
+import { PolicyName } from '@vswork/core/common/policy.js';
 
 export class DefaultConfiguration extends Disposable {
 	private readonly _onDidChangeConfiguration = this._register(new Emitter<{ defaults: ConfigurationModel; properties: string[] }>());

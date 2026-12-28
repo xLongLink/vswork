@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IAuthenticationProvider,
 	SyncStatus,
 	SyncResource,
 	IUserDataSyncResource,
 	IResourcePreview
-} from '../../../../platform/userDataSync/common/userDataSync.js';
-import { Event } from '../../../../base/common/event.js';
-import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { IView } from '../../../common/views.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { IAction2Options } from '../../../../platform/actions/common/actions.js';
-import { ILocalizedString } from '../../../../platform/action/common/action.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { IAction2Options } from '@vswork/platform/actions/common/actions.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
 
 export interface IUserDataSyncAccount {
 	readonly authenticationProviderId: string;

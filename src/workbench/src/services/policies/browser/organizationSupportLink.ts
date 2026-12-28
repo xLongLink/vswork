@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, EventType } from '../../../../base/browser/dom.js';
-import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { $, addDisposableListener, append, EventType } from '@vswork/core/browser/dom.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { getOrganizationSupportActionTooltip, openOrganizationSupport } from '../common/organizationSupport.js';
 
 /** A "Contact your administrator" link; dispose it to remove its click handlers and hover. */

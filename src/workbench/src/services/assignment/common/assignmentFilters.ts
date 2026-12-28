@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IExperimentationFilterProvider } from 'tas-client';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { mapsStrictEqualIgnoreOrder } from '../../../../base/common/map.js';
-import { isString } from '../../../../base/common/types.js';
-import type { ICopilotTokenInfo, IEntitlementsData } from '../../../../base/common/defaultAccount.js';
-import { getInternalOrg, isInternalAccount } from '../../../../platform/assignment/common/assignment.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { mapsStrictEqualIgnoreOrder } from '@vswork/core/common/map.js';
+import { isString } from '@vswork/core/common/types.js';
+import type { ICopilotTokenInfo, IEntitlementsData } from '@vswork/core/common/defaultAccount.js';
+import { getInternalOrg, isInternalAccount } from '@vswork/platform/assignment/common/assignment.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IChatEntitlementService } from '../../chat/common/chatEntitlementService.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
 

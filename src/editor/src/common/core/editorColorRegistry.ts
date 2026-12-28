@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
-import { Color, RGBA } from '../../../base/common/color.js';
+import * as nls from '@vswork/core/nls.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
 import {
 	activeContrastBorder,
 	editorBackground,
@@ -17,8 +17,8 @@ import {
 	editorFindMatchHighlight,
 	editorWarningBackground,
 	iconForeground
-} from '../../../platform/theme/common/colorRegistry.js';
-import { registerThemingParticipant } from '../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 
 /**
  * Definition of the editor colors

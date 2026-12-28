@@ -9,8 +9,8 @@
  * exist.
  */
 
-import { Lazy } from '../../../../../base/common/lazy.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
 
 export interface IParsedLink {
 	path: ILinkPartialRange;

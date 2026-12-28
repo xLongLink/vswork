@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, Dimension, getWindow, h, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
-import { SmoothScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { compareBy, numberComparator } from '../../../../base/common/arrays.js';
-import { findFirstMax } from '../../../../base/common/arraysFind.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { BugIndicatingError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { addDisposableListener, Dimension, getWindow, h, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { SmoothScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { compareBy, numberComparator } from '@vswork/core/common/arrays.js';
+import { findFirstMax } from '@vswork/core/common/arraysFind.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	globalTransaction,
@@ -18,8 +18,8 @@ import {
 	observableFromEvent,
 	observableSignal,
 	observableValue
-} from '../../../../base/common/observable.js';
-import { INewScrollPosition, IScrollPosition, Scrollable, ScrollbarVisibility } from '../../../../base/common/scrollable.js';
+} from '@vswork/core/common/observable.js';
+import { INewScrollPosition, IScrollPosition, Scrollable, ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 import { OffsetRange } from '../../../common/core/ranges/offsetRange.js';
 import { ObservableElementSizeObserver } from '../diffEditor/utils.js';
 import {

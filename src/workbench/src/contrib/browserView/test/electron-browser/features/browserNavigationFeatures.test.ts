@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import { createStubInstance, restore, stub } from 'sinon';
-import { Event } from '../../../../../../base/common/event.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { BrowserViewCommandId } from '../../../../../../platform/browserView/common/browserView.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
+import { Event } from '@vswork/core/common/event.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { BrowserViewCommandId } from '@vswork/platform/browserView/common/browserView.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IPreferencesService } from '../../../../../services/preferences/common/preferences.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';

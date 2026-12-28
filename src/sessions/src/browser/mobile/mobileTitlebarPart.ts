@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, EventHelper, EventType, getActiveElement, isHTMLElement } from '../../../base/browser/dom.js';
-import { Event } from '../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { autorun, observableSignalFromEvent } from '../../../base/common/observable.js';
-import { localize } from '../../../nls.js';
-import { SideBarVisibleContext } from '../../../workbench/common/contextkeys.js';
-import { IsNewChatSessionContext } from '../../../workbench/contrib/sessions/common/contextkeys.js';
+import { addDisposableListener, EventHelper, EventType, getActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { SideBarVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { IsNewChatSessionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { CustomViewVisibleContext } from '../../common/agentsWindowContextKeys.js';
 import { MobileTitlebarPart as BaseMobileTitlebarPart } from '../parts/mobile/mobileTitlebarPart.js';
 

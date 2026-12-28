@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { renderMarkdown } from '../../../../../base/browser/markdownRenderer.js';
-import { MarkdownString, type IMarkdownString } from '../../../../../base/common/htmlContent.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { MarkdownString, type IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { ToolRiskBadgeWidget } from '../../../../contrib/chat/browser/widget/chatContentParts/toolInvocationParts/toolRiskBadgeWidget.js';
 import { IToolRiskAssessment, ToolRiskLevel } from '../../../../contrib/chat/browser/tools/chatToolRiskAssessmentService.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { IFixtureMessage, renderChatWidget } from './chatWidget.fixture.js';
 
-import '../../../../../base/browser/ui/hover/hoverWidget.css';
+import '@vswork/core/browser/ui/hover/hoverWidget.css';
 import '../../../../contrib/chat/browser/widget/media/chat.css';
 
 type RenderState = { kind: 'loading' } | { kind: 'assessment'; assessment: IToolRiskAssessment };

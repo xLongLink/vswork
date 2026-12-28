@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAsyncDataSource, ITreeRenderer, ITreeNode, ITreeSorter } from '../../../../../base/browser/ui/tree/tree.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { FuzzyScore, createMatches } from '../../../../../base/common/filters.js';
+import { IAsyncDataSource, ITreeRenderer, ITreeNode, ITreeSorter } from '@vswork/core/browser/ui/tree/tree.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { FuzzyScore, createMatches } from '@vswork/core/common/filters.js';
 import { IResourceLabel, ResourceLabels } from '../../../../browser/labels.js';
-import { HighlightedLabel, IHighlight } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
-import { IIdentityProvider, IListVirtualDelegate, IKeyboardNavigationLabelProvider } from '../../../../../base/browser/ui/list/list.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { Checkbox } from '../../../../../base/browser/ui/toggle/toggle.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IDisposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { TextModel } from '../../../../../editor/common/model/textModel.js';
+import { HighlightedLabel, IHighlight } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
+import { IIdentityProvider, IListVirtualDelegate, IKeyboardNavigationLabelProvider } from '@vswork/core/browser/ui/list/list.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { TextModel } from '@vswork/editor/common/model/textModel.js';
 import { BulkFileOperations, BulkFileOperation, BulkFileOperationType, BulkTextEdit, BulkCategory } from './bulkEditPreview.js';
-import { FileKind } from '../../../../../platform/files/common/files.js';
-import { localize } from '../../../../../nls.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import type { IListAccessibilityProvider } from '../../../../../base/browser/ui/list/listWidget.js';
-import { IconLabel } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { compare } from '../../../../../base/common/strings.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ResourceFileEdit } from '../../../../../editor/browser/services/bulkEditService.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../editor/common/languages/modesRegistry.js';
-import { SnippetParser } from '../../../../../editor/contrib/snippet/browser/snippetParser.js';
-import { AriaRole } from '../../../../../base/browser/ui/aria/aria.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import * as css from '../../../../../base/browser/cssValue.js';
-import { defaultCheckboxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import type { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ResourceFileEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
+import { AriaRole } from '@vswork/core/browser/ui/aria/aria.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import * as css from '@vswork/core/browser/cssValue.js';
+import { defaultCheckboxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 
 // --- VIEW MODEL
 

@@ -4,31 +4,31 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/browser.css';
-import { localize, localize2 } from '../../../../nls.js';
-import { $, Dimension, IDomPosition } from '../../../../base/browser/dom.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { ContextKeyExpr, IContextKey, RawContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, IConstructorSignature, BrandedService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { $, Dimension, IDomPosition } from '@vswork/core/browser/dom.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ContextKeyExpr, IContextKey, RawContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, IConstructorSignature, BrandedService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { EditorPane } from '../../../browser/parts/editor/editorPane.js';
 import { IEditorOpenContext } from '../../../common/editor.js';
 import { BrowserEditorInput } from '../common/browserEditorInput.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IQuickInputButton } from '../../../../platform/quickinput/common/quickInput.js';
-import { IBrowserViewModel } from '../../browserView/common/browserView.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IQuickInputButton } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IBrowserViewModel } from '../common/browserView.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
-import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { getZoomFactor, onDidChangeZoomLevel } from '../../../../base/browser/browser.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { IActionViewItem } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { getZoomFactor, onDidChangeZoomLevel } from '@vswork/core/browser/browser.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 
 export const CONTEXT_BROWSER_FOCUSED = new RawContextKey<boolean>(
 	'browserFocused',

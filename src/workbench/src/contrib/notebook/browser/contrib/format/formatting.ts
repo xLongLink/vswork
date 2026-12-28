@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../../../nls.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../../../editor/browser/editorBrowser.js';
-import { EditorAction, registerEditorAction } from '../../../../../../editor/browser/editorExtensions.js';
-import { IBulkEditService, ResourceTextEdit } from '../../../../../../editor/browser/services/bulkEditService.js';
-import { EditorContextKeys } from '../../../../../../editor/common/editorContextKeys.js';
-import { IEditorWorkerService } from '../../../../../../editor/common/services/editorWorker.js';
-import { ILanguageFeaturesService } from '../../../../../../editor/common/services/languageFeatures.js';
-import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorAction, registerEditorAction } from '@vswork/editor/browser/editorExtensions.js';
+import { IBulkEditService, ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import {
 	FormattingMode,
 	formatDocumentWithSelectedProvider,
 	getDocumentFormattingEditsWithSelectedProvider
-} from '../../../../../../editor/contrib/format/browser/format.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { Progress } from '../../../../../../platform/progress/common/progress.js';
+} from '@vswork/editor/contrib/format/browser/format.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
 import { NOTEBOOK_ACTIONS_CATEGORY } from '../../controller/coreActions.js';
 import { getNotebookEditorFromEditorPane } from '../../notebookBrowser.js';
 import { NOTEBOOK_EDITOR_EDITABLE, NOTEBOOK_IS_ACTIVE_EDITOR } from '../../../common/notebookContextKeys.js';
@@ -31,7 +31,7 @@ import { IEditorService } from '../../../../../services/editor/common/editorServ
 import { INotebookCellExecution } from '../../../common/notebookExecutionStateService.js';
 import { ICellExecutionParticipant, INotebookExecutionService } from '../../../common/notebookExecutionService.js';
 import { NotebookSetting } from '../../../common/notebookCommon.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../../common/contributions.js';
 import { INotebookService } from '../../../common/notebookService.js';
 import { CodeActionParticipantUtils } from '../saveParticipants/saveParticipants.js';

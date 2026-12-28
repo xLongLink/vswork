@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IPosition } from '../../../../common/core/position.js';
 import { ITextModel } from '../../../../common/model.js';
 import { CompletionItem } from '../../browser/suggest.js';

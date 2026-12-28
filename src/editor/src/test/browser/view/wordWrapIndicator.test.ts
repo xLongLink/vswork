@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { ScrollEvent } from '../../../../base/common/scrollable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { TestColorTheme } from '../../../../platform/theme/test/common/testThemeService.js';
+import { ScrollEvent } from '@vswork/core/common/scrollable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { IViewLines, RenderingContext } from '../../../browser/view/renderingContext.js';
 import { WordWrapIndicatorOverlay } from '../../../browser/viewParts/wordWrapIndicator/wordWrapIndicator.js';
 import { IEditorOptions } from '../../../common/config/editorOptions.js';

@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, IDisposable } from '../../../../base/common/lifecycle.js';
-import { distinct } from '../../../../base/common/arrays.js';
-import { autorun, derived, derivedOpts, IReader, IReaderWithStore } from '../../../../base/common/observable.js';
-import { structuralEquals } from '../../../../base/common/equals.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { GitHubPullRequestState } from '../../../../workbench/contrib/sessions/common/github/types.js';
-import { getSessionGitHubReferences } from '../../../../workbench/contrib/sessions/common/github/sessionGitHubReferences.js';
-import { getPullRequestKey } from '../../../../workbench/contrib/sessions/common/github/utils.js';
+import { Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { autorun, derived, derivedOpts, IReader, IReaderWithStore } from '@vswork/core/common/observable.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { GitHubPullRequestState } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { getSessionGitHubReferences } from '@vswork/workbench/contrib/sessions/common/github/sessionGitHubReferences.js';
+import { getPullRequestKey } from '@vswork/workbench/contrib/sessions/common/github/utils.js';
 import {
 	AUTO_DELETE_MARKED_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING,
 	AUTO_MARK_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING
-} from '../../../../workbench/contrib/sessions/common/github/sessionLifecycleSettings.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { GitHubService, IGitHubService, isGitHubReferenceSupported } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { IPullRequestIconCache, PullRequestIconCache } from '../../../../workbench/contrib/sessions/browser/github/pullRequestIconCache.js';
+} from '@vswork/workbench/contrib/sessions/common/github/sessionLifecycleSettings.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { GitHubService, IGitHubService, isGitHubReferenceSupported } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { IPullRequestIconCache, PullRequestIconCache } from '@vswork/workbench/contrib/sessions/browser/github/pullRequestIconCache.js';
 import { PullRequestChangesMultiDiffSourceResolver } from './pullRequestChangesMultiDiffSourceResolver.js';
 
-import '../../../../workbench/contrib/sessions/browser/github/gitHubReferenceActions.js';
+import '@vswork/workbench/contrib/sessions/browser/github/gitHubReferenceActions.js';
 import './pullRequestActions.js';
 import './createSessionFromPullRequestAction.js';
 import './issueActions.js';

@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { deepClone } from '../../../base/common/objects.js';
-import { hasKey } from '../../../base/common/types.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import {
 	ArtifactAutomationOption,
 	ArtifactDetails,
@@ -19,22 +19,22 @@ import {
 	ArtifactPreparation,
 	ArtifactPrompt,
 	ArtifactReconciliation
-} from '../../../platform/artifactIntegrations/common/artifactIntegration.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 import {
 	isArtifactIntegrationDescription,
 	isArtifactIntegrationLabel,
 	isArtifactJsonValue,
 	parseArtifactJsonValue,
 	validateArtifactOptions
-} from '../../../platform/artifactIntegrations/common/artifactIntegrationValidation.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegrationValidation.js';
 import {
 	hasValidArtifactPresentationReferences,
 	isArtifactContributionView,
 	isArtifactDetails,
 	isArtifactIcon
-} from '../../../platform/artifactIntegrations/common/artifactPresentationValidation.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactPresentationValidation.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	ChatArtifactActionContextDto,
 	ChatArtifactActionDto,

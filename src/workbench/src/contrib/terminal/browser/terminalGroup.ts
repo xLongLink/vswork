@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { TERMINAL_VIEW_ID } from '../common/terminal.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { IDisposable, Disposable, DisposableStore, dispose, toDisposable } from '../../../../base/common/lifecycle.js';
-import { SplitView, Orientation, IView, Sizing } from '../../../../base/browser/ui/splitview/splitview.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { IDisposable, Disposable, DisposableStore, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { SplitView, Orientation, IView, Sizing } from '@vswork/core/browser/ui/splitview/splitview.js';
 import { isHorizontal, IWorkbenchLayoutService, Position } from '../../../services/layout/browser/layoutService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ITerminalInstance, Direction, ITerminalGroup, ITerminalInstanceService, ITerminalConfigurationService } from './terminal.js';
 import { ViewContainerLocation, IViewDescriptorService } from '../../../common/views.js';
-import { IShellLaunchConfig, ITerminalTabLayoutInfoById, TerminalLocation } from '../../../../platform/terminal/common/terminal.js';
+import { IShellLaunchConfig, ITerminalTabLayoutInfoById, TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
 import { TerminalStatus } from './terminalStatusList.js';
-import { getWindow } from '../../../../base/browser/dom.js';
-import { asArray } from '../../../../base/common/arrays.js';
-import { hasKey, isNumber, type SingleOrMany } from '../../../../base/common/types.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { hasKey, isNumber, type SingleOrMany } from '@vswork/core/common/types.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 
 const enum Constants {

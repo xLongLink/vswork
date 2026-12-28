@@ -14,7 +14,7 @@ import {
 	QuickInputHideReason,
 	IQuickInputService,
 	IQuickPickSeparator
-} from '../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	IPickerQuickAccessItem,
 	PickerQuickAccessProvider,
@@ -22,10 +22,10 @@ import {
 	FastAndSlowPicks,
 	Picks,
 	PicksWithActive
-} from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
-import { prepareQuery, IPreparedQuery, createItemsByFuzzyScoreComparator, scoreItemFuzzy, FuzzyScorerCache } from '../../../../base/common/fuzzyScorer.js';
+} from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
+import { prepareQuery, IPreparedQuery, createItemsByFuzzyScoreComparator, scoreItemFuzzy, FuzzyScorerCache } from '@vswork/core/common/fuzzyScorer.js';
 import { IFileQueryBuilderOptions, QueryBuilder } from '../../../services/search/common/queryBuilder.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	getOutOfWorkspaceEditorResources,
 	extractRangeFromFilter,
@@ -35,59 +35,59 @@ import {
 	IWorkbenchSearchConfiguration
 } from '../common/search.js';
 import { ISearchService, ISearchComplete } from '../../../services/search/common/search.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { untildify } from '../../../../base/common/labels.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { untildify } from '@vswork/core/common/labels.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { toLocalResource, dirname, basenameOrAuthority } from '../../../../base/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { toLocalResource, dirname, basenameOrAuthority } from '@vswork/core/common/resources.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { DisposableStore, IDisposable, toDisposable, MutableDisposable, Disposable } from '../../../../base/common/lifecycle.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { getIconClasses } from '../../../../editor/common/services/getIconClasses.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { localize } from '../../../../nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, IDisposable, toDisposable, MutableDisposable, Disposable } from '@vswork/core/common/lifecycle.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
-import { IMenuService } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchEditorConfiguration, EditorResourceAccessor, isEditorInput } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorService, SIDE_GROUP, ACTIVE_GROUP } from '../../../services/editor/common/editorService.js';
-import { IRange } from '../../../../editor/common/core/range.js';
-import { ThrottledDelayer } from '../../../../base/common/async.js';
-import { top } from '../../../../base/common/arrays.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import { top } from '@vswork/core/common/arrays.js';
 import { FileQueryCacheState } from '../common/cacheState.js';
 import { IHistoryService } from '../../../services/history/common/history.js';
-import { IResourceEditorInput, ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { IResourceEditorInput, ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IFilesConfigurationService } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import { SymbolsQuickAccessProvider } from './symbolsQuickAccess.js';
-import { DefaultQuickAccessFilterValue, Extensions, IQuickAccessRegistry } from '../../../../platform/quickinput/common/quickAccess.js';
+import { DefaultQuickAccessFilterValue, Extensions, IQuickAccessRegistry } from '@vswork/platform/quickinput/common/quickAccess.js';
 import { PickerEditorState, IWorkbenchQuickAccessConfiguration } from '../../../browser/quickaccess.js';
 import { GotoSymbolQuickAccessProvider } from '../../codeEditor/browser/quickaccess/gotoSymbolQuickAccess.js';
-import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { ScrollType, IEditor } from '../../../../editor/common/editorCommon.js';
-import { Event } from '../../../../base/common/event.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { stripIcons } from '../../../../base/common/iconLabels.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { decodeKeybinding } from '../../../../base/common/keybindings.js';
-import { OS } from '../../../../base/common/platform.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ScrollType, IEditor } from '@vswork/editor/common/editorCommon.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { OS } from '@vswork/core/common/platform.js';
 import { ASK_QUICK_QUESTION_ACTION_ID } from '../../chat/browser/actions/chatQuickInputActions.js';
 import { IChatWidgetService, IQuickChatService } from '../../chat/browser/chat.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ICustomEditorLabelService } from '../../../services/editor/common/customEditorLabelService.js';
-import { IOpenerService, OpenInternalOptions } from '../../../../platform/opener/common/opener.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { IOpenerService, OpenInternalOptions } from '@vswork/platform/opener/common/opener.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IExternalUriOpenerService, ILinkHandler } from '../../externalUriOpener/common/externalUriOpenerService.js';
 

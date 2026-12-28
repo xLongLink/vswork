@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Action } from '../../../../base/common/actions.js';
-import { Event } from '../../../../base/common/event.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IWorkspaceFolder, IWorkspace } from '../../../../platform/workspace/common/workspace.js';
+import * as nls from '@vswork/core/nls.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IWorkspaceFolder, IWorkspace } from '@vswork/platform/workspace/common/workspace.js';
 import { Task, ContributedTask, CustomTask, ITaskSet, TaskSorter, ITaskEvent, ITaskIdentifier, ConfiguringTask, TaskRunSource } from './tasks.js';
 import { ITaskSummary, ITaskTerminateResponse, ITaskSystemInfo } from './taskSystem.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { RawContextKey, ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IMarkerData } from '../../../../platform/markers/common/markers.js';
-import type { SingleOrMany } from '../../../../base/common/types.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { RawContextKey, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IMarkerData } from '@vswork/platform/markers/common/markers.js';
+import type { SingleOrMany } from '@vswork/core/common/types.js';
 export type { ITaskSummary, Task, ITaskTerminateResponse as TaskTerminateResponse };
 export const CustomExecutionSupportedContext = new RawContextKey<boolean>(
 	'customExecutionSupported',

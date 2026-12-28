@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { SimpleIconLabel } from '../../../../base/browser/ui/iconLabel/simpleIconLabel.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { SimpleIconLabel } from '@vswork/core/browser/ui/iconLabel/simpleIconLabel.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	IStatusbarEntry,
 	isTooltipWithCommands,
@@ -16,23 +16,23 @@ import {
 	ToggleTooltipCommand,
 	TooltipContent
 } from '../../../services/statusbar/browser/statusbar.js';
-import { WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification } from '../../../../base/common/actions.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ThemeColor } from '../../../../base/common/themables.js';
-import { isThemeColor } from '../../../../editor/common/editorCommon.js';
-import { addDisposableListener, EventType, hide, show, append, EventHelper, $, isPointerEvent } from '../../../../base/browser/dom.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { Command } from '../../../../editor/common/languages.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { renderIcon, renderLabelWithIcons } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { spinningLoading, syncing } from '../../../../platform/theme/common/iconRegistry.js';
-import { isMarkdownString, markdownStringEqual } from '../../../../base/common/htmlContent.js';
-import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import { Gesture, EventType as TouchEventType } from '../../../../base/browser/touch.js';
-import { IManagedHover, IManagedHoverOptions } from '../../../../base/browser/ui/hover/hover.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification } from '@vswork/core/common/actions.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
+import { isThemeColor } from '@vswork/editor/common/editorCommon.js';
+import { addDisposableListener, EventType, hide, show, append, EventHelper, $, isPointerEvent } from '@vswork/core/browser/dom.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { Command } from '@vswork/editor/common/languages.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { renderIcon, renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { spinningLoading, syncing } from '@vswork/platform/theme/common/iconRegistry.js';
+import { isMarkdownString, markdownStringEqual } from '@vswork/core/common/htmlContent.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { IManagedHover, IManagedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 
 export class StatusbarEntryItem extends Disposable {
 	private readonly label: StatusBarCodiconLabel;

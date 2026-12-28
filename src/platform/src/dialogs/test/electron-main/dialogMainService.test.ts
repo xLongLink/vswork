@@ -5,8 +5,8 @@
 
 import assert from 'assert';
 import type { BrowserWindow, MessageBoxReturnValue, OpenDialogReturnValue, SaveDialogReturnValue } from 'electron';
-import { Queue } from '../../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import product from '../../../product/common/product.js';
 import { IProductService } from '../../../product/common/productService.js';

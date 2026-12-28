@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../base/common/network.js';
-import { isWindows } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 import type { IAgentConnection } from './agentService.js';
 import { readAgentHostResources } from './meta/agentHostResources.js';
-import { PathStyle } from './state/protocol/common/commands.js';
+import { PathStyle } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
 
 export const localProcessPathStyle = isWindows ? PathStyle.Windows : PathStyle.Posix;
 

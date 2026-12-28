@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, h, isInShadowDOM, reset } from '../../../../../base/browser/dom.js';
-import { createStyleSheet } from '../../../../../base/browser/domStylesheets.js';
-import { renderLabelWithIcons } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { hash } from '../../../../../base/common/hash.js';
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, transaction } from '../../../../../base/common/observable.js';
-import { ICodeEditor, IViewZoneChangeAccessor } from '../../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../../editor/common/config/editorOptions.js';
-import { EDITOR_FONT_DEFAULTS } from '../../../../../editor/common/config/fontInfo.js';
-import { localize } from '../../../../../nls.js';
+import { $, h, isInShadowDOM, reset } from '@vswork/core/browser/dom.js';
+import { createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, IObservable, transaction } from '@vswork/core/common/observable.js';
+import { ICodeEditor, IViewZoneChangeAccessor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { EDITOR_FONT_DEFAULTS } from '@vswork/editor/common/config/fontInfo.js';
+import { localize } from '@vswork/core/nls.js';
 import { ModifiedBaseRange, ModifiedBaseRangeState, ModifiedBaseRangeStateKind } from '../model/modifiedBaseRange.js';
 import { FixedZoneWidget } from './fixedZoneWidget.js';
 import { MergeEditorViewModel } from './viewModel.js';

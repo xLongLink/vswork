@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { watchFile, unwatchFile, Stats } from 'fs';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	ILogMessage,
 	IRecursiveWatcherWithSubscribe,
@@ -15,12 +15,12 @@ import {
 	isWatchRequestWithCorrelation,
 	requestFilterToString
 } from '../../common/watcher.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { FileChangeType, IFileChange } from '../../common/files.js';
-import { URI } from '../../../../base/common/uri.js';
-import { DeferredPromise, ThrottledDelayer } from '../../../../base/common/async.js';
-import { hash } from '../../../../base/common/hash.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DeferredPromise, ThrottledDelayer } from '@vswork/core/common/async.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 
 interface ISuspendedWatchRequest {
 	readonly id: number;

@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { decodeKeybinding } from '../../../../../../base/common/keybindings.js';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { OS } from '../../../../../../base/common/platform.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { EditorContextKeys } from '../../../../../../editor/common/editorContextKeys.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { IContext } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IConfirmation, IConfirmationResult, IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IContext } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IConfirmation, IConfirmationResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { IsSessionsWindowContext } from '../../../../../common/contextkeys.js';
 import { EditorInput } from '../../../../../common/editor/editorInput.js';
 import { ChatContextKeys } from '../../../../chat/common/actions/chatContextKeys.js';

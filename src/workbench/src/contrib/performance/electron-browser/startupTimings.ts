@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { timeout } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IUpdateService } from '../../../../platform/update/common/update.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUpdateService } from '@vswork/platform/update/common/update.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ITimerService } from '../../../services/timer/browser/timerService.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { URI } from '../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 import { StartupTimings } from '../browser/startupTimings.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { IStorageService, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { IStorageService, WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
 
 interface ITracingData {
 	readonly args?: {

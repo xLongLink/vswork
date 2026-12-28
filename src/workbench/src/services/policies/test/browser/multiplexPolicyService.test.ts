@@ -4,29 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { IDefaultAccount, IDefaultAccountAuthenticationProvider, IPolicyData } from '../../../../../base/common/defaultAccount.js';
-import { Event } from '../../../../../base/common/event.js';
-import { PolicyCategory } from '../../../../../base/common/policy.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { DefaultConfiguration, PolicyConfiguration } from '../../../../../platform/configuration/common/configurations.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IDefaultAccount, IDefaultAccountAuthenticationProvider, IPolicyData } from '@vswork/core/common/defaultAccount.js';
+import { Event } from '@vswork/core/common/event.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Extensions, IConfigurationNode, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { DefaultConfiguration, PolicyConfiguration } from '@vswork/platform/configuration/common/configurations.js';
 import {
 	IDefaultAccountProvider,
 	IDefaultAccountService,
 	MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED
-} from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { createInMemoryFileService } from '../../../../../platform/files/test/common/inMemoryFileService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { FilePolicyService } from '../../../../../platform/policy/common/filePolicyService.js';
-import { PolicyValueSource } from '../../../../../platform/policy/common/policy.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { createInMemoryFileService } from '@vswork/platform/files/test/common/inMemoryFileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { FilePolicyService } from '@vswork/platform/policy/common/filePolicyService.js';
+import { PolicyValueSource } from '@vswork/platform/policy/common/policy.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { TestProductService } from '../../../../test/common/workbenchTestServices.js';
 import { DefaultAccountService } from '../../../accounts/browser/defaultAccount.js';
 import { AccountPolicyService } from '../../common/accountPolicyService.js';
-import { MultiplexPolicyService } from '../../../../../platform/policy/common/multiplexPolicyService.js';
+import { MultiplexPolicyService } from '@vswork/platform/policy/common/multiplexPolicyService.js';
 
 const BASE_DEFAULT_ACCOUNT: IDefaultAccount = {
 	authenticationProvider: {

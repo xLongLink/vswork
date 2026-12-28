@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { spawn } from 'child_process';
-import { basename } from '../../../base/common/path.js';
-import { localize } from '../../../nls.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { CancellationError, isCancellationError } from '../../../base/common/errors.js';
-import { IProcessEnvironment, isWindows, OS } from '../../../base/common/platform.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { getSystemShell } from '../../../base/node/shell.js';
+import { basename } from '@vswork/core/common/path.js';
+import { localize } from '@vswork/core/nls.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { IProcessEnvironment, isWindows, OS } from '@vswork/core/common/platform.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { getSystemShell } from '@vswork/core/node/shell.js';
 import { NativeParsedArgs } from '../../environment/common/argv.js';
 import { isLaunchedFromCli } from '../../environment/node/argvHelper.js';
 import { ILogService } from '../../log/common/log.js';
-import { Promises } from '../../../base/common/async.js';
+import { Promises } from '@vswork/core/common/async.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { clamp } from '../../../base/common/numbers.js';
-import { restoreSnapExportedVariables } from '../../../base/common/processes.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { restoreSnapExportedVariables } from '@vswork/core/common/processes.js';
 
 let unixShellEnvPromise: Promise<typeof process.env> | undefined = undefined;
 

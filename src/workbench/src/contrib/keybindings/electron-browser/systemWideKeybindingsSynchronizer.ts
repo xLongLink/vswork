@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler, Sequencer } from '../../../../base/common/async.js';
-import { structuralEquals } from '../../../../base/common/equals.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INativeHostService, INativeSystemWideKeybinding } from '../../../../platform/native/common/native.js';
+import { RunOnceScheduler, Sequencer } from '@vswork/core/common/async.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService, INativeSystemWideKeybinding } from '@vswork/platform/native/common/native.js';
 import { ISystemWideKeybindingCandidate } from './systemWideKeybindings.js';
 
 export interface ISystemWideKeybindingsSynchronizerOptions {

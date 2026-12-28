@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { hash } from '../../../../../base/common/hash.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
 import { ChatMode, CustomChatMode } from '../../common/chatModes.js';
 import { reportChatModeChange } from '../../common/chatModeTelemetry.js';
 import { Target } from '../../common/promptSyntax/promptTypes.js';

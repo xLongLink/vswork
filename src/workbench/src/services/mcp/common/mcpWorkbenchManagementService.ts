@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	ILocalMcpServer,
 	IMcpManagementService,
@@ -18,43 +18,43 @@ import {
 	UninstallOptions,
 	IAllowedMcpServersService,
 	RegistryType
-} from '../../../../platform/mcp/common/mcpManagement.js';
-import { IInstantiationService, refineServiceDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { collectMcpInputIds, IMcpResourceScannerService, McpResourceTarget } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
+} from '@vswork/platform/mcp/common/mcpManagement.js';
+import { IInstantiationService, refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { collectMcpInputIds, IMcpResourceScannerService, McpResourceTarget } from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
 import {
 	isWorkspaceFolder,
 	IWorkspaceContextService,
 	IWorkspaceFolder,
 	IWorkspaceFoldersChangeEvent
-} from '../../../../platform/workspace/common/workspace.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { MCP_CONFIGURATION_KEY, WORKSPACE_STANDALONE_CONFIGURATIONS } from '../../configuration/common/configuration.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { McpManagementChannelClient } from '../../../../platform/mcp/common/mcpManagementIpc.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { McpManagementChannelClient } from '@vswork/platform/mcp/common/mcpManagementIpc.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IRemoteUserDataProfilesService } from '../../userDataProfile/common/remoteUserDataProfiles.js';
 import {
 	AbstractMcpManagementService,
 	AbstractMcpResourceManagementService,
 	ILocalMcpServerInfo
-} from '../../../../platform/mcp/common/mcpManagementService.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { IMcpServerConfiguration } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
+} from '@vswork/platform/mcp/common/mcpManagementService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import {
 	McpResourceFormat,
 	WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX,
 	WORKSPACE_ROOT_MCP_CONFIG_FILE
-} from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
-import { localize } from '../../../../nls.js';
+} from '@vswork/platform/mcp/common/mcpWorkspaceConfiguration.js';
+import { localize } from '@vswork/core/nls.js';
 import { IMcpWorkspaceInstallTargetService } from './mcpWorkspaceInstallTargetService.js';
 
 export const USER_CONFIG_ID = 'usrlocal';

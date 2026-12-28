@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	ILanguageDetectionService,
 	ILanguageDetectionStats,
 	LanguageDetectionStatsClassification,
 	LanguageDetectionStatsId
 } from '../common/languageDetectionWorkerService.js';
-import { AppResourcePath, FileAccess, nodeModulesAsarPath, nodeModulesPath, Schemas } from '../../../../base/common/network.js';
+import { AppResourcePath, FileAccess, nodeModulesAsarPath, nodeModulesPath, Schemas } from '@vswork/core/common/network.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { IWebWorkerClient } from '../../../../base/common/worker/webWorker.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IDiagnosticsService } from '../../../../platform/diagnostics/common/diagnostics.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IWebWorkerClient } from '@vswork/core/common/worker/webWorker.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IDiagnosticsService } from '@vswork/platform/diagnostics/common/diagnostics.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IEditorService } from '../../editor/common/editorService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { WebWorkerDescriptor } from '../../../../platform/webWorker/browser/webWorkerDescriptor.js';
-import { IWebWorkerService } from '../../../../platform/webWorker/browser/webWorkerService.js';
-import { WorkerTextModelSyncClient } from '../../../../editor/common/services/textModelSync/textModelSync.impl.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { WebWorkerDescriptor } from '@vswork/platform/webWorker/browser/webWorkerDescriptor.js';
+import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
+import { WorkerTextModelSyncClient } from '@vswork/editor/common/services/textModelSync/textModelSync.impl.js';
 import { ILanguageDetectionWorker, LanguageDetectionWorkerHost } from './languageDetectionWorker.protocol.js';
 
 const TOP_LANG_COUNTS = 12;

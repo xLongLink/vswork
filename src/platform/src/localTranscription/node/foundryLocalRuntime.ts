@@ -5,13 +5,13 @@
 
 import * as fs from 'fs';
 import * as os from 'os';
-import { dirname, join } from '../../../base/common/path.js';
-import { format2 } from '../../../base/common/strings.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Promises } from '../../../base/node/pfs.js';
-import { sha256OfFile } from '../../../base/node/fileHash.js';
-import { withFilePublishLock } from '../../../base/node/filePublishLock.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import { format2 } from '@vswork/core/common/strings.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { sha256OfFile } from '@vswork/core/node/fileHash.js';
+import { withFilePublishLock } from '@vswork/core/node/filePublishLock.js';
 
 /**
  * On-demand provisioning of the Foundry Local native runtime used by on-device

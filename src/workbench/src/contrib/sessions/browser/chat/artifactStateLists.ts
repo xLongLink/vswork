@@ -12,32 +12,32 @@ import {
 	getActiveElement,
 	isAncestorOfActiveElement,
 	reset
-} from '../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { Button, ButtonWithIcon } from '../../../../../base/browser/ui/button/button.js';
-import { HoverStyle, IHoverLifecycleOptions, IHoverWidget } from '../../../../../base/browser/ui/hover/hover.js';
-import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
-import { createInstantHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { toAction } from '../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableMap, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
+} from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { Button, ButtonWithIcon } from '@vswork/core/browser/ui/button/button.js';
+import { HoverStyle, IHoverLifecycleOptions, IHoverWidget } from '@vswork/core/browser/ui/hover/hover.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableMap, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactDetailsItem,
 	ArtifactDetailsItemRenderer,
 	getArtifactDetailsItemLabel,
 	renderArtifactIcon
-} from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { WorkbenchList } from '../../../../../platform/list/browser/listService.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+} from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { ArtifactButtons } from './artifactButtons.js';
 import { IArtifactBounds, onDidFocusListRowByKeyboard, placeArtifactChildren } from './artifactDetailsCard.js';
 import { IArtifactActionViewData, IArtifactListViewData } from './artifactDetailsView.js';

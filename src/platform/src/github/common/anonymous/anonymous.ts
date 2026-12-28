@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IContentClient } from '../content/content.js';
 import { IOrganizationsClient } from '../core/organizations.js';
 import { ISearchClient } from '../core/search.js';

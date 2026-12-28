@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../../base/common/types.js';
-import { vBoolean, vObj, vOptionalProp, vString } from '../../../../base/common/validation.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { vBoolean, vObj, vOptionalProp, vString } from '@vswork/core/common/validation.js';
 
 /**
  * Present when a client that reaches the host through its GitHub environment can ask the host to also share itself

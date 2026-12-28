@@ -8,12 +8,12 @@ import * as fs from 'fs';
 import type { AddressInfo } from 'net';
 import { tmpdir } from 'os';
 import * as tar from 'tar';
-import { sha256OfFile } from '../../../../base/node/fileHash.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { join } from '../../../../base/common/path.js';
-import { Promises } from '../../../../base/node/pfs.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { flakySuite, getRandomTestPath } from '../../../../base/test/node/testUtils.js';
+import { sha256OfFile } from '@vswork/core/node/fileHash.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { join } from '@vswork/core/common/path.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { flakySuite, getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
 import {
 	FOUNDRY_LOCAL_SUPPORTED_PLATFORMS,
 	ensureFoundryLocalRuntime,

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../../nls.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService, registerThemingParticipant } from '../../../../../platform/theme/common/themeService.js';
+import * as nls from '@vswork/core/nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService, registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 import {
 	EditorPaneSelectionChangeReason,
 	EditorPaneSelectionCompareResult,
@@ -21,9 +21,9 @@ import {
 import { getDefaultNotebookCreationOptions } from '../notebookEditorWidget.js';
 import { IEditorGroup } from '../../../../services/editor/common/editorGroupsService.js';
 import { NotebookDiffEditorInput } from '../../common/notebookDiffEditorInput.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { DiffElementCellViewModelBase, IDiffElementViewModelBase, SideBySideDiffElementViewModel } from './diffElementViewModel.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	CellDiffPlaceholderRenderer,
 	CellDiffSideBySideRenderer,
@@ -32,14 +32,14 @@ import {
 	NotebookDocumentMetadataDiffRenderer,
 	NotebookTextDiffList
 } from './notebookDiffList.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { diffDiagonalFill, editorBackground, focusBorder, foreground } from '../../../../../platform/theme/common/colorRegistry.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { diffDiagonalFill, editorBackground, focusBorder, foreground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { INotebookEditorWorkerService } from '../../common/services/notebookWorkerService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IEditorOptions as ICodeEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { FontInfo } from '../../../../../editor/common/config/fontInfo.js';
-import { createBareFontInfoFromRawSettings } from '../../../../../editor/common/config/fontInfoFromSettings.js';
-import { PixelRatio } from '../../../../../base/browser/pixelRatio.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEditorOptions as ICodeEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { FontInfo } from '@vswork/editor/common/config/fontInfo.js';
+import { createBareFontInfoFromRawSettings } from '@vswork/editor/common/config/fontInfoFromSettings.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
 import {
 	CellEditState,
 	ICellOutputViewModel,
@@ -50,30 +50,30 @@ import {
 	INotebookEditorOptions
 } from '../notebookBrowser.js';
 import { DiffSide, DIFF_CELL_MARGIN, IDiffCellInfo, INotebookTextDiffEditor, INotebookDiffViewModel } from './notebookDiffEditorBrowser.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { EditorPane } from '../../../../browser/parts/editor/editorPane.js';
 import { CellUri, INotebookDiffEditorModel, NOTEBOOK_DIFF_EDITOR_ID, NotebookSetting } from '../../common/notebookCommon.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { SequencerByKey } from '../../../../../base/common/async.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { IMouseWheelEvent, StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { SequencerByKey } from '@vswork/core/common/async.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IMouseWheelEvent, StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { DiffNestedCellViewModel } from './diffNestedCellViewModel.js';
 import { BackLayerWebView, INotebookDelegateForWebview } from '../view/renderers/backLayerWebView.js';
 import { NotebookDiffEditorEventDispatcher, NotebookDiffLayoutChangedEvent } from './eventDispatcher.js';
-import { FontMeasurements } from '../../../../../editor/browser/config/fontMeasurements.js';
+import { FontMeasurements } from '@vswork/editor/browser/config/fontMeasurements.js';
 import { NotebookOptions } from '../notebookOptions.js';
 import { NotebookLayoutInfo } from '../notebookViewEvents.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { cellIndexesToRanges, cellRangesToIndexes } from '../../common/notebookRange.js';
 import { NotebookDiffOverviewRuler } from './notebookDiffOverviewRuler.js';
-import { registerZIndex, ZIndex } from '../../../../../platform/layout/browser/zIndexRegistry.js';
+import { registerZIndex, ZIndex } from '@vswork/platform/layout/browser/zIndexRegistry.js';
 import { NotebookDiffViewModel } from './notebookDiffViewModel.js';
 import { INotebookService } from '../../common/notebookService.js';
 import { DiffEditorHeightCalculatorService, IDiffEditorHeightCalculatorService } from './editorHeightCalculator.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { NotebookInlineDiffWidget } from './inlineDiff/notebookInlineDiffWidget.js';
-import { IObservable, observableValue } from '../../../../../base/common/observable.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
 
 const $ = DOM.$;
 

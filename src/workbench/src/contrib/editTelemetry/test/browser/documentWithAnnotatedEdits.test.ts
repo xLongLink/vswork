@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { IObservableWithChange, ISettableObservable, observableValue, runOnChange } from '../../../../../base/common/observable.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AnnotatedStringEdit, StringEdit } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { StringText } from '../../../../../editor/common/core/text/abstractText.js';
-import { computeStringDiffWithMetadata } from '../../../../../editor/common/services/editorWebWorker.js';
-import { EditSources, TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IObservableWithChange, ISettableObservable, observableValue, runOnChange } from '@vswork/core/common/observable.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AnnotatedStringEdit, StringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { StringText } from '@vswork/editor/common/core/text/abstractText.js';
+import { computeStringDiffWithMetadata } from '@vswork/editor/common/services/editorWebWorker.js';
+import { EditSources, TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import {
 	CombineStreamedChanges,
 	DiffService,

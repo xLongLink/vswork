@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { setupInstantiationService } from './testNotebookEditor.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { INotebookKernel, INotebookKernelService, VariablesResult } from '../../common/notebookKernelService.js';
 import { NotebookKernelService } from '../../browser/services/notebookKernelServiceImpl.js';
 import { INotebookService } from '../../common/notebookService.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../editor/common/languages/modesRegistry.js';
-import { IMenu, IMenuService } from '../../../../../platform/actions/common/actions.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { IMenu, IMenuService } from '@vswork/platform/actions/common/actions.js';
 import { TransientOptions } from '../../common/notebookCommon.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { AsyncIterableProducer } from '../../../../../base/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { AsyncIterableProducer } from '@vswork/core/common/async.js';
 
 suite('NotebookKernelService', () => {
 	let instantiationService: TestInstantiationService;

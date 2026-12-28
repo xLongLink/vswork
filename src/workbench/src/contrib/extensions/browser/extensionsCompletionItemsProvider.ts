@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { getLocation, parse } from '../../../../base/common/json.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { CompletionContext, CompletionList, CompletionItemKind, CompletionItem } from '../../../../editor/common/languages.js';
-import { IExtensionManagementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { localize } from '@vswork/core/nls.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { getLocation, parse } from '@vswork/core/common/json.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { CompletionContext, CompletionList, CompletionItemKind, CompletionItem } from '@vswork/editor/common/languages.js';
+import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 
 export class ExtensionsCompletionItemsProvider extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.extensionsCompletionItemsProvider';

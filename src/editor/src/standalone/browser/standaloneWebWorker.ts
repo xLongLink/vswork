@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { IWebWorkerService } from '../../../platform/webWorker/browser/webWorkerService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
 import { EditorWorkerClient } from '../../browser/services/editorWorkerService.js';
 import { IModelService } from '../../common/services/model.js';
 

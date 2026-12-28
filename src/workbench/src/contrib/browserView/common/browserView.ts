@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWindows } from '../../../../base/common/platform.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { structuralEquals } from '../../../../base/common/equals.js';
-import { Disposable, DisposableStore, IDisposable, IReference } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CDPEvent, CDPRequest, CDPResponse } from '../../../../platform/browserView/common/cdp/types.js';
-import { ITunnelProxyInfo } from '../../../../platform/tunnel/common/tunnelProxy.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { localize } from '../../../../nls.js';
-import { ISandboxNetworkRestrictions } from '../../../../platform/sandbox/common/sandboxSettingsResolutionHelper.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Disposable, DisposableStore, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CDPEvent, CDPRequest, CDPResponse } from '@vswork/platform/browserView/common/cdp/types.js';
+import { ITunnelProxyInfo } from '@vswork/platform/tunnel/common/tunnelProxy.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { localize } from '@vswork/core/nls.js';
+import { ISandboxNetworkRestrictions } from '@vswork/platform/sandbox/common/sandboxSettingsResolutionHelper.js';
 import {
 	BrowserHistoryStore,
 	ISerializedBrowserFaviconsSnapshot,
 	ISerializedBrowserHistoryEntriesSnapshot
-} from '../../../../platform/browserView/common/browserHistory.js';
-import { BrowserPermissionStore, IPermissionCategoryState } from '../../../../platform/browserView/common/browserPermissions.js';
+} from '@vswork/platform/browserView/common/browserHistory.js';
+import { BrowserPermissionStore, IPermissionCategoryState } from '@vswork/platform/browserView/common/browserPermissions.js';
 import type { BrowserEditorInput, IBrowserEditorInputData } from './browserEditorInput.js';
 import type { PreferredGroup } from '../../../services/editor/common/editorService.js';
 import {
@@ -68,13 +68,13 @@ import {
 	BROWSER_REMOTE_FILE_SCHEMES,
 	IBrowserViewDialog,
 	IBrowserViewDialogResponse
-} from '../../../../platform/browserView/common/browserView.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { isLocalhostAuthority } from '../../../../platform/url/common/trustedDomains.js';
-import { IAgentNetworkFilterService } from '../../../../platform/networkFilter/common/networkFilterService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+} from '@vswork/platform/browserView/common/browserView.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { isLocalhostAuthority } from '@vswork/platform/url/common/trustedDomains.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IBrowserZoomService } from './browserZoomService.js';
-import type { IntegratedBrowserOpenSource } from '../../../../platform/browserView/common/browserViewTelemetry.js';
+import type { IntegratedBrowserOpenSource } from '@vswork/platform/browserView/common/browserViewTelemetry.js';
 
 export function displayOrigin(origin: string): string {
 	try {

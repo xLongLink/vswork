@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IDiffResult } from '../../../../../base/common/diff/diff.js';
-import { Emitter, type IValueWithChangeEvent } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, dispose } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import type { URI } from '../../../../../base/common/uri.js';
-import { FontInfo } from '../../../../../editor/common/config/fontInfo.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import type { ContextKeyValue } from '../../../../../platform/contextkey/common/contextkey.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDiffResult } from '@vswork/core/common/diff/diff.js';
+import { Emitter, type IValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, dispose } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import { FontInfo } from '@vswork/editor/common/config/fontInfo.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import type { ContextKeyValue } from '@vswork/platform/contextkey/common/contextkey.js';
 import { MultiDiffEditorItem } from '../../../multiDiffEditor/browser/multiDiffSourceResolverService.js';
 import {
 	DiffElementCellViewModelBase,
@@ -33,7 +33,7 @@ import { CellUri, INotebookDiffEditorModel } from '../../common/notebookCommon.j
 import { INotebookService } from '../../common/notebookService.js';
 import { INotebookEditorWorkerService } from '../../common/services/notebookWorkerService.js';
 import { IDiffEditorHeightCalculatorService } from './editorHeightCalculator.js';
-import { raceCancellation } from '../../../../../base/common/async.js';
+import { raceCancellation } from '@vswork/core/common/async.js';
 import { computeDiff } from '../../common/notebookDiff.js';
 
 export class NotebookDiffViewModel extends Disposable implements INotebookDiffViewModel, IValueWithChangeEvent<readonly MultiDiffEditorItem[]> {

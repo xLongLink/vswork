@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { isContextViewFocused } from '../../../../../base/browser/ui/contextview/contextview.js';
-import * as domStylesheetsJs from '../../../../../base/browser/domStylesheets.js';
-import { IMouseWheelEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IListRenderer, IListVirtualDelegate, ListError } from '../../../../../base/browser/ui/list/list.js';
-import { IListStyles, IStyleController } from '../../../../../base/browser/ui/list/listWidget.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../../../base/common/platform.js';
-import { ScrollEvent } from '../../../../../base/common/scrollable.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { TrackedRangeStickiness } from '../../../../../editor/common/model.js';
-import { PrefixSumComputer } from '../../../../../editor/common/model/prefixSumComputer.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IListService, IWorkbenchListOptions, WorkbenchList } from '../../../../../platform/list/browser/listService.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { isContextViewFocused } from '@vswork/core/browser/ui/contextview/contextview.js';
+import * as domStylesheetsJs from '@vswork/core/browser/domStylesheets.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IListRenderer, IListVirtualDelegate, ListError } from '@vswork/core/browser/ui/list/list.js';
+import { IListStyles, IStyleController } from '@vswork/core/browser/ui/list/listWidget.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { ScrollEvent } from '@vswork/core/common/scrollable.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { PrefixSumComputer } from '@vswork/editor/common/model/prefixSumComputer.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IListService, IWorkbenchListOptions, WorkbenchList } from '@vswork/platform/list/browser/listService.js';
 import {
 	CursorAtBoundary,
 	ICellViewModel,
@@ -35,13 +35,13 @@ import { CellViewModel, NotebookViewModel } from '../viewModel/notebookViewModel
 import { diff, NOTEBOOK_EDITOR_CURSOR_BOUNDARY, CellKind, SelectionStateType, NOTEBOOK_EDITOR_CURSOR_LINE_BOUNDARY } from '../../common/notebookCommon.js';
 import { ICellRange, cellRangesToIndexes, reduceCellRanges, cellRangesEqual } from '../../common/notebookRange.js';
 import { NOTEBOOK_CELL_LIST_FOCUSED } from '../../common/notebookContextKeys.js';
-import { clamp } from '../../../../../base/common/numbers.js';
-import { ISplice } from '../../../../../base/common/sequence.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { ISplice } from '@vswork/core/common/sequence.js';
 import { BaseCellRenderTemplate, INotebookCellList } from './notebookRenderingCommon.js';
-import { FastDomNode } from '../../../../../base/browser/fastDomNode.js';
+import { FastDomNode } from '@vswork/core/browser/fastDomNode.js';
 import { MarkupCellViewModel } from '../viewModel/markupCellViewModel.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IListViewOptions, IListView } from '../../../../../base/browser/ui/list/listView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IListViewOptions, IListView } from '@vswork/core/browser/ui/list/listView.js';
 import { NotebookCellListView } from './notebookCellListView.js';
 import { NotebookOptions } from '../notebookOptions.js';
 import { INotebookExecutionStateService } from '../../common/notebookExecutionStateService.js';

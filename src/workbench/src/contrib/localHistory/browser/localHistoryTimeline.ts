@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { ITimelineService, Timeline, TimelineItem, TimelineOptions, TimelineProvider } from '../../timeline/common/timeline.js';
 import { IWorkingCopyHistoryEntry, IWorkingCopyHistoryService } from '../../../services/workingCopy/common/workingCopyHistory.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { API_OPEN_DIFF_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { LocalHistoryFileSystemProvider } from './localHistoryFileSystemProvider.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { SaveSourceRegistry } from '../../../common/editor.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { COMPARE_WITH_FILE_LABEL, toDiffEditorArguments } from './localHistoryCommands.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { getLocalHistoryDateFormatter, LOCAL_HISTORY_ICON_ENTRY, LOCAL_HISTORY_MENU_CONTEXT_VALUE } from './localHistory.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { getVirtualWorkspaceAuthority } from '../../../../platform/workspace/common/virtualWorkspace.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { getVirtualWorkspaceAuthority } from '@vswork/platform/workspace/common/virtualWorkspace.js';
 
 export class LocalHistoryTimeline extends Disposable implements IWorkbenchContribution, TimelineProvider {
 	static readonly ID = 'workbench.contrib.localHistoryTimeline';

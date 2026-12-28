@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, Disposable, IDisposable, MutableDisposable, combinedDisposable, DisposableMap } from '../../../base/common/lifecycle.js';
+import { DisposableStore, Disposable, IDisposable, MutableDisposable, combinedDisposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
 import {
 	ExtHostContext,
 	ExtHostTerminalServiceShape,
@@ -16,9 +16,9 @@ import {
 	ITerminalCommandDto
 } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { URI } from '../../../base/common/uri.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	IProcessProperty,
 	IProcessReadyWindowsPty,
@@ -31,8 +31,8 @@ import {
 	TerminalExitReason,
 	TerminalLocation,
 	type IProcessPropertyMap
-} from '../../../platform/terminal/common/terminal.js';
-import { TerminalDataBufferer } from '../../../platform/terminal/common/terminalDataBuffering.js';
+} from '@vswork/platform/terminal/common/terminal.js';
+import { TerminalDataBufferer } from '@vswork/platform/terminal/common/terminalDataBuffering.js';
 import {
 	ITerminalEditorService,
 	ITerminalExternalLinkProvider,
@@ -47,7 +47,7 @@ import {
 	deserializeEnvironmentDescriptionMap,
 	deserializeEnvironmentVariableCollection,
 	serializeEnvironmentVariableCollection
-} from '../../../platform/terminal/common/environmentVariableShared.js';
+} from '@vswork/platform/terminal/common/environmentVariableShared.js';
 import {
 	IStartExtensionTerminalRequest,
 	ITerminalProcessExtHostProxy,
@@ -55,16 +55,16 @@ import {
 	ITerminalProfileService
 } from '../../contrib/terminal/common/terminal.js';
 import { IRemoteAgentService } from '../../services/remote/common/remoteAgentService.js';
-import { OperatingSystem, OS } from '../../../base/common/platform.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
 import { TerminalEditorLocationOptions } from 'vscode';
-import { Promises } from '../../../base/common/async.js';
-import { ISerializableEnvironmentDescriptionMap, ISerializableEnvironmentVariableCollection } from '../../../platform/terminal/common/environmentVariable.js';
+import { Promises } from '@vswork/core/common/async.js';
+import { ISerializableEnvironmentDescriptionMap, ISerializableEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariable.js';
 import { ITerminalLinkProviderService } from '../../contrib/terminalContrib/links/browser/links.js';
 import { ITerminalQuickFixService, ITerminalQuickFix, TerminalQuickFixType } from '../../contrib/terminalContrib/quickFix/browser/quickFix.js';
-import { TerminalCapability } from '../../../platform/terminal/common/capabilities/capabilities.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { ITerminalCompletionService } from '../../contrib/terminalContrib/suggest/browser/terminalCompletionService.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
-import { hasKey } from '../../../base/common/types.js';
+import { hasKey } from '@vswork/core/common/types.js';
 
 interface TerminalProcessProxyEntry extends IDisposable {
 	readonly proxy: ITerminalProcessExtHostProxy;

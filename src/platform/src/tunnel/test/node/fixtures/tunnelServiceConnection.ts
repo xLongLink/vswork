@@ -6,12 +6,12 @@
 import assert from 'assert';
 import { once } from 'events';
 import * as net from 'net';
-import { raceTimeout } from '../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { PersistentProtocol } from '../../../../../base/parts/ipc/common/ipc.net.js';
-import { NodeSocket } from '../../../../../base/parts/ipc/node/ipc.net.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { raceTimeout } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { PersistentProtocol } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { NodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { TestConfigurationService } from '../../../../configuration/test/common/testConfigurationService.js';
 import { NullLogService } from '../../../../log/common/log.js';
 import { IProductService } from '../../../../product/common/productService.js';

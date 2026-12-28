@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IHoverOptions, IHoverWidget } from '../../../../../base/browser/ui/hover/hover.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { createTextInputActions } from '../../../../../workbench/browser/actions/textInputActions.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IHoverOptions, IHoverWidget } from '@vswork/core/browser/ui/hover/hover.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { createTextInputActions } from '@vswork/workbench/browser/actions/textInputActions.js';
 import { AutomationCronInput } from '../../browser/automationCronInput.js';
 import '../../browser/media/automationDialog.css';
-import '../../../../../workbench/browser/media/style.css';
+import '@vswork/workbench/browser/media/style.css';
 
 suite('Automation cron segmented input', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

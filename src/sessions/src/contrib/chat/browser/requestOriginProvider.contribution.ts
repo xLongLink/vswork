@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { AGENT_HOST_SESSION_LINK_SCHEME } from '../../../../platform/agentHost/common/openSessionLink.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IChatRequestOriginService } from '../../../../workbench/contrib/chat/common/chatRequestOrigin.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { AGENT_HOST_SESSION_LINK_SCHEME } from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IChatRequestOriginService } from '@vswork/workbench/contrib/chat/common/chatRequestOrigin.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 
 class SessionsChatRequestOriginProviderContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'sessions.contrib.chatRequestOriginProvider';

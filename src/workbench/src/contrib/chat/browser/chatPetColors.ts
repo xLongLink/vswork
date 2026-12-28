@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { Color, RGBA } from '../../../../base/common/color.js';
-import { LinkedMap, Touch } from '../../../../base/common/map.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { LinkedMap, Touch } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 
 export const CHAT_PET_CHANGE_COLOR_COMMAND_ID = 'chat.pet.changeColor';
 export const CHAT_PET_BLOBBY_COMMAND_ID = 'chat.pet.blobby';

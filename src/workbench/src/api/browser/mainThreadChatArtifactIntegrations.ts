@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { structuralEquals } from '../../../base/common/equals.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { autorun, derived, observableValue } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ArtifactAction,
 	ArtifactAuthenticationRequiredError,
@@ -22,14 +22,14 @@ import {
 	IArtifactBindingContext,
 	IArtifactDetailsModel,
 	IArtifactIntegrationBinding
-} from '../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IArtifactIntegrationRegistry } from '../../../platform/artifactIntegrations/common/artifactIntegrationRegistry.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IArtifactIntegrationRegistry } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationRegistry.js';
 import {
 	isArtifactIntegrationDescription,
 	isArtifactIntegrationLabel,
 	parseArtifactJsonValue
-} from '../../../platform/artifactIntegrations/common/artifactIntegrationValidation.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegrationValidation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	ChatArtifactActionContextDto,
 	ChatArtifactActionDto,

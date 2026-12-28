@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../../common/contributions.js';
 import { IBreakpoint, IDebugService } from '../../../../debug/common/debug.js';
 import { getNotebookEditorFromEditorPane } from '../../notebookBrowser.js';
@@ -14,7 +14,7 @@ import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { CellUri, NotebookCellsChangeType } from '../../../common/notebookCommon.js';
 import { INotebookService } from '../../../common/notebookService.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import { hasKey } from '../../../../../../base/common/types.js';
+import { hasKey } from '@vswork/core/common/types.js';
 
 class NotebookBreakpoints extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.notebookBreakpoints';

@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ISpotlightStep } from '../../../../../workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ISpotlightStep } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
 import {
 	ONBOARDING_DEVELOPER_MODE_CONFIG,
 	ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG
-} from '../../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { NullWorkbenchAssignmentService } from '../../../../../workbench/services/assignment/test/common/nullAssignmentService.js';
+} from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { NullWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/test/common/nullAssignmentService.js';
 import {
 	IsNewChatSessionContext,
 	SessionHarnessPickerVisibleContext,
 	SessionHasWorkspaceContext,
 	SessionsWelcomeVisibleContext,
 	SessionWorkspacePickerVisibleContext
-} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { AgentHostSessionTypesAvailableContext } from '../../../../common/agentsWindowContextKeys.js';
 import { resolveNewSessionViewV2TourVariation } from '../../browser/newSessionViewV2TourVariation.js';
 import { createNewSessionViewV2Tour, NEW_SESSION_VIEW_V2_TOUR_ID } from '../../browser/tours/newSessionViewV2Tour.js';

@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
-import { addDisposableListener, getActiveWindow } from '../../../base/browser/dom.js';
-import { createFastDomNode, type FastDomNode } from '../../../base/browser/fastDomNode.js';
-import { Color } from '../../../base/common/color.js';
-import { BugIndicatingError } from '../../../base/common/errors.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { addDisposableListener, getActiveWindow } from '@vswork/core/browser/dom.js';
+import { createFastDomNode, type FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { Color } from '@vswork/core/common/color.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import type { ViewportData } from '../../common/viewLayout/viewLinesViewportData.js';
 import type { ViewLineOptions } from '../viewParts/viewLines/viewLineOptions.js';
-import { observableValue, runOnChange, type IObservable } from '../../../base/common/observable.js';
-import * as strings from '../../../base/common/strings.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import { observableValue, runOnChange, type IObservable } from '@vswork/core/common/observable.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TextureAtlas } from './atlas/textureAtlas.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { INotificationService, IPromptChoice, Severity } from '../../../platform/notification/common/notification.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { INotificationService, IPromptChoice, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { GPULifecycle } from './gpuDisposable.js';
 import { ensureNonNullable, observeDevicePixelDimensions } from './gpuUtils.js';
 import { RectangleRenderer } from './rectangleRenderer.js';
 import type { ViewContext } from '../../common/viewModel/viewContext.js';
 import { DecorationCssRuleExtractor } from './css/decorationCssRuleExtractor.js';
-import { Event } from '../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { EditorOption, type IEditorOptions } from '../../common/config/editorOptions.js';
 import { DecorationStyleCache } from './css/decorationStyleCache.js';
 import { InlineDecorationType } from '../../common/viewModel/inlineDecorations.js';

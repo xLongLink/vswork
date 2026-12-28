@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { agentsCardBorder, agentsPanelBackground, agentsPanelForeground } from '../../../common/agentsColors.js';
 import { AGENTS_FLOATING_PANEL_GAP } from '../../../common/agentsSizes.js';
 

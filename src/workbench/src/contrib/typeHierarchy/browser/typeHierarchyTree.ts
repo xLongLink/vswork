@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAsyncDataSource, ITreeRenderer, ITreeNode, ITreeSorter } from '../../../../base/browser/ui/tree/tree.js';
+import { IAsyncDataSource, ITreeRenderer, ITreeNode, ITreeSorter } from '@vswork/core/browser/ui/tree/tree.js';
 import { TypeHierarchyDirection, TypeHierarchyItem, TypeHierarchyModel } from '../common/typeHierarchy.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IIdentityProvider, IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
-import { FuzzyScore, createMatches } from '../../../../base/common/filters.js';
-import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { SymbolKinds, SymbolTag } from '../../../../editor/common/languages.js';
-import { compare } from '../../../../base/common/strings.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
-import { localize } from '../../../../nls.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IIdentityProvider, IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { FuzzyScore, createMatches } from '@vswork/core/common/filters.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { SymbolKinds, SymbolTag } from '@vswork/editor/common/languages.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { localize } from '@vswork/core/nls.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 export class Type {
 	constructor(

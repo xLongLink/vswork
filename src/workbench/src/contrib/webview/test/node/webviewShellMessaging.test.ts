@@ -6,10 +6,10 @@
 import assert from 'assert';
 import { readFileSync } from 'fs';
 import { createHash } from 'crypto';
-import { FileAccess } from '../../../../../base/common/network.js';
-import { join, resolve } from '../../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { join, resolve } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { WebviewMouseActivity } from '../../common/webview.js';
 
 suite('Webview shell messaging', () => {

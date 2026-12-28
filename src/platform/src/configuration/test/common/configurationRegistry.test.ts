@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	Extensions as ConfigurationExtensions,
 	IConfigurationNode,
@@ -12,7 +12,7 @@ import {
 	isConfigurationDefaultSourceEquals
 } from '../../common/configurationRegistry.js';
 import { Registry } from '../../../registry/common/platform.js';
-import { PolicyCategory } from '../../../../base/common/policy.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
 import { recordConfigurationRegistry, restoreConfigurationRegistryAfterSuite } from './configurationRegistryTestUtils.js';
 
 suite('ConfigurationRegistry', () => {

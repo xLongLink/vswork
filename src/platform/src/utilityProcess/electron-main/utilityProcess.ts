@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { BrowserWindow, Details, MessageChannelMain, app, utilityProcess, UtilityProcess as ElectronUtilityProcess } from 'electron';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../base/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { ILogService } from '../../log/common/log.js';
 import { StringDecoder } from 'string_decoder';
-import { timeout } from '../../../base/common/async.js';
-import { FileAccess } from '../../../base/common/network.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import { IWindowsMainService } from '../../windows/electron-main/windows.js';
-import Severity from '../../../base/common/severity.js';
+import Severity from '@vswork/core/common/severity.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { toAssignmentContextTelemetry } from '../../telemetry/common/assignmentContext.js';
 import { ICodeWindow } from '../../window/electron-main/window.js';
 import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService.js';
-import { removeDangerousEnvVariables, restoreSnapExportedVariables } from '../../../base/common/processes.js';
-import { deepClone } from '../../../base/common/objects.js';
-import { isWindows } from '../../../base/common/platform.js';
-import { isUNCAccessRestrictionsDisabled, getUNCHostAllowlist } from '../../../base/node/unc.js';
+import { removeDangerousEnvVariables, restoreSnapExportedVariables } from '@vswork/core/common/processes.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { isUNCAccessRestrictionsDisabled, getUNCHostAllowlist } from '@vswork/core/node/unc.js';
 
 export interface IUtilityProcessConfiguration {
 	/**

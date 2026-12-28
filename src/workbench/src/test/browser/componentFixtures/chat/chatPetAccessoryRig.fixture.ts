@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { FileAccess } from '../../../../../base/common/network.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import {
 	allChatPetAccessories,
 	chatPetAccessories,

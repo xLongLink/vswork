@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isCancellationError } from '../../../../base/common/errors.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 import assert from 'assert';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { isSafari } from '../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isSafari } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { cancelResponseBody, parseResponseJson, readBoundedResponse } from '../../common/responseReader.js';
 import { RequestError } from '../../common/types.js';

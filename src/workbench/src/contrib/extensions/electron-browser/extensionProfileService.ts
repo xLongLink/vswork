@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableWindowInterval } from '../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { randomPort } from '../../../../base/common/ports.js';
-import * as nls from '../../../../nls.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ExtensionIdentifier, ExtensionIdentifierMap } from '../../../../platform/extensions/common/extensions.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { disposableWindowInterval } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { randomPort } from '@vswork/core/common/ports.js';
+import * as nls from '@vswork/core/nls.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ExtensionIdentifier, ExtensionIdentifierMap } from '@vswork/platform/extensions/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { RuntimeExtensionsInput } from '../common/runtimeExtensionsInput.js';
 import { IExtensionHostProfileService, ProfileSessionState } from './runtimeExtensionsEditor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
@@ -23,7 +23,7 @@ import { ExtensionHostKind } from '../../../services/extensions/common/extension
 import { IExtensionHostProfile, IExtensionService, ProfileSession } from '../../../services/extensions/common/extensions.js';
 import { ExtensionHostProfiler } from '../../../services/extensions/electron-browser/extensionHostProfiler.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export class ExtensionHostProfileService extends Disposable implements IExtensionHostProfileService {
 	declare readonly _serviceBrand: undefined;

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IChatQuestion, IChatQuestionValidation } from './chatService.js';
 
 /** An option paired with its position in the question's declared order. */

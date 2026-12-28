@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { asArray, compareBy, numberComparator } from '../../../../base/common/arrays.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { IMarkdownString, isEmptyMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { asArray, compareBy, numberComparator } from '@vswork/core/common/arrays.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IMarkdownString, isEmptyMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { DECREASE_HOVER_VERBOSITY_ACTION_ID, INCREASE_HOVER_VERBOSITY_ACTION_ID, HIDE_LONG_LINE_WARNING_HOVER_ACTION_ID } from './hoverActionIds.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { getEditorMarkdownSanitizerConfig } from '../../../browser/editorMarkdownSanitizer.js';
@@ -26,23 +26,23 @@ import {
 	IRenderedHoverParts,
 	RenderedHoverParts
 } from './hoverTypes.js';
-import * as nls from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import * as nls from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { Hover, HoverContext, HoverProvider, HoverVerbosityAction } from '../../../common/languages.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { onUnexpectedExternalError } from '../../../../base/common/errors.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ClickAction, HoverPosition, KeyDownAction } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { IHoverService, WorkbenchHoverDelegate } from '../../../../platform/hover/browser/hover.js';
-import { AsyncIterableProducer } from '../../../../base/common/async.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { onUnexpectedExternalError } from '@vswork/core/common/errors.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ClickAction, HoverPosition, KeyDownAction } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IHoverService, WorkbenchHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
+import { AsyncIterableProducer } from '@vswork/core/common/async.js';
 import { LanguageFeatureRegistry } from '../../../common/languageFeatureRegistry.js';
 import { getHoverProviderResultsAsAsyncIterable } from './getHover.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { HoverStartSource } from './hoverOperation.js';
 
 const $ = dom.$;

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../../base/common/assert.js';
-import { clamp } from '../../../../base/common/numbers.js';
-import { localize } from '../../../../nls.js';
-import { chartsGreen, chartsRed, chartsYellow } from '../../../../platform/theme/common/colorRegistry.js';
-import { asCssVariableName } from '../../../../platform/theme/common/colorUtils.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { localize } from '@vswork/core/nls.js';
+import { chartsGreen, chartsRed, chartsYellow } from '@vswork/platform/theme/common/colorRegistry.js';
+import { asCssVariableName } from '@vswork/platform/theme/common/colorUtils.js';
 import { CoverageBarSource } from './testCoverageBars.js';
 import { ITestingCoverageBarThresholds, TestingDisplayedCoveragePercent } from '../common/configuration.js';
 import { getTotalCoveragePercent } from '../common/testCoverage.js';

@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { Client as MessagePortClient } from '../../../../base/parts/ipc/common/ipc.mp.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IPCClient, ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { acquirePort } from '../../../../base/parts/ipc/electron-browser/ipc.mp.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { Client as MessagePortClient } from '@vswork/core/parts/ipc/common/ipc.mp.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IPCClient, ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { acquirePort } from '@vswork/core/parts/ipc/electron-browser/ipc.mp.js';
 import {
 	IOnDidTerminateUtilityrocessWorkerProcess,
 	ipcUtilityProcessWorkerChannelName,
 	IUtilityProcessWorkerProcess,
 	IUtilityProcessWorkerService
-} from '../../../../platform/utilityProcess/common/utilityProcessWorkerService.js';
-import { Barrier, timeout } from '../../../../base/common/async.js';
+} from '@vswork/platform/utilityProcess/common/utilityProcessWorkerService.js';
+import { Barrier, timeout } from '@vswork/core/common/async.js';
 
 export const IUtilityProcessWorkerWorkbenchService = createDecorator<IUtilityProcessWorkerWorkbenchService>('utilityProcessWorkerWorkbenchService');
 

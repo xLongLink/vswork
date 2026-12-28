@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { deepClone, equals } from '../../../../../base/common/objects.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IModalEditorOptions, IModalEditorOptionsProvider } from '../../../../../platform/editor/common/editor.js';
-import { AgentNetworkDomainSettingId as Network } from '../../../../../platform/networkFilter/common/settings.js';
-import { ISandboxProfile, readSandboxProfiles, watchSandboxProfiles, writeSandboxProfiles } from '../../../../../platform/sandbox/common/sandboxProfiles.js';
-import { AgentSandboxSettingId as Sandbox, normalizeAgentSandboxEnabledValue } from '../../../../../platform/sandbox/common/settings.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { deepClone, equals } from '@vswork/core/common/objects.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IModalEditorOptions, IModalEditorOptionsProvider } from '@vswork/platform/editor/common/editor.js';
+import { AgentNetworkDomainSettingId as Network } from '@vswork/platform/networkFilter/common/settings.js';
+import { ISandboxProfile, readSandboxProfiles, watchSandboxProfiles, writeSandboxProfiles } from '@vswork/platform/sandbox/common/sandboxProfiles.js';
+import { AgentSandboxSettingId as Sandbox, normalizeAgentSandboxEnabledValue } from '@vswork/platform/sandbox/common/settings.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { EditorInputCapabilities, IUntypedEditorInput } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 export const sandboxProfileGroups = [

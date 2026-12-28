@@ -5,17 +5,17 @@
 
 import * as assert from 'assert';
 import { AllowedExtensionsService } from '../../common/allowedExtensionsService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IProductService } from '../../../product/common/productService.js';
 import { TestConfigurationService } from '../../../configuration/test/common/testConfigurationService.js';
 import { AllowedExtensionsConfigKey, IGalleryExtension, ILocalExtension } from '../../common/extensionManagement.js';
 import { ExtensionType, IExtensionManifest, TargetPlatform } from '../../../extensions/common/extensions.js';
-import { Event } from '../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { ConfigurationTarget } from '../../../configuration/common/configuration.js';
 import { getGalleryExtensionId } from '../../common/extensionManagementUtil.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
 
 suite('AllowedExtensionsService', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

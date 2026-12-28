@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Event } from '../../../../base/common/event.js';
-import { IPager } from '../../../../base/common/paging.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IPager } from '@vswork/core/common/paging.js';
 import {
 	IQueryOptions,
 	ILocalExtension,
@@ -17,23 +17,23 @@ import {
 	InstallExtensionResult,
 	InstallOptions,
 	IExtensionBlockingInfo
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { EnablementState, IExtensionManagementServer, IResourceExtension } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { IExtensionManifest, ExtensionType } from '../../../../platform/extensions/common/extensions.js';
-import { URI } from '../../../../base/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { IExtensionManifest, ExtensionType } from '@vswork/platform/extensions/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IView, IViewPaneContainer } from '../../../common/views.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IExtensionsStatus as IExtensionRuntimeStatus } from '../../../services/extensions/common/extensions.js';
 import { IExtensionEditorOptions } from './extensionsInput.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { Severity } from '../../../../platform/notification/common/notification.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { localize2 } from '../../../../nls.js';
-import { ExtensionGalleryManifestStatus } from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { Severity } from '@vswork/platform/notification/common/notification.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { ExtensionGalleryManifestStatus } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 
 export const VIEWLET_ID = 'workbench.view.extensions';
 export const EXTENSIONS_CATEGORY = localize2('extensions', 'Extensions');

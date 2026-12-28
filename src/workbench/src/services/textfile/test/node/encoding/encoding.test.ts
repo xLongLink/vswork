@@ -6,12 +6,12 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import * as encoding from '../../../common/encoding.js';
-import * as streams from '../../../../../../base/common/stream.js';
-import { newWriteableBufferStream, VSBuffer, VSBufferReadableStream, streamToBufferReadableStream } from '../../../../../../base/common/buffer.js';
-import { splitLines } from '../../../../../../base/common/strings.js';
-import { FileAccess } from '../../../../../../base/common/network.js';
-import { importAMDNodeModule } from '../../../../../../amdX.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import * as streams from '@vswork/core/common/stream.js';
+import { newWriteableBufferStream, VSBuffer, VSBufferReadableStream, streamToBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { splitLines } from '@vswork/core/common/strings.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 export async function detectEncodingByBOM(file: string): Promise<typeof encoding.UTF16be | typeof encoding.UTF16le | typeof encoding.UTF8_with_bom | null> {
 	try {

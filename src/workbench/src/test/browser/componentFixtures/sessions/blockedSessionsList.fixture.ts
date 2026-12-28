@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ISessionAgentMergeService, SessionAgentMergeService } from '../../../../contrib/sessions/browser/sessionAgentMerge.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon, themeColorFromId } from '../../../../../base/common/themables.js';
-import { Event } from '../../../../../base/common/event.js';
-import { IObservable, constObservable } from '../../../../../base/common/observable.js';
-import { IMarkdownString, MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { EditorMarkdownCodeBlockRenderer } from '../../../../../editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon, themeColorFromId } from '@vswork/core/common/themables.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IObservable, constObservable } from '@vswork/core/common/observable.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { EditorMarkdownCodeBlockRenderer } from '@vswork/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
 import {
 	IChat,
 	IGitHubInfo,
@@ -33,11 +33,11 @@ import { ISessionsService } from '../../../../contrib/sessions/browser/sessionsS
 import { ISessionsNavigationService } from '../../../../contrib/sessions/browser/sessionsNavigationService.js';
 import { ISessionsListModelService } from '../../../../contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsProvidersService } from '../../../../contrib/sessions/browser/sessionsProvidersService.js';
-import { BlockedSessionsList, registerBlockedSessionsItemActions } from '../../../../../sessions/contrib/sessions/browser/blockedSessionsList.js';
+import { BlockedSessionsList, registerBlockedSessionsItemActions } from '@vswork/sessions/contrib/sessions/browser/blockedSessionsList.js';
 import {
 	registerBlockedSessionsHeaderActions,
 	registerBlockedSessionsHeaderCommands
-} from '../../../../../sessions/contrib/sessions/browser/sessionsTitleBarWidget.js';
+} from '@vswork/sessions/contrib/sessions/browser/sessionsTitleBarWidget.js';
 import { ISessionCIFixModel, ISessionCIFixState } from '../../../../contrib/sessions/browser/views/sessionsListRenderers.js';
 import { IVoicePlaybackService } from '../../../../contrib/chat/common/voicePlaybackService.js';
 import { IChatSessionAttentionService } from '../../../../contrib/chat/common/sessionObserver/chatSessionObserver.js';

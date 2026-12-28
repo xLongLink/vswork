@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { EventType, scheduleAtNextAnimationFrame } from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { HoverPosition } from '../../../../../../base/browser/ui/hover/hoverWidget.js';
+import { EventType, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
 import { AgentSessionsControl } from '../../../browser/agentSessions/agentSessionsControl.js';
 import { IAgentSession, IAgentSessionsModel } from '../../../browser/agentSessions/agentSessionsModel.js';
 import { IAgentSessionsService } from '../../../browser/agentSessions/agentSessionsService.js';
@@ -17,13 +17,13 @@ import { IAgentSessionsFilter } from '../../../browser/agentSessions/agentSessio
 import { ChatSessionRefreshReason, ChatSessionStatus, IChatSessionItemArchiveState, IChatSessionsService } from '../../../common/chatSessionsService.js';
 import { IVoicePlaybackService } from '../../../common/voicePlaybackService.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { timeout } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { AgentSessionsGrouping } from '../../../browser/agentSessions/agentSessionsFilter.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
 import { MockChatSessionsService } from '../../common/mockChatSessionsService.js';
 
 suite('AgentSessionsControl', () => {

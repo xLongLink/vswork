@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../../../base/common/async.js';
-import { CancellationTokenSource, cancelOnDispose } from '../../../../../../base/common/cancellation.js';
-import { structuralEquals } from '../../../../../../base/common/equals.js';
-import { isCancellationError } from '../../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, ReferenceCollection, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { ApiRequestOptions } from '../../../../../../platform/github/common/client/request.js';
-import { PullRequestChecks } from '../../../../../../platform/github/common/githubPullRequestService.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationTokenSource, cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, ReferenceCollection, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { PullRequestChecks } from '@vswork/platform/github/common/githubPullRequestService.js';
 import {
 	classifyRequiredPullRequestChecks,
 	getRequiredPullRequestChecksStatus,
 	RequiredPullRequestChecks
-} from '../../../../../../platform/github/common/pullRequestRequiredChecks.js';
-import { compareRequestPriority, RequestPriority } from '../../../../../../platform/github/common/types.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
+import { compareRequestPriority, RequestPriority } from '@vswork/platform/github/common/types.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { GitHubCIOverallStatus, IGitHubCICheck } from '../../../common/github/types.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 import { GitHubPRCIFetcher } from '../fetchers/githubPRCIFetcher.js';

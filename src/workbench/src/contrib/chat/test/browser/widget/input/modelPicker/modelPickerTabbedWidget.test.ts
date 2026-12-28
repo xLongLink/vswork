@@ -5,45 +5,45 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import * as dom from '../../../../../../../../base/browser/dom.js';
-import { ContextView, ContextViewDOMPosition } from '../../../../../../../../base/browser/ui/contextview/contextview.js';
-import { DeferredPromise, timeout } from '../../../../../../../../base/common/async.js';
-import { IStringDictionary } from '../../../../../../../../base/common/collections.js';
-import { Codicon } from '../../../../../../../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../../../../../../../base/common/keyCodes.js';
-import { decodeKeybinding } from '../../../../../../../../base/common/keybindings.js';
-import { OS } from '../../../../../../../../base/common/platform.js';
-import { Emitter, Event } from '../../../../../../../../base/common/event.js';
-import { AnchorPosition } from '../../../../../../../../base/common/layout.js';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../../../../../base/common/errors.js';
-import { MutableDisposable, toDisposable } from '../../../../../../../../base/common/lifecycle.js';
-import { constObservable, observableValue } from '../../../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { IAccessibilityService } from '../../../../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { TabbedActionListWidget } from '../../../../../../../../platform/actionWidget/browser/tabbedActionListWidget.js';
-import { IConfigurationChangeEvent, IConfigurationService, IConfigurationValue } from '../../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextViewDelegate, IContextViewService } from '../../../../../../../../platform/contextview/browser/contextView.js';
-import { IContextKeyService } from '../../../../../../../../platform/contextkey/common/contextkey.js';
-import { ContextKeyService } from '../../../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IHoverService } from '../../../../../../../../platform/hover/browser/hover.js';
-import { ILabelService } from '../../../../../../../../platform/label/common/label.js';
-import { NullHoverService } from '../../../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { TestInstantiationService } from '../../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IKeybindingService } from '../../../../../../../../platform/keybinding/common/keybinding.js';
-import { MockKeybindingService } from '../../../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILayoutService } from '../../../../../../../../platform/layout/browser/layoutService.js';
-import { IOpenerService } from '../../../../../../../../platform/opener/common/opener.js';
-import { NullOpenerService } from '../../../../../../../../platform/opener/test/common/nullOpenerService.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../../../../platform/storage/common/storage.js';
-import { StateType } from '../../../../../../../../platform/update/common/update.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ContextView, ContextViewDOMPosition } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+import { MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { TabbedActionListWidget } from '@vswork/platform/actionWidget/browser/tabbedActionListWidget.js';
+import { IConfigurationChangeEvent, IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextViewDelegate, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { NullOpenerService } from '@vswork/platform/opener/test/common/nullOpenerService.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { StateType } from '@vswork/platform/update/common/update.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../../../services/chat/common/chatEntitlementService.js';
 import { IEditorService } from '../../../../../../../services/editor/common/editorService.js';
-import { IResourceEditorInput } from '../../../../../../../../platform/editor/common/editor.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import { ITabbedModelPickerContext, TabbedModelPicker } from '../../../../../browser/widget/input/modelPicker/modelPickerTabbedWidget.js';
 import { IModelPickerOrganizationSupport } from '../../../../../browser/widget/input/modelPicker/modelPickerItemPrimitives.js';
 import {
@@ -62,7 +62,7 @@ import {
 	COPILOT_TOP_LEVEL_MODEL_KEY,
 	IManagedSettingsService,
 	ManagedSettingsData
-} from '../../../../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import {
 	IModelPickerComparison,
 	IModelPickerComparisonState,
@@ -71,15 +71,15 @@ import {
 } from '../../../../../browser/widget/input/modelPicker/modelPickerComparison.js';
 import { createLocalModelPickerPresentation, IModelPickerLocalModels } from '../../../../../browser/widget/input/modelPicker/modelPickerLocalModelItems.js';
 import { SessionType } from '../../../../../common/chatSessionsService.js';
-import { ILocalModelFamilyV1, ILocalModelStatusV1 } from '../../../../../../../../platform/agentHost/common/localModel.js';
+import { ILocalModelFamilyV1, ILocalModelStatusV1 } from '@vswork/platform/agentHost/common/localModel.js';
 import { markOnboardingTarget } from '../../../../../../onboarding/browser/spotlight/onboardingTarget.js';
 import { SpotlightPresentation } from '../../../../../../onboarding/browser/spotlight/spotlightPresentation.js';
 import { ISpotlightPayload, SPOTLIGHT_PRESENTATION_KIND } from '../../../../../../onboarding/browser/spotlight/spotlightTypes.js';
 import { IOnboardingScenario, OnboardingOutcome } from '../../../../../../onboarding/common/onboardingScenario.js';
 import { TestHostService, TestLayoutService, TestQuickInputService } from '../../../../../../../test/browser/workbenchTestServices.js';
 import '../../../../../browser/widget/input/modelPicker/media/modelPicker.css';
-import { NullTelemetryService } from '../../../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { TestDialogService } from '../../../../../../../../platform/dialogs/test/common/testDialogService.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
 
 function model(id: string, configurable = true): ILanguageModelChatMetadataAndIdentifier {
 	return {

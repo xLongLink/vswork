@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../nls.js';
-import product from '../../../platform/product/common/product.js';
-import { isMacintosh, isLinux, language, isWeb } from '../../../base/common/platform.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { IOpenerService } from '../../../platform/opener/common/opener.js';
-import { URI } from '../../../base/common/uri.js';
-import { MenuId, Action2, registerAction2, MenuRegistry } from '../../../platform/actions/common/actions.js';
-import { KeyChord, KeyMod, KeyCode } from '../../../base/common/keyCodes.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { Categories } from '../../../platform/action/common/actionCommonCategories.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import product from '@vswork/platform/product/common/product.js';
+import { isMacintosh, isLinux, language, isWeb } from '@vswork/core/common/platform.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MenuId, Action2, registerAction2, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { KeyChord, KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IsSessionsWindowContext } from '../../common/contextkeys.js';
 
 class KeybindingsReferenceAction extends Action2 {

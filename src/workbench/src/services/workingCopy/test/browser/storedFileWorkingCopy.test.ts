@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event, Emitter } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	StoredFileWorkingCopy,
 	StoredFileWorkingCopyState,
@@ -15,12 +15,12 @@ import {
 	isStoredFileWorkingCopySaveEvent,
 	IStoredFileWorkingCopySaveEvent
 } from '../../common/storedFileWorkingCopy.js';
-import { bufferToStream, newWriteableBufferStream, streamToBuffer, VSBuffer, VSBufferReadableStream } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { bufferToStream, newWriteableBufferStream, streamToBuffer, VSBuffer, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { getLastResolvedFileStat, TestServiceAccessor, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { basename } from '../../../../../base/common/resources.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { basename } from '@vswork/core/common/resources.js';
 import {
 	FileChangesEvent,
 	FileChangeType,
@@ -29,14 +29,14 @@ import {
 	IFileStatWithMetadata,
 	IWriteFileOptions,
 	NotModifiedSinceFileOperationError
-} from '../../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { SaveReason, SaveSourceRegistry } from '../../../../common/editor.js';
-import { Promises, timeout } from '../../../../../base/common/async.js';
-import { consumeReadable, consumeStream, isReadableStream } from '../../../../../base/common/stream.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Promises, timeout } from '@vswork/core/common/async.js';
+import { consumeReadable, consumeStream, isReadableStream } from '@vswork/core/common/stream.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { SnapshotContext } from '../../common/fileWorkingCopy.js';
-import { assertReturnsDefined } from '../../../../../base/common/types.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 
 export class TestStoredFileWorkingCopyModel extends Disposable implements IStoredFileWorkingCopyModel {
 	private readonly _onDidChangeContent = this._register(new Emitter<IStoredFileWorkingCopyModelContentChangedEvent>());

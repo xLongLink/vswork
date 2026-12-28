@@ -5,29 +5,29 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Color } from '../../../../base/common/color.js';
-import { IAction, Separator, SubmenuAction, toAction } from '../../../../base/common/actions.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { MenuItemAction, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IViewDescriptorService } from '../../../../workbench/common/views.js';
-import { IPartOptions, Part } from '../../../../workbench/browser/part.js';
-import { IPaneCompositeBarOptions } from '../../../../workbench/browser/parts/paneCompositeBar.js';
-import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, Parts, Position } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { ViewDescriptorService } from '../../../../workbench/services/views/browser/viewDescriptorService.js';
-import { TestLayoutService, workbenchInstantiationService } from '../../../../workbench/test/browser/workbenchTestServices.js';
-import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ColorScheme } from '../../../../platform/theme/common/theme.js';
-import { editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
-import { PANEL_INACTIVE_TITLE_FOREGROUND } from '../../../../workbench/common/theme.js';
-import { ColorThemeData } from '../../../../workbench/services/themes/common/colorThemeData.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Color } from '@vswork/core/common/color.js';
+import { IAction, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IViewDescriptorService } from '@vswork/workbench/common/views.js';
+import { IPartOptions, Part } from '@vswork/workbench/browser/part.js';
+import { IPaneCompositeBarOptions } from '@vswork/workbench/browser/parts/paneCompositeBar.js';
+import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, Parts, Position } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { ViewDescriptorService } from '@vswork/workbench/services/views/browser/viewDescriptorService.js';
+import { TestLayoutService, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { PANEL_INACTIVE_TITLE_FOREGROUND } from '@vswork/workbench/common/theme.js';
+import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
 // eslint-disable-next-line local/code-import-patterns
-import '../../../../workbench/contrib/modernUI/browser/media/tabs.css';
+import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
 import { PanelPart } from '../../../browser/parts/panelPart.js';
 
 interface IPanelPartTestHarness {

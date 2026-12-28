@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { equalsIgnoreCase } from '../../../../base/common/strings.js';
+import { Event } from '@vswork/core/common/event.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
 import { IDebuggerContribution, IDebugSession, IConfig, IConfigPresentation, State } from './debug.js';
-import { URI as uri } from '../../../../base/common/uri.js';
-import { isAbsolute } from '../../../../base/common/path.js';
-import { deepClone } from '../../../../base/common/objects.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { URI as uri } from '@vswork/core/common/uri.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { Position } from '../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
-import { OperatingSystem, OS } from '../../../../base/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
 
 const _formatPIIRegexp = /{([^}]+)}/g;
 

@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import { BoundModelReferenceCollection } from '../../browser/mainThreadDocuments.js';
-import { timeout } from '../../../../base/common/async.js';
-import { URI } from '../../../../base/common/uri.js';
-import { extUri } from '../../../../base/common/resources.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('BoundModelReferenceCollection', function () {
 	let col: BoundModelReferenceCollection;

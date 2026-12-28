@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { registerOnboardingTargetProvider } from '../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
-import { INewSessionComposerService } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { registerOnboardingTargetProvider } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
+import { INewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
 
 export class NewSessionOnboardingTargets extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'sessions.contrib.newSessionOnboardingTargets';

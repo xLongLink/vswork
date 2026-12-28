@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { ImmortalReference, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { GitHubCommit } from '../../../../../platform/github/common/githubQueryService.js';
-import { IGitHubClient } from '../../../../../platform/github/common/githubService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ImmortalReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { GitHubCommit } from '@vswork/platform/github/common/githubQueryService.js';
+import { IGitHubClient } from '@vswork/platform/github/common/githubService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchGitHubService } from '../../../../services/github/common/githubService.js';
 import { GitHubCommitResolver } from '../../browser/githubCommitResolver.js';
 

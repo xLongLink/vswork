@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../nls.js';
-import { IExtensionManagementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionType } from '../../../../platform/extensions/common/extensions.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ExtensionType } from '@vswork/platform/extensions/common/extensions.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IWorkbenchIssueService } from '../common/issue.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	IUserDataProfileImportExportService,
 	IUserDataProfileManagementService,
 	IUserDataProfileService
 } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IExtensionBisectService } from '../../../services/extensionManagement/browser/extensionBisect.js';
 import {
 	INotificationHandle,
@@ -23,20 +23,20 @@ import {
 	IPromptChoice,
 	NotificationPriority,
 	Severity
-} from '../../../../platform/notification/common/notification.js';
+} from '@vswork/platform/notification/common/notification.js';
 import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IUserDataProfile, IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { ServicesAccessor, createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { ServicesAccessor, createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { RemoteNameContext } from '../../../common/contextkeys.js';
-import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
 
 const ITroubleshootIssueService = createDecorator<ITroubleshootIssueService>('ITroubleshootIssueService');
 

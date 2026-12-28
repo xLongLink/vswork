@@ -4,69 +4,69 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { isManagedHoverTooltipHTMLElement } from '../../../../../base/browser/ui/hover/hover.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { ImmortalReference, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, observableValue } from '../../../../../base/common/observable.js';
-import { SubmenuAction, type IAction } from '../../../../../base/common/actions.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { AgentHostAutoAttachPullRequestsConfigKey } from '../../../../../platform/agentHost/common/agentHostSchema.js';
-import { CanvasesEnabledSettingId } from '../../../../../platform/agentHost/common/agentService.js';
-import { RootConfigState } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { ArtifactIntegrationsSettingId, ArtifactSnapshot, IArtifactModel } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import type { IChatPillEntry } from '../../../../../workbench/browser/chatPills.js';
-import { IBrowserViewWorkbenchService } from '../../../../../workbench/contrib/browserView/common/browserView.js';
-import type { BrowserEditorInput } from '../../../../../workbench/contrib/browserView/common/browserEditorInput.js';
-import { IChatImageCarouselService } from '../../../../../workbench/contrib/chat/browser/chatImageCarouselService.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { isManagedHoverTooltipHTMLElement } from '@vswork/core/browser/ui/hover/hover.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ImmortalReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, derived, observableValue } from '@vswork/core/common/observable.js';
+import { SubmenuAction, type IAction } from '@vswork/core/common/actions.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { AgentHostAutoAttachPullRequestsConfigKey } from '@vswork/agents/common/agentHostSchema.js';
+import { CanvasesEnabledSettingId } from '@vswork/agents/common/agentService.js';
+import { RootConfigState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { ArtifactIntegrationsSettingId, ArtifactSnapshot, IArtifactModel } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import type { IChatPillEntry } from '@vswork/workbench/browser/chatPills.js';
+import { IBrowserViewWorkbenchService } from '@vswork/workbench/contrib/browserView/common/browserView.js';
+import type { BrowserEditorInput } from '@vswork/workbench/contrib/browserView/common/browserEditorInput.js';
+import { IChatImageCarouselService } from '@vswork/workbench/contrib/chat/browser/chatImageCarouselService.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
 import {
 	ISessionChatPillVisibilityService,
 	SessionChatPillKind,
 	SessionChatPillVisibility
-} from '../../../../../workbench/contrib/chat/common/sessionChatPills.js';
-import { TestEditorInput, workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { WebviewInput } from '../../../../../workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
-import { IOverlayWebview } from '../../../../../workbench/contrib/webview/browser/webview.js';
-import { ChatPillHoverCache } from '../../../../../workbench/browser/chatPillHover.js';
-import { ChatDropdownPillActionViewItem } from '../../../../../workbench/browser/chatDropdownPill.js';
-import { IWorkbenchGitHubService } from '../../../../../workbench/services/github/common/githubService.js';
-import { IExternalUriOpener, IExternalUriOpenerService } from '../../../../../workbench/contrib/externalUriOpener/common/externalUriOpenerService.js';
-import { IExtensionService } from '../../../../../workbench/services/extensions/common/extensions.js';
-import { externalUriOpenersSettingId } from '../../../../../workbench/contrib/externalUriOpener/common/configuration.js';
+} from '@vswork/workbench/contrib/chat/common/sessionChatPills.js';
+import { TestEditorInput, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { WebviewInput } from '@vswork/workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
+import { IOverlayWebview } from '@vswork/workbench/contrib/webview/browser/webview.js';
+import { ChatPillHoverCache } from '@vswork/workbench/browser/chatPillHover.js';
+import { ChatDropdownPillActionViewItem } from '@vswork/workbench/browser/chatDropdownPill.js';
+import { IWorkbenchGitHubService } from '@vswork/workbench/services/github/common/githubService.js';
+import { IExternalUriOpener, IExternalUriOpenerService } from '@vswork/workbench/contrib/externalUriOpener/common/externalUriOpenerService.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { externalUriOpenersSettingId } from '@vswork/workbench/contrib/externalUriOpener/common/configuration.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import {
 	IAgentHostSessionsProvider,
 	LOCAL_AGENT_HOST_PROVIDER_ID,
 	REMOTE_AGENT_HOST_PROVIDER_PREFIX
-} from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { IChatWindow, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { ISessionHost, SessionHostKind } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionGridPane } from '../../../../../workbench/services/sessions/browser/sessionGridPane.js';
-import { ISessionChangesStatsCache } from '../../../../../workbench/services/sessions/common/sessionChangesStatsCache.js';
+} from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { ISessionHost, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionGridPane } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
+import { ISessionChangesStatsCache } from '@vswork/workbench/services/sessions/common/sessionChangesStatsCache.js';
 import {
 	BRANCH_CHANGES_CHANGESET_ID,
 	ChatOriginKind,
@@ -83,12 +83,12 @@ import {
 	type ISessionFolder,
 	type ISessionGitRepository,
 	type ISessionWorkspace
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { REVEAL_CANVAS_COMMAND_ID } from '../../../../../workbench/contrib/canvases/common/canvas.js';
-import { ISessionChangesEditorOptions, ISessionChangesService } from '../../../../../workbench/services/sessions/common/sessionChangesService.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { REVEAL_CANVAS_COMMAND_ID } from '@vswork/workbench/contrib/canvases/common/canvas.js';
+import { ISessionChangesEditorOptions, ISessionChangesService } from '@vswork/workbench/services/sessions/common/sessionChangesService.js';
 import { getGitHubHoverDate, getGitHubHoverDescription, getGitHubHoverTitle, getGitHubHoverTitleParts } from '../../../github/browser/githubHover.js';
-import { createIssueHover } from '../../../../../workbench/contrib/sessions/browser/github/issueHover.js';
+import { createIssueHover } from '@vswork/workbench/contrib/sessions/browser/github/issueHover.js';
 import {
 	GitHubCIOverallStatus,
 	GitHubIssueState,
@@ -99,11 +99,11 @@ import {
 	OPEN_PULL_REQUEST_CHANGES_ACTION_ID,
 	type IGitHubIssue,
 	type IGitHubPullRequest
-} from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import type { IResolvedSessionPullRequest } from '../../../../../workbench/contrib/sessions/browser/github/pullRequestIconStatus.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPullRequestModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
-import { GitHubIssueModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubIssueModel.js';
+} from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import type { IResolvedSessionPullRequest } from '@vswork/workbench/contrib/sessions/browser/github/pullRequestIconStatus.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPullRequestModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
+import { GitHubIssueModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubIssueModel.js';
 import {
 	buildSessionIssueSections,
 	buildSessionPullRequestSections,
@@ -111,15 +111,15 @@ import {
 	findSessionOfChat,
 	readLoadedSessionInputPillStats,
 	SessionChatInputToolbar
-} from '../../../../../workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.js';
-import { buildSessionArtifactSections, type ISessionArtifactActions } from '../../../../../workbench/contrib/sessions/browser/chat/sessionArtifacts.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.js';
+import { buildSessionArtifactSections, type ISessionArtifactActions } from '@vswork/workbench/contrib/sessions/browser/chat/sessionArtifacts.js';
 import {
 	ITestSessionsService,
 	ITestSessionWithChat,
 	LegacyFakePaneState
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { stubSessionsHostLayout } from '../../../../test/browser/sessionsHostLayoutTestUtils.js';
-import { type IChatBackgroundShell } from '../../../../../workbench/common/chatBackgroundShell.js';
+import { type IChatBackgroundShell } from '@vswork/workbench/common/chatBackgroundShell.js';
 
 suite('SessionChatInputToolbar', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

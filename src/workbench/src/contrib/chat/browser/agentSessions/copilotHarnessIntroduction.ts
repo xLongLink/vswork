@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { localize } from '../../../../../nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { localize } from '@vswork/core/nls.js';
 import { ChatInputNotificationActionKind, IChatInputNotificationCommandAction } from '../widget/input/chatInputNotificationService.js';
 
 export const copilotHarnessIntroductionCopyVariants = ['current', 'capabilities', 'agent', 'original'] as const;

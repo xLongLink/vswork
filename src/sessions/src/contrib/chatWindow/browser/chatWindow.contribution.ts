@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
 import './chatWindowActions.js';
 import './chatWindowDragOut.js';
 import './openChatInWindow.js';
-import { registerSessionChatViewEditor } from '../../../../workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
+import { registerSessionChatViewEditor } from '@vswork/workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
 import { SessionsChatWindowProvider } from './sessionsChatWindowProvider.js';
 
 // The chat of a session shows as an editor: in the chat part of a chat window, and moved into the main window's editors

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../base/common/event.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { basename, normalize } from '../../../../../base/common/path.js';
-import { extUri, IExtUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename, normalize } from '@vswork/core/common/path.js';
+import { extUri, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IFormatterChangeEvent,
 	ILabelService,
@@ -16,8 +16,8 @@ import {
 	ResourceLabelFormatting,
 	ResourceLabelTemplateFormatter,
 	Verbosity
-} from '../../../../../platform/label/common/label.js';
-import { IWorkspace, IWorkspaceIdentifier } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/label/common/label.js';
+import { IWorkspace, IWorkspaceIdentifier } from '@vswork/platform/workspace/common/workspace.js';
 import { ResourceLabelTemplate } from '../../common/resourceLabelTemplate.js';
 
 function isTemplateFormatter(formatter: ResourceLabelFormatter | ResourceLabelTemplateFormatter): formatter is ResourceLabelTemplateFormatter {

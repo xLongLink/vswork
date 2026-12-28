@@ -5,9 +5,9 @@
 import * as matchers from '../../common/problemMatcher.js';
 
 import assert from 'assert';
-import { ValidationState, IProblemReporter, ValidationStatus } from '../../../../../base/common/parsers.js';
-import { MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ValidationState, IProblemReporter, ValidationStatus } from '@vswork/core/common/parsers.js';
+import { MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 class ProblemReporter implements IProblemReporter {
 	private _validationStatus: ValidationStatus;

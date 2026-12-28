@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { IUnattendedRestartReadiness } from '../../../../../platform/lifecycle/common/unattendedRestart.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { IUnattendedRestartReadiness } from '@vswork/platform/lifecycle/common/unattendedRestart.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { UnattendedRestartService } from '../../common/unattendedRestart.js';
 
 suite('UnattendedRestartService', () => {

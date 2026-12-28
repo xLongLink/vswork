@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, onDidUnregisterWindow, runWhenWindowIdle } from '../../../../../base/browser/dom.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../base/common/errors.js';
+import { $, addDisposableListener, onDidUnregisterWindow, runWhenWindowIdle } from '@vswork/core/browser/dom.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
 import {
 	combinedDisposable,
 	Disposable,
@@ -16,7 +16,7 @@ import {
 	IReference,
 	markAsSingleton,
 	toDisposable
-} from '../../../../../base/common/lifecycle.js';
+} from '@vswork/core/common/lifecycle.js';
 import { CHAT_WORKING_LOGO_DRAW_PAINT_ORDER, chatWorkingLogoFacePaths, getChatWorkingLogoDrawFrame } from './chatWorkingLogoDraw.js';
 
 export const chatWorkingLogoAtlasFrameCount = 320;

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { strictEquals } from '../../../base/common/equals.js';
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { DebugLocation } from '../../../base/common/observable.js';
+import { strictEquals } from '@vswork/core/common/equals.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { DebugLocation } from '@vswork/core/common/observable.js';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
-import { DebugNameData } from '../../../base/common/observableInternal/debugName.js';
+import { DebugNameData } from '@vswork/core/common/observableInternal/debugName.js';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
-import { ObservableValue } from '../../../base/common/observableInternal/observables/observableValue.js';
+import { ObservableValue } from '@vswork/core/common/observableInternal/observables/observableValue.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
 
 interface IObservableMementoOpts<T> {

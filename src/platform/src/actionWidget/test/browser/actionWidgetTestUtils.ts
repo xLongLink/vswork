@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { OS } from '../../../../base/common/platform.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { OS } from '@vswork/core/common/platform.js';
 import { CommandsRegistry } from '../../../commands/common/commands.js';
 import { IContextKeyService } from '../../../contextkey/common/contextkey.js';
 import { IInstantiationService } from '../../../instantiation/common/instantiation.js';

@@ -4,34 +4,34 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../base/browser/window.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { constObservable } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
-import { upcastPartial } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
-import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { NullTelemetryService } from '../../../platform/telemetry/common/telemetryUtils.js';
-import { TestThemeService } from '../../../platform/theme/test/common/testThemeService.js';
-import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../workbench/browser/editor.js';
-import { EditorPane } from '../../../workbench/browser/parts/editor/editorPane.js';
-import { EditorExtensions } from '../../../workbench/common/editor.js';
-import { IEditorGroup } from '../../../workbench/services/editor/common/editorGroupsService.js';
-import { createEditorPart, TestFileEditorInput, workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { EditorPaneDescriptor, IEditorPaneRegistry } from '@vswork/workbench/browser/editor.js';
+import { EditorPane } from '@vswork/workbench/browser/parts/editor/editorPane.js';
+import { EditorExtensions } from '@vswork/workbench/common/editor.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { createEditorPart, TestFileEditorInput, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { EditorParts } from '../../browser/parts/editorParts.js';
 import { IAgentWorkbenchLayoutService } from '../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { TestStorageService } from '../../../workbench/test/common/workbenchTestServices.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { TestStorageService } from '@vswork/workbench/test/common/workbenchTestServices.js';
 import {
 	createMainWindowInstantiationService,
 	ISessionHost,
 	ISessionHostService,
 	SessionHost,
 	SessionHostKind
-} from '../../../workbench/services/sessions/browser/sessionHost.js';
+} from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { stubSessionsHostLayout } from './sessionsHostLayoutTestUtils.js';
 
 const EDITOR_ID = 'test.mainWindowSessionHost.editor';

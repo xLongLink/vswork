@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { net } from 'electron';
-import { Schemas } from '../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { ILogService } from '../../log/common/log.js';
 
 type RemoteResourceRequestHandler = (request: GlobalRequest) => Promise<GlobalResponse>;

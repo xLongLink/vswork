@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ConfigPropertySchema, RootState } from './state/protocol/state.js';
+import type { ConfigPropertySchema, RootState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 export const AGENT_CUSTOMIZATION_SETTINGS_META_KEY = 'vscode.agentCustomizationSettings';
 

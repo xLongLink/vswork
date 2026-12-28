@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { constObservable, derived, IObservable, ISettableObservable, observableValue } from '../../../../base/common/observable.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable, derived, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { IChatSessionContext } from './activeChatSessionService.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { AICustomizationManagementSection, AICustomizationScope, AICustomizationSource, BUILTIN_STORAGE } from './aiCustomizationWorkspaceService.js';
 import { PromptsType, Target } from './promptSyntax/promptTypes.js';
 import { AGENT_MD_FILENAME } from './promptSyntax/config/promptFileLocations.js';
@@ -24,15 +24,15 @@ import {
 	matchesSessionType,
 	PromptsStorage
 } from './promptSyntax/service/promptsService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { SessionType } from './chatSessionsService.js';
 import { CustomAgent } from './promptSyntax/service/promptsServiceImpl.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { getCanonicalPluginCommandId } from './plugins/agentPluginService.js';
 import { getChatSessionType, LocalChatSessionUri } from './model/chatUri.js';
-import { type CustomizationDisabledReason } from '../../../../platform/agentHost/common/customizationEnablement.js';
-import { isAgentBuiltinCustomizationUri } from '../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { CustomizationEnablementKind } from '../../../../platform/agentHost/common/state/protocol/state.js';
+import { type CustomizationDisabledReason } from '@vswork/agents/common/customizationEnablement.js';
+import { isAgentBuiltinCustomizationUri } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { CustomizationEnablementKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import type {
 	IMcpServerCustomizationMigrationCandidate,
 	IMcpServerCustomizationMigrationResult,
@@ -43,9 +43,9 @@ import type {
 	ICustomizationMarketplaceSourcePage,
 	ICustomizationMarketplaceSourceQuery,
 	ICustomizationMarketplaceSourceRecoveryAction
-} from '../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import type { IMcpServerConfiguration } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
-import type { AgentModelCatalogStatus } from '../../../../platform/agentHost/common/agentModelCatalogStatus.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import type { IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import type { AgentModelCatalogStatus } from '@vswork/agents/common/agentModelCatalogStatus.js';
 import type { ICustomizationHarness, ICustomizationHarnessOperations } from './customizationHarness/customizationHarness.js';
 
 export const ICustomizationHarnessService = createDecorator<ICustomizationHarnessService>('customizationHarnessService');

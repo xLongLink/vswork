@@ -5,14 +5,14 @@
 
 import assert from 'assert';
 import { TestContextService, TestStorageService, TestWorkingCopy } from '../../../../test/common/workbenchTestServices.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { IWorkingCopyHistoryEntry, IWorkingCopyHistoryEntryDescriptor, IWorkingCopyHistoryEvent } from '../../common/workingCopyHistory.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { LabelService } from '../../../label/common/labelService.js';
 import {
 	TestEnvironmentService,
@@ -21,15 +21,15 @@ import {
 	TestRemoteAgentService,
 	TestWillShutdownEvent
 } from '../../../../test/browser/workbenchTestServices.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { NativeWorkingCopyHistoryService } from '../../common/workingCopyHistoryService.js';
-import { joinPath, dirname, basename } from '../../../../../base/common/resources.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { join } from '../../../../../base/common/path.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { joinPath, dirname, basename } from '@vswork/core/common/resources.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { join } from '@vswork/core/common/path.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 export class TestWorkingCopyHistoryService extends NativeWorkingCopyHistoryService {
 	readonly _fileService: IFileService;

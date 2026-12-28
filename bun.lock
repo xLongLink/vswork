@@ -161,6 +161,62 @@
         "open": "^10.1.2",
       },
     },
+    "src/agents": {
+      "name": "@vswork/agents",
+      "dependencies": {
+        "@vswork/core": "workspace:*",
+        "@vswork/platform": "workspace:*",
+      },
+    },
+    "src/core": {
+      "name": "@vswork/core",
+      "dependencies": {
+        "@vscode/deviceid": "^0.1.1",
+        "@vscode/ripgrep-universal": "^1.18.0",
+        "@vscode/sqlite3": "5.1.12-vscode",
+        "@vscode/windows-process-tree": "^0.8.0",
+        "@vscode/windows-registry": "^1.3.0",
+        "chrome-remote-interface": "^0.33.0",
+        "detect-libc": "^2.1.2",
+        "yauzl": "^3.3.1",
+        "yazl": "^2.4.3",
+      },
+      "devDependencies": {
+        "@vswork/platform": "workspace:*",
+        "dompurify": "3.5.0",
+        "events": "^3.3.0",
+        "jsonc-parser": "3.3.1",
+        "marked": "14.0.0",
+        "mocha": "^10.8.2",
+        "semver": "7.8.5",
+        "sinon": "^12.0.1",
+        "yaml": "2.9.0",
+      },
+    },
+    "src/desktop": {
+      "name": "@vswork/desktop",
+      "dependencies": {
+        "@vscode/windows-mutex": "^0.5.0",
+        "@vswork/core": "workspace:*",
+        "@vswork/platform": "workspace:*",
+        "minimist": "^1.2.8",
+      },
+      "optionalDependencies": {
+        "windows-foreground-love": "0.6.1",
+      },
+    },
+    "src/editor": {
+      "name": "@vswork/editor",
+      "dependencies": {
+        "@vscode/diff": "0.0.2-176",
+        "@vscode/tree-sitter-wasm": "^0.3.1",
+        "@vswork/core": "workspace:*",
+        "@vswork/platform": "workspace:*",
+      },
+      "devDependencies": {
+        "sinon": "^12.0.1",
+      },
+    },
     "src/extensions": {
       "name": "vscode-extensions",
       "version": "0.0.1",
@@ -662,9 +718,133 @@
         "@types/node": "24.x",
       },
     },
-    "src/vs/sessions/test/e2e": {
+    "src/platform": {
+      "name": "@vswork/platform",
+      "dependencies": {
+        "@microsoft/1ds-core-js": "^3.2.13",
+        "@microsoft/1ds-post-js": "^3.2.13",
+        "@parcel/watcher": "^2.5.6",
+        "@vscode/deviceid": "^0.1.1",
+        "@vscode/iconv-lite-umd": "0.7.1",
+        "@vscode/native-watchdog": "^1.4.6",
+        "@vscode/os-proxy-resolver": "^0.4.0",
+        "@vscode/policy-watcher": "^1.7.0",
+        "@vscode/proxy-agent": "^0.47.0",
+        "@vscode/ripgrep-universal": "^1.18.0",
+        "@vscode/spdlog": "^0.15.8",
+        "@vscode/sqlite3": "5.1.12-vscode",
+        "@vscode/sudo-prompt": "9.3.2",
+        "@vscode/windows-mutex": "^0.5.0",
+        "@vscode/windows-process-tree": "^0.8.0",
+        "@vscode/windows-registry": "^1.3.0",
+        "@vswork/core": "workspace:*",
+        "@xterm/addon-serialize": "^0.15.0-beta.331",
+        "@xterm/addon-unicode11": "^0.10.0-beta.331",
+        "@xterm/headless": "^6.1.0-beta.335",
+        "@xterm/xterm": "^6.1.0-beta.337",
+        "chrome-remote-interface": "^0.33.0",
+        "foundry-local-sdk": "2.2.1",
+        "http-proxy-agent": "^7.0.0",
+        "https-proxy-agent": "^7.0.2",
+        "kerberos": "2.1.1",
+        "minimist": "^1.2.8",
+        "native-is-elevated": "0.9.0",
+        "native-keymap": "^3.5.0",
+        "node-pty": "^1.2.0-beta.19",
+        "open": "^10.1.2",
+        "playwright-core": "1.61.0-alpha-2026-06-04",
+        "tar": "^7.5.24",
+        "tas-client": "0.4.6",
+        "vscode-regexpp": "^3.1.0",
+        "yauzl": "^3.3.1",
+        "yazl": "^2.4.3",
+      },
+      "devDependencies": {
+        "events": "^3.3.0",
+        "sinon": "^12.0.1",
+      },
+      "optionalDependencies": {
+        "windows-foreground-love": "0.6.1",
+      },
+    },
+    "src/server": {
+      "name": "@vswork/server",
+      "dependencies": {
+        "@vswork/core": "workspace:*",
+        "@vswork/platform": "workspace:*",
+        "@vswork/workbench": "workspace:*",
+        "minimist": "^1.2.8",
+      },
+      "devDependencies": {
+        "cookie": "^0.7.2",
+      },
+    },
+    "src/sessions": {
+      "name": "@vswork/sessions",
+      "dependencies": {
+        "@vswork/agents": "workspace:*",
+        "@vswork/core": "workspace:*",
+        "@vswork/editor": "workspace:*",
+        "@vswork/platform": "workspace:*",
+        "@vswork/workbench": "workspace:*",
+      },
+      "devDependencies": {
+        "sinon": "^12.0.1",
+      },
+    },
+    "src/sessions/src/test/e2e": {
       "name": "sessions-e2e-tests",
       "version": "0.0.1",
+    },
+    "src/web": {
+      "name": "@vswork/web",
+      "dependencies": {
+        "@vswork/core": "workspace:*",
+        "@vswork/platform": "workspace:*",
+        "@vswork/workbench": "workspace:*",
+      },
+    },
+    "src/workbench": {
+      "name": "@vswork/workbench",
+      "dependencies": {
+        "@vscode/iconv-lite-umd": "0.7.1",
+        "@vscode/native-watchdog": "^1.4.6",
+        "@vscode/proxy-agent": "^0.47.0",
+        "@vscode/tree-sitter-wasm": "^0.3.1",
+        "@vscode/vscode-languagedetection": "1.0.23",
+        "@vscode/windows-process-tree": "^0.8.0",
+        "@vswork/agents": "workspace:*",
+        "@vswork/core": "workspace:*",
+        "@vswork/editor": "workspace:*",
+        "@vswork/platform": "workspace:*",
+        "@xterm/addon-clipboard": "^0.3.0-beta.335",
+        "@xterm/addon-image": "^0.10.0-beta.332",
+        "@xterm/addon-ligatures": "^0.11.0-beta.331",
+        "@xterm/addon-progress": "^0.3.0-beta.331",
+        "@xterm/addon-search": "^0.17.0-beta.331",
+        "@xterm/addon-serialize": "^0.15.0-beta.331",
+        "@xterm/addon-unicode11": "^0.10.0-beta.331",
+        "@xterm/addon-webgl": "^0.20.0-beta.330",
+        "@xterm/headless": "^6.1.0-beta.335",
+        "@xterm/xterm": "^6.1.0-beta.337",
+        "jschardet": "3.1.4",
+        "katex": "^0.16.47",
+        "minimist": "^1.2.8",
+        "playwright-core": "1.61.0-alpha-2026-06-04",
+        "tas-client": "0.4.6",
+        "undici": "^7.30.5",
+        "vscode-oniguruma": "1.7.0",
+        "vscode-regexpp": "^3.1.0",
+        "vscode-textmate": "^9.4.1",
+        "zod": "^4.6.7",
+      },
+      "devDependencies": {
+        "@vscode/component-explorer": "^0.2.1-161",
+        "@vswork/sessions": "workspace:*",
+        "events": "^3.3.0",
+        "sinon": "^12.0.1",
+        "source-map-support": "^0.5.21",
+      },
     },
     "test/automation": {
       "name": "vscode-automation",
@@ -1439,6 +1619,24 @@
     "@vscode/windows-process-tree": ["@vscode/windows-process-tree@0.8.0", "", { "dependencies": { "node-addon-api": "7.1.0" }, "hasInstallScript": true }, "sha512-TI+h2GRwX+igD/YYJMQQVAFcsCNSg7Te2yYxQpKMzwto5RsJ8d2KKgOeur/p/6sAOQwZvopiTDOClyTHEn9MhQ=="],
 
     "@vscode/windows-registry": ["@vscode/windows-registry@1.3.0", "", { "hasInstallScript": true }, "sha512-HGzILM/WfT/iFQs58q5+sj7bn+MfYD2pvTwbd9U11Faup9G/ZVAdYNi/d5Mmw0NKKupEHOpiyx/Ld92NkiYTaw=="],
+
+    "@vswork/agents": ["@vswork/agents@workspace:src/agents"],
+
+    "@vswork/core": ["@vswork/core@workspace:src/core"],
+
+    "@vswork/desktop": ["@vswork/desktop@workspace:src/desktop"],
+
+    "@vswork/editor": ["@vswork/editor@workspace:src/editor"],
+
+    "@vswork/platform": ["@vswork/platform@workspace:src/platform"],
+
+    "@vswork/server": ["@vswork/server@workspace:src/server"],
+
+    "@vswork/sessions": ["@vswork/sessions@workspace:src/sessions"],
+
+    "@vswork/web": ["@vswork/web@workspace:src/web"],
+
+    "@vswork/workbench": ["@vswork/workbench@workspace:src/workbench"],
 
     "@webassemblyjs/ast": ["@webassemblyjs/ast@1.14.1", "", { "dependencies": { "@webassemblyjs/helper-numbers": "1.13.2", "@webassemblyjs/helper-wasm-bytecode": "1.13.2" } }, "sha512-nuBEDgQfm1ccRp/8bCQrx1frohyufl4JlbMMZ4P1wpeOfDhF6FQkxZJ1b/e+PLwr6X1Nhw6OLme5usuBWYBvuQ=="],
 
@@ -2690,7 +2888,7 @@
 
     "serve-static": ["serve-static@2.2.1", "", { "dependencies": { "encodeurl": "2.0.0", "escape-html": "1.0.3", "parseurl": "1.3.3", "send": "1.2.1" } }, "sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw=="],
 
-    "sessions-e2e-tests": ["sessions-e2e-tests@workspace:src/vs/sessions/test/e2e"],
+    "sessions-e2e-tests": ["sessions-e2e-tests@workspace:src/sessions/src/test/e2e"],
 
     "set-function-length": ["set-function-length@1.2.2", "", { "dependencies": { "define-data-property": "1.1.4", "es-errors": "1.3.0", "function-bind": "1.1.2", "get-intrinsic": "1.3.0", "gopd": "1.2.0", "has-property-descriptors": "1.0.2" } }, "sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg=="],
 

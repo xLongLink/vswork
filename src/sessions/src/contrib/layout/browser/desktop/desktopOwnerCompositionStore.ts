@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { StorageScope, StorageTarget, IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { StorageScope, StorageTarget, IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { ISidePaneState } from '../../../../browser/workbench.js';
 
 const DESKTOP_OWNER_COMPOSITION_STATE_KEY = 'sessions.chatLayout.sidePaneComposition';

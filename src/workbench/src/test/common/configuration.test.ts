@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../base/common/async.js';
-import { Event } from '../../../base/common/event.js';
-import { ConfigurationTarget, IConfigurationValue } from '../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../platform/workspace/common/workspace.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ConfigurationTarget, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ConfigurationKeyValuePairs,
 	ConfigurationMigration,
@@ -19,7 +19,7 @@ import {
 	Extensions,
 	IConfigurationMigrationRegistry
 } from '../../common/configuration.js';
-import { testIWorkspace } from '../../../platform/workspace/test/common/testWorkspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 suite('ConfigurationMigrationWorkbenchContribution', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

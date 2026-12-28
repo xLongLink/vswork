@@ -5,31 +5,31 @@
 
 import assert from 'assert';
 import { stub } from 'sinon';
-import { $, EventType } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { bufferToStream, VSBuffer } from '../../../../../base/common/buffer.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
-import { toAgentHostUri } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { TestClipboardService } from '../../../../../platform/clipboard/test/common/testClipboardService.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { INotification, INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { IRequestService } from '../../../../../platform/request/common/request.js';
+import { $, EventType } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { bufferToStream, VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { TestClipboardService } from '@vswork/platform/clipboard/test/common/testClipboardService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { INotification, INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
 import {
 	ISharedWebContentExtractorService,
 	NullSharedWebContentExtractorService
-} from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { IWebWorkerService } from '../../../../../platform/webWorker/browser/webWorkerService.js';
+} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { hookUpResourceContextMenu } from '../../browser/attachments/chatAttachmentWidgets.js';
 import { createChatImageCopyActions } from '../../browser/chatImageActions.js';
-import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('Chat image copy actions', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

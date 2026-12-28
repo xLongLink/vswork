@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWeb, isWindows } from '../../../../base/common/platform.js';
-import { localize } from '../../../../nls.js';
+import { isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { ISetting, ISettingsGroup } from '../../../services/preferences/common/preferences.js';
 
 export interface ITOCFilter {

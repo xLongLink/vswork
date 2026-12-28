@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { release } from 'os';
-import { mnemonicButtonLabel } from '../../../base/common/labels.js';
-import { deepClone } from '../../../base/common/objects.js';
-import { isLinux, isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { MessageBoxOptions } from '../../../base/parts/sandbox/common/electronTypes.js';
+import { mnemonicButtonLabel } from '@vswork/core/common/labels.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { MessageBoxOptions } from '@vswork/core/parts/sandbox/common/electronTypes.js';
 import { IProductService } from '../../product/common/productService.js';
 
 export interface IMassagedMessageBoxOptions {

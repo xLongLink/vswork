@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event, Emitter } from '../../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { INotebookKernelSourceAction, INotebookTextModel } from '../../common/notebookCommon.js';
 import {
 	INotebookKernel,
@@ -17,16 +17,16 @@ import {
 	INotebookKernelDetectionTask,
 	IKernelSourceActionProvider
 } from '../../common/notebookKernelService.js';
-import { LRUCache, ResourceMap } from '../../../../../base/common/map.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { LRUCache, ResourceMap } from '@vswork/core/common/map.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { INotebookService } from '../../common/notebookService.js';
-import { IMenu, IMenuService, MenuId } from '../../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IAction } from '../../../../../base/common/actions.js';
-import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { getActiveWindow, runWhenWindowIdle } from '../../../../../base/browser/dom.js';
+import { IMenu, IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { getActiveWindow, runWhenWindowIdle } from '@vswork/core/browser/dom.js';
 
 class KernelInfo {
 	private static _logicClock = 0;

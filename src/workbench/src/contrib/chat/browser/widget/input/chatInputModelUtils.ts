@@ -5,8 +5,8 @@
 
 import { ChatAgentLocation, ChatModeKind } from '../../../common/constants.js';
 import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, isLanguageModelVendorAbsenceConclusive } from '../../../common/languageModels.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isDefined } from '../../../../../../base/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isDefined } from '@vswork/core/common/types.js';
 import { isAgentHostTarget, localChatSessionType } from '../../../common/chatSessionsService.js';
 import { isByokModel } from '../../../common/chatSelectedModel.js';
 import { getChatSessionType, isUntitledChatSession } from '../../../common/model/chatUri.js';

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../base/common/actions.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { isCancellationError } from '../../../base/common/errors.js';
-import { IMatch, matchesBaseContiguousSubString, matchesWords, or } from '../../../base/common/filters.js';
-import { createSingleCallFunction } from '../../../base/common/functional.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../base/common/map.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { NormalizedTfIdfScore, TfIdfCalculator, TfIdfDocument, normalizeTfIdfScores } from '../../../base/common/tfIdf.js';
-import { localize } from '../../../nls.js';
+import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { IMatch, matchesBaseContiguousSubString, matchesWords, or } from '@vswork/core/common/filters.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { NormalizedTfIdfScore, TfIdfCalculator, TfIdfDocument, normalizeTfIdfScores } from '@vswork/core/common/tfIdf.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILocalizedString } from '../../action/common/action.js';
 import { ICommandService } from '../../commands/common/commands.js';
 import { IConfigurationChangeEvent, IConfigurationService } from '../../configuration/common/configuration.js';

@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { ISessionsService } from '../../../browser/sessionsService.js';
 import { IChat, SessionStatus } from '../../../../../services/sessions/common/session.js';
 import { ICreateNewChatInSessionOptions, ISessionsManagementService } from '../../../common/sessionsManagement.js';
 import { NewChatInSessionWidget } from '../../../browser/chat/newChatInSessionWidget.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { IFileDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { InMemoryStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import { ISessionsProvidersService } from '../../../browser/sessionsProvidersService.js';
 import { ISessionsRecentWorkspacesService } from '../../../browser/sessionsRecentWorkspacesService.js';
 import { ISessionsProvider } from '../../../common/sessionsProvider.js';
@@ -25,7 +25,7 @@ import { NestedChatWorkspaceControls } from '../../../browser/chat/nestedChatWor
 import { SessionsChatViewStateService } from '../../../browser/chat/chatViewStateService.js';
 import { IChatDraft } from '../../../../chat/common/attachments/chatDraft.js';
 import { SharedChatInputComposer } from '../../../browser/chat/sharedChatInputComposer.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { ITestSessionWithChat, withCreatedStatus } from '../sessionHostTestUtils.js';
 import { TestSessionWorkspacesService } from '../testSessionWorkspacesService.js';
 import { ISessionHost } from '../../../../../services/sessions/browser/sessionHost.js';

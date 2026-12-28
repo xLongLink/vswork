@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import content from './vs_code_editor_walkthrough.js';
-import { localize, localize2 } from '../../../../../nls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { WalkThroughInput, WalkThroughInputOptions } from '../walkThroughInput.js';
-import { FileAccess, Schemas } from '../../../../../base/common/network.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
 import { IEditorSerializer } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { Action2 } from '../../../../../platform/actions/common/actions.js';
-import { Categories } from '../../../../../platform/action/common/actionCommonCategories.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { walkThroughContentRegistry } from '../../common/walkThroughContentProvider.js';
 
 walkThroughContentRegistry.registerProvider('vs/workbench/contrib/welcomeWalkthrough/browser/editor/vs_code_editor_walkthrough', content);

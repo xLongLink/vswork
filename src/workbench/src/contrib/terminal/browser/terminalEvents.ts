@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ITerminalInstance } from './terminal.js';
-import { DynamicListEventMultiplexer, Event, EventMultiplexer, IDynamicListEventMultiplexer } from '../../../../base/common/event.js';
-import { DisposableMap, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ITerminalCapabilityImplMap, TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
+import { DynamicListEventMultiplexer, Event, EventMultiplexer, IDynamicListEventMultiplexer } from '@vswork/core/common/event.js';
+import { DisposableMap, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ITerminalCapabilityImplMap, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 
 export function createInstanceCapabilityEventMultiplexer<T extends TerminalCapability, K>(
 	currentInstances: ITerminalInstance[],

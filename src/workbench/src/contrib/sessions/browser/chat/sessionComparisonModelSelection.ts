@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, derived, IObservable, observableFromEvent, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived, IObservable, observableFromEvent, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IModelPickerComparison,
 	IModelPickerComparisonState,

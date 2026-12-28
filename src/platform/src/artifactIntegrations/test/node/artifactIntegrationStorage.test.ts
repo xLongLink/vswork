@@ -6,11 +6,11 @@
 import assert from 'assert';
 import { promises as fs } from 'fs';
 import { tmpdir } from 'os';
-import { join } from '../../../../base/common/path.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { join } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ArtifactIntegrationStore } from '../../common/artifactIntegrationStore.js';
 import { ArtifactStorageCommitError } from '../../common/artifactRuntime.js';
 import { FileArtifactIntegrationStorage } from '../../node/artifactIntegrationStorage.js';

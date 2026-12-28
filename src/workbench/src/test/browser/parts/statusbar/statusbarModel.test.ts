@@ -7,7 +7,7 @@ import assert from 'assert';
 import { IStatusbarViewModelEntry, StatusbarViewModel } from '../../../../browser/parts/statusbar/statusbarModel.js';
 import { TestStorageService } from '../../../common/workbenchTestServices.js';
 import { StatusbarAlignment } from '../../../../services/statusbar/browser/statusbar.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Workbench status bar model', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

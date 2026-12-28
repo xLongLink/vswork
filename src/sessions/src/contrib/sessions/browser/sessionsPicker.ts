@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IReader } from '../../../../base/common/observable.js';
-import { isActiveSessionStatus, ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { isActiveSessionStatus, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 
 export interface ISessionsPickerGroups {
 	readonly needsInput: readonly ISession[];

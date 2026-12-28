@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Memento } from './memento.js';
-import { IThemeService, Themable } from '../../platform/theme/common/themeService.js';
-import { IStorageService, IStorageValueChangeEvent, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
-import { DisposableStore } from '../../base/common/lifecycle.js';
-import { Event } from '../../base/common/event.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+import { IStorageService, IStorageValueChangeEvent, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
 
 export class Component<MementoType extends object = object> extends Themable {
 	private readonly memento: Memento<MementoType>;

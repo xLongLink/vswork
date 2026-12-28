@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Token, TokenizationRegistry } from '../../../common/languages.js';
 import { ILanguageService } from '../../../common/languages/language.js';
 import { LanguageService } from '../../../common/services/languageService.js';
@@ -13,8 +13,8 @@ import { StandaloneConfigurationService } from '../../browser/standaloneServices
 import { compile } from '../../common/monarch/monarchCompile.js';
 import { MonarchTokenizer } from '../../common/monarch/monarchLexer.js';
 import { IMonarchLanguage } from '../../common/monarch/monarchTypes.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 
 suite('Monarch', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
 import { CommentsPanel } from '../../browser/commentsView.js';
 import { CommentService, ICommentController, ICommentInfo, ICommentService, INotebookCommentInfo } from '../../browser/commentService.js';
 import {
@@ -15,9 +15,9 @@ import {
 	CommentThread,
 	CommentThreadCollapsibleState,
 	CommentThreadState
-} from '../../../../../editor/common/languages.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+} from '@vswork/editor/common/languages.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import {
 	IViewContainerModel,
 	IViewDescriptor,
@@ -26,18 +26,18 @@ import {
 	ViewContainer,
 	ViewContainerLocation
 } from '../../../../common/views.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 class TestCommentThread implements CommentThread<IRange> {
 	isDocumentCommentThread(): this is CommentThread<IRange> {

@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { ResourceSet } from '../../../../../base/common/map.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { isDefined } from '../../../../../base/common/types.js';
-import { ICodeEditor, IDiffEditor, IOverlayWidgetPosition } from '../../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { EditorOption } from '../../../../../editor/common/config/editorOptions.js';
-import { IPosition } from '../../../../../editor/common/core/position.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { localize } from '../../../../../nls.js';
-import { DetailedLineRangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { ICodeEditor, IDiffEditor, IOverlayWidgetPosition } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { localize } from '@vswork/core/nls.js';
+import { DetailedLineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../../common/editor.js';
 import { MultiDiffEditorInput } from '../../../multiDiffEditor/browser/multiDiffEditorInput.js';
 import { ISessionFileChange, IGitHubPullRequestRef } from '../../../../services/sessions/common/session.js';
 import { SessionChangesEditorInput } from '../../../sessionChanges/browser/sessionChangesEditorInput.js';
 import { AGENT_FEEDBACK_NEW_SESSION_RESOURCE, type IAgentFeedbackService, IAgentFeedbackContext } from '../agentFeedback.js';
 import { isIChatSessionFileChange2 } from '../../../../common/chatSessionFileChange.js';
-import { type IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { type IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { type ICodeReviewService } from '../codeReviewService.js';
 
 export const AGENTS_WINDOW_PR_COMMENTS_SETTING = 'chat.experimental.agentsWindowPRComments';

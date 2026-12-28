@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import type { ISessionPortItem } from '../../../services/sessions/common/sessionPorts.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 

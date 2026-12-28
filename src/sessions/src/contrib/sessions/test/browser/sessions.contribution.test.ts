@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { decodeKeybinding } from '../../../../../base/common/keybindings.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { SESSIONS_MARK_AS_DONE_CONFETTI_SETTING } from '../../../../../platform/chat/common/sessionArchiveActions.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { SESSIONS_MARK_AS_DONE_CONFETTI_SETTING } from '@vswork/platform/chat/common/sessionArchiveActions.js';
 import {
 	SESSIONS_LIST_CANVASES_SECTION_SETTING,
 	SESSIONS_LIST_SHOW_ARCHIVED_BY_DEFAULT_SETTING,
 	SESSIONS_LIST_SHOW_UNREAD_IN_COLLAPSED_SECTIONS_SETTING
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import {
 	ExternalSessionApplicationBadgeMode,
 	SESSIONS_CHAT_TABS_SETTING,
@@ -31,10 +31,10 @@ import {
 	SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING,
 	SESSIONS_LIST_NESTED_STATUS_SETTING,
 	SessionsChatTabsMode
-} from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 
 import '../../browser/sessions.contribution.js';
-import '../../../../../workbench/contrib/sessions/browser/automations/automations.contribution.js';
+import '@vswork/workbench/contrib/sessions/browser/automations/automations.contribution.js';
 
 const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 // Capture the registered schema before configuration tests reset the shared registry.

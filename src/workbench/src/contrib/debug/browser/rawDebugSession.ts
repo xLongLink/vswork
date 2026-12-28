@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import * as objects from '../../../../base/common/objects.js';
-import { toAction } from '../../../../base/common/actions.js';
-import * as errors from '../../../../base/common/errors.js';
-import { createErrorWithActions } from '../../../../base/common/errorMessage.js';
+import * as nls from '@vswork/core/nls.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import * as objects from '@vswork/core/common/objects.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import * as errors from '@vswork/core/common/errors.js';
+import { createErrorWithActions } from '@vswork/core/common/errorMessage.js';
 import { formatPII, isUriString } from '../common/debugUtils.js';
 import { IDebugAdapter, IConfig, AdapterEndEvent, IDebugger } from '../common/debug.js';
-import { IExtensionHostDebugService, IOpenExtensionWindowResult } from '../../../../platform/debug/common/extensionHostDebug.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { IExtensionHostDebugService, IOpenExtensionWindowResult } from '@vswork/platform/debug/common/extensionHostDebug.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 /**
  * This interface represents a single command line argument split into a "prefix" and a "path" half.

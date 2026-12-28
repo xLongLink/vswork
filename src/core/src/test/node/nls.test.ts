@@ -7,7 +7,7 @@ import assert from 'assert';
 import { createHash } from 'crypto';
 import { promises } from 'fs';
 import { tmpdir } from 'os';
-import { ILanguagePacks } from '../../../nls.js';
+import { ILanguagePacks } from '../../nls.js';
 import { join } from '../../common/path.js';
 import { IResolveNLSConfigurationContext, resolveNLSConfiguration } from '../../node/nls.js';
 import { Promises } from '../../node/pfs.js';

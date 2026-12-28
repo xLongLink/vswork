@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IStringDictionary } from '../../../../../../../base/common/collections.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
 import { ILanguageModelConfigurationSchema } from '../../../../common/languageModels.js';
-import { modelConfigurationSourceKey } from '../../../../../../../platform/agentHost/common/agentModelConfiguration.js';
+import { modelConfigurationSourceKey } from '@vswork/agents/common/agentModelConfiguration.js';
 import {
 	applyModelConfigurationDefaults,
 	computeStoredConfiguration,

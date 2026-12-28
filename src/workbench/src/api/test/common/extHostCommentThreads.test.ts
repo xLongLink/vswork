@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { timeout } from '../../../../base/common/async.js';
-import { MarshalledId } from '../../../../base/common/marshallingIds.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { MainContext, MainThreadCommandsShape, MainThreadCommentsShape } from '../../common/extHost.protocol.js';
 import { ExtHostCommands } from '../../common/extHostCommands.js';

@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { DidChangeProfileEvent, IProfileAwareExtensionManagementService } from '../common/extensionManagement.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IAllowedExtensionsService, ILocalExtension, InstallOptions } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IAllowedExtensionsService, ILocalExtension, InstallOptions } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IDownloadService } from '../../../../platform/download/common/download.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IDownloadService } from '@vswork/platform/download/common/download.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { ProfileAwareExtensionManagementChannelClient } from '../common/extensionManagementChannelClient.js';
-import { ExtensionIdentifier, ExtensionType, isResolverExtension } from '../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier, ExtensionType, isResolverExtension } from '@vswork/platform/extensions/common/extensions.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 export class NativeExtensionManagementService extends ProfileAwareExtensionManagementChannelClient implements IProfileAwareExtensionManagementService {
 	constructor(

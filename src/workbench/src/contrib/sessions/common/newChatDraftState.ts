@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { parse, stringify } from '../../../../base/common/marshalling.js';
-import { URI } from '../../../../base/common/uri.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { parse, stringify } from '@vswork/core/common/marshalling.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IChatDraft } from '../../chat/common/attachments/chatDraft.js';
 import { IChatRequestVariableEntry, isChatRequestVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
 import { IDynamicVariable } from '../../chat/common/attachments/chatVariables.js';

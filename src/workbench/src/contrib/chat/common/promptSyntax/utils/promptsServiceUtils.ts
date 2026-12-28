@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IAgentSource, PromptsStorage } from '../service/promptsService.js';
 
 const slashCommandNameCharacters = String.raw`\p{L}\p{N}\p{M}\p{P}\p{S}\p{Co}`;

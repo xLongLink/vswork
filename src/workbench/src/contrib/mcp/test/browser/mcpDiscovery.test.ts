@@ -5,16 +5,16 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationTarget, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { AllowedMcpServersService } from '../../../../../platform/mcp/common/allowedMcpServersService.js';
-import { IAllowedMcpServersService, mcpAccessConfig, mcpAllowedServersConfig, McpAccessValue } from '../../../../../platform/mcp/common/mcpManagement.js';
-import { COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_CONFIG } from '../../../../../platform/policy/common/copilotManagedSettings.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget, IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
+import { IAllowedMcpServersService, mcpAccessConfig, mcpAllowedServersConfig, McpAccessValue } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_CONFIG } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { McpDiscovery } from '../../browser/mcpDiscovery.js';
 import { IMcpDiscovery, mcpDiscoveryRegistry } from '../../common/discovery/mcpDiscovery.js';
 

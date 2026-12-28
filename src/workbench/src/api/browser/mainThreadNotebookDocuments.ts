@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { DisposableStore, dispose } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, dispose } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { BoundModelReferenceCollection } from './mainThreadDocuments.js';
 import { NotebookTextModel } from '../../contrib/notebook/common/model/notebookTextModel.js';
 import { NotebookCellsChangeType } from '../../contrib/notebook/common/notebookCommon.js';
 import { INotebookEditorModelResolverService } from '../../contrib/notebook/common/notebookEditorModelResolverService.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	ExtHostContext,
 	ExtHostNotebookDocumentsShape,

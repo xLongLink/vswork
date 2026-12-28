@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../base/browser/dom.js';
-import { isManagedHoverTooltipHTMLElement } from '../../../base/browser/ui/hover/hover.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { toAction } from '../../../base/common/actions.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { isManagedHoverTooltipHTMLElement } from '@vswork/core/browser/ui/hover/hover.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getChatPillLocationHover, IChatPillEntry } from '../../browser/chatPills.js';
 import { ChatPillHoverCache, createChatPillHover, IChatPillHoverContent } from '../../browser/chatPillHover.js';
-import { DeferredPromise, timeout } from '../../../base/common/async.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
 
 suite('ChatPillHover', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

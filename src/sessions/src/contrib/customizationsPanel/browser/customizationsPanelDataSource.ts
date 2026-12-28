@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { cancelOnDispose } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { FileAccess } from '../../../../base/common/network.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import {
 	autorun,
 	derived,
@@ -16,41 +16,41 @@ import {
 	IReader,
 	observableFromEvent,
 	observableSignalFromEvent
-} from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { McpServerStatus } from '../../../../platform/agentHost/common/state/protocol/state.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
+} from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { McpServerStatus } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import {
 	getMcpServerDisplayLabel,
 	IAgentHostCustomizationService
-} from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
-import { AICustomizationManagementEditor } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.js';
-import { AICustomizationManagementEditorInput } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditorInput.js';
-import { ICopilotConnectorsService } from '../../../../workbench/contrib/chat/browser/aiCustomization/copilotConnectorsService.js';
+} from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
+import { AICustomizationManagementEditor } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.js';
+import { AICustomizationManagementEditorInput } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditorInput.js';
+import { ICopilotConnectorsService } from '@vswork/workbench/contrib/chat/browser/aiCustomization/copilotConnectorsService.js';
 import {
 	getAgentHostMcpServerGroup,
 	getClientBundledMcpServerEntry,
 	getMcpEntryGroup,
 	getMcpInstalledEntryIcon,
 	McpEntryGroup
-} from '../../../../workbench/contrib/chat/browser/aiCustomization/mcpListWidget.js';
+} from '@vswork/workbench/contrib/chat/browser/aiCustomization/mcpListWidget.js';
 import {
 	AICustomizationManagementSection,
 	IAICustomizationWorkspaceService
-} from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { ICustomizationHarnessService } from '../../../../workbench/contrib/chat/common/customizationHarnessService.js';
-import { ICustomizationMarketplaceInstallService } from '../../../../workbench/contrib/chat/common/customizationMarketplaceInstallService.js';
-import { isAgentHostTarget } from '../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { IMcpRegistry } from '../../../../workbench/contrib/mcp/common/mcpRegistryTypes.js';
-import { IMcpServer, IMcpService, IMcpWorkbenchService } from '../../../../workbench/contrib/mcp/common/mcpTypes.js';
-import { IAgentHostMcpServer } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
+} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { ICustomizationHarnessService } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
+import { ICustomizationMarketplaceInstallService } from '@vswork/workbench/contrib/chat/common/customizationMarketplaceInstallService.js';
+import { isAgentHostTarget } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { IMcpRegistry } from '@vswork/workbench/contrib/mcp/common/mcpRegistryTypes.js';
+import { IMcpServer, IMcpService, IMcpWorkbenchService } from '@vswork/workbench/contrib/mcp/common/mcpTypes.js';
+import { IAgentHostMcpServer } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
 import {
 	CustomizationsPanelMcpServerState,
 	ICustomizationsPanelInput,

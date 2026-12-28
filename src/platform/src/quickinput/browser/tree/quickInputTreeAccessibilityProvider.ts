@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AriaRole } from '../../../../base/browser/ui/aria/aria.js';
-import { CheckBoxAccessibleState } from '../../../../base/browser/ui/list/listView.js';
-import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
-import { Event, IValueWithChangeEvent } from '../../../../base/common/event.js';
-import { getCodiconAriaLabel } from '../../../../base/common/iconLabels.js';
-import { localize } from '../../../../nls.js';
+import { AriaRole } from '@vswork/core/browser/ui/aria/aria.js';
+import { CheckBoxAccessibleState } from '@vswork/core/browser/ui/list/listView.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { Event, IValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { getCodiconAriaLabel } from '@vswork/core/common/iconLabels.js';
+import { localize } from '@vswork/core/nls.js';
 import { IQuickTreeCheckboxEvent, IQuickTreeItem } from '../../common/quickInput.js';
 /**
  * Accessibility provider for QuickTree.

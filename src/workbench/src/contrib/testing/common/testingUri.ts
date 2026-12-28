@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../../base/common/assert.js';
-import { URI } from '../../../../base/common/uri.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export const TEST_DATA_SCHEME = 'vscode-test-data';
 

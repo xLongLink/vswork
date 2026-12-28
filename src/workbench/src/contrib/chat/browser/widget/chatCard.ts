@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Button, IButtonStyles } from '../../../../../base/browser/ui/button/button.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
+import { Button, IButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import './media/chatCard.css';
 
 /**

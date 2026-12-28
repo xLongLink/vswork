@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IPartsSplash, IPartsSplashPartBounds } from '../../../platform/theme/common/themeService.js';
+import type { IPartsSplash, IPartsSplashPartBounds } from '@vswork/platform/theme/common/themeService.js';
 
 export function getPartsSplashPartRadius(layoutInfo: NonNullable<IPartsSplash['layoutInfo']>, bounds: IPartsSplashPartBounds | undefined): number {
 	return layoutInfo.modernUICompact === true ? 0 : (bounds?.cornerRadius ?? 8);

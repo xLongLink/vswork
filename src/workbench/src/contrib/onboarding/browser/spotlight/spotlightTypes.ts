@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { ContextKeyExpression } from '../../../../../platform/contextkey/common/contextkey.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
 
 /** The presentation `kind` handled by the spotlight presentation. */
 export const SPOTLIGHT_PRESENTATION_KIND = 'spotlight';

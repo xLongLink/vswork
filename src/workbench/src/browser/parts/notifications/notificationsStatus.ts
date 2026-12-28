@@ -16,12 +16,12 @@ import {
 	getNotificationsPosition
 } from '../../../common/notifications.js';
 import { IStatusbarService, StatusbarAlignment, IStatusbarEntryAccessor, IStatusbarEntry } from '../../../services/statusbar/browser/statusbar.js';
-import { Disposable, IDisposable, dispose } from '../../../../base/common/lifecycle.js';
+import { Disposable, IDisposable, dispose } from '@vswork/core/common/lifecycle.js';
 import { HIDE_NOTIFICATIONS_CENTER, SHOW_NOTIFICATIONS_CENTER } from './notificationsCommands.js';
-import { localize } from '../../../../nls.js';
-import { INotificationService, NotificationsFilter } from '../../../../platform/notification/common/notification.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { INotificationService, NotificationsFilter } from '@vswork/platform/notification/common/notification.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Emitter } from '@vswork/core/common/event.js';
 
 export class NotificationsStatus extends Disposable {
 	private notificationsCenterStatusItem: IStatusbarEntryAccessor | undefined;

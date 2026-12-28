@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IAuthorizationTokenResponse } from '../../../../base/common/oauth.js';
-import { Event } from '../../../../base/common/event.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IAuthorizationTokenResponse } from '@vswork/core/common/oauth.js';
+import { Event } from '@vswork/core/common/event.js';
 
 export const IDynamicAuthenticationProviderStorageService = createDecorator<IDynamicAuthenticationProviderStorageService>(
 	'dynamicAuthenticationProviderStorageService'

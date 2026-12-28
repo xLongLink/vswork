@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { localize } from '../../../../../nls.js';
-import { logBrowserOpen } from '../../../../../platform/browserView/common/browserViewTelemetry.js';
-import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import type { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
+import { logBrowserOpen } from '@vswork/platform/browserView/common/browserViewTelemetry.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import {
 	type CountTokensCallback,
@@ -21,7 +21,7 @@ import {
 	type ToolProgress
 } from '../../../chat/common/tools/languageModelToolsService.js';
 import { IOpenBrowserToolParams, OpenBrowserToolData } from './openBrowserTool.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { createBrowserPageLink, findExistingPagesByHost, getExistingPagesResult } from './browserToolHelpers.js';
 import { IBrowserViewWorkbenchService } from '../../common/browserView.js';
 

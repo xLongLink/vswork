@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../../../../base/common/buffer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import {
 	FileSystemProviderCapabilities,
 	FileType,
 	IFileService,
 	IFileSystemProviderWithFileRealpathCapability,
 	IStat
-} from '../../../../../../../platform/files/common/files.js';
-import { dirname } from '../../../../../../../base/common/resources.js';
-import { InMemoryFileSystemProvider } from '../../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { ResourceMap } from '../../../../../../../base/common/map.js';
+} from '@vswork/platform/files/common/files.js';
+import { dirname } from '@vswork/core/common/resources.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 
 /**
  * Test file system provider that extends InMemoryFileSystemProvider with realpath support.

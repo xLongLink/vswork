@@ -3,41 +3,41 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { RefCounted } from '../../../../../editor/browser/widget/diffEditor/utils.js';
-import { IDiffProviderFactoryService } from '../../../../../editor/browser/widget/diffEditor/diffProviderFactoryService.js';
-import { MultiDiffEditorWidget } from '../../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
-import { DiffItemSource, IDocumentDiffItem } from '../../../../../editor/browser/widget/multiDiffEditor/model.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { RefCounted } from '@vswork/editor/browser/widget/diffEditor/utils.js';
+import { IDiffProviderFactoryService } from '@vswork/editor/browser/widget/diffEditor/diffProviderFactoryService.js';
+import { MultiDiffEditorWidget } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
+import { DiffItemSource, IDocumentDiffItem } from '@vswork/editor/browser/widget/multiDiffEditor/model.js';
 import {
 	IResourceLabel as IMultiDiffResourceLabel,
 	IWorkbenchUIElementFactory
-} from '../../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
-import { IDiffEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { IDocumentDiff, IDocumentDiffProviderOptions } from '../../../../../editor/common/diff/documentDiffProvider.js';
-import type { MultiDiffEditorVariant } from '../../../../../editor/common/multiDiffEditor.js';
-import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { TestEditorWorkerService } from '../../../../../editor/test/common/services/testEditorWorkerService.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { IEditorProgressService } from '../../../../../platform/progress/common/progress.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspace, IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
+import { IDiffEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { IDocumentDiff, IDocumentDiffProviderOptions } from '@vswork/editor/common/diff/documentDiffProvider.js';
+import type { MultiDiffEditorVariant } from '@vswork/editor/common/multiDiffEditor.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { TestEditorWorkerService } from '@vswork/editor/test/common/services/testEditorWorkerService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspace, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { ResourceLabel } from '../../../../browser/labels.js';
 import { ISCMViewService } from '../../../../contrib/scm/common/scm.js';
 import { IDecorationsService } from '../../../../services/decorations/common/decorations.js';
 import { INotebookDocumentService } from '../../../../services/notebook/common/notebookDocumentService.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';
 import { ComponentFixtureContext, createEditorServices, createTextModel, registerWorkbenchServices } from '../fixtureUtils.js';
-import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 export class FixtureWorkbenchUIElementFactory implements IWorkbenchUIElementFactory {
 	constructor(@IInstantiationService private readonly _instantiationService: IInstantiationService) {}

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { basename } from '../../../../base/common/path.js';
-import * as Json from '../../../../base/common/json.js';
-import { Color } from '../../../../base/common/color.js';
+import { basename } from '@vswork/core/common/path.js';
+import * as Json from '@vswork/core/common/json.js';
+import { Color } from '@vswork/core/common/color.js';
 import {
 	ExtensionData,
 	ITokenColorCustomizations,
@@ -25,9 +25,9 @@ import {
 	THEME_SCOPE_WILDCARD
 } from './workbenchThemeService.js';
 import { convertSettings } from './themeCompatibility.js';
-import * as nls from '../../../../nls.js';
-import * as types from '../../../../base/common/types.js';
-import * as resources from '../../../../base/common/resources.js';
+import * as nls from '@vswork/core/nls.js';
+import * as types from '@vswork/core/common/types.js';
+import * as resources from '@vswork/core/common/resources.js';
 import {
 	Extensions as ColorRegistryExtensions,
 	IColorRegistry,
@@ -35,11 +35,11 @@ import {
 	editorBackground,
 	editorForeground,
 	DEFAULT_COLOR_CONFIG_VALUE
-} from '../../../../platform/theme/common/colorRegistry.js';
-import { IFontTokenOptions, ITokenStyle, getThemeTypeSelector } from '../../../../platform/theme/common/themeService.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { getParseErrorMessage } from '../../../../base/common/jsonErrorMessages.js';
-import { URI } from '../../../../base/common/uri.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { IFontTokenOptions, ITokenStyle, getThemeTypeSelector } from '@vswork/platform/theme/common/themeService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { getParseErrorMessage } from '@vswork/core/common/jsonErrorMessages.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { parse as parsePList } from './plistParser.js';
 import {
 	TokenStyle,
@@ -49,15 +49,15 @@ import {
 	TokenStyleValue,
 	TokenStyleData,
 	parseClassifierString
-} from '../../../../platform/theme/common/tokenClassificationRegistry.js';
+} from '@vswork/platform/theme/common/tokenClassificationRegistry.js';
 import { MatcherWithPriority, Matcher, createMatchers } from './textMateScopeMatcher.js';
-import { IExtensionResourceLoaderService } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { CharCode } from '../../../../base/common/charCode.js';
-import { StorageScope, IStorageService, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { StorageScope, IStorageService, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ThemeConfiguration } from './themeConfiguration.js';
-import { ColorScheme, ThemeTypeSelector } from '../../../../platform/theme/common/theme.js';
-import { ColorId, FontStyle, MetadataConsts } from '../../../../editor/common/encodedTokenAttributes.js';
-import { toStandardTokenType } from '../../../../editor/common/languages/supports/tokenization.js';
+import { ColorScheme, ThemeTypeSelector } from '@vswork/platform/theme/common/theme.js';
+import { ColorId, FontStyle, MetadataConsts } from '@vswork/editor/common/encodedTokenAttributes.js';
+import { toStandardTokenType } from '@vswork/editor/common/languages/supports/tokenization.js';
 
 const colorRegistry = Registry.as<IColorRegistry>(ColorRegistryExtensions.ColorContribution);
 

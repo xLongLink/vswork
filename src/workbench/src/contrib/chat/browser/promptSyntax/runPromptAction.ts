@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IChatWidget, IChatWidgetService } from '../chat.js';
 import { ACTION_ID_NEW_CHAT, CHAT_CATEGORY } from '../actions/chatActions.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { assertDefined } from '../../../../../base/common/types.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
+import { assertDefined } from '@vswork/core/common/types.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { PromptsType, PROMPT_LANGUAGE_ID } from '../../common/promptSyntax/promptTypes.js';
-import { ILocalizedString, localize, localize2 } from '../../../../../nls.js';
-import { UILabelProvider } from '../../../../../base/common/keybindingLabels.js';
-import { ICommandAction } from '../../../../../platform/action/common/action.js';
+import { ILocalizedString, localize, localize2 } from '@vswork/core/nls.js';
+import { UILabelProvider } from '@vswork/core/common/keybindingLabels.js';
+import { ICommandAction } from '@vswork/platform/action/common/action.js';
 import { PromptFilePickers } from './pickers/promptFilePickers.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ResourceContextKey } from '../../../../common/contextkeys.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 
 /**
  * Condition for the `Run Current Prompt` action.

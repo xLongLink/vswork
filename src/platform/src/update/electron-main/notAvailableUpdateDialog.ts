@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { isMacintosh } from '../../../base/common/platform.js';
-import { localize } from '../../../nls.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { IDialogMainService } from '../../dialogs/electron-main/dialogMainService.js';
 import { IWindowsMainService } from '../../windows/electron-main/windows.js';
 import { IUpdateService, StateType } from '../common/update.js';

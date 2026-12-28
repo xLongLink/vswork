@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionsPolicyBlocked.css';
-import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	$,
 	addDisposableGenericMouseDownListener,
@@ -15,31 +15,31 @@ import {
 	getWindow,
 	isHTMLElement,
 	scheduleAtNextAnimationFrame
-} from '../../../../base/browser/dom.js';
-import { localize } from '../../../../nls.js';
-import { Button } from '../../../../base/browser/ui/button/button.js';
-import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IWorkbenchLayoutService, Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
+} from '@vswork/core/browser/dom.js';
+import { localize } from '@vswork/core/nls.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import {
 	IManagedSettingsFreshness,
 	ManagedSettingsFreshnessFailure,
 	ManagedSettingsFreshnessState
-} from '../../../../platform/policy/common/managedSettingsFreshness.js';
-import { IManagedSettingsUpdateInfo } from '../../../../workbench/services/policies/common/managedSettingsUpdate.js';
+} from '@vswork/platform/policy/common/managedSettingsFreshness.js';
+import { IManagedSettingsUpdateInfo } from '@vswork/workbench/services/policies/common/managedSettingsUpdate.js';
 import {
 	getOrganizationSupportActionLabel,
 	getOrganizationSupportActionTooltip,
 	openOrganizationSupport
-} from '../../../../workbench/services/policies/common/organizationSupport.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/services/policies/common/organizationSupport.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 
 export const enum SessionsBlockedReason {
 	AgentDisabled = 'agentDisabled',

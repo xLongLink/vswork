@@ -6,13 +6,13 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import { tmpdir } from 'os';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import * as glob from '../../../../../base/common/glob.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import * as path from '../../../../../base/common/path.js';
-import { isLinux, isWindows } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { flakySuite, getRandomTestPath } from '../../../../../base/test/node/testUtils.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import { isLinux, isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { flakySuite, getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
 import {
 	deserializeSearchError,
 	IFolderQuery,

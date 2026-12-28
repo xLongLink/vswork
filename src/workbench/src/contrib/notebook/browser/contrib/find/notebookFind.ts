@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/notebookFind.css';
-import { KeyCode, KeyMod } from '../../../../../../base/common/keyCodes.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ICodeEditor } from '../../../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../../../editor/browser/services/codeEditorService.js';
-import { EditorOption } from '../../../../../../editor/common/config/editorOptions.js';
-import { EditorContextKeys } from '../../../../../../editor/common/editorContextKeys.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import {
 	FindStartFocusAction,
 	getSelectionSearchString,
@@ -21,13 +21,13 @@ import {
 	PreviousMatchFindAction,
 	StartFindAction,
 	StartFindReplaceAction
-} from '../../../../../../editor/contrib/find/browser/findController.js';
-import { localize2 } from '../../../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
+} from '@vswork/editor/contrib/find/browser/findController.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 
-import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../../platform/keybinding/common/keybindingsRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { IShowNotebookFindWidgetOptions, NotebookFindContrib } from './notebookFindWidget.js';
 import { INotebookCommandContext, NotebookMultiCellAction } from '../../controller/coreActions.js';
 import { getNotebookEditorFromEditorPane, INotebookEditor } from '../../notebookBrowser.js';
@@ -35,7 +35,7 @@ import { registerNotebookContribution } from '../../notebookEditorExtensions.js'
 import { CellUri, NotebookFindScopeType } from '../../../common/notebookCommon.js';
 import { INTERACTIVE_WINDOW_IS_ACTIVE_EDITOR, NOTEBOOK_EDITOR_FOCUSED, NOTEBOOK_IS_ACTIVE_EDITOR } from '../../../common/notebookContextKeys.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import { CONTEXT_FIND_WIDGET_VISIBLE } from '../../../../../../editor/contrib/find/browser/findModel.js';
+import { CONTEXT_FIND_WIDGET_VISIBLE } from '@vswork/editor/contrib/find/browser/findModel.js';
 
 registerNotebookContribution(NotebookFindContrib.id, NotebookFindContrib);
 

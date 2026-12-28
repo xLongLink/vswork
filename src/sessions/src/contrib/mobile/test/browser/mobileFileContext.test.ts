@@ -5,35 +5,35 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import * as dom from '../../../../../base/browser/dom.js';
-import { decodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Event as CommonEvent } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ByteSize } from '../../../../../platform/files/common/files.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../../workbench/browser/labels.js';
-import { IBrowserViewWorkbenchService } from '../../../../../workbench/contrib/browserView/common/browserView.js';
-import { ChatAttachmentModel } from '../../../../../workbench/contrib/chat/browser/attachments/chatAttachmentModel.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Event as CommonEvent } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ByteSize } from '@vswork/platform/files/common/files.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '@vswork/workbench/browser/labels.js';
+import { IBrowserViewWorkbenchService } from '@vswork/workbench/contrib/browserView/common/browserView.js';
+import { ChatAttachmentModel } from '@vswork/workbench/contrib/chat/browser/attachments/chatAttachmentModel.js';
 import {
 	ChatAttachmentResolveService,
 	IChatAttachmentResolveService
-} from '../../../../../workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.js';
-import { ImageAttachmentWidget, PasteAttachmentWidget } from '../../../../../workbench/contrib/chat/browser/attachments/chatAttachmentWidgets.js';
-import { IChatWidget } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { IChatImageCarouselService } from '../../../../../workbench/contrib/chat/browser/chatImageCarouselService.js';
-import { ChatConfiguration } from '../../../../../workbench/contrib/chat/common/constants.js';
-import { isExplicitFileOrImageVariableEntry } from '../../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
-import { reviveChatDraft, serializeChatDraft } from '../../../../../workbench/contrib/chat/common/attachments/chatDraft.js';
-import { ILanguageModelsService } from '../../../../../workbench/contrib/chat/common/languageModels.js';
-import { IChatResponseResourceFileSystemProvider } from '../../../../../workbench/contrib/chat/common/widget/chatResponseResourceFileSystemProvider.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+} from '@vswork/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.js';
+import { ImageAttachmentWidget, PasteAttachmentWidget } from '@vswork/workbench/contrib/chat/browser/attachments/chatAttachmentWidgets.js';
+import { IChatWidget } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatImageCarouselService } from '@vswork/workbench/contrib/chat/browser/chatImageCarouselService.js';
+import { ChatConfiguration } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { isExplicitFileOrImageVariableEntry } from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import { reviveChatDraft, serializeChatDraft } from '@vswork/workbench/contrib/chat/common/attachments/chatDraft.js';
+import { ILanguageModelsService } from '@vswork/workbench/contrib/chat/common/languageModels.js';
+import { IChatResponseResourceFileSystemProvider } from '@vswork/workbench/contrib/chat/common/widget/chatResponseResourceFileSystemProvider.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { MobileFileContextValuePick } from '../../browser/mobileFileContext.js';
 
 suite('MobileFileContext', () => {

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals as arraysEqual } from '../../../../../base/common/arrays.js';
-import { findFirst, findLast, findLastIdx } from '../../../../../base/common/arraysFind.js';
-import { assertNever } from '../../../../../base/common/assert.js';
-import { ThrottledDelayer } from '../../../../../base/common/async.js';
-import { CharCode } from '../../../../../base/common/charCode.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { mapsStrictEqualIgnoreOrder, ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
-import { equals as objectsEqual } from '../../../../../base/common/objects.js';
+import { equals as arraysEqual } from '@vswork/core/common/arrays.js';
+import { findFirst, findLast, findLastIdx } from '@vswork/core/common/arraysFind.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { mapsStrictEqualIgnoreOrder, ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { equals as objectsEqual } from '@vswork/core/common/objects.js';
 import {
 	constObservable,
 	derived,
@@ -24,18 +24,18 @@ import {
 	observableValue,
 	observableValueOpts,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { isDefined, Mutable } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { TextEdit } from '../../../../../editor/common/languages.js';
-import { DefaultEndOfLine, EndOfLinePreference, ITextModel, ValidAnnotatedEditOperation } from '../../../../../editor/common/model.js';
-import { createTextBuffer } from '../../../../../editor/common/model/textModel.js';
-import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+} from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { isDefined, Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
+import { DefaultEndOfLine, EndOfLinePreference, ITextModel, ValidAnnotatedEditOperation } from '@vswork/editor/common/model.js';
+import { createTextBuffer } from '@vswork/editor/common/model/textModel.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { CellEditType, CellUri, INotebookTextModel } from '../../../notebook/common/notebookCommon.js';
 import { INotebookEditorModelResolverService } from '../../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookService } from '../../../notebook/common/notebookService.js';

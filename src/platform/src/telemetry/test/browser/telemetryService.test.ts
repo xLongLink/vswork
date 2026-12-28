@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { mainWindow } from '../../../../base/browser/window.js';
-import * as Errors from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import * as Errors from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestConfigurationService } from '../../../configuration/test/common/testConfigurationService.js';
 import product from '../../../product/common/product.js';
 import { IProductService } from '../../../product/common/productService.js';

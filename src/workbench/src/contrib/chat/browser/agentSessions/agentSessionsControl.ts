@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IOpenEvent, WorkbenchCompressibleAsyncDataTree } from '../../../../../platform/list/browser/listService.js';
-import { $, append, EventHelper, addDisposableListener, EventType, getWindow, hide, setVisibility } from '../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { localize } from '../../../../../nls.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenEvent, WorkbenchCompressibleAsyncDataTree } from '@vswork/platform/list/browser/listService.js';
+import { $, append, EventHelper, addDisposableListener, EventType, getWindow, hide, setVisibility } from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	AgentSessionRefreshReason,
 	AgentSessionSection,
@@ -47,36 +47,36 @@ import {
 } from './agentSessionsViewer.js';
 import { AgentSessionsGrouping, AgentSessionsSorting } from './agentSessionsFilter.js';
 import { AgentSessionApprovalModel } from './agentSessionApprovalModel.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { IMenuService, MenuId } from '../../../../../platform/actions/common/actions.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
 import { getAgentHostProviderForTelemetry, IChatSessionsService } from '../../common/chatSessionsService.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Throttler } from '../../../../../base/common/async.js';
-import { autorun, derived, observableValue } from '../../../../../base/common/observable.js';
-import { ITreeContextMenuEvent, ITreeNode } from '../../../../../base/browser/ui/tree/tree.js';
-import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
-import { Separator } from '../../../../../base/common/actions.js';
-import { RenderIndentGuides, TreeFindMode } from '../../../../../base/browser/ui/tree/abstractTree.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Throttler } from '@vswork/core/common/async.js';
+import { autorun, derived, observableValue } from '@vswork/core/common/observable.js';
+import { ITreeContextMenuEvent, ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { Separator } from '@vswork/core/common/actions.js';
+import { RenderIndentGuides, TreeFindMode } from '@vswork/core/browser/ui/tree/abstractTree.js';
 import { IAgentSessionsService } from './agentSessionsService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IListStyles } from '../../../../../base/browser/ui/list/listWidget.js';
-import { IStyleOverride } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IListStyles } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IStyleOverride } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { AgentSessionChatContextMenu, IAgentSessionsControl, markCloudTaskOpen } from './agentSessions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ISessionOpenOptions, openSession } from './agentSessionsOpener.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ChatEditorInput } from '../widgetHosts/editor/chatEditorInput.js';
-import { IMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { LayoutSettings } from '../../../../services/layout/browser/layoutService.js';
-import { isEqual } from '../../../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 
 export interface IAgentSessionsControlOptions {
 	readonly initiallyVisible?: boolean;

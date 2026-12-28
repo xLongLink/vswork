@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { LOCAL_AGENT_HOST_AUTHORITY } from './agentHostUri.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { LOCAL_AGENT_HOST_AUTHORITY } from '@vswork/platform/agentHost/common/agentHostUri.js';
 
 /** Scheme of client URIs that identify a Dev Container environment on its source host. */
 export const devContainerEnvironmentScheme = 'vscode-dev-container-environment';

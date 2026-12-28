@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { IProcessEnvironment, OS, OperatingSystem, isWindows } from '../../../base/common/platform.js';
-import { ProxyChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IProcessEnvironment, OS, OperatingSystem, isWindows } from '@vswork/core/common/platform.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { ILogService, ILoggerService, LogLevel } from '../../log/common/log.js';
 import { RemoteLoggerChannelClient } from '../../log/common/logIpc.js';
@@ -42,9 +42,9 @@ import { registerTerminalPlatformConfiguration } from '../common/terminalPlatfor
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '../common/terminalProcess.js';
 import { IPtyHostConnection, IPtyHostStarter } from './ptyHost.js';
 import { detectAvailableProfiles } from './terminalProfiles.js';
-import * as performance from '../../../base/common/performance.js';
-import { getSystemShell } from '../../../base/node/shell.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
+import * as performance from '@vswork/core/common/performance.js';
+import { getSystemShell } from '@vswork/core/node/shell.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 
 enum Constants {
 	MaxRestarts = 5

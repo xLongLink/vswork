@@ -8,7 +8,7 @@ import path from 'path';
 import type * as ts from 'typescript';
 
 //
-// Runs the security rules of tsec over src/tsconfig.tsec.json. The tsec command line also type
+// Runs the security rules of tsec over build/config/tsconfig.tsec.json. The tsec command line also type
 // checks the whole program first, which takes most of its time and repeats the type check of
 // the compilation, so this script runs only the rules.
 //
@@ -20,7 +20,7 @@ const { performCheck }: { performCheck(program: ts.Program, host: ts.CompilerHos
 const { createCompilerHost }: { createCompilerHost(config: ts.ParsedCommandLine): ts.CompilerHost } = tsecRequire('./lib/packages/tsec/compiler_host.js');
 const { createDiagnosticsReporter }: { createDiagnosticsReporter(options: ts.CompilerOptions): (diagnostics: readonly ts.Diagnostic[], withSummary: boolean) => number } = tsecRequire('./lib/packages/tsec/report.js');
 
-const configPath = path.join(import.meta.dirname, '..', '..', 'src', 'tsconfig.tsec.json');
+const configPath = path.join(import.meta.dirname, '..', '..', 'build', 'config', 'tsconfig.tsec.json');
 const config = typescript.getParsedCommandLineOfConfigFile(configPath, {}, {
 	...typescript.sys,
 	onUnRecoverableConfigFileDiagnostic: diagnostic => {

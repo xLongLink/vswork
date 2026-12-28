@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from '../../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { localize } from '../../../../../../../nls.js';
-import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
 	CountTokensCallback,
 	IPreparedToolInvocation,
@@ -22,19 +22,19 @@ import { ITaskService, ITaskSummary, Task } from '../../../../../tasks/common/ta
 import { TaskRunSource } from '../../../../../tasks/common/tasks.js';
 import { ITerminalInstance, ITerminalService } from '../../../../../terminal/browser/terminal.js';
 import { collectTerminalResults, IConfiguredTask, resolveDependencyTasks, tasksMatch } from '../../taskHelpers.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { IFileService } from '../../../../../../../platform/files/common/files.js';
-import { VSBuffer } from '../../../../../../../base/common/buffer.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { taskInvocationUnavailable, toolResultDetailsFromResponse, toolResultMessageFromResponse } from './taskHelpers.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { DisposableStore } from '../../../../../../../base/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { TaskToolEvent, TaskToolClassification } from './taskToolsTelemetry.js';
 import { TerminalToolId } from '../toolIds.js';
-import { IWorkspaceContextService } from '../../../../../../../platform/workspace/common/workspace.js';
-import { IUriIdentityService } from '../../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { Schemas } from '../../../../../../../base/common/network.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 interface ICreateAndRunTaskToolInput {
 	workspaceFolder: string;

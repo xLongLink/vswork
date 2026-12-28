@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import type { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { PromptFileSource, PromptsType } from '../promptTypes.js';
 import { getPromptFileDefaultLocations, IPromptSourceFolder } from './promptFileLocations.js';
 import { PromptsStorage } from '../service/promptsService.js';

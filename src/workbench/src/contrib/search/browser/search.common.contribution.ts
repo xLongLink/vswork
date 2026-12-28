@@ -5,15 +5,15 @@
 
 // Common search service registrations shared between the main workbench and the Agents window.
 
-import * as nls from '../../../../nls.js';
-import { EXCLUDE_EXCEPTION_KEY_PATTERN } from '../../../../base/common/glob.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import * as nls from '@vswork/core/nls.js';
+import { EXCLUDE_EXCEPTION_KEY_PATTERN } from '@vswork/core/common/glob.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { registerContributions as replaceContributions } from './replaceContributions.js';
 import { registerContributions as notebookSearchContributions } from './notebookSearch/notebookSearchContributions.js';
 import { ISearchHistoryService, SearchHistoryService } from '../common/searchHistoryService.js';

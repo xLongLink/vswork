@@ -5,45 +5,45 @@
 
 import '../../../../browser/parts/media/editorPart.css';
 import { RUN_EMPTY_SEARCH_COMMAND_ID, SearchEditorEmptyStateContribution } from '../../browser/searchEditorEmptyState.contribution.js';
-import { $, append, Dimension } from '../../../../../base/browser/dom.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { IEditorProgressService } from '../../../../../platform/progress/common/progress.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { INotebookEditorService } from '../../../../../workbench/contrib/notebook/browser/services/notebookEditorService.js';
-import { IReplaceService } from '../../../../../workbench/contrib/search/browser/replace.js';
-import { SearchEditor } from '../../../../../workbench/contrib/searchEditor/browser/searchEditor.js';
-import { SearchEditorScheme } from '../../../../../workbench/contrib/searchEditor/browser/constants.js';
-import { getOrMakeSearchEditorInput } from '../../../../../workbench/contrib/searchEditor/browser/searchEditorInput.js';
-import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IPathService } from '../../../../../workbench/services/path/common/pathService.js';
-import { ISearchService } from '../../../../../workbench/services/search/common/search.js';
-import { ITextFileService } from '../../../../../workbench/services/textfile/common/textfiles.js';
-import { IWorkingCopyBackupService } from '../../../../../workbench/services/workingCopy/common/workingCopyBackup.js';
-import { IWorkingCopyService } from '../../../../../workbench/services/workingCopy/common/workingCopyService.js';
-import { INotebookSearchService } from '../../../../../workbench/contrib/search/common/notebookSearch.js';
+import { $, append, Dimension } from '@vswork/core/browser/dom.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { INotebookEditorService } from '@vswork/workbench/contrib/notebook/browser/services/notebookEditorService.js';
+import { IReplaceService } from '@vswork/workbench/contrib/search/browser/replace.js';
+import { SearchEditor } from '@vswork/workbench/contrib/searchEditor/browser/searchEditor.js';
+import { SearchEditorScheme } from '@vswork/workbench/contrib/searchEditor/browser/constants.js';
+import { getOrMakeSearchEditorInput } from '@vswork/workbench/contrib/searchEditor/browser/searchEditorInput.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IPathService } from '@vswork/workbench/services/path/common/pathService.js';
+import { ISearchService } from '@vswork/workbench/services/search/common/search.js';
+import { ITextFileService } from '@vswork/workbench/services/textfile/common/textfiles.js';
+import { IWorkingCopyBackupService } from '@vswork/workbench/services/workingCopy/common/workingCopyBackup.js';
+import { IWorkingCopyService } from '@vswork/workbench/services/workingCopy/common/workingCopyService.js';
+import { INotebookSearchService } from '@vswork/workbench/contrib/search/common/notebookSearch.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import {
 	TestEditorGroupsService,
 	TestEditorGroupView,
@@ -51,11 +51,11 @@ import {
 	TestPathService,
 	TestTextResourceConfigurationService,
 	TestWorkingCopyService
-} from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { TestFileService } from '../../../../../workbench/test/common/workbenchTestServices.js';
+} from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { TestFileService } from '@vswork/workbench/test/common/workbenchTestServices.js';
 import { FixtureKeybindingService } from '../../../../test/browser/addTabFixtureUtils.js';
-import { NEW_FILE_TAB_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { NEW_FILE_TAB_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 let modelCounter = 0;
 

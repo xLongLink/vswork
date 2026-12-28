@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IViewsRegistry,
 	Extensions,
@@ -14,10 +14,10 @@ import {
 	TreeViewItemHandleArg,
 	ViewContainer
 } from '../../../common/views.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { TreeView, TreeViewPane } from '../../../browser/parts/views/treeView.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	ALL_SYNC_RESOURCES,
 	IUserDataSyncService,
@@ -31,18 +31,18 @@ import {
 	SyncResource,
 	ISyncUserDataProfile,
 	IUserDataSyncResourceProviderService
-} from '../../../../platform/userDataSync/common/userDataSync.js';
-import { registerAction2, Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { URI, UriDto } from '../../../../base/common/uri.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { registerAction2, Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { URI, UriDto } from '@vswork/core/common/uri.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { FolderThemeIcon } from '../../../../platform/theme/common/themeService.js';
-import { fromNow } from '../../../../base/common/date.js';
-import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { toAction } from '../../../../base/common/actions.js';
+import { FolderThemeIcon } from '@vswork/platform/theme/common/themeService.js';
+import { fromNow } from '@vswork/core/common/date.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { toAction } from '@vswork/core/common/actions.js';
 import {
 	IUserDataSyncWorkbenchService,
 	CONTEXT_SYNC_STATE,
@@ -55,16 +55,16 @@ import {
 	CONTEXT_ENABLE_SYNC_CONFLICTS_VIEW,
 	CONTEXT_HAS_CONFLICTS
 } from '../../../services/userDataSync/common/userDataSync.js';
-import { IUserDataSyncMachinesService, IUserDataSyncMachine, isWebPlatform } from '../../../../platform/userDataSync/common/userDataSyncMachines.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { basename } from '../../../../base/common/resources.js';
+import { IUserDataSyncMachinesService, IUserDataSyncMachine, isWebPlatform } from '@vswork/platform/userDataSync/common/userDataSyncMachines.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { basename } from '@vswork/core/common/resources.js';
 import { API_OPEN_DIFF_EDITOR_COMMAND_ID, API_OPEN_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IUserDataProfile, IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { UserDataSyncConflictsViewPane } from './userDataSyncConflictsView.js';
 
 export class UserDataSyncDataViews extends Disposable {

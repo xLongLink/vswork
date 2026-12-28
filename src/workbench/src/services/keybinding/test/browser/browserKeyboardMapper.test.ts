@@ -8,15 +8,15 @@ import '../../browser/keyboardLayouts/de.darwin.js';
 import { KeyboardLayoutContribution } from '../../browser/keyboardLayouts/_.contribution.js';
 import { BrowserKeyboardMapperFactoryBase } from '../../browser/keyboardLayoutService.js';
 import { KeymapInfo, IKeymapInfo } from '../../common/keymapInfo.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 class TestKeyboardMapperFactory extends BrowserKeyboardMapperFactoryBase {
 	constructor(

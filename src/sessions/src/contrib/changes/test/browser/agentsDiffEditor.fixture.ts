@@ -3,38 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../../../workbench/contrib/sessionChanges/browser/media/sessionChangesEditor.css';
-import '../../../../../workbench/contrib/sessions/browser/agentFeedback/media/agentFeedbackEditorInput.css';
-import '../../../../../workbench/browser/media/feedbackInputWidget.css';
-import '../../../../../base/browser/ui/codicons/codiconStyles.js';
-import { $, Dimension, getWindow } from '../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event, ValueWithChangeEvent } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { MultiDiffEditorWidget } from '../../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
-import { IDiffProviderFactoryService } from '../../../../../editor/browser/widget/diffEditor/diffProviderFactoryService.js';
-import { RefCounted } from '../../../../../editor/browser/widget/diffEditor/utils.js';
-import { DiffItemSource, IDocumentDiffItem } from '../../../../../editor/browser/widget/multiDiffEditor/model.js';
-import { IResourceLabel, IWorkbenchUIElementFactory } from '../../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
-import { TestDiffProviderFactoryService } from '../../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IWorkspace, IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { ResourceLabel } from '../../../../../workbench/browser/labels.js';
-import { IVisibleEditorPane } from '../../../../../workbench/common/editor.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { IDecorationsService } from '../../../../../workbench/services/decorations/common/decorations.js';
-import { IEditorGroup } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorProgressService } from '../../../../../platform/progress/common/progress.js';
-import { INotebookDocumentService } from '../../../../../workbench/services/notebook/common/notebookDocumentService.js';
-import { ITextFileService } from '../../../../../workbench/services/textfile/common/textfiles.js';
+import '@vswork/workbench/contrib/sessionChanges/browser/media/sessionChangesEditor.css';
+import '@vswork/workbench/contrib/sessions/browser/agentFeedback/media/agentFeedbackEditorInput.css';
+import '@vswork/workbench/browser/media/feedbackInputWidget.css';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
+import { $, Dimension, getWindow } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event, ValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { MultiDiffEditorWidget } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
+import { IDiffProviderFactoryService } from '@vswork/editor/browser/widget/diffEditor/diffProviderFactoryService.js';
+import { RefCounted } from '@vswork/editor/browser/widget/diffEditor/utils.js';
+import { DiffItemSource, IDocumentDiffItem } from '@vswork/editor/browser/widget/multiDiffEditor/model.js';
+import { IResourceLabel, IWorkbenchUIElementFactory } from '@vswork/editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
+import { TestDiffProviderFactoryService } from '@vswork/editor/test/browser/diff/testDiffProviderFactoryService.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IWorkspace, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { ResourceLabel } from '@vswork/workbench/browser/labels.js';
+import { IVisibleEditorPane } from '@vswork/workbench/common/editor.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { IDecorationsService } from '@vswork/workbench/services/decorations/common/decorations.js';
+import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
+import { INotebookDocumentService } from '@vswork/workbench/services/notebook/common/notebookDocumentService.js';
+import { ITextFileService } from '@vswork/workbench/services/textfile/common/textfiles.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
@@ -43,27 +43,27 @@ import {
 	defineThemedFixtureGroup,
 	FixtureTextModelService,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { TestEditorInput } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { AgentFeedbackEditorInputContribution } from '../../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { TestEditorInput } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { AgentFeedbackEditorInputContribution } from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.js';
 import {
 	AgentFeedbackOverlayController,
 	IAgentFeedbackOverlayEditorGroup
-} from '../../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorOverlay.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorOverlay.js';
 import {
 	clearAllFeedbackActionId,
 	navigateNextFeedbackActionId,
 	navigatePreviousFeedbackActionId,
 	navigationBearingFakeActionId,
 	submitFeedbackActionId
-} from '../../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.js';
-import { IAgentFeedbackService } from '../../../../../workbench/contrib/sessions/browser/agentFeedback.js';
-import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../../../../../workbench/contrib/sessions/browser/agentFeedbackModel.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { ISession, ISessionFileChange } from '../../../../../workbench/services/sessions/common/session.js';
-import { ICodeReviewService } from '../../../../../workbench/contrib/sessions/browser/codeReviewService.js';
-import { createMockCodeReviewService } from '../../../../../workbench/test/browser/componentFixtures/sessions/mockCodeReviewService.js';
-import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.js';
+import { IAgentFeedbackService } from '@vswork/workbench/contrib/sessions/browser/agentFeedback.js';
+import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '@vswork/workbench/contrib/sessions/browser/agentFeedbackModel.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { ISession, ISessionFileChange } from '@vswork/workbench/services/sessions/common/session.js';
+import { ICodeReviewService } from '@vswork/workbench/contrib/sessions/browser/codeReviewService.js';
+import { createMockCodeReviewService } from '@vswork/workbench/test/browser/componentFixtures/sessions/mockCodeReviewService.js';
+import { testIWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 
 const SESSION_RESOURCE = URI.parse('fixture-session://agents-diff');
 const MODIFIED_FIRST_RESOURCE = URI.file('/workspace/src/first.ts');

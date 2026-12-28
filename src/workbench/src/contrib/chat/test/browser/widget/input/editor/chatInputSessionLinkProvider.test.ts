@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../../../base/common/cancellation.js';
-import { Schemas } from '../../../../../../../../base/common/network.js';
-import { URI } from '../../../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { computeLinks } from '../../../../../../../../editor/common/languages/linkComputer.js';
-import { Range } from '../../../../../../../../editor/common/core/range.js';
-import { OffsetRange } from '../../../../../../../../editor/common/core/ranges/offsetRange.js';
-import { PositionOffsetTransformer } from '../../../../../../../../editor/common/core/text/positionToOffset.js';
-import { LanguageFeaturesService } from '../../../../../../../../editor/common/services/languageFeaturesService.js';
-import { getLinks } from '../../../../../../../../editor/contrib/links/browser/getLinks.js';
-import { createTextModel } from '../../../../../../../../editor/test/common/testTextModel.js';
-import { isIMenuItem, MenuId, MenuRegistry } from '../../../../../../../../platform/actions/common/actions.js';
-import { NullLogService } from '../../../../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../../../../platform/product/common/productService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { computeLinks } from '@vswork/editor/common/languages/linkComputer.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { PositionOffsetTransformer } from '@vswork/editor/common/core/text/positionToOffset.js';
+import { LanguageFeaturesService } from '@vswork/editor/common/services/languageFeaturesService.js';
+import { getLinks } from '@vswork/editor/contrib/links/browser/getLinks.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
 	ChatInputSessionLinkDetector,
 	ChatInputSessionLinkProvider,

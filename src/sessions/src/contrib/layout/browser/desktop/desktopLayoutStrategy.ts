@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, IReader } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { DesktopOwnerCompositionStore } from './desktopOwnerCompositionStore.js';
-import { IShownChat } from '../../../../../workbench/services/sessions/common/sessionPane.js';
+import { IShownChat } from '@vswork/workbench/services/sessions/common/sessionPane.js';
 
 /**
  * Shared controller state that desktop layout strategies read/coordinate

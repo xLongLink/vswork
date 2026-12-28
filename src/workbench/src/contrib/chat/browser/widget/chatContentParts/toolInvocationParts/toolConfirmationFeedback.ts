@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { InputBox } from '../../../../../../../base/browser/ui/inputbox/inputBox.js';
-import { DisposableStore } from '../../../../../../../base/common/lifecycle.js';
-import { defaultInputBoxStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IChatToolInvocation } from '../../../../common/chatService/chatService.js';
 import { IToolConfirmationFeedback } from '../../../../common/tools/languageModelToolsService.js';
 

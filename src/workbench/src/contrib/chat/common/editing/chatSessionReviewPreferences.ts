@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable } from '../../../../../base/common/observable.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { observableMemento } from '../../../../../platform/observable/common/observableMemento.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { observableMemento } from '@vswork/platform/observable/common/observableMemento.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 export const IChatSessionReviewPreferencesService = createDecorator<IChatSessionReviewPreferencesService>('chatSessionReviewPreferencesService');
 

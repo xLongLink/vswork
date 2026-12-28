@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { appendEscapedMarkdownCodeBlockFence, escapeMarkdownSyntaxTokens } from '../../../base/common/htmlContent.js';
-import { escape } from '../../../base/common/strings.js';
-import { localize } from '../../../nls.js';
-import { getAgentHostPolicyGapImpact, IAgentHostPolicyGap } from '../../../platform/agentHost/common/agentHostPolicyReadiness.js';
+import { appendEscapedMarkdownCodeBlockFence, escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
+import { getAgentHostPolicyGapImpact, IAgentHostPolicyGap } from '@vswork/agents/common/agentHostPolicyReadiness.js';
 
 export interface IAgentHostPolicyReadinessGap extends IAgentHostPolicyGap {
 	readonly source: string;

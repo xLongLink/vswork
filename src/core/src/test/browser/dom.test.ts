@@ -33,7 +33,7 @@ import {
 	addDisposableListener,
 	triggerUpload
 } from '../../browser/dom.js';
-import { asCssValueWithDefault } from '../../../base/browser/cssValue.js';
+import { asCssValueWithDefault } from '../../browser/cssValue.js';
 import { CodeWindow, ensureCodeWindow, isAuxiliaryWindow, mainWindow } from '../../browser/window.js';
 import { DeferredPromise, timeout } from '../../common/async.js';
 import { errorHandler, setUnexpectedErrorHandler } from '../../common/errors.js';

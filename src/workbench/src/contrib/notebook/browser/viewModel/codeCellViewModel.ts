@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event, PauseableEmitter } from '../../../../../base/common/event.js';
-import { dispose } from '../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import * as UUID from '../../../../../base/common/uuid.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import * as editorCommon from '../../../../../editor/common/editorCommon.js';
-import { PrefixSumComputer } from '../../../../../editor/common/model/prefixSumComputer.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IUndoRedoService } from '../../../../../platform/undoRedo/common/undoRedo.js';
+import { Emitter, Event, PauseableEmitter } from '@vswork/core/common/event.js';
+import { dispose } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import * as UUID from '@vswork/core/common/uuid.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import * as editorCommon from '@vswork/editor/common/editorCommon.js';
+import { PrefixSumComputer } from '@vswork/editor/common/model/prefixSumComputer.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import {
 	CellEditState,
 	CellFindMatch,

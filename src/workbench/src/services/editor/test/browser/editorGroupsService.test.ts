@@ -5,8 +5,8 @@
 
 import assert from 'assert';
 import { createSandbox } from 'sinon';
-import { Action } from '../../../../../base/common/actions.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 import {
 	workbenchInstantiationService,
 	registerTestEditor,
@@ -20,7 +20,7 @@ import {
 	TestLayoutService,
 	TestMenuService
 } from '../../../../test/browser/workbenchTestServices.js';
-import { IMenu, IMenuService, MenuId } from '../../../../../platform/actions/common/actions.js';
+import { IMenu, IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
 import {
 	GroupDirection,
 	GroupsOrder,
@@ -44,25 +44,25 @@ import {
 	IEditorFactoryRegistry,
 	EditorExtensions
 } from '../../../../common/editor.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { MockScopableContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ConfirmResult } from '../../../../../platform/dialogs/common/dialogs.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { MockScopableContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ConfirmResult } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
 import { IGroupModelChangeEvent, IGroupEditorMoveEvent, IGroupEditorOpenEvent } from '../../../../common/editor/editorGroupModel.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { isEqual } from '../../../../../base/common/resources.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { CloseAllEditorGroupsAction } from '../../../../browser/parts/editor/editorActions.js';
 import { IWorkbenchLayoutService, Parts, Position } from '../../../layout/browser/layoutService.js';
 import { ActiveEditorContext } from '../../../../common/contextkeys.js';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
+import { errorHandler, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
 
 suite('EditorGroupsService', () => {
 	const TEST_EDITOR_ID = 'MyFileEditorForEditorGroupService';

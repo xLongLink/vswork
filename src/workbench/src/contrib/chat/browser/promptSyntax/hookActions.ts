@@ -3,46 +3,46 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ParseError, parse as parseJSONC } from '../../../../../base/common/json.js';
-import { setProperty, applyEdits } from '../../../../../base/common/jsonEdit.js';
-import { FormattingOptions } from '../../../../../base/common/jsonFormatter.js';
-import { basename, joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { ParseError, parse as parseJSONC } from '@vswork/core/common/json.js';
+import { setProperty, applyEdits } from '@vswork/core/common/jsonEdit.js';
+import { FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { basename, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { CHAT_CATEGORY } from '../actions/chatActions.js';
-import { localize, localize2 } from '../../../../../nls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { PromptsStorage } from '../../common/promptSyntax/service/promptsService.js';
 import { PromptsType, Target } from '../../common/promptSyntax/promptTypes.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { getAgentHookMetadata, getValidAgentHookNames, HookType } from '../../common/promptSyntax/hookTypes.js';
 import { toHookType } from '../../common/promptSyntax/hookSchema.js';
 import { resolveCopilotCliHookType } from '../../common/promptSyntax/hookCopilotCliCompat.js';
 import { buildNewCopilotHookFile, buildNewHookEntry, HookSourceFormat } from '../../common/promptSyntax/hookCompatibility.js';
-import { ITextEditorSelection } from '../../../../../platform/editor/common/editor.js';
+import { ITextEditorSelection } from '@vswork/platform/editor/common/editor.js';
 import { findHookCommandSelection, listHookFiles } from './hookUtils.js';
 import { findRepositoryRoot } from '../../common/promptSyntax/utils/repositoryRoot.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { ICopilotHomeService } from '../../../../services/environment/common/copilotHomeService.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IsPhoneLayoutContext } from '../../../../common/contextkeys.js';
 import { AICustomizationManagementCommands, AICustomizationManagementSection } from '../../common/aiCustomizationWorkspaceService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
 	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { isPromptTypeBlocked, StrictPluginOnlyCustomization } from '../../common/customizationLockdown.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { HOOKS_SOURCE_FOLDER } from '../../common/promptSyntax/config/promptFileLocations.js';
 
 /**

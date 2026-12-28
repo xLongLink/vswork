@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { FileOperationError, FileOperationResult, IWriteFileOptions } from '../../../../../platform/files/common/files.js';
+import { localize } from '@vswork/core/nls.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FileOperationError, FileOperationResult, IWriteFileOptions } from '@vswork/platform/files/common/files.js';
 import {
 	ITextFileService,
 	ISaveErrorHandler,
@@ -16,27 +16,27 @@ import {
 	ITextFileSaveAsOptions,
 	ITextFileSaveOptions
 } from '../../../../services/textfile/common/textfiles.js';
-import { ServicesAccessor, IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IDisposable, dispose, Disposable } from '../../../../../base/common/lifecycle.js';
+import { ServicesAccessor, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IDisposable, dispose, Disposable } from '@vswork/core/common/lifecycle.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import { DiffEditorInput } from '../../../../common/editor/diffEditorInput.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { TextFileContentProvider } from '../../common/files.js';
 import { FileEditorInput } from './fileEditorInput.js';
 import { SAVE_FILE_AS_LABEL } from '../fileConstants.js';
-import { INotificationService, INotificationHandle, INotificationActions, Severity } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { Event } from '../../../../../base/common/event.js';
+import { INotificationService, INotificationHandle, INotificationActions, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IPreferencesService } from '../../../../services/preferences/common/preferences.js';
 import { IEditorIdentifier, SaveReason, SideBySideEditor } from '../../../../common/editor.js';
-import { hash } from '../../../../../base/common/hash.js';
+import { hash } from '@vswork/core/common/hash.js';
 
 export const CONFLICT_RESOLUTION_CONTEXT = 'saveConflictResolutionContext';
 export const CONFLICT_RESOLUTION_SCHEME = 'conflictResolution';

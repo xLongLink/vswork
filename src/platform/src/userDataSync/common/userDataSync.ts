@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { distinct } from '../../../base/common/arrays.js';
-import { VSBufferReadableStream } from '../../../base/common/buffer.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Event } from '../../../base/common/event.js';
-import { FormattingOptions } from '../../../base/common/jsonFormatter.js';
-import { IJSONSchema } from '../../../base/common/jsonSchema.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { IExtUri } from '../../../base/common/resources.js';
-import { isObject, isString } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { IHeaders } from '../../../base/parts/request/common/request.js';
-import { localize } from '../../../nls.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Event } from '@vswork/core/common/event.js';
+import { FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IHeaders } from '@vswork/core/parts/request/common/request.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	allSettings,
 	ConfigurationScope,

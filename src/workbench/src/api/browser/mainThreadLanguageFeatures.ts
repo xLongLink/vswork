@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { createStringDataTransferItem, IReadonlyVSDataTransfer, VSDataTransfer } from '../../../base/common/dataTransfer.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { HierarchicalKind } from '../../../base/common/hierarchicalKind.js';
-import { combinedDisposable, Disposable, DisposableMap, toDisposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { revive } from '../../../base/common/marshalling.js';
-import { mixin } from '../../../base/common/objects.js';
-import { URI } from '../../../base/common/uri.js';
-import { Position as EditorPosition, IPosition } from '../../../editor/common/core/position.js';
-import { Range as EditorRange, IRange } from '../../../editor/common/core/range.js';
-import { Selection } from '../../../editor/common/core/selection.js';
-import * as languages from '../../../editor/common/languages.js';
-import { ILanguageService } from '../../../editor/common/languages/language.js';
-import { IAutoClosingPairConditional, IndentationRule, LanguageConfiguration, OnEnterRule } from '../../../editor/common/languages/languageConfiguration.js';
-import { ILanguageConfigurationService } from '../../../editor/common/languages/languageConfigurationRegistry.js';
-import { ITextModel } from '../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../editor/common/services/languageFeatures.js';
-import { decodeSemanticTokensDto } from '../../../editor/common/services/semanticTokensDto.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { createStringDataTransferItem, IReadonlyVSDataTransfer, VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { combinedDisposable, Disposable, DisposableMap, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { mixin } from '@vswork/core/common/objects.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Position as EditorPosition, IPosition } from '@vswork/editor/common/core/position.js';
+import { Range as EditorRange, IRange } from '@vswork/editor/common/core/range.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IAutoClosingPairConditional, IndentationRule, LanguageConfiguration, OnEnterRule } from '@vswork/editor/common/languages/languageConfiguration.js';
+import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { decodeSemanticTokensDto } from '@vswork/editor/common/services/semanticTokensDto.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { reviveWorkspaceEditDto } from './mainThreadBulkEdits.js';
 import * as typeConvert from '../common/extHostTypeConverters.js';
 import { DataTransferFileCache } from '../common/shared/dataTransferCache.js';
@@ -70,16 +70,16 @@ import {
 	MainThreadLanguageFeaturesShape
 } from '../common/extHost.protocol.js';
 import { InlineCompletionEndOfLifeReasonKind } from '../common/extHostTypes.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	DataChannelForwardingTelemetryService,
 	forwardToChannelIf,
 	isCopilotLikeExtension
-} from '../../../platform/dataChannel/browser/forwardingTelemetryService.js';
+} from '@vswork/platform/dataChannel/browser/forwardingTelemetryService.js';
 import { IAiEditTelemetryService } from '../../contrib/editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.js';
-import { EditDeltaInfo } from '../../../editor/common/textModelEditSource.js';
+import { EditDeltaInfo } from '@vswork/editor/common/textModelEditSource.js';
 import { IInlineCompletionsUnificationService } from '../../services/inlineCompletions/common/inlineCompletionsUnification.js';
-import { InlineCompletionEndOfLifeEvent, sendInlineCompletionsEndOfLifeTelemetry } from '../../../editor/contrib/inlineCompletions/browser/telemetry.js';
+import { InlineCompletionEndOfLifeEvent, sendInlineCompletionsEndOfLifeTelemetry } from '@vswork/editor/contrib/inlineCompletions/browser/telemetry.js';
 
 @extHostNamedCustomer(MainContext.MainThreadLanguageFeatures)
 export class MainThreadLanguageFeatures extends Disposable implements MainThreadLanguageFeaturesShape {

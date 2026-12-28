@@ -4,33 +4,33 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { AutomationDisableConditionKind } from '../../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfirmationOptionKind, MessageKind, MessageAttachmentKind } from '../../../../../platform/agentHost/common/state/protocol/channels-chat/state.js';
-import { ChatAIDisabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { AutomationDisableConditionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfirmationOptionKind, MessageKind, MessageAttachmentKind } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	AutomationTarget,
 	IAutomationDescriptor,
 	IAutomationRun,
 	IAutomationSchedule
-} from '../../../../../workbench/contrib/chat/common/automations/automation.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	IAutomationRunDispatch,
 	IAutomationRunner,
 	IAutomationRunOperation
-} from '../../../../../workbench/contrib/chat/common/automations/automationRunner.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
 import {
 	type AutomationCatalogueState,
 	AutomationMutationGuard,
@@ -43,19 +43,19 @@ import {
 	IDeleteAutomationOptions,
 	IGuardedAutomationUpdateResult,
 	IUpdateAutomationOptions
-} from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '../../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { IToolImpl, IToolInvocation, IToolResult, ToolProgress } from '../../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { IToolImpl, IToolInvocation, IToolResult, ToolProgress } from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import {
 	IPendingScheduledChatRequest,
 	IScheduledChatsService,
 	IScheduledChatRequestOptions,
 	ScheduledChatSubmission
-} from '../../../../../workbench/contrib/sessions/browser/scheduledChatsService.js';
-import { IChat, ISession, ISessionType, ISessionWorkspace } from '../../../../../workbench/services/sessions/common/session.js';
-import { IProviderSessionType, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionsProvider, ISessionsProviderAutomations } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
+} from '@vswork/workbench/contrib/sessions/browser/scheduledChatsService.js';
+import { IChat, ISession, ISessionType, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
+import { IProviderSessionType, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionsProvider, ISessionsProviderAutomations } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import {
 	ConfigureAutomationTool,
 	ConfigureAutomationToolId,
@@ -65,9 +65,9 @@ import {
 	ListAutomationsToolId,
 	RunAutomationTool,
 	RunAutomationToolId
-} from '../../../../../workbench/contrib/sessions/browser/automations/automationTools.js';
-import { TestDataTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
-import { AutomationRunner } from '../../../../../workbench/contrib/sessions/browser/automations/automationRunner.js';
+} from '@vswork/workbench/contrib/sessions/browser/automations/automationTools.js';
+import { TestDataTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
+import { AutomationRunner } from '@vswork/workbench/contrib/sessions/browser/automations/automationRunner.js';
 
 const FOLDER = URI.parse('file:///workspace');
 const SESSION_RESOURCE = URI.parse('agent-session://local/session');

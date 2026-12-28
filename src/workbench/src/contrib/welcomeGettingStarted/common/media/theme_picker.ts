@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escape } from '../../../../../base/common/strings.js';
-import { localize } from '../../../../../nls.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
 import { ThemeSettingDefaults } from '../../../../services/themes/common/workbenchThemeService.js';
 
 export default () => `

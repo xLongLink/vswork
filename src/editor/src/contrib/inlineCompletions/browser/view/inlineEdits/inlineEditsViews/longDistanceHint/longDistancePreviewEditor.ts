@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { n } from '../../../../../../../../base/browser/dom.js';
-import { Disposable } from '../../../../../../../../base/common/lifecycle.js';
-import { clamp } from '../../../../../../../../base/common/numbers.js';
-import { IObservable, derived, constObservable, IReader, autorun, observableValue } from '../../../../../../../../base/common/observable.js';
-import { IInstantiationService } from '../../../../../../../../platform/instantiation/common/instantiation.js';
+import { n } from '@vswork/core/browser/dom.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { IObservable, derived, constObservable, IReader, autorun, observableValue } from '@vswork/core/common/observable.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ICodeEditor } from '../../../../../../../browser/editorBrowser.js';
 import { EditorOption } from '../../../../../../../common/config/editorOptions.js';
 import { ObservableCodeEditor, observableCodeEditor } from '../../../../../../../browser/observableCodeEditor.js';

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, observableValue } from '../../../../base/common/observable.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ISession } from '../../../../workbench/services/sessions/common/session.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { EditorInput } from '../../../../workbench/common/editor/editorInput.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
 
 /**
  * The layout owner of an editor working set: a whole session, or a single chat of

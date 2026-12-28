@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import Severity from '../../../../base/common/severity.js';
-import { mnemonicButtonLabel } from '../../../../base/common/labels.js';
-import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { localize } from '../../../../nls.js';
+import Severity from '@vswork/core/common/severity.js';
+import { mnemonicButtonLabel } from '@vswork/core/common/labels.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	AbstractDialogHandler,
 	DialogType,
@@ -17,11 +17,11 @@ import {
 	IInputResult,
 	IPrompt,
 	IAsyncPromptResult
-} from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { BrowserDialogHandler } from '../../../../workbench/browser/parts/dialogs/dialogHandler.js';
-import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobileLayout.js';
+} from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { BrowserDialogHandler } from '@vswork/workbench/browser/parts/dialogs/dialogHandler.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
 import { IMobileDialogSheetButton, showMobileDialogSheet } from './mobileDialogSheet.js';
 
 /**

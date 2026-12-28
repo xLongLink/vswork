@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { ITreeNode } from '../../../../../base/browser/ui/tree/tree.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { Event } from '../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { EditorMarkdownCodeBlockRenderer } from '../../../../../editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { EditorMarkdownCodeBlockRenderer } from '@vswork/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
 import {
 	AgentSessionChatRenderer,
 	AgentSessionRenderer,
@@ -39,7 +39,7 @@ import {
 	AgentSessionApprovalModel,
 	IAgentSessionApprovalInfo
 } from '../../../../contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../fixtureUtils.js';
 
 import '../../../../contrib/chat/browser/agentSessions/media/agentsessionsviewer.css';

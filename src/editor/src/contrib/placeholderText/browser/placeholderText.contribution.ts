@@ -6,10 +6,10 @@
 import './placeholderText.css';
 import { EditorContributionInstantiation, registerEditorContribution } from '../../../browser/editorExtensions.js';
 import { ghostTextForeground } from '../../../common/core/editorColorRegistry.js';
-import { localize } from '../../../../nls.js';
-import { registerColor } from '../../../../platform/theme/common/colorUtils.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerColor } from '@vswork/platform/theme/common/colorUtils.js';
 import { PlaceholderTextContribution } from './placeholderTextContribution.js';
-import { wrapInReloadableClass1 } from '../../../../platform/observable/common/wrapInReloadableClass.js';
+import { wrapInReloadableClass1 } from '@vswork/platform/observable/common/wrapInReloadableClass.js';
 
 registerEditorContribution(
 	PlaceholderTextContribution.ID,

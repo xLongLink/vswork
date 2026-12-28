@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IAgentModelInfo } from '../../agent.js';
-import type { SessionModelInfo } from '../../state/protocol/state.js';
-import { isObject } from '../../../../../base/common/types.js';
+import type { IAgentModelInfo } from '@vswork/platform/agentHost/common/agent.js';
+import type { SessionModelInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { isObject } from '@vswork/core/common/types.js';
 
 const metadataKey = 'vscode.modelConfiguration.defaults';
 const managedMetadataKey = 'vscode.modelConfiguration.managedDefaults';

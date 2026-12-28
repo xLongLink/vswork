@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { MarshalledId } from '../../../../base/common/marshallingIds.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { IPosition, Position } from '../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { localize } from '../../../../nls.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { localize } from '@vswork/core/nls.js';
 import { TestId } from './testId.js';
 
 export const enum TestResultState {

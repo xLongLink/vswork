@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { AbstractPolicyService, IPolicyService, PolicyDefinition, PolicyValue } from '../common/policy.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Throttler } from '../../../base/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Throttler } from '@vswork/core/common/async.js';
 import type { PolicyUpdate, Watcher } from '@vscode/policy-watcher';
-import { MutableDisposable } from '../../../base/common/lifecycle.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { ILogService } from '../../log/common/log.js';
 
 export class NativePolicyService extends AbstractPolicyService implements IPolicyService {

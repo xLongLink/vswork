@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { DisposableStore, IDisposable, ImmortalReference, IReference, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { GitHubPullRequestModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { GitHubPullRequestReviewThreadsModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestReviewThreadsModel.js';
-import { GitHubPullRequestState, IGitHubPullRequest } from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import '../../../../../workbench/contrib/chat/browser/agentSessionsConfiguration.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore, IDisposable, ImmortalReference, IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { GitHubPullRequestModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { GitHubPullRequestReviewThreadsModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestReviewThreadsModel.js';
+import { GitHubPullRequestState, IGitHubPullRequest } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import '@vswork/workbench/contrib/chat/browser/agentSessionsConfiguration.js';
 import {
 	AUTO_DELETE_MARKED_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING,
 	AUTO_MARK_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING,
@@ -28,8 +28,8 @@ import {
 import {
 	AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY,
 	AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_TAG
-} from '../../../../../workbench/contrib/sessions/common/github/sessionLifecycleSettings.js';
-import { IGitHubService, IGitHubSessionPullRequestObservables } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
+} from '@vswork/workbench/contrib/sessions/common/github/sessionLifecycleSettings.js';
+import { IGitHubService, IGitHubSessionPullRequestObservables } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
 import {
 	ChatInteractivity,
 	IChat,
@@ -43,13 +43,13 @@ import {
 	ISessionWorkspace,
 	SessionArtifactKind,
 	SessionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ISessionHost, ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { IChangesRepository } from '../../../../../workbench/contrib/sessions/common/changesRepositories.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ISessionHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { IChangesRepository } from '@vswork/workbench/contrib/sessions/common/changesRepositories.js';
 
 suite('GitHubPullRequestPollingContribution', () => {
 	// Capture registrations before configuration registry tests clear the global registry.

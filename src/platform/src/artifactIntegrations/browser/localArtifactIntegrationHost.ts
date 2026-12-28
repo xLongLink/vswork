@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BroadcastDataChannel } from '../../../base/browser/broadcast.js';
-import { IndexedDB } from '../../../base/browser/indexedDB.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { DeferredPromise, IntervalTimer, raceTimeout, TimeoutTimer } from '../../../base/common/async.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { localize } from '../../../nls.js';
+import { BroadcastDataChannel } from '@vswork/core/browser/broadcast.js';
+import { IndexedDB } from '@vswork/core/browser/indexedDB.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, IntervalTimer, raceTimeout, TimeoutTimer } from '@vswork/core/common/async.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
 import { ILogService } from '../../log/common/log.js';
 import {
 	ArtifactAuthenticationHandler,

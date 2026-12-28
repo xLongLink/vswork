@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { ICanvasService, REVEAL_CANVAS_COMMAND_ID } from '../common/canvas.js';
 import { ICanvasReference } from '../../../common/canvasReference.js';
 

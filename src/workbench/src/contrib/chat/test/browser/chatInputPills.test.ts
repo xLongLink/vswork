@@ -5,17 +5,17 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { timeout } from '../../../../../base/common/async.js';
-import { Action, SubmenuAction, toAction, type IAction } from '../../../../../base/common/actions.js';
-import { AnchorPosition } from '../../../../../base/common/layout.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Action, SubmenuAction, toAction, type IAction } from '@vswork/core/common/actions.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { computePullRequestIcon, type ChatPullRequestState } from '../../../../common/chatPullRequest.js';
 import { ChatPillsRow, type IChatPillEntry, type IChatPillSection } from '../../../../browser/chatPills.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';

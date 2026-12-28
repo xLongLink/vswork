@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { ICodeEditorWidgetOptions } from '../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { ContextMenuController } from '../../../../editor/contrib/contextmenu/browser/contextmenu.js';
-import { SnippetController2 } from '../../../../editor/contrib/snippet/browser/snippetController2.js';
-import { SuggestController } from '../../../../editor/contrib/suggest/browser/suggestController.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
+import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { MenuPreventer } from './menuPreventer.js';
 import { SelectionClipboardContributionID } from './selectionClipboard.js';
 import { TabCompletionController } from '../../snippets/browser/tabCompletion.js';
-import { EditorExtensionsRegistry } from '../../../../editor/browser/editorExtensions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { selectionBackground, inputBackground, inputForeground, editorSelectionBackground } from '../../../../platform/theme/common/colorRegistry.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { selectionBackground, inputBackground, inputForeground, editorSelectionBackground } from '@vswork/platform/theme/common/colorRegistry.js';
 
 export function getSimpleEditorOptions(configurationService: IConfigurationService): IEditorOptions {
 	return {

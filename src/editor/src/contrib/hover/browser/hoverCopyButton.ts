@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { localize } from '../../../../nls.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { localize } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { SimpleButton } from '../../find/browser/findWidget.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
 
 /**
  * A button that appears in hover parts to copy their content to the clipboard.

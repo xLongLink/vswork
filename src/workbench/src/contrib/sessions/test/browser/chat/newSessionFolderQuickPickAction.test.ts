@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { IFileDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IQuickInputService, IQuickPickSeparator } from '../../../../../../platform/quickinput/common/quickInput.js';
-import { IChatWindow, IChatWindowService } from '../../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { ISessionWorkspace } from '../../../../../../workbench/services/sessions/common/session.js';
-import { registerAction2 } from '../../../../../../platform/actions/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IQuickInputService, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IChatWindow, IChatWindowService } from '../../../../chatWindow/browser/chatWindow.js';
+import { ISessionWorkspace } from '../../../../../services/sessions/common/session.js';
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { ISessionsNavigationService } from '../../../browser/sessionsNavigationService.js';
-import { IRecentWorkspace, ISessionsRecentWorkspacesService } from '../../../../../../workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
+import { IRecentWorkspace, ISessionsRecentWorkspacesService } from '../../../browser/sessionsRecentWorkspacesService.js';
 import {
 	buildFolderQuickPickItems,
 	IFolderQuickPickItem,

@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../../common/contributions.js';
-import { IBulkEditService, ResourceEdit } from '../../../../../editor/browser/services/bulkEditService.js';
+import { IBulkEditService, ResourceEdit } from '@vswork/editor/browser/services/bulkEditService.js';
 import { BulkEditPane } from './bulkEditPane.js';
 import { IViewContainersRegistry, Extensions as ViewContainerExtensions, ViewContainerLocation, IViewsRegistry } from '../../../../common/views.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { FocusedViewContext } from '../../../../common/contextkeys.js';
-import { localize, localize2 } from '../../../../../nls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { ViewPaneContainer } from '../../../../browser/parts/views/viewPaneContainer.js';
-import { RawContextKey, IContextKeyService, IContextKey, ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { RawContextKey, IContextKeyService, IContextKey, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
-import { WorkbenchListFocusContextKey } from '../../../../../platform/list/browser/listService.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { MenuId, registerAction2, Action2 } from '../../../../../platform/actions/common/actions.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { WorkbenchListFocusContextKey } from '@vswork/platform/list/browser/listService.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { MenuId, registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import type { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import Severity from '../../../../../base/common/severity.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.js';
+import type { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import Severity from '@vswork/core/common/severity.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { IPaneCompositePartService } from '../../../../services/panecomposite/browser/panecomposite.js';
 
 async function getBulkEditPane(viewsService: IViewsService): Promise<BulkEditPane | undefined> {

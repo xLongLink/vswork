@@ -5,11 +5,11 @@
 
 import './media/chatPills.css';
 
-import { $ } from '../../base/browser/dom.js';
-import { IManagedHoverTooltipHTMLElement } from '../../base/browser/ui/hover/hover.js';
-import { onUnexpectedError } from '../../base/common/errors.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { IActionListItemHover } from '../../platform/actionWidget/browser/actionList.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IManagedHoverTooltipHTMLElement } from '@vswork/core/browser/ui/hover/hover.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IActionListItemHover } from '@vswork/platform/actionWidget/browser/actionList.js';
 import type { IChatPillAction, IChatPillEntry } from './chatPills.js';
 
 export interface IChatPillHoverContent {

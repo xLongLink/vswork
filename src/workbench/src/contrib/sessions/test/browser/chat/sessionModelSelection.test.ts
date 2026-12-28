@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { autorun, constObservable, derived, ISettableObservable, observableValue, transaction } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun, constObservable, derived, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import {
 	COPILOT_MODEL_DEFAULT_MODE_KEY,
 	COPILOT_TOP_LEVEL_MODEL_KEY,
 	ManagedSettingsData,
 	NullManagedSettingsService
-} from '../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { NullOpenerService } from '../../../../../../platform/opener/test/common/nullOpenerService.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
-import { IRequestService } from '../../../../../../platform/request/common/request.js';
-import { ISecretStorageService } from '../../../../../../platform/secrets/common/secrets.js';
-import { TestSecretStorageService } from '../../../../../../platform/secrets/test/common/testSecretStorageService.js';
-import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { NullOpenerService } from '@vswork/platform/opener/test/common/nullOpenerService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { TestSecretStorageService } from '@vswork/platform/secrets/test/common/testSecretStorageService.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { getSelectedModelStorageKey, storeSelectedModel } from '../../../../chat/common/chatSelectedModel.js';
 import { ChatAgentLocation, ChatConfiguration } from '../../../../chat/common/constants.js';
 import { isAutomationModelConfiguration } from '../../../../chat/common/automations/automation.js';
@@ -50,7 +50,7 @@ import { ISessionsProvider, ISessionModelPickerOptions, ISessionModelsSnapshot }
 import { ChatModelSource, IChat, ISessionWorkspace, SessionStatus, SessionTypeAuthRequirement } from '../../../../../services/sessions/common/session.js';
 import { restoreReasonForSource, SessionModelSelection } from '../../../browser/chat/sessionModelSelection.js';
 import { AutomationModelConfiguration } from '../../../browser/automationModelConfiguration.js';
-import { modelConfigurationSourceKey } from '../../../../../../platform/agentHost/common/agentModelConfiguration.js';
+import { modelConfigurationSourceKey } from '@vswork/agents/common/agentModelConfiguration.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { ITestSessionWithChat, testChatSourceOf } from '../sessionHostTestUtils.js';
 

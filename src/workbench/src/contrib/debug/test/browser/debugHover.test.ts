@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { findExpressionInStackFrame } from '../../browser/debugHover.js';
 import type { IExpression, IScope } from '../../common/debug.js';
 import { Scope, StackFrame, Thread, Variable } from '../../common/debugModel.js';

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IDisposable } from '../../../base/common/lifecycle.js';
-import type { Event } from '../../../base/common/event.js';
-import { isExpired } from '../../../base/common/date.js';
-import { isObject } from '../../../base/common/types.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { Event } from '@vswork/core/common/event.js';
+import { isExpired } from '@vswork/core/common/date.js';
+import { isObject } from '@vswork/core/common/types.js';
 import type { AuthenticateParams, IAgentHostAuthTokenRequest } from './agent.js';
 import type { ProtectedResourceMetadata } from './state/protocol/state.js';
 import { AhpErrorCodes, ProtocolError } from './state/sessionProtocol.js';

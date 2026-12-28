@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../base/common/async.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { Disposable, DisposableSet, DisposableStore, IDisposable, IReference, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { autorun, IObservable, observableValue, transaction } from '../../../base/common/observable.js';
-import { localize } from '../../../nls.js';
-import { ArtifactPromptReceipt } from '../../artifactIntegrations/common/artifactIntegration.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableSet, DisposableStore, IDisposable, IReference, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { ArtifactPromptReceipt } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 import {
 	ArtifactPromptOutcome,
 	ArtifactPromptRecovery,
@@ -23,15 +23,15 @@ import {
 	IArtifactChatObservation,
 	IArtifactPromptHandle,
 	isArtifactPromptOutcome
-} from '../../artifactIntegrations/common/artifactRuntime.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactRuntime.js';
 import {
 	AgentHostArtifactRequestMetaKey,
 	AgentHostArtifactRunInitiatorMetaKey,
 	AgentHostArtifactRunMetaKey,
 	readArtifactIntegrationRun
 } from './meta/agentHostArtifactIntegrationMeta.js';
-import { ActionEnvelope, ActionType, ChatAction } from './state/sessionActions.js';
-import { ChatInteractivity, ChatState, MessageKind, PendingMessageKind, TurnState } from './state/sessionState.js';
+import { ActionEnvelope, ActionType, ChatAction } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import { ChatInteractivity, ChatState, MessageKind, PendingMessageKind, TurnState } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export type ArtifactChatAction = Extract<
 	ChatAction,

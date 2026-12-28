@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { OperatingSystem } from '../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getAppBundleRoot, parseExtensionHostDebugPort } from '../../common/environmentService.js';
 import { OPTIONS, parseArgs } from '../../node/argv.js';
 import { NativeEnvironmentService } from '../../node/environmentService.js';

@@ -13,7 +13,7 @@ import { Widget } from '../widget.js';
 import { Codicon } from '../../../common/codicons.js';
 import { Emitter, Event } from '../../../common/event.js';
 import './findInput.css';
-import * as nls from '../../../../nls.js';
+import * as nls from '../../../nls.js';
 import { IHistory } from '../../../common/history.js';
 import { type IHoverLifecycleOptions } from '../hover/hover.js';
 

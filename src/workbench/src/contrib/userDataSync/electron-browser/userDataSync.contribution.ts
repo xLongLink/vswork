@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SyncStatus } from '../../../../platform/userDataSync/common/userDataSync.js';
-import { registerAction2, Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import { SyncStatus } from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { registerAction2, Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import {
 	CONTEXT_SYNC_STATE,
 	DOWNLOAD_ACTIVITY_ACTION_DESCRIPTOR,
 	IUserDataSyncWorkbenchService,
 	SYNC_TITLE
 } from '../../../services/userDataSync/common/userDataSync.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import './userDataSyncUtilChannel.contribution.js';
 
 registerAction2(

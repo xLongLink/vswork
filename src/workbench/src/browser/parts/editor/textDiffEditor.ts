@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { deepClone } from '../../../../base/common/objects.js';
-import { isObject, assertReturnsDefined } from '../../../../base/common/types.js';
-import { ICodeEditor, IDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IDiffEditorOptions, IEditorOptions as ICodeEditorOptions } from '../../../../editor/common/config/editorOptions.js';
+import { localize } from '@vswork/core/nls.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { isObject, assertReturnsDefined } from '@vswork/core/common/types.js';
+import { ICodeEditor, IDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IDiffEditorOptions, IEditorOptions as ICodeEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 import { AbstractTextEditor, IEditorConfiguration } from './textEditor.js';
 import {
 	TEXT_DIFF_EDITOR_ID,
@@ -24,29 +24,29 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { applyTextEditorOptions } from '../../../common/editor/editorOptions.js';
 import { DiffEditorInput } from '../../../common/editor/diffEditorInput.js';
 import { TextDiffEditorModel } from '../../../common/editor/textDiffEditorModel.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { TextFileOperationError, TextFileOperationResult } from '../../../services/textfile/common/textfiles.js';
-import { ScrollType, IDiffEditorViewState, IDiffEditorModel, IDiffEditorViewModel } from '../../../../editor/common/editorCommon.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
+import { ScrollType, IDiffEditorViewState, IDiffEditorModel, IDiffEditorViewModel } from '@vswork/editor/common/editorCommon.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IEditorResolverService } from '../../../services/editor/common/editorResolverService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { EditorActivation, ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { Dimension } from '../../../../base/browser/dom.js';
-import { multibyteAwareBtoa } from '../../../../base/common/strings.js';
-import { ByteSize, FileOperationError, FileOperationResult, IFileService, TooLargeFileOperationError } from '../../../../platform/files/common/files.js';
-import { IBoundarySashes } from '../../../../base/browser/ui/sash/sash.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { EditorActivation, ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { multibyteAwareBtoa } from '@vswork/core/common/strings.js';
+import { ByteSize, FileOperationError, FileOperationResult, IFileService, TooLargeFileOperationError } from '@vswork/platform/files/common/files.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { DiffEditorWidget } from '../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { DiffEditorWidget } from '@vswork/editor/browser/widget/diffEditor/diffEditorWidget.js';
 
 /**
  * The text editor that leverages the diff text editor for the editing experience.

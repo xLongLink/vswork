@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import {
 	IStorage,
 	IStorageDatabase,
@@ -11,10 +11,10 @@ import {
 	IUpdateRequest,
 	Storage,
 	StorageHint
-} from '../../../../../base/parts/storage/common/storage.js';
-import { InMemoryStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
-import { IUserDataProfile, toUserDataProfile } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
-import { URI } from '../../../../../base/common/uri.js';
+} from '@vswork/core/parts/storage/common/storage.js';
+import { InMemoryStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IUserDataProfile, toUserDataProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IUserDataProfileService } from '../../../../services/userDataProfile/common/userDataProfile.js';
 import { TestUserDataProfileService } from '../../../../test/common/workbenchTestServices.js';
 

@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { Event, Emitter } from '../../../base/common/event.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import { ExtHostTelemetryShape } from './extHost.protocol.js';
-import { ICommonProperties, TelemetryLevel } from '../../../platform/telemetry/common/telemetry.js';
-import { ILogger, ILoggerService } from '../../../platform/log/common/log.js';
+import { ICommonProperties, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ILogger, ILoggerService } from '@vswork/platform/log/common/log.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { UIKind } from '../../services/extensions/common/extensionHostProtocol.js';
-import { cleanData, cleanRemoteAuthority, TelemetryLogGroup } from '../../../platform/telemetry/common/telemetryUtils.js';
-import { mixin } from '../../../base/common/objects.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { localize } from '../../../nls.js';
+import { cleanData, cleanRemoteAuthority, TelemetryLogGroup } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { mixin } from '@vswork/core/common/objects.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 
 type ExtHostTelemetryEventData = Record<string, any> & {
 	properties?: Record<string, any>;

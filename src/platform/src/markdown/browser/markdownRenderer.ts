@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StandardKeyboardEvent } from '../../../base/browser/keyboardEvent.js';
-import { IRenderedMarkdown, MarkdownRenderOptions, renderMarkdown } from '../../../base/browser/markdownRenderer.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { IMarkdownString, MarkdownStringTrustedOptions } from '../../../base/common/htmlContent.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { IRenderedMarkdown, MarkdownRenderOptions, renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IMarkdownString, MarkdownStringTrustedOptions } from '@vswork/core/common/htmlContent.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { InstantiationType, registerSingleton } from '../../instantiation/common/extensions.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';

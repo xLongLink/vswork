@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as DOM from '../../../../../../base/browser/dom.js';
-import { Action, IAction, Separator } from '../../../../../../base/common/actions.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ActionWithDropdownActionViewItem } from '../../../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { MenuId, MenuItemAction, SubmenuItemAction } from '../../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { MockContextKeyService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ActionWithDropdownActionViewItem } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { ChatViewSessionsListControl } from '../../../browser/agentsView/chatViewSessionsList.js';
 import { SessionsView } from '../../../browser/views/sessionsView.js';
-import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { USLayoutResolvedKeybinding } from '../../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
-import { KeyCodeChord, ResolvedKeybinding } from '../../../../../../base/common/keybindings.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { OS } from '../../../../../../base/common/platform.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { KeyCodeChord, ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { OS } from '@vswork/core/common/platform.js';
 import { ACTION_ID_NEW_CHAT } from '../../../../chat/browser/actions/chatActions.js';
 import { NEW_CHAT_ICON_VARIANTS } from '../../../../chat/browser/actions/chatNewActions.js';
 import { createTestAuxiliaryBarPart } from '../../../../../test/browser/parts/auxiliaryBarTestUtils.js';
 import { IViewDescriptorService } from '../../../../../common/views.js';
 import { ViewDescriptorService } from '../../../../../services/views/browser/viewDescriptorService.js';
-import { Event } from '../../../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import '../../../../../browser/media/part.css';
 
 suite('Sessions - Chat view sessions list New button', () => {

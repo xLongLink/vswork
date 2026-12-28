@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IClipboardService } from '../../../../../../platform/clipboard/common/clipboardService.js';
-import { IFileDialogService, IOpenDialogOptions } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
-import { IQuickInputService } from '../../../../../../platform/quickinput/common/quickInput.js';
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IFileDialogService, IOpenDialogOptions } from '@vswork/platform/dialogs/common/dialogs.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	AgentContextValuePick,
 	ClipboardImageContextValuePick,
@@ -30,8 +30,8 @@ import { ChatInputPart } from '../../../browser/widget/input/chatInputPart.js';
 import { AUTO_RAW_MODEL_ID, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier } from '../../../common/languageModels.js';
 import { IChatRequestVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 import { IGitRepository, IGitService } from '../../../../git/common/gitService.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { IHostService } from '../../../../../services/host/browser/host.js';
 import { createTestScreenshotToolService } from '../../../../screenshotTool/test/browser/screenshotToolTestUtils.js';
 

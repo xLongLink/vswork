@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { isObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { SessionsListClientToolName } from '../../../../platform/agentHost/common/vscodeClientToolNames.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { SessionsListClientToolName } from '@vswork/agents/common/vscodeClientToolNames.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	CountTokensCallback,
 	ILanguageModelToolsService,
@@ -28,26 +28,26 @@ import {
 	IToolResult,
 	ToolDataSource,
 	ToolProgress
-} from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
+} from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
 import {
 	SESSIONS_LIST_AGENT_TOOLS_SETTING,
 	SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING
-} from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { getSessionGroupSectionId, ISessionGroupsService } from '../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
-import { ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { getSessionGroupSectionId, ISessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	SESSIONS_LIST_UNGROUPED_PLACEMENT,
 	SessionsList,
 	SessionsListSessionPosition,
 	SessionsListSnapshotNode
-} from '../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
-import { SessionsGrouping, SessionsSorting } from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { getSessionFilterOptions, SessionFilter, sessionFilterKey } from '../../../../workbench/contrib/sessions/browser/views/sessionsListFilters.js';
-import { LEGACY_WORKSPACES_AND_GROUPS_GROUPING, SessionsView, SessionsViewId } from '../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
+import { SessionsGrouping, SessionsSorting } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { getSessionFilterOptions, SessionFilter, sessionFilterKey } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListFilters.js';
+import { LEGACY_WORKSPACES_AND_GROUPS_GROUPING, SessionsView, SessionsViewId } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
 
 export const ReadSessionsListToolId = 'vscode_readSessionsList';
 export const OrganizeSessionsListToolId = 'vscode_organizeSessionsList';

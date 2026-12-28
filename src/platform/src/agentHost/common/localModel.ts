@@ -11,7 +11,7 @@
  * `common/meta/localModelStatus.ts`; never cast them.
  */
 
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 // #region Settings, keys and identifiers
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { encodeBase64, VSBuffer } from '../../../base/common/buffer.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
 
 export type ShellInitScriptShell = 'bash' | 'powershell';
 

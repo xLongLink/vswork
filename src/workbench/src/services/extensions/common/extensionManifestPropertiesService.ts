@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService, isConfigured } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	IExtensionManifest,
 	ExtensionUntrustedWorkspaceSupportType,
@@ -17,21 +17,21 @@ import {
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
 	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT
-} from '../../../../platform/extensions/common/extensions.js';
-import { ExtensionKind } from '../../../../platform/environment/common/environment.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { ExtensionKind } from '@vswork/platform/environment/common/environment.js';
 import { ExtensionsRegistry } from './extensionsRegistry.js';
-import { getGalleryExtensionId } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { isNonEmptyArray } from '../../../../base/common/arrays.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ExtensionUntrustedWorkspaceSupport } from '../../../../base/common/product.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { getGalleryExtensionId } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ExtensionUntrustedWorkspaceSupport } from '@vswork/core/common/product.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { WORKSPACE_TRUST_EXTENSION_SUPPORT } from '../../workspaces/common/workspaceTrust.js';
-import { isBoolean, isObject, isString } from '../../../../base/common/types.js';
-import { IWorkspaceTrustEnablementService } from '../../../../platform/workspace/common/workspaceTrust.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { isWeb } from '../../../../base/common/platform.js';
+import { isBoolean, isObject, isString } from '@vswork/core/common/types.js';
+import { IWorkspaceTrustEnablementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 
 export const IExtensionManifestPropertiesService = createDecorator<IExtensionManifestPropertiesService>('extensionManifestPropertiesService');
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
 import { renderNativeComponents } from '../../../../contrib/chat/browser/widget/chatContentParts/chatNativeComponentsRenderer.js';
 import { parseNativeComponents } from '../../../../contrib/chat/common/nativeComponents/nativeComponentsParser.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';

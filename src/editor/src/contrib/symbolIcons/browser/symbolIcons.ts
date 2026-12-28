@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './symbolIcons.css';
-import { localize } from '../../../../nls.js';
-import { foreground, registerColor } from '../../../../platform/theme/common/colorRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { foreground, registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
 
 export const SYMBOL_ICON_ARRAY_FOREGROUND = registerColor(
 	'symbolIcon.arrayForeground',

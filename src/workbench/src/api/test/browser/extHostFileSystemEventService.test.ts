@@ -5,11 +5,11 @@
 import assert from 'assert';
 import { ExtHostFileSystemEventService, FileSystemEventDispatcher } from '../../common/extHostFileSystemEventService.js';
 import { IMainContext } from '../../common/extHost.protocol.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';
-import { URI } from '../../../../base/common/uri.js';
-import { FileSystemProviderCapabilities } from '../../../../platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FileSystemProviderCapabilities } from '@vswork/platform/files/common/files.js';
 import { IExtHostWorkspace } from '../../common/extHostWorkspace.js';
 import { RelativePattern } from '../../common/extHostTypes.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';

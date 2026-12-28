@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../../../base/common/types.js';
-import type { RootMeta, RootState } from '../../state/sessionState.js';
+import { isObject } from '@vswork/core/common/types.js';
+import type { RootMeta, RootState } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 const ROOT_META_RESOURCES_KEY = 'vscode.agentHost.resources';
 

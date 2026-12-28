@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ICodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../../../../editor/browser/services/codeEditorService.js';
-import { IRange, Range } from '../../../../../../../editor/common/core/range.js';
-import { IDecorationOptions } from '../../../../../../../editor/common/editorCommon.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { IThemeService } from '../../../../../../../platform/theme/common/themeService.js';
-import { getCommandArgumentHint } from '../../../../../../../platform/agentHost/common/meta/agentCompletionAttachmentMeta.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { IDecorationOptions } from '@vswork/editor/common/editorCommon.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { getCommandArgumentHint } from '@vswork/agents/common/meta/agentCompletionAttachmentMeta.js';
 import { getAgentHostCompletionReferenceKindFromValue } from '../../../../common/attachments/chatVariableEntries.js';
 import { ChatDynamicVariableModel } from '../../../attachments/chatDynamicVariables.js';
 import { IChatWidget } from '../../../chat.js';

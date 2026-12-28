@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { INativeBar, INativeComponentsDocument, NativeComponent, NativeComponentTone } from './nativeComponents.js';
 
 /** The words that convey a tone without color, or `undefined` for the neutral tone. */

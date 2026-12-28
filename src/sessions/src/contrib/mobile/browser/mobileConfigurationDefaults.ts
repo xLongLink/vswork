@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationDefaults } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { PROMPT_TIMELINE_DISPLAY_SETTING } from '../../../../workbench/contrib/chat/common/promptTimeline.js';
-import { NEW_SESSION_WELCOME_PHRASES_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
+import { IConfigurationDefaults } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { PROMPT_TIMELINE_DISPLAY_SETTING } from '@vswork/workbench/contrib/chat/common/promptTimeline.js';
+import { NEW_SESSION_WELCOME_PHRASES_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 
 /** Presentation defaults owned by the mobile entry; explicit user values and policy still win. */
 export const mobileConfigurationDefaults: IConfigurationDefaults = {

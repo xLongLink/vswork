@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { StorageScope, IStorageService, StorageTarget } from '../../../platform/storage/common/storage.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { StorageScope, IStorageService, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { Memento } from '../../common/memento.js';
 import { TestStorageService } from './workbenchTestServices.js';
 

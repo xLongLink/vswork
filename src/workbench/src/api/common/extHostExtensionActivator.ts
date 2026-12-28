@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import * as errors from '../../../base/common/errors.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
+import * as errors from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ExtensionDescriptionRegistry } from '../../services/extensions/common/extensionDescriptionRegistry.js';
-import { ExtensionIdentifier, ExtensionIdentifierMap } from '../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier, ExtensionIdentifierMap } from '@vswork/platform/extensions/common/extensions.js';
 import { ExtensionActivationReason, MissingExtensionDependency } from '../../services/extensions/common/extensions.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { Barrier } from '../../../base/common/async.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Barrier } from '@vswork/core/common/async.js';
 
 /**
  * Represents the source code (module) of an extension.

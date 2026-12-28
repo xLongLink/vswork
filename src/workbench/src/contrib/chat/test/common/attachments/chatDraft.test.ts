@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	IChatDraft,
 	remapChatDraftResources,
@@ -22,10 +22,10 @@ import {
 	toFileVariableEntry,
 	toPasteVariableEntry
 } from '../../../common/attachments/chatVariableEntries.js';
-import { IAgentsWindowDraft, isAgentsWindowDraft } from '../../../../../../platform/window/common/window.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { SymbolKind } from '../../../../../../editor/common/languages.js';
+import { IAgentsWindowDraft, isAgentsWindowDraft } from '@vswork/platform/window/common/window.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { SymbolKind } from '@vswork/editor/common/languages.js';
 
 suite('Chat draft handoff serialization', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

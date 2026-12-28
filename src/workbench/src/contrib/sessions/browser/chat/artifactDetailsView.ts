@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { ArtifactDetailsItem } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { ArtifactDetailsItem } from '@vswork/platform/artifactIntegrations/browser/artifactDetailsList.js';
 
 export interface IArtifactActionViewData {
 	readonly id: string;

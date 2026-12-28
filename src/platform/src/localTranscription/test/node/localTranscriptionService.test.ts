@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { LocalTranscriptionService, selectCachedModelVariant } from '../../node/localTranscriptionService.js';
 import { ILocalTranscriptionModelStatus, ILocalTranscriptionResult } from '../../common/localTranscription.js';
 

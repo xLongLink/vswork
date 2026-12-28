@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
+import * as DOM from '@vswork/core/browser/dom.js';
 import { chatPetAchievements, ChatPetAchievementIds } from '../../../../contrib/chat/browser/chatPetAchievements.js';
 import { IChatPetService } from '../../../../contrib/chat/browser/chatPetService.js';
-import { SessionsChatPetAchievementBadges } from '../../../../../sessions/contrib/accountMenu/browser/chatPetAchievementBadges.js';
+import { SessionsChatPetAchievementBadges } from '@vswork/sessions/contrib/accountMenu/browser/chatPetAchievementBadges.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import {
 	configureChatPetFixtureFileRoot,

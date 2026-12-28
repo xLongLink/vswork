@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { language } from '../../../../base/common/platform.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { safeIntl } from '../../../../base/common/date.js';
-import { WorkbenchListMultiSelection } from '../../../../platform/list/browser/listService.js';
+import { localize } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { language } from '@vswork/core/common/platform.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { WorkbenchListMultiSelection } from '@vswork/platform/list/browser/listService.js';
 
 interface ILocalHistoryDateFormatter {
 	format: (timestamp: number) => string;

@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isUndefined } from '../../../../base/common/types.js';
-import { Event } from '../../../../base/common/event.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { isUndefined } from '@vswork/core/common/types.js';
+import { Event } from '@vswork/core/common/event.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IUserDataProfile,
 	IUserDataProfileOptions,
 	IUserDataProfileUpdateOptions,
 	ProfileResourceType,
 	ProfileResourceTypeFlags
-} from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { URI } from '../../../../base/common/uri.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+} from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ITreeItem, ITreeItemLabel } from '../../../common/views.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 export interface DidChangeUserDataProfileEvent {
 	readonly previous: IUserDataProfile;

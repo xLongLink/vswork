@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append } from '../../../../../base/browser/dom.js';
-import '../../../../../base/browser/ui/codicons/codiconStyles.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { constObservable, derived, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { constObservable, derived, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import {
 	ArtifactAutomationOption,
 	ArtifactAvailability,
@@ -27,20 +27,20 @@ import {
 	IArtifactDetailsModel,
 	IArtifactModel,
 	isArtifactOptionEnabled
-} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { ContextMenuService } from '../../../../../platform/contextview/browser/contextMenuService.js';
-import { IContextMenuService, IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { ContextViewService } from '../../../../../platform/contextview/browser/contextViewService.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { HoverService } from '../../../../../platform/hover/browser/hoverService.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { QuickInputService } from '../../../../../platform/quickinput/browser/quickInputService.js';
-import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { ContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextViewService } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { QuickInputService } from '@vswork/platform/quickinput/browser/quickInputService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	chartsBlue,
 	chartsForeground,
@@ -49,9 +49,9 @@ import {
 	chartsPurple,
 	chartsRed,
 	chartsYellow
-} from '../../../../../platform/theme/common/colors/chartsColors.js';
-import { ChatPillsRow, ChatPillsWidget, IChatPillEntry, withChatPillHoverLabel } from '../../../../../workbench/browser/chatPills.js';
-import '../../../../../workbench/browser/media/style.css';
+} from '@vswork/platform/theme/common/colors/chartsColors.js';
+import { ChatPillsRow, ChatPillsWidget, IChatPillEntry, withChatPillHoverLabel } from '@vswork/workbench/browser/chatPills.js';
+import '@vswork/workbench/browser/media/style.css';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
@@ -59,22 +59,22 @@ import {
 	defineThemedFixtureGroup,
 	registerWorkbenchServices,
 	waitForFixtureDomCondition
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { ArtifactIntegrationPresentation } from '../../../../../workbench/contrib/sessions/browser/chat/artifactIntegrationPresentation.js';
-import { ArtifactIntegrationGroup, IArtifactIntegrationGroupMember } from '../../../../../workbench/contrib/sessions/browser/chat/artifactIntegrationGroup.js';
-import { ArtifactDetailsContextView } from '../../../../../workbench/contrib/sessions/browser/chat/artifactDetailsContextView.js';
-import { IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { IChatWidget, IChatWidgetService } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { IChatRequestViewModel, IChatViewModel } from '../../../../../workbench/contrib/chat/common/model/chatViewModel.js';
-import { IChat, ISession } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IFocusedSessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { ArtifactIntegrationPresentation } from '@vswork/workbench/contrib/sessions/browser/chat/artifactIntegrationPresentation.js';
+import { ArtifactIntegrationGroup, IArtifactIntegrationGroupMember } from '@vswork/workbench/contrib/sessions/browser/chat/artifactIntegrationGroup.js';
+import { ArtifactDetailsContextView } from '@vswork/workbench/contrib/sessions/browser/chat/artifactDetailsContextView.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IChatWidget, IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatRequestViewModel, IChatViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import {
 	focusedSessionHostServiceOf,
 	ITestSessionWithChat,
 	stubSessionHosts
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 const observedAt = Date.UTC(2026, 0, 12, 9);
 const chat = 'fixture-chat';

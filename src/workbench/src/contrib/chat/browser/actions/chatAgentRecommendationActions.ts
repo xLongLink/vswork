@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { TimeoutTimer } from '../../../../../base/common/async.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IExtensionGalleryService } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ICommandService, CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { TimeoutTimer } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ICommandService, CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchExtensionManagementService } from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { CHAT_CATEGORY } from './chatActions.js';
-import { IChatSessionRecommendation } from '../../../../../base/common/product.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
+import { IChatSessionRecommendation } from '@vswork/core/common/product.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { ChatAgentLocation } from '../../common/constants.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 

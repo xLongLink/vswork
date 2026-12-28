@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../../base/common/event.js';
-import { ProviderId } from '../../../../../../editor/common/languages.js';
-import { EditDeltaInfo, EditSuggestionId } from '../../../../../../editor/common/textModelEditSource.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ProviderId } from '@vswork/editor/common/languages.js';
+import { EditDeltaInfo, EditSuggestionId } from '@vswork/editor/common/textModelEditSource.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export const IAiEditTelemetryService = createDecorator<IAiEditTelemetryService>('aiEditTelemetryService');
 

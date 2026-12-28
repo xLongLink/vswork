@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { CanvasState } from '../../state/protocol/channels-canvas/state.js';
-import type { Icon } from '../../state/protocol/common/state.js';
+import type { CanvasState } from '@vswork/platform/agentHost/common/state/protocol/channels-canvas/state.js';
+import type { Icon } from '@vswork/platform/agentHost/common/state/protocol/common/state.js';
 
 /**
  * The icons of a canvas, as {@link Icon}s, which VS Code hosts add to canvas state until the protocol gives canvases icons.

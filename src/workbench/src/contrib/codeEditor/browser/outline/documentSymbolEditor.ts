@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Event } from '../../../../../base/common/event.js';
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
-import { IPosition } from '../../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
-import { Selection, SelectionDirection } from '../../../../../editor/common/core/selection.js';
-import { ScrollType } from '../../../../../editor/common/editorCommon.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
-import { IEditorOptions, TextEditorSelectionRevealType } from '../../../../../platform/editor/common/editor.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { Selection, SelectionDirection } from '@vswork/editor/common/core/selection.js';
+import { ScrollType } from '@vswork/editor/common/editorCommon.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { IEditorOptions, TextEditorSelectionRevealType } from '@vswork/platform/editor/common/editor.js';
 import { ICustomTextEditorNavigation } from '../../../customEditor/common/customTextEditorNavigation.js';
 import { IEditorService, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
 

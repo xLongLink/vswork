@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import {
 	ILocalExtension,
 	IExtensionGalleryService,
 	InstallOptions,
 	IAllowedExtensionsService
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { URI } from '../../../../base/common/uri.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ExtensionManagementService as BaseExtensionManagementService } from '../common/extensionManagementService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IExtensionManagementServer, IExtensionManagementServerService, IWorkbenchExtensionManagementService } from '../common/extensionManagement.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDownloadService } from '../../../../platform/download/common/download.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDownloadService } from '@vswork/platform/download/common/download.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { IUserDataSyncEnablementService } from '../../../../platform/userDataSync/common/userDataSync.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IWorkspaceTrustRequestService } from '../../../../platform/workspace/common/workspaceTrust.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { IUserDataSyncEnablementService } from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { IExtensionManifestPropertiesService } from '../../extensions/common/extensionManifestPropertiesService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { IExtensionsScannerService } from '../../../../platform/extensionManagement/common/extensionsScannerService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IExtensionsScannerService } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 
 export class ExtensionManagementService extends BaseExtensionManagementService {
 	constructor(

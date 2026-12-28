@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { MobileLayoutController } from '../../browser/mobileSessionLayoutController.js';
 import { createTestHarness, ICreateOptions, ITestLayoutHarness, makeChange, makeSession } from './layoutControllerTestUtils.js';
 

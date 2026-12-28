@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { isDefined } from '../../../../../../base/common/types.js';
-import { localize } from '../../../../../../nls.js';
-import { IGitHubAccountClient } from '../../../../../../platform/github/common/account/account.js';
-import { RepositoryRef } from '../../../../../../platform/github/common/client/types.js';
-import { Account } from '../../../../../../platform/github/common/core/core.js';
-import { ApiRequestOptions } from '../../../../../../platform/github/common/client/request.js';
-import { PullRequest } from '../../../../../../platform/github/common/core/pullRequests.js';
-import { Review, ReviewComment, ReviewThread, ThreadComment } from '../../../../../../platform/github/common/core/reviews.js';
-import { GitHubRequestError } from '../../../../../../platform/github/common/githubTypes.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { RepositoryRef } from '@vswork/platform/github/common/client/types.js';
+import { Account } from '@vswork/platform/github/common/core/core.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { PullRequest } from '@vswork/platform/github/common/core/pullRequests.js';
+import { Review, ReviewComment, ReviewThread, ThreadComment } from '@vswork/platform/github/common/core/reviews.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
 import {
 	GitHubPullRequestState,
 	IGitHubChangedFile,

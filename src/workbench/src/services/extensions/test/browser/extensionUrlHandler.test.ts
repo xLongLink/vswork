@@ -5,12 +5,12 @@
 
 import * as assert from 'assert';
 import * as sinon from 'sinon';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { CommandsRegistry, ICommand } from '../../../../../platform/commands/common/commands.js';
-import { MANAGE_EXTENSION_COMMAND_ID } from '../../../../../platform/extensions/common/extensions.js';
-import { getSingletonServiceDescriptors } from '../../../../../platform/instantiation/common/extensions.js';
-import { IOpenURLOptions, IURLHandler } from '../../../../../platform/url/common/url.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { CommandsRegistry, ICommand } from '@vswork/platform/commands/common/commands.js';
+import { MANAGE_EXTENSION_COMMAND_ID } from '@vswork/platform/extensions/common/extensions.js';
+import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
+import { IOpenURLOptions, IURLHandler } from '@vswork/platform/url/common/url.js';
 import { ExtensionUrlHandlerOverrideRegistry, IExtensionContributedURLHandler, IExtensionUrlHandler } from '../../browser/extensionUrlHandler.js';
 
 suite('ExtensionUrlHandler', () => {

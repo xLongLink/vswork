@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IListService, WorkbenchList } from '../../../../platform/list/browser/listService.js';
-import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { IListService, WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	ITerminalConfigurationService,
 	ITerminalGroupService,
@@ -18,52 +18,52 @@ import {
 	ITerminalEditingService,
 	TerminalDataTransfers
 } from './terminal.js';
-import { localize } from '../../../../nls.js';
-import * as DOM from '../../../../base/browser/dom.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { MenuEntryActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import { localize } from '@vswork/core/nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { MenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import { TerminalCommandId } from '../common/terminal.js';
-import { ITerminalBackend, TerminalLocation, TerminalSettingId } from '../../../../platform/terminal/common/terminal.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Action } from '../../../../base/common/actions.js';
+import { ITerminalBackend, TerminalLocation, TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Action } from '@vswork/core/common/actions.js';
 import { DEFAULT_LABELS_CONTAINER, IResourceLabel, ResourceLabels } from '../../../browser/labels.js';
 import { IDecorationData, IDecorationsProvider, IDecorationsService } from '../../../services/decorations/common/decorations.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import Severity from '../../../../base/common/severity.js';
-import { Disposable, DisposableStore, dispose, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import Severity from '@vswork/core/common/severity.js';
+import { Disposable, DisposableStore, dispose, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IListDragAndDrop,
 	IListDragOverReaction,
 	IListRenderer,
 	ListDragOverEffectPosition,
 	ListDragOverEffectType
-} from '../../../../base/browser/ui/list/list.js';
-import { DataTransfers, IDragAndDropData } from '../../../../base/browser/dnd.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { ElementsDragAndDropData, ListViewTargetSector, NativeDragAndDropData } from '../../../../base/browser/ui/list/listView.js';
-import { URI } from '../../../../base/common/uri.js';
+} from '@vswork/core/browser/ui/list/list.js';
+import { DataTransfers, IDragAndDropData } from '@vswork/core/browser/dnd.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { ElementsDragAndDropData, ListViewTargetSector, NativeDragAndDropData } from '@vswork/core/browser/ui/list/listView.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getColorClass, getIconId, getUriClasses } from './terminalIcon.js';
 import { IEditableData } from '../../../common/views.js';
 import { InlineEditInputBox } from '../../../browser/parts/views/inlineEditInputBox.js';
-import { CodeDataTransfers, containsDragType, getPathForFile } from '../../../../platform/dnd/browser/dnd.js';
+import { CodeDataTransfers, containsDragType, getPathForFile } from '@vswork/platform/dnd/browser/dnd.js';
 import { getTerminalAccessibleTitle, terminalStrings } from '../common/terminalStrings.js';
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
-import { IProcessDetails } from '../../../../platform/terminal/common/terminalProcess.js';
+import { IProcessDetails } from '@vswork/platform/terminal/common/terminalProcess.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { getTerminalResourcesFromDragEvent, parseTerminalUri } from './terminalUri.js';
 import { getInstanceHoverInfo } from './terminalTooltip.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { getColorForSeverity } from './terminalStatusList.js';
 import { TerminalContextActionRunner } from './terminalContextMenu.js';
-import type { IHoverAction } from '../../../../base/browser/ui/hover/hover.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
+import type { IHoverAction } from '@vswork/core/browser/ui/hover/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { TerminalStorageKeys } from '../common/terminalStorageKeys.js';
-import { isObject } from '../../../../base/common/types.js';
+import { isObject } from '@vswork/core/common/types.js';
 
 const $ = DOM.$;
 

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ToolDefinition } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { browserChatToolReferenceNames } from '../../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
+import type { ToolDefinition } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { browserChatToolReferenceNames } from '@vswork/platform/browserView/common/browserChatToolReferenceNames.js';
 import type { ILanguageModelToolsService, IToolData } from '../../../common/tools/languageModelToolsService.js';
-import { withAgentToolPreferences } from '../../../../../../platform/agentHost/common/meta/agentToolCallMeta.js';
-import { withAgentToolFullReferenceName } from '../../../../../../platform/agentHost/common/meta/agentToolDefinitionMeta.js';
+import { withAgentToolPreferences } from '@vswork/platform/agentHost/common/meta/agentToolCallMeta.js';
+import { withAgentToolFullReferenceName } from '@vswork/agents/common/meta/agentToolDefinitionMeta.js';
 
 const notebookToolReferenceNames = new Set(['createJupyterNotebook', 'editNotebook', 'runNotebookCell', 'getNotebookSummary', 'readNotebookCellOutput']);
 const browserToolReferenceNames = new Set<string>(browserChatToolReferenceNames);

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse, stringify } from '../../../../../base/common/marshalling.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { hasKey, isObject } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isLocation, Location } from '../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IAgentsWindowDraft } from '../../../../../platform/window/common/window.js';
+import { parse, stringify } from '@vswork/core/common/marshalling.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { hasKey, isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isLocation, Location } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IAgentsWindowDraft } from '@vswork/platform/window/common/window.js';
 import { IChatContentReference } from '../chatService/chatService.js';
 import {
 	ChatPasteAttachmentMetadata,

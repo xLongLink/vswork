@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	getSizeRegistry,
 	registerSize,
@@ -19,7 +19,7 @@ import {
 	activityBarCornerRadius
 } from '../../common/sizeRegistry.js';
 import { TestColorTheme } from './testThemeService.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ColorScheme } from '../../common/theme.js';
 // Import baseSizes to ensure base size tokens are registered
 import {

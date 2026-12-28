@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { dirname, extUri } from '../../../../../../base/common/resources.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
+import { dirname, extUri } from '@vswork/core/common/resources.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { getPromptsTypeForLanguageId, PromptsType, Target } from '../promptTypes.js';
-import { Position } from '../../../../../../editor/common/core/position.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { CompletionContext, CompletionItem, CompletionItemKind, CompletionItemProvider, CompletionList } from '../../../../../../editor/common/languages.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { CharCode } from '../../../../../../base/common/charCode.js';
-import { getWordAtText } from '../../../../../../editor/common/core/wordHelper.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CompletionContext, CompletionItem, CompletionItemKind, CompletionItemProvider, CompletionList } from '@vswork/editor/common/languages.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { getWordAtText } from '@vswork/editor/common/core/wordHelper.js';
 import { chatVariableLeader } from '../../requestParser/chatParserTypes.js';
 import { ILanguageModelToolsService } from '../../tools/languageModelToolsService.js';
 import { IPromptsService } from '../service/promptsService.js';

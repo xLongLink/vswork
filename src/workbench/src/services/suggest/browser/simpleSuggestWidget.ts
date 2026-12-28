@@ -4,36 +4,36 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/suggest.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { IListEvent, IListGestureEvent, IListMouseEvent } from '../../../../base/browser/ui/list/list.js';
-import { IListStyles, List } from '../../../../base/browser/ui/list/listWidget.js';
-import { ResizableHTMLElement } from '../../../../base/browser/ui/resizable/resizable.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IListEvent, IListGestureEvent, IListMouseEvent } from '@vswork/core/browser/ui/list/list.js';
+import { IListStyles, List } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ResizableHTMLElement } from '@vswork/core/browser/ui/resizable/resizable.js';
 import { SimpleCompletionItem } from './simpleCompletionItem.js';
 import { LineContext, SimpleCompletionModel } from './simpleCompletionModel.js';
 import { getAriaId, SimpleSuggestWidgetItemRenderer, type ISimpleSuggestWidgetFontInfo } from './simpleSuggestWidgetRenderer.js';
-import { CancelablePromise, createCancelablePromise, disposableTimeout, TimeoutTimer } from '../../../../base/common/async.js';
-import { Emitter, Event, PauseableEmitter } from '../../../../base/common/event.js';
-import { MutableDisposable, Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { clamp } from '../../../../base/common/numbers.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { SuggestWidgetStatus } from '../../../../editor/contrib/suggest/browser/suggestWidgetStatus.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { CancelablePromise, createCancelablePromise, disposableTimeout, TimeoutTimer } from '@vswork/core/common/async.js';
+import { Emitter, Event, PauseableEmitter } from '@vswork/core/common/event.js';
+import { MutableDisposable, Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { SuggestWidgetStatus } from '@vswork/editor/contrib/suggest/browser/suggestWidgetStatus.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import {
 	canExpandCompletionItem,
 	SimpleSuggestDetailsOverlay,
 	SimpleSuggestDetailsWidget,
 	type SimpleSuggestDetailsPlacement
 } from './simpleSuggestWidgetDetails.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import * as strings from '../../../../base/common/strings.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { editorSuggestWidgetForeground, editorSuggestWidgetSelectedBackground } from '../../../../editor/contrib/suggest/browser/suggestWidget.js';
-import { getListStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { activeContrastBorder, focusBorder } from '../../../../platform/theme/common/colorRegistry.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { editorSuggestWidgetForeground, editorSuggestWidgetSelectedBackground } from '@vswork/editor/contrib/suggest/browser/suggestWidget.js';
+import { getListStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { activeContrastBorder, focusBorder } from '@vswork/platform/theme/common/colorRegistry.js';
 
 const $ = dom.$;
 

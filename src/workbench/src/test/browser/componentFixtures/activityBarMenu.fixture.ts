@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { ActionBar, ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { HorizontalDirection, VerticalDirection } from '../../../../base/browser/ui/menu/menu.js';
-import { MenuBar } from '../../../../base/browser/ui/menu/menubar.js';
-import { Action, Separator } from '../../../../base/common/actions.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { combinedDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { defaultMenuStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { ActionBar, ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { HorizontalDirection, VerticalDirection } from '@vswork/core/browser/ui/menu/menu.js';
+import { MenuBar } from '@vswork/core/browser/ui/menu/menubar.js';
+import { Action, Separator } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { combinedDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { defaultMenuStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { ActivitybarPart } from '../../../browser/parts/activitybar/activitybarPart.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from './fixtureUtils.js';
 

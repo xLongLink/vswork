@@ -2,11 +2,11 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { basename } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { isLocation } from '../../../../../editor/common/languages.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { isLocation } from '@vswork/editor/common/languages.js';
 import {
 	IChatProgressRenderableResponseContent,
 	IChatProgressResponseContent,

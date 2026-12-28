@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import electron from 'electron';
-import { validatedIpcMain } from '../../../base/parts/ipc/electron-main/ipcMain.js';
-import { Barrier, Promises, timeout } from '../../../base/common/async.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../base/common/lifecycle.js';
-import { isMacintosh, isWindows } from '../../../base/common/platform.js';
-import { cwd } from '../../../base/common/process.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
+import { validatedIpcMain } from '@vswork/core/parts/ipc/electron-main/ipcMain.js';
+import { Barrier, Promises, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { cwd } from '@vswork/core/common/process.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { NativeParsedArgs } from '../../environment/common/argv.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';

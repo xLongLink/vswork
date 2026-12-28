@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getContextMenuAutoSelectItem, IContextMenuDelegate } from '../../../base/browser/contextmenu.js';
-import { $, addDisposableListener, EventType, getActiveElement, getWindow, isAncestor, isHTMLElement } from '../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { Menu } from '../../../base/browser/ui/menu/menu.js';
-import { ActionRunner, IRunEvent, WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../base/common/actions.js';
-import { isCancellationError } from '../../../base/common/errors.js';
-import { combinedDisposable, DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { isPopoverDOMPosition } from '../../../base/browser/ui/contextview/contextview.js';
+import { getContextMenuAutoSelectItem, IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { $, addDisposableListener, EventType, getActiveElement, getWindow, isAncestor, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Menu } from '@vswork/core/browser/ui/menu/menu.js';
+import { ActionRunner, IRunEvent, WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { combinedDisposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { isPopoverDOMPosition } from '@vswork/core/browser/ui/contextview/contextview.js';
 import { getMenuActionGroupTitle } from '../../actions/common/actions.js';
 import { IContextViewService } from './contextView.js';
 import { IKeybindingService } from '../../keybinding/common/keybinding.js';

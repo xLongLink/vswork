@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { Part } from '../../part.js';
 import {
 	Dimension,
@@ -15,9 +15,9 @@ import {
 	getActiveElement,
 	isHTMLElement,
 	computeScreenAwareSize
-} from '../../../../base/browser/dom.js';
-import { Event, Emitter, Relay, PauseableEmitter } from '../../../../base/common/event.js';
-import { contrastBorder, editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
+} from '@vswork/core/browser/dom.js';
+import { Event, Emitter, Relay, PauseableEmitter } from '@vswork/core/common/event.js';
+import { contrastBorder, editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
 import {
 	GroupDirection,
 	GroupsArrangement,
@@ -35,7 +35,7 @@ import {
 	GroupActivationReason,
 	IEditorGroupActivationEvent
 } from '../../../services/editor/common/editorGroupsService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	IView,
 	orthogonal,
@@ -52,7 +52,7 @@ import {
 	GridNode,
 	createSerializedGrid,
 	Grid
-} from '../../../../base/browser/ui/grid/grid.js';
+} from '@vswork/core/browser/ui/grid/grid.js';
 import {
 	GroupIdentifier,
 	EditorInputWithOptions,
@@ -63,7 +63,7 @@ import {
 	SideBySideEditor
 } from '../../../common/editor.js';
 import { EDITOR_GROUP_BORDER, EDITOR_PANE_BACKGROUND } from '../../../common/theme.js';
-import { distinct, coalesce } from '../../../../base/common/arrays.js';
+import { distinct, coalesce } from '@vswork/core/common/arrays.js';
 import {
 	IEditorGroupView,
 	getEditorPartOptions,
@@ -76,14 +76,14 @@ import {
 } from './editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { EditorGroupView } from './editorGroupView.js';
-import { IConfigurationService, IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
-import { IDisposable, dispose, toDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { IStorageService, IStorageValueChangeEvent, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IConfigurationService, IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { IDisposable, dispose, toDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IStorageService, IStorageValueChangeEvent, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ISerializedEditorGroupModel, isSerializedEditorGroupModel } from '../../../common/editor/editorGroupModel.js';
 import { EditorDropTarget } from './editorDropTarget.js';
-import { Color } from '../../../../base/common/color.js';
-import { CenteredViewLayout, CenteredViewState } from '../../../../base/browser/ui/centered/centeredViewLayout.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
+import { Color } from '@vswork/core/common/color.js';
+import { CenteredViewLayout, CenteredViewState } from '@vswork/core/browser/ui/centered/centeredViewLayout.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import {
 	Parts,
 	IWorkbenchLayoutService,
@@ -93,16 +93,16 @@ import {
 	getFloatingOuterEdgeOwners,
 	getFloatingPaneCompositeHorizontalMargins
 } from '../../../services/layout/browser/layoutService.js';
-import { DeepPartial, assertType } from '../../../../base/common/types.js';
+import { DeepPartial, assertType } from '@vswork/core/common/types.js';
 import { CompositeDragAndDropObserver } from '../../dnd.js';
-import { DeferredPromise, Promises } from '../../../../base/common/async.js';
+import { DeferredPromise, Promises } from '@vswork/core/common/async.js';
 import { findGroup } from '../../../services/editor/common/editorGroupFinder.js';
 import { SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { IBoundarySashes } from '../../../../base/browser/ui/sash/sash.js';
+import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import {
 	EditorAreaFocusContext,
 	EditorPartMaximizedEditorGroupContext,
@@ -110,7 +110,7 @@ import {
 	EditorTabsVisibleContext,
 	IsTopRightEditorGroupContext
 } from '../../../common/contextkeys.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { getGroupTransferVeto } from './editorTransferVeto.js';
 
 /**

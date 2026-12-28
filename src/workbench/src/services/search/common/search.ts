@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mapArrayOrNot } from '../../../../base/common/arrays.js';
-import { CachedFunction } from '../../../../base/common/cache.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import * as glob from '../../../../base/common/glob.js';
-import { normalizeDriveLetter } from '../../../../base/common/labels.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import * as objects from '../../../../base/common/objects.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { extUri, extUriIgnorePathCase } from '../../../../base/common/resources.js';
-import { fuzzyContains, getNLines } from '../../../../base/common/strings.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { IFilesConfiguration } from '../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryData } from '../../../../platform/telemetry/common/telemetry.js';
-import { Event } from '../../../../base/common/event.js';
-import * as paths from '../../../../base/common/path.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
+import { mapArrayOrNot } from '@vswork/core/common/arrays.js';
+import { CachedFunction } from '@vswork/core/common/cache.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { normalizeDriveLetter } from '@vswork/core/common/labels.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import * as objects from '@vswork/core/common/objects.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { extUri, extUriIgnorePathCase } from '@vswork/core/common/resources.js';
+import { fuzzyContains, getNLines } from '@vswork/core/common/strings.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IFilesConfiguration } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryData } from '@vswork/platform/telemetry/common/telemetry.js';
+import { Event } from '@vswork/core/common/event.js';
+import * as paths from '@vswork/core/common/path.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 import { AISearchKeyword, GlobPattern, TextSearchCompleteMessageType } from './searchExtTypes.js';
-import { isThenable } from '../../../../base/common/async.js';
-import { ResourceSet } from '../../../../base/common/map.js';
+import { isThenable } from '@vswork/core/common/async.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
 
 export { TextSearchCompleteMessageType };
 

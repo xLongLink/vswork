@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { equals } from '../../../base/common/arrays.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { basename } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { IEditorPartUIState } from '../../../workbench/browser/parts/editor/editorPart.js';
-import { EditorExtensions, IEditorFactoryRegistry } from '../../../workbench/common/editor.js';
-import { EditorInput } from '../../../workbench/common/editor/editorInput.js';
-import { IEditorGroupsService } from '../../../workbench/services/editor/common/editorGroupsService.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IEditorPartUIState } from '@vswork/workbench/browser/parts/editor/editorPart.js';
+import { EditorExtensions, IEditorFactoryRegistry } from '@vswork/workbench/common/editor.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import {
 	createEditorParts,
 	registerTestEditor,
@@ -22,8 +22,8 @@ import {
 	TestFileEditorInput,
 	workbenchInstantiationService,
 	workbenchTeardown
-} from '../../../workbench/test/browser/workbenchTestServices.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
+} from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { applySingleGroupEditorStateInPlace } from '../../browser/parts/editorGroupStateInPlace.js';
 
 suite('Sessions - Apply editor group state in place', () => {

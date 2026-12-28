@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { ActionBar } from '../../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { ActionViewItem, IActionViewItemOptions } from '../../../../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { status as ariaStatus } from '../../../../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../../../../base/browser/ui/button/button.js';
-import { getBaseLayerHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { getDefaultHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { renderIcon } from '../../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { createPixelSpinner, IPixelSpinner } from '../../../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { Radio } from '../../../../../../../base/browser/ui/radio/radio.js';
-import { Switch } from '../../../../../../../base/browser/ui/toggle/switch.js';
-import { Action, IAction } from '../../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { onUnexpectedError } from '../../../../../../../base/common/errors.js';
-import { escapeMarkdownSyntaxTokens } from '../../../../../../../base/common/htmlContent.js';
-import { DisposableStore, MutableDisposable, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../../nls.js';
-import { IAccessibilityService } from '../../../../../../../platform/accessibility/common/accessibility.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { ActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { status as ariaStatus } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { getBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { createPixelSpinner, IPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { Radio } from '@vswork/core/browser/ui/radio/radio.js';
+import { Switch } from '@vswork/core/browser/ui/toggle/switch.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import {
 	getLocalModelSafetyDisclosure,
 	ILocalModelContextV1,
@@ -32,9 +32,9 @@ import {
 	ILocalModelMemoryWarningV1,
 	ILocalModelOperationV1,
 	ILocalModelStatusV1
-} from '../../../../../../../platform/agentHost/common/localModel.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { defaultButtonStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { getLocalModelErrorActionLabel } from '../../../agentSessions/agentHost/localModelErrorActions.js';
 import {
 	buildLocalModelSetUpConsent,

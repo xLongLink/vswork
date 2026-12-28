@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IURITransformer } from '../../../base/common/uriIpc.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 
 export interface IURITransformerService extends IURITransformer {
 	readonly _serviceBrand: undefined;

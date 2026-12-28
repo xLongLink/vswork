@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { ExtensionIdentifier, ExtensionIdentifierMap } from '../../../platform/extensions/common/extensions.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ExtensionIdentifier, ExtensionIdentifierMap } from '@vswork/platform/extensions/common/extensions.js';
 import { MainContext, MainThreadExtensionServiceShape } from './extHost.protocol.js';
 import { ExtensionLock, IExtHostExtensionLocks } from './extHostExtensionLock.js';
 import { IHostUtils } from './extHostExtensionService.js';

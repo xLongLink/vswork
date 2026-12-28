@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 
 // @ts-expect-error: interface is implemented via proxy
 export class NativeWorkspacesService implements IWorkspacesService {

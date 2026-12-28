@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { language } from '../../../../base/common/platform.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
+import { localize } from '@vswork/core/nls.js';
+import { language } from '@vswork/core/common/platform.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ISurveyData } from '../../../../base/common/product.js';
-import { Severity, INotificationService, NotificationPriority } from '../../../../platform/notification/common/notification.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ISurveyData } from '@vswork/core/common/product.js';
+import { Severity, INotificationService, NotificationPriority } from '@vswork/platform/notification/common/notification.js';
 import { ITextFileService, ITextFileEditorModel } from '../../../services/textfile/common/textfiles.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { URI } from '../../../../base/common/uri.js';
-import { platform } from '../../../../base/common/process.js';
-import { RunOnceWorker } from '../../../../base/common/async.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { platform } from '@vswork/core/common/process.js';
+import { RunOnceWorker } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 
 class LanguageSurvey extends Disposable {

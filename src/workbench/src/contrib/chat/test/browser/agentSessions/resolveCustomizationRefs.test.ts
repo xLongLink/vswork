@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { agentHostConnectionKinds } from '../../../../../../platform/agentHost/test/common/testAgentHostResourceUriMappers.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { ResourceSet } from '../../../../../../base/common/map.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { toAgentHostFileUri } from '../../../../../../platform/agentHost/common/agentPluginManager.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { parseHooksJson, PluginFormat } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
+import { agentHostConnectionKinds } from '@vswork/agents/test/common/testAgentHostResourceUriMappers.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { toAgentHostFileUri } from '@vswork/agents/common/agentPluginManager.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { parseHooksJson, PluginFormat } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import {
 	CustomizationEnablementKind,
 	CustomizationType,
 	type CustomizationEnablement,
 	type ClientPluginCustomization
-} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { ConfigurationTarget } from '../../../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import {
 	type ISyncedCustomizationBundlers,
 	resolveCustomizationRefs as resolveSnapshotRefs,
@@ -51,7 +51,7 @@ import { ExternalDiscoverySource } from '../../../../mcp/common/mcpConfiguration
 import { IConfigurationResolverService } from '../../../../../services/configurationResolver/common/configurationResolver.js';
 import { ConfigurationResolverExpression } from '../../../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { SessionType } from '../../../common/chatSessionsService.js';
-import { identityAgentHostResourceUriMapper } from '../../../../../../platform/agentHost/common/agentHostUri.js';
+import { identityAgentHostResourceUriMapper } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { getAgentHostCustomizationUri, toAgentHostClientCustomization } from '../../../common/agentHostSessionCustomizations.js';
 
 function makePromptPath(uri: URI, type: PromptsType, storage: PromptsStorage): IPromptPath {

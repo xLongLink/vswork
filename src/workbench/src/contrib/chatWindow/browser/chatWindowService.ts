@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, EventType, getActiveWindow } from '../../../../base/browser/dom.js';
-import { Direction } from '../../../../base/browser/ui/grid/grid.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { disposableTimeout, SequencerByKey } from '../../../../base/common/async.js';
-import { CancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { $, addDisposableListener, append, EventType, getActiveWindow } from '@vswork/core/browser/dom.js';
+import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { disposableTimeout, SequencerByKey } from '@vswork/core/common/async.js';
+import { CancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import {
 	combinedDisposable,
 	Disposable,
@@ -17,18 +17,18 @@ import {
 	IDisposable,
 	MutableDisposable,
 	toDisposable
-} from '../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedOpts, IObservable, ITransaction, observableValue, transaction } from '../../../../base/common/observable.js';
-import { arrayEqualsC } from '../../../../base/common/equals.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { DeepPartial } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, derivedOpts, IObservable, ITransaction, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { arrayEqualsC } from '@vswork/core/common/equals.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { DeepPartial } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IEditorGroupView, IEditorGroupViewOptions } from '../../../browser/parts/editor/editor.js';
 import { IsAuxiliaryWindowContext } from '../../../common/contextkeys.js';
 import { EditorCloseContext, EditorsOrder, GroupIdentifier, IEditorPartOptions } from '../../../common/editor.js';

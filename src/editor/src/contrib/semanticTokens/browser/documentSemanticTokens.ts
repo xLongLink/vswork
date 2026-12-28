@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import * as errors from '../../../../base/common/errors.js';
-import { Disposable, DisposableStore, dispose } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import * as errors from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, dispose } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { registerEditorFeature } from '../../../common/editorFeatures.js';
 import { LanguageFeatureRegistry } from '../../../common/languageFeatureRegistry.js';
 import { DocumentSemanticTokensProvider, SemanticTokens, SemanticTokensEdits } from '../../../common/languages.js';

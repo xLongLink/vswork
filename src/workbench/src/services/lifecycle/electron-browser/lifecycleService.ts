@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleVetos } from '../../../../platform/lifecycle/common/lifecycle.js';
+import { handleVetos } from '@vswork/platform/lifecycle/common/lifecycle.js';
 import { ShutdownReason, ILifecycleService, IWillShutdownEventJoiner, WillShutdownJoinerOrder } from '../common/lifecycle.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ipcRenderer } from '../../../../base/parts/sandbox/electron-browser/globals.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ipcRenderer } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { AbstractLifecycleService } from '../common/lifecycleService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { Promises, disposableTimeout, raceCancellation } from '../../../../base/common/async.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { Promises, disposableTimeout, raceCancellation } from '@vswork/core/common/async.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 
 export class NativeLifecycleService extends AbstractLifecycleService {
 	private static readonly BEFORE_SHUTDOWN_WARNING_DELAY = 5000;

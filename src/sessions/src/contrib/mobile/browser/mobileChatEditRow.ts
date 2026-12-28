@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
-import { localize } from '../../../../nls.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ChatEditPillElement } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatEditPillElement.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ChatEditPillElement } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatEditPillElement.js';
 import {
 	ChatEditCompareModelFactory,
 	IChatEditDiff,
 	IChatEditPresentation
-} from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
-import { IChatEditingService } from '../../../../workbench/contrib/chat/common/editing/chatEditingService.js';
-import { IChatTextEditGroup } from '../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { IChatResponseViewModel } from '../../../../workbench/contrib/chat/common/model/chatViewModel.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
+import { IChatEditingService } from '@vswork/workbench/contrib/chat/common/editing/chatEditingService.js';
+import { IChatTextEditGroup } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { IChatResponseViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
 
 /** A mobile edit row; compare models stay owned by the shared editing services. */
 export class MobileChatEditRow extends Disposable implements IChatEditPresentation {

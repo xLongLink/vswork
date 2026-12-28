@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { OtlpExportLogsParams } from './state/protocol/channels-otlp/notifications.js';
+import type { OtlpExportLogsParams } from '@vswork/platform/agentHost/common/state/protocol/channels-otlp/notifications.js';
 import type { IAgentHostManagedWorktree, IAgentHostWorktreeCleanupStatus } from './agentHostWorktreeCleanup.js';
-import type { CancellationToken } from '../../../base/common/cancellation.js';
-import { Event } from '../../../base/common/event.js';
-import { IReference } from '../../../base/common/lifecycle.js';
-import type { IArtifactIntegrationTransport } from '../../artifactIntegrations/common/artifactIntegrationProtocol.js';
+import type { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IReference } from '@vswork/core/common/lifecycle.js';
+import type { IArtifactIntegrationTransport } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationProtocol.js';
 import type { ArtifactChatAction } from './artifactIntegrationChat.js';
-import type { IObservable } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
-import type { IConfigurationChangeEvent, IConfigurationService } from '../../configuration/common/configuration.js';
+import type { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import type { IActiveSubscriptionInfo, IAgentSubscription } from './state/agentSubscription.js';
 import type { IRemoteWatchHandle } from './agentHostFileSystemProvider.js';
-import type { IAgentHostResourceUriMapper } from './agentHostUri.js';
+import type { IAgentHostResourceUriMapper } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import type { AgentHostClientConnectionKind, IAgentHostClientTelemetryContext } from './agentHostTelemetry.js';
-import type { IChatUserInteractionTiming } from '../../otel/common/chatUserInteraction.js';
+import type { IChatUserInteractionTiming } from '@vswork/platform/otel/common/chatUserInteraction.js';
 import type { IAgentHostDevTunnelStatus } from './meta/agentHostDevTunnelMeta.js';
 import type { IAgentHostSavedChat } from './agentHostSavedChat.js';
 import type {
@@ -26,9 +26,9 @@ import type {
 	CreateTerminalParams,
 	ResolveSessionConfigResult,
 	SessionConfigCompletionsResult
-} from './state/protocol/commands.js';
-import type { InitializeResult } from './state/protocol/common/commands.js';
-import type { InvokeChangesetOperationParams, InvokeChangesetOperationResult } from './state/protocol/channels-changeset/commands.js';
+} from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import type { InitializeResult } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
+import type { InvokeChangesetOperationParams, InvokeChangesetOperationResult } from '@vswork/platform/agentHost/common/state/protocol/channels-changeset/commands.js';
 import type {
 	FetchAutomationRunsParams,
 	FetchAutomationRunsResult,
@@ -36,7 +36,7 @@ import type {
 	ListAutomationTriggerDefinitionsResult,
 	RunAutomationParams,
 	RunAutomationResult
-} from './state/protocol/channels-automation/commands.js';
+} from '@vswork/platform/agentHost/common/state/protocol/channels-automation/commands.js';
 import type {
 	ActionEnvelope,
 	ClientAutomationAction,
@@ -49,7 +49,7 @@ import type {
 	TerminalAction,
 	ClientAnnotationsAction,
 	ClientChangesetAction
-} from './state/sessionActions.js';
+} from '@vswork/platform/agentHost/common/state/sessionActions.js';
 import type {
 	ContentEncoding,
 	ResourceCopyParams,
@@ -68,9 +68,9 @@ import type {
 	ResourceWriteResult,
 	CreateResourceWatchParams,
 	CreateResourceWatchResult
-} from './state/sessionProtocol.js';
-import { ComponentToState, StateComponents, type RootState } from './state/sessionState.js';
-import type { ModelSourceRegistration } from './state/protocol/state.js';
+} from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+import { ComponentToState, StateComponents, type RootState } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import type { ModelSourceRegistration } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import {
 	type AgentProvider,
 	CLAUDE_AGENT_PROVIDER_ID,
@@ -86,7 +86,7 @@ import {
 	type IAgentSessionMetadata,
 	type IMcpNotification,
 	type IAgentImportChatOptions
-} from './agent.js';
+} from '@vswork/platform/agentHost/common/agent.js';
 import type { IAgentHostCustomizationManagementService } from './agentHostCustomizationManagement.js';
 import type { IAgentHostCatalogManagementService } from './agentHostCatalogManagement.js';
 

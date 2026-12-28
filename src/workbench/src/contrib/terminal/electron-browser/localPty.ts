@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import {
 	ITerminalLaunchResult,
 	IProcessPropertyMap,
@@ -11,7 +11,7 @@ import {
 	ITerminalChildProcess,
 	ITerminalLaunchError,
 	ProcessPropertyType
-} from '../../../../platform/terminal/common/terminal.js';
+} from '@vswork/platform/terminal/common/terminal.js';
 import { BasePty } from '../common/basePty.js';
 
 /**

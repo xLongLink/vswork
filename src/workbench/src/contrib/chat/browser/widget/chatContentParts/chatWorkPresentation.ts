@@ -11,13 +11,13 @@
  * entries that render them.
  */
 
-import { IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ChatAIDisabledSettingId } from '../../../../../../platform/chat/common/chatSettings.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { WorkPresentationSettingId } from '../../../../../../platform/agentHost/common/workPresentationConfiguration.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { WorkPresentationSettingId } from '@vswork/agents/common/workPresentationConfiguration.js';
 import { getClosedCodeFenceInfo } from '../../../common/widget/codeFence.js';
-import { WORK_PRESENTATION_LANGUAGE_ID } from '../../../../../../platform/agentHost/common/workPresentation.js';
+import { WORK_PRESENTATION_LANGUAGE_ID } from '@vswork/agents/common/workPresentation.js';
 import { EditorPool } from './chatContentCodePools.js';
 import { IChatContentPartRenderContext } from './chatContentParts.js';
 import { IChatNativeComponentsPart } from './chatNativeComponents.js';

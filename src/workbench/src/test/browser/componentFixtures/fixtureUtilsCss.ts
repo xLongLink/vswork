@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { getIconsStyleSheet } from '../../../../platform/theme/browser/iconsStyleSheet.js';
-import { IThemingParticipant, IThemingRegistry, Extensions as ThemingExtensions } from '../../../../platform/theme/common/themeService.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { getIconsStyleSheet } from '@vswork/platform/theme/browser/iconsStyleSheet.js';
+import { IThemingParticipant, IThemingRegistry, Extensions as ThemingExtensions } from '@vswork/platform/theme/common/themeService.js';
 import { generateColorThemeCSS } from '../../../services/themes/browser/colorThemeCss.js';
 import { ColorThemeData } from '../../../services/themes/common/colorThemeData.js';
 import { registerColors as registerTerminalAnsiColors } from '../../../contrib/terminal/common/terminalColorRegistry.js';

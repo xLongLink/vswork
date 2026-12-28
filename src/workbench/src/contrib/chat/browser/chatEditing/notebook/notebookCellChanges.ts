@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISettableObservable, ObservablePromise } from '../../../../../../base/common/observable.js';
-import { IDocumentDiff } from '../../../../../../editor/common/diff/documentDiffProvider.js';
-import { DetailedLineRangeMapping } from '../../../../../../editor/common/diff/rangeMapping.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
+import { ISettableObservable, ObservablePromise } from '@vswork/core/common/observable.js';
+import { IDocumentDiff } from '@vswork/editor/common/diff/documentDiffProvider.js';
+import { DetailedLineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 
 /**
  * This structure is used to represent the state of a Notebook document compared to the original.

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { Event } from '../../../base/common/event.js';
-import { IChannel, IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import {
 	AbstractLoggerService,
 	AbstractMessageLogger,
@@ -18,8 +18,8 @@ import {
 	isLogLevel,
 	LogLevel
 } from './log.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { IURITransformer } from '../../../base/common/uriIpc.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
 
 export class LoggerChannelClient extends AbstractLoggerService implements ILoggerService {
 	constructor(

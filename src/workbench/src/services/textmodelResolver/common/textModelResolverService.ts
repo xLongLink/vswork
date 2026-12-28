@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IDisposable, toDisposable, IReference, ReferenceCollection, Disposable, AsyncReferenceCollection } from '../../../../base/common/lifecycle.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IDisposable, toDisposable, IReference, ReferenceCollection, Disposable, AsyncReferenceCollection } from '@vswork/core/common/lifecycle.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { TextResourceEditorModel } from '../../../common/editor/textResourceEditorModel.js';
 import { ITextFileService, TextFileResolveReason } from '../../textfile/common/textfiles.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import {
 	ITextModelService,
 	ITextModelContentProvider,
 	ITextEditorModel,
 	IResolvedTextEditorModel,
 	isResolvedTextEditorModel
-} from '../../../../editor/common/services/resolverService.js';
+} from '@vswork/editor/common/services/resolverService.js';
 import { TextFileEditorModel } from '../../textfile/common/textFileEditorModel.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IUndoRedoService } from '../../../../platform/undoRedo/common/undoRedo.js';
-import { ModelUndoRedoParticipant } from '../../../../editor/common/services/modelUndoRedoParticipant.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { ModelUndoRedoParticipant } from '@vswork/editor/common/services/modelUndoRedoParticipant.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { UntitledTextEditorModel } from '../../untitled/common/untitledTextEditorModel.js';
-import { ITextBufferFactory } from '../../../../editor/common/model.js';
-import { ILanguageSelection } from '../../../../editor/common/languages/language.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
+import { ITextBufferFactory } from '@vswork/editor/common/model.js';
+import { ILanguageSelection } from '@vswork/editor/common/languages/language.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 
 class ResourceModelCollection extends ReferenceCollection<Promise<IResolvedTextEditorModel>> {
 	private readonly providers = new Map<string, ITextModelContentProvider[]>();

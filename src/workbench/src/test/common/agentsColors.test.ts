@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { editorWarningForeground } from '../../../platform/theme/common/colors/editorColors.js';
-import { listWarningForeground } from '../../../platform/theme/common/colors/listColors.js';
-import { ColorScheme, isHighContrast } from '../../../platform/theme/common/theme.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { editorWarningForeground } from '@vswork/platform/theme/common/colors/editorColors.js';
+import { listWarningForeground } from '@vswork/platform/theme/common/colors/listColors.js';
+import { ColorScheme, isHighContrast } from '@vswork/platform/theme/common/theme.js';
 import { agentSessionNeedsInputForeground, agentsBackground } from '../../common/agentsColors.js';
 import { ColorThemeData } from '../../services/themes/common/colorThemeData.js';
 

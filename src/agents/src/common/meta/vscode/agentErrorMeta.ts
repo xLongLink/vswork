@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ErrorInfo } from '../../state/protocol/common/state.js';
-import { isObject, isString } from '../../../../../base/common/types.js';
+import type { ErrorInfo } from '@vswork/platform/agentHost/common/state/protocol/common/state.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
 
 const policyResolutionFailedKey = 'vscode.policyResolutionFailed';
 

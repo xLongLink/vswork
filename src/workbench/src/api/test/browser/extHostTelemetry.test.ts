@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ExtensionIdentifier, IExtensionDescription, TargetPlatform } from '../../../../platform/extensions/common/extensions.js';
-import { DEFAULT_LOG_LEVEL, LogLevel } from '../../../../platform/log/common/log.js';
-import { TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
-import { TestTelemetryLoggerService } from '../../../../platform/telemetry/test/common/telemetryLogAppender.test.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ExtensionIdentifier, IExtensionDescription, TargetPlatform } from '@vswork/platform/extensions/common/extensions.js';
+import { DEFAULT_LOG_LEVEL, LogLevel } from '@vswork/platform/log/common/log.js';
+import { TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TestTelemetryLoggerService } from '@vswork/platform/telemetry/test/common/telemetryLogAppender.test.js';
 import { IExtHostInitDataService } from '../../common/extHostInitDataService.js';
 import { ExtHostTelemetry, ExtHostTelemetryLogger } from '../../common/extHostTelemetry.js';
 import { IEnvironment } from '../../../services/extensions/common/extensionHostProtocol.js';

@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, Dimension } from '../../../../base/browser/dom.js';
-import { IContextMenuDelegate } from '../../../../base/browser/contextmenu.js';
-import { ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { IAction, toAction } from '../../../../base/common/actions.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
+import { $, append, Dimension } from '@vswork/core/browser/dom.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { ActivitybarPart } from '../../../browser/parts/activitybar/activitybarPart.js';
 import { CompositeBar, ICompositeBarOptions } from '../../../browser/parts/compositeBar.js';
 import { CompositeBarAction } from '../../../browser/parts/compositeBarActions.js';
 import { IViewDescriptorService } from '../../../common/views.js';
 import { workbenchInstantiationService } from '../workbenchTestServices.js';
-import '../../../../base/browser/ui/codicons/codiconStyles.js';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
 import '../../../browser/media/floatingPanels.css';
 import '../../../browser/parts/activitybar/media/activityaction.css';
 import '../../../browser/parts/activitybar/media/activitybarpart.css';

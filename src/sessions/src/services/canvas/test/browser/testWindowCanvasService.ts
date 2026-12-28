@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { derived, ITransaction, observableValue, subtransaction, transaction } from '../../../../../base/common/observable.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
-import { IWindowCanvasDescriptor, IWindowCanvasOpenRequest, IWindowCanvasService } from '../../../../../workbench/contrib/sessions/browser/windowCanvas.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { derived, ITransaction, observableValue, subtransaction, transaction } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { IWindowCanvasDescriptor, IWindowCanvasOpenRequest, IWindowCanvasService } from '@vswork/workbench/contrib/sessions/browser/windowCanvas.js';
 
 export class TestWindowCanvasService extends mock<IWindowCanvasService>() {
 	override readonly canvases = observableValue<readonly IWindowCanvasDescriptor[]>(this, []);

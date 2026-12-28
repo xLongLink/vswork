@@ -4,28 +4,28 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/keybindings.css';
-import * as nls from '../../../../nls.js';
-import { OS } from '../../../../base/common/platform.js';
-import { Disposable, toDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
-import { Widget } from '../../../../base/browser/ui/widget.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
-import * as dom from '../../../../base/browser/dom.js';
-import * as aria from '../../../../base/browser/ui/aria/aria.js';
-import { IKeyboardEvent, StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { FastDomNode, createFastDomNode } from '../../../../base/browser/fastDomNode.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '../../../../editor/browser/editorBrowser.js';
-import { asCssVariable, editorWidgetBackground, editorWidgetForeground } from '../../../../platform/theme/common/colorRegistry.js';
-import { ScrollType } from '../../../../editor/common/editorCommon.js';
+import * as nls from '@vswork/core/nls.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { Disposable, toDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
+import { Widget } from '@vswork/core/browser/ui/widget.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import * as aria from '@vswork/core/browser/ui/aria/aria.js';
+import { IKeyboardEvent, StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { FastDomNode, createFastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '@vswork/editor/browser/editorBrowser.js';
+import { asCssVariable, editorWidgetBackground, editorWidgetForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ScrollType } from '@vswork/editor/common/editorCommon.js';
 import { SearchWidget, SearchOptions } from './preferencesWidgets.js';
-import { Promises, timeout } from '../../../../base/common/async.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { defaultInputBoxStyles, defaultKeybindingLabelStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import { Promises, timeout } from '@vswork/core/common/async.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { defaultInputBoxStyles, defaultKeybindingLabelStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 
 export interface KeybindingsSearchOptions extends SearchOptions {
 	recordEnter?: boolean;

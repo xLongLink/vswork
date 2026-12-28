@@ -5,7 +5,7 @@
 
 import * as assert from 'assert';
 import { FindSectionHeaderOptions, ISectionHeaderFinderTarget, findSectionHeaders } from '../../../common/services/findSectionHeaders.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 class TestSectionHeaderFinderTarget implements ISectionHeaderFinderTarget {
 	constructor(private readonly lines: string[]) {}

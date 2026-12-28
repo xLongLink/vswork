@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ObjectTree } from '../../../../../base/browser/ui/tree/objectTree.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { IWorkspaceFoldersChangeEvent } from '../../../../../platform/workspace/common/workspace.js';
+import { ObjectTree } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IWorkspaceFoldersChangeEvent } from '@vswork/platform/workspace/common/workspace.js';
 import { ITestTreeProjection, TestExplorerTreeElement, TestItemTreeElement, TestTreeErrorMessage } from '../../browser/explorerProjections/index.js';
 import { MainThreadTestCollection } from '../../common/mainThreadTestCollection.js';
 import { TestsDiff, TestsDiffOp } from '../../common/testTypes.js';
 import { ITestService } from '../../common/testService.js';
 import { testStubs } from '../common/testStubs.js';
-import { ITreeRenderer, ITreeSorter } from '../../../../../base/browser/ui/tree/tree.js';
+import { ITreeRenderer, ITreeSorter } from '@vswork/core/browser/ui/tree/tree.js';
 
 type SerializedTree = { e: string; children?: SerializedTree[]; data?: string };
 

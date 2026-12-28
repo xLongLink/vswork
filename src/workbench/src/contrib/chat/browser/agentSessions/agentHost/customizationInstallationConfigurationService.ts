@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IAgentCustomizationInstallationAnswers,
 	IAgentCustomizationInstallationConfigurationRequest
-} from '../../../../../../platform/agentHost/common/agent.js';
-import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/agentHost/common/agent.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export const ICustomizationInstallationConfigurationService = createDecorator<ICustomizationInstallationConfigurationService>(
 	'customizationInstallationConfigurationService'

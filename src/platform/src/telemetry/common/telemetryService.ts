@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { mixin } from '../../../base/common/objects.js';
-import { isWeb } from '../../../base/common/platform.js';
-import { PolicyCategory } from '../../../base/common/policy.js';
-import { escapeRegExpCharacters } from '../../../base/common/strings.js';
-import { localize } from '../../../nls.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { mixin } from '@vswork/core/common/objects.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../configuration/common/configurationRegistry.js';
 import { IMeteredConnectionService } from '../../meteredConnection/common/meteredConnection.js';

@@ -4,38 +4,38 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './outlinePane.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
-import { TimeoutTimer, timeout } from '../../../../base/common/async.js';
-import { IDisposable, toDisposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { WorkbenchDataTree } from '../../../../platform/list/browser/listService.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { TimeoutTimer, timeout } from '@vswork/core/common/async.js';
+import { IDisposable, toDisposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { WorkbenchDataTree } from '@vswork/platform/list/browser/listService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ViewPane } from '../../../browser/parts/views/viewPane.js';
 import { IViewletViewOptions } from '../../../browser/parts/views/viewsViewlet.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { FuzzyScore } from '../../../../base/common/filters.js';
-import { basename } from '../../../../base/common/resources.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { basename } from '@vswork/core/common/resources.js';
 import { IViewDescriptorService } from '../../../common/views.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { OutlineViewState } from './outlineViewState.js';
 import { IOutline, IOutlineComparator, IOutlineService, OutlineTarget } from '../../../services/outline/browser/outline.js';
 import { EditorResourceAccessor, IEditorPane } from '../../../common/editor.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Event } from '../../../../base/common/event.js';
-import { ITreeSorter } from '../../../../base/browser/ui/tree/tree.js';
-import { AbstractTreeViewState, IAbstractTreeViewState, TreeFindMode } from '../../../../base/browser/ui/tree/abstractTree.js';
-import { URI } from '../../../../base/common/uri.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ITreeSorter } from '@vswork/core/browser/ui/tree/tree.js';
+import { AbstractTreeViewState, IAbstractTreeViewState, TreeFindMode } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ctxAllCollapsed, ctxFilterOnType, ctxFocused, ctxFollowsCursor, ctxSortMode, IOutlinePane, OutlineSortOrder } from './outline.js';
-import { defaultProgressBarStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { defaultProgressBarStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 
 class OutlineTreeSorter<E> implements ITreeSorter<E> {
 	constructor(

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { basename, isEqual } from '../../../../base/common/resources.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { IReference, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IUndoRedoService } from '../../../../platform/undoRedo/common/undoRedo.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IReference, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import {
 	EditorInputCapabilities,
 	GroupIdentifier,

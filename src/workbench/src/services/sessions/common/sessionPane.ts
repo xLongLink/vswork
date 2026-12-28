@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { derived, IObservable } from '../../../../base/common/observable.js';
+import { derived, IObservable } from '@vswork/core/common/observable.js';
 import { IChat, ISession } from './session.js';
 
 /** The tab strip a pane of the grid shows. A detached pane shows its one chat. */

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize2 } from '../../../../nls.js';
-import { Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { ChatTreeItem, IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { ChatModel, ISerializableChatData } from '../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { isRequestVM, isResponseVM } from '../../../../workbench/contrib/chat/common/model/chatViewModel.js';
-import { revive } from '../../../../base/common/marshalling.js';
-import { IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ChatTreeItem, IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { ChatModel, ISerializableChatData } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { isRequestVM, isResponseVM } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
 
 /**
  * Action ID for branching chat session to a new local session.

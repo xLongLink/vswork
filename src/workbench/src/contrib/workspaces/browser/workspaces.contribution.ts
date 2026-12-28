@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../nls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { hasWorkspaceFileExtension, IWorkspaceContextService, WorkbenchState, WORKSPACE_SUFFIX } from '../../../../platform/workspace/common/workspace.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { hasWorkspaceFileExtension, IWorkspaceContextService, WorkbenchState, WORKSPACE_SUFFIX } from '@vswork/platform/workspace/common/workspace.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import {
 	INeverShowAgainOptions,
 	INotificationService,
 	NeverShowAgainScope,
 	NotificationPriority,
 	Severity
-} from '../../../../platform/notification/common/notification.js';
-import { NotificationText } from '../../../../platform/notification/common/notificationMessage.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isEqual, joinPath } from '../../../../base/common/resources.js';
+} from '@vswork/platform/notification/common/notification.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual, joinPath } from '@vswork/core/common/resources.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
-import { isVirtualWorkspace } from '../../../../platform/workspace/common/virtualWorkspace.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { isVirtualWorkspace } from '@vswork/platform/workspace/common/virtualWorkspace.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
 import { ActiveEditorContext, IsSessionsWindowContext, ResourceContextKey, TemporaryWorkspaceContext } from '../../../common/contextkeys.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { TEXT_FILE_EDITOR_ID } from '../../files/common/files.js';
 import './recentRemoteFolderPruner.js';
 import { FolderLocationStatusBarContribution } from './folderLocationStatusBar.js';

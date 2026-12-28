@@ -6,14 +6,14 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import { tmpdir } from 'os';
-import * as path from '../../../../../base/common/path.js';
-import * as platform from '../../../../../base/common/platform.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
+import * as path from '@vswork/core/common/path.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IFolderQuery, QueryType, IRawFileMatch } from '../../common/search.js';
 import { Engine as FileSearchEngine, FileWalker } from '../../node/fileSearch.js';
-import { flakySuite, getRandomTestPath } from '../../../../../base/test/node/testUtils.js';
-import { FileAccess } from '../../../../../base/common/network.js';
+import { flakySuite, getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 import { createCrossLinkedFolders } from './symlinkLoopFixture.js';
 
 const TEST_FIXTURES = path.normalize(FileAccess.asFileUri('vs/workbench/services/search/test/node/fixtures').fsPath);

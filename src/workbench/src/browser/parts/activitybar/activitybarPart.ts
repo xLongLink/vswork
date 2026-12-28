@@ -5,10 +5,10 @@
 
 import './media/activitybarpart.css';
 import './media/activityaction.css';
-import { localize, localize2 } from '../../../../nls.js';
-import { ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import { Part } from '../../part.js';
-import { mainWindow } from '../../../../base/browser/window.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import {
 	ActivityBarPosition,
 	IWorkbenchLayoutService,
@@ -22,10 +22,10 @@ import {
 	isFloatingTopEdgeExposed,
 	isCompactMenuInTitlebar
 } from '../../../services/layout/browser/layoutService.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { ToggleSidebarPositionAction, ToggleSidebarVisibilityAction } from '../../actions/layoutActions.js';
-import { IThemeService, IColorTheme, registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService, IColorTheme, registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 import {
 	ACTIVITY_BAR_BACKGROUND,
 	ACTIVITY_BAR_BORDER,
@@ -40,27 +40,27 @@ import {
 	MODERN_ACTIVITY_BAR_BACKGROUND,
 	MODERN_ACTIVITY_BAR_INACTIVE_BACKGROUND
 } from '../../../common/theme.js';
-import { activeContrastBorder, contrastBorder, focusBorder } from '../../../../platform/theme/common/colorRegistry.js';
-import { addDisposableListener, append, EventType, isAncestor, $, clearNode, Dimension } from '../../../../base/browser/dom.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
+import { activeContrastBorder, contrastBorder, focusBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { addDisposableListener, append, EventType, isAncestor, $, clearNode, Dimension } from '@vswork/core/browser/dom.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { CustomMenubarControl } from '../titlebar/menubarControl.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { getMenuBarVisibility, MenuSettings, TitleBarSetting } from '../../../../platform/window/common/window.js';
-import { onDidChangeFullscreen } from '../../../../base/browser/browser.js';
-import { IAction, Separator, SubmenuAction, toAction } from '../../../../base/common/actions.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { GestureEvent } from '../../../../base/browser/touch.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { getMenuBarVisibility, MenuSettings, TitleBarSetting } from '@vswork/platform/window/common/window.js';
+import { onDidChangeFullscreen } from '@vswork/core/browser/browser.js';
+import { IAction, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { GestureEvent } from '@vswork/core/browser/touch.js';
 import { IPaneCompositePart } from '../paneCompositePart.js';
 import { IPaneCompositeBarOptions, PaneCompositeBar } from '../paneCompositeBar.js';
 import { GlobalCompositeBar } from '../globalCompositeBar.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { Action2, IMenuService, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { Action2, IMenuService, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { getContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { getContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import { IViewDescriptorService, ViewContainerLocation, ViewContainerLocationToString } from '../../../common/views.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';

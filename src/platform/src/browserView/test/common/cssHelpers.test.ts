@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { collapseToShorthands, formatMatchedStyles, type IMatchedStyles } from '../../common/cssHelpers.js';
 
 /** Helper: build a Map from an object literal and run collapseToShorthands. */

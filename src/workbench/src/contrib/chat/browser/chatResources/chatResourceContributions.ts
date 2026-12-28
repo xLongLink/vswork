@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IJSONSchema, TypeFromJsonSchema } from '../../../../../base/common/jsonSchema.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable, IReader, mapObservableArrayCached, observableValue } from '../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import * as nls from '../../../../../nls.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { isSessionArtifactMode, SessionArtifactMode } from '../../../../../platform/agentHost/common/sessionArtifacts.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { IJSONSchema, TypeFromJsonSchema } from '@vswork/core/common/jsonSchema.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, IReader, mapObservableArrayCached, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { isSessionArtifactMode, SessionArtifactMode } from '@vswork/agents/common/sessionArtifacts.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IChatPillEntry, IChatPillSection } from '../../../../browser/chatPills.js';
 import { isProposedApiEnabled } from '../../../../services/extensions/common/extensions.js';
 import { ExtensionsRegistry } from '../../../../services/extensions/common/extensionsRegistry.js';

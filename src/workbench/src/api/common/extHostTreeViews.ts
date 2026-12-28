@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { basename } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, DisposableStore, dispose, IDisposable, markAsDisposed } from '../../../base/common/lifecycle.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, dispose, IDisposable, markAsDisposed } from '@vswork/core/common/lifecycle.js';
 import { CheckboxUpdate, DataTransferDTO, ExtHostTreeViewsShape, MainThreadTreeViewsShape, TreeChildrenGroupDto } from './extHost.protocol.js';
 import {
 	ITreeItem,
@@ -20,19 +20,19 @@ import {
 	NoTreeViewError
 } from '../../common/views.js';
 import { ExtHostCommands, CommandsConverter } from './extHostCommands.js';
-import { asPromise } from '../../../base/common/async.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { isCancellationError } from '../../../base/common/errors.js';
+import { asPromise } from '@vswork/core/common/async.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 import * as extHostTypes from './extHostTypes.js';
-import { isUndefinedOrNull, isString } from '../../../base/common/types.js';
-import { equals, coalesce, distinct } from '../../../base/common/arrays.js';
-import { ILogService, LogLevel } from '../../../platform/log/common/log.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { isUndefinedOrNull, isString } from '@vswork/core/common/types.js';
+import { equals, coalesce, distinct } from '@vswork/core/common/arrays.js';
+import { ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { MarkdownString, ViewBadge, DataTransfer } from './extHostTypeConverters.js';
-import { IMarkdownString, isMarkdownString } from '../../../base/common/htmlContent.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { ITreeViewsDnDService, TreeViewsDnDService } from '../../../editor/common/services/treeViewsDnd.js';
-import { IAccessibilityInformation } from '../../../platform/accessibility/common/accessibility.js';
+import { IMarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { ITreeViewsDnDService, TreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDnd.js';
+import { IAccessibilityInformation } from '@vswork/platform/accessibility/common/accessibility.js';
 import { checkProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 
 type TreeItemHandle = string;

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { themeColorFromId } from '../../../../../../../base/common/themables.js';
-import { ICodeEditorService } from '../../../../../../../editor/browser/services/codeEditorService.js';
-import { TrackedRangeStickiness } from '../../../../../../../editor/common/model.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { themeColorFromId } from '@vswork/core/common/themables.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { TrackedRangeStickiness } from '@vswork/editor/common/model.js';
 import { dynamicVariableDecorationType } from '../../../attachments/chatDynamicVariables.js';
 import { chatSlashCommandBackground, chatSlashCommandForeground } from '../../../../common/widget/chatColors.js';
 

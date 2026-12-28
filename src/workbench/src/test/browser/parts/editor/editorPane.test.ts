@@ -14,11 +14,11 @@ import {
 	IEditorDescriptor,
 	IEditorPane
 } from '../../../../common/editor.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import {
 	workbenchInstantiationService,
 	TestEditorGroupView,
@@ -29,20 +29,20 @@ import {
 	TestTextResourceConfigurationService
 } from '../../workbenchTestServices.js';
 import { TextResourceEditorInput } from '../../../../common/editor/textResourceEditorInput.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { EditorPaneDescriptor, EditorPaneRegistry } from '../../../../browser/editor.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { TestStorageService, TestWorkspaceTrustManagementService } from '../../../common/workbenchTestServices.js';
-import { extUri } from '../../../../../base/common/resources.js';
+import { extUri } from '@vswork/core/common/resources.js';
 import { EditorService } from '../../../../services/editor/browser/editorService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 const NullThemeService = new TestThemeService();
 

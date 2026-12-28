@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import * as assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ICellViewModel } from '../../browser/notebookBrowser.js';
 import { NotebookCellLayoutManager } from '../../browser/notebookCellLayoutManager.js';
 import { INotebookCellList } from '../../browser/view/notebookRenderingCommon.js';

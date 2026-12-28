@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../../../base/common/async.js';
-import { isMarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { constObservable, observableValue } from '../../../../../../../base/common/observable.js';
-import { mock } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IActionListDelegate, IActionListItem, IActionListItemInlineToggle } from '../../../../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { createAgentHostSandboxToggle } from '../../../../../../../platform/agentHost/browser/agentHostSandboxToggle.js';
-import { MenuItemAction } from '../../../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
-import { IConfigurationValue } from '../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDialogService } from '../../../../../../../platform/dialogs/common/dialogs.js';
-import { NullHoverService } from '../../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { MockContextKeyService, MockKeybindingService } from '../../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { InMemoryStorageService } from '../../../../../../../platform/storage/common/storage.js';
-import { NullTelemetryService } from '../../../../../../../platform/telemetry/common/telemetryUtils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IActionListDelegate, IActionListItem, IActionListItemInlineToggle } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { createAgentHostSandboxToggle } from '@vswork/agents/browser/agentHostSandboxToggle.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { MockContextKeyService, MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { ChatConfiguration, ChatPermissionLevel } from '../../../../common/constants.js';
-import { IActionWidgetDropdownAction } from '../../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
+import { IActionWidgetDropdownAction } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
 import { PermissionPickerActionItem } from '../../../../browser/widget/input/permissionPickerActionItem.js';
 import { IUnavailablePermissionLevel } from '../../../../browser/agentSessions/agentHost/agentHostModePickerPresentation.js';
 

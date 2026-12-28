@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { gitHubPullRequestArtifactOptions } from '../../../../../platform/agentHost/common/githubPullRequestArtifact.js';
-import { AgentHostArtifactNoticeMetaKey } from '../../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
-import { ArtifactActor, ArtifactAutomationOption } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { getArtifactAutomationNotices } from '../../../../../platform/artifactIntegrations/common/artifactIntegrationNotices.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { gitHubPullRequestArtifactOptions } from '@vswork/agents/common/githubPullRequestArtifact.js';
+import { AgentHostArtifactNoticeMetaKey } from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
+import { ArtifactActor, ArtifactAutomationOption } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { getArtifactAutomationNotices } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationNotices.js';
 import {
 	applyArtifactAutomationSelection,
 	emptyArtifactConfiguration
-} from '../../../../../platform/artifactIntegrations/common/artifactAutomationConfiguration.js';
-import { ArtifactIntegrationState, ArtifactStoredBinding } from '../../../../../platform/artifactIntegrations/common/artifactIntegrationStore.js';
-import { ArtifactAutomationNotice } from '../../../../../platform/artifactIntegrations/common/artifactRuntime.js';
+} from '@vswork/platform/artifactIntegrations/common/artifactAutomationConfiguration.js';
+import { ArtifactIntegrationState, ArtifactStoredBinding } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationStore.js';
+import { ArtifactAutomationNotice } from '@vswork/platform/artifactIntegrations/common/artifactRuntime.js';
 import { systemNotificationToChatPart } from '../../../../contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { IFixtureMessage, renderChatWidget } from './chatWidget.fixture.js';

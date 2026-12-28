@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -13,10 +13,10 @@ import {
 	IObservable,
 	observableFromEvent,
 	ValueWithChangeEventFromObservable
-} from '../../../../base/common/observable.js';
-import { equals as arraysEqual } from '../../../../base/common/arrays.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+} from '@vswork/core/common/observable.js';
+import { equals as arraysEqual } from '@vswork/core/common/arrays.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IMultiDiffSourceResolver,
 	IMultiDiffSourceResolverService,
@@ -32,9 +32,9 @@ import { getMainWindowHost, getWindowHost, ISessionHostService, SessionHostKind 
 import { ISessionsManagementService } from '../../sessions/common/sessionsManagement.js';
 import { ISessionChangesService } from './sessionChangesService.js';
 import { getChangesEditorFileResource } from './changesEditorLabels.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { getChangesetWorkingDirectories, SessionChangesTestFileSeparator } from './sessionChangesTestFiles.js';
 
 /**

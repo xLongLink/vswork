@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { equals } from '../../../../base/common/objects.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IOnboardingTryoutRunOptions } from '../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOnboardingTryoutRunOptions } from '@vswork/platform/onboarding/common/onboardingTryoutHandoff.js';
 import { IOnboardingTryoutService, OnboardingTryoutResult } from '../common/onboardingTryout.js';
 
 export async function runOnboardingTryout(

@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from '../../base/common/errors.js';
-import { ServiceCollection } from '../../platform/instantiation/common/serviceCollection.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IRemoteAuthorityResolverService } from '../../platform/remote/common/remoteAuthorityResolver.js';
-import { IStorageService } from '../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../platform/uriIdentity/common/uriIdentity.js';
-import { IAnyWorkspaceIdentifier, IWorkspaceContextService } from '../../platform/workspace/common/workspace.js';
-import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../platform/workspace/common/workspaceTrust.js';
-import { IBrowserWorkbenchEnvironmentService } from '../../workbench/services/environment/browser/environmentService.js';
-import { IWorkbenchConfigurationService } from '../../workbench/services/configuration/common/configuration.js';
-import { IUserDataProfileService } from '../../workbench/services/userDataProfile/common/userDataProfile.js';
-import { BrowserUserDataProfilesService } from '../../platform/userDataProfile/browser/userDataProfile.js';
-import { FileService } from '../../platform/files/common/fileService.js';
-import { IPolicyService } from '../../platform/policy/common/policy.js';
-import { IRemoteAgentService } from '../../workbench/services/remote/common/remoteAgentService.js';
-import { IWorkspaceEditingService } from '../../workbench/services/workspaces/common/workspaceEditing.js';
-import { WorkspaceTrustEnablementService, WorkspaceTrustManagementService } from '../../workbench/services/workspaces/common/workspaceTrust.js';
-import { CanonicalUriService } from '../../workbench/services/workspaces/common/canonicalUriService.js';
-import { ICanonicalUriService } from '../../platform/workspace/common/canonicalUri.js';
-import { BrowserMain, IBrowserMainWorkbench } from '../../workbench/browser/web.main.js';
-import { getWorkspaceIdentifier } from '../../platform/workspaces/common/workspaceIdentifier.js';
-import { AgentsWorkspaceContextService } from '../../workbench/services/configuration/browser/agents/agentsWorkspaceContextService.js';
-import { AgentsConfigurationService } from '../../workbench/services/configuration/browser/agents/agentsConfigurationService.js';
-import { ConfigurationCache } from '../../workbench/services/configuration/common/configurationCache.js';
-import { Schemas } from '../../base/common/network.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IAnyWorkspaceIdentifier, IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { IBrowserWorkbenchEnvironmentService } from '@vswork/workbench/services/environment/browser/environmentService.js';
+import { IWorkbenchConfigurationService } from '@vswork/workbench/services/configuration/common/configuration.js';
+import { IUserDataProfileService } from '@vswork/workbench/services/userDataProfile/common/userDataProfile.js';
+import { BrowserUserDataProfilesService } from '@vswork/platform/userDataProfile/browser/userDataProfile.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { IPolicyService } from '@vswork/platform/policy/common/policy.js';
+import { IRemoteAgentService } from '@vswork/workbench/services/remote/common/remoteAgentService.js';
+import { IWorkspaceEditingService } from '@vswork/workbench/services/workspaces/common/workspaceEditing.js';
+import { WorkspaceTrustEnablementService, WorkspaceTrustManagementService } from '@vswork/workbench/services/workspaces/common/workspaceTrust.js';
+import { CanonicalUriService } from '@vswork/workbench/services/workspaces/common/canonicalUriService.js';
+import { ICanonicalUriService } from '@vswork/platform/workspace/common/canonicalUri.js';
+import { BrowserMain, IBrowserMainWorkbench } from '@vswork/workbench/browser/web.main.js';
+import { getWorkspaceIdentifier } from '@vswork/platform/workspaces/common/workspaceIdentifier.js';
+import { AgentsWorkspaceContextService } from '@vswork/workbench/services/configuration/browser/agents/agentsWorkspaceContextService.js';
+import { AgentsConfigurationService } from '@vswork/workbench/services/configuration/browser/agents/agentsConfigurationService.js';
+import { ConfigurationCache } from '@vswork/workbench/services/configuration/common/configurationCache.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import type { SessionsWorkbenchFactory } from './workbenchFactory.js';
-import { IWorkbenchConstructionOptions } from '../../workbench/browser/web.api.js';
+import { IWorkbenchConstructionOptions } from '@vswork/workbench/browser/web.api.js';
 
 export class SessionsBrowserMain extends BrowserMain {
 	/** Entry points can select a presentation while sharing service initialization. */

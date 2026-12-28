@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { equalSets } from '../../../../base/common/collections.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { equalSets } from '@vswork/core/common/collections.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	IObservable,
@@ -18,15 +18,15 @@ import {
 	observableValue,
 	runOnChange,
 	transaction
-} from '../../../../base/common/observable.js';
-import { ThemeIcon, themeColorFromId } from '../../../../base/common/themables.js';
-import { isStringArray } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
-import { CanvasesEnabledSettingId } from '../../../../platform/agentHost/common/agentService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+} from '@vswork/core/common/observable.js';
+import { ThemeIcon, themeColorFromId } from '@vswork/core/common/themables.js';
+import { isStringArray } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { CanvasesEnabledSettingId } from '@vswork/agents/common/agentService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { agentSessionNeedsInputForeground } from '../../../common/agentsColors.js';
 import { AutomationSessionsListMode, SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING } from '../common/sessionConfig.js';
 import { ISession, SessionStatus } from '../../../services/sessions/common/session.js';

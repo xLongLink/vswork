@@ -6,17 +6,17 @@
 import assert from 'assert';
 import { DecorationsService } from '../../browser/decorationsService.js';
 import { IDecorationsProvider, IDecorationData } from '../../common/decorations.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Event, Emitter } from '../../../../../base/common/event.js';
-import * as resources from '../../../../../base/common/resources.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 
 suite('DecorationsService', function () {
 	let service: DecorationsService;

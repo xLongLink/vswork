@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { matchesSomeScheme, Schemas } from '../../../base/common/network.js';
-import { URI } from '../../../base/common/uri.js';
+import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { decodeUnreservedURLPathCharacters, normalizeURLPathSeparators, testUrlMatchesGlob } from './urlGlob.js';
 
 /**

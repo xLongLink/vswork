@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatGroupsView.css';
-import { $, getWindow, isAncestorOfActiveElement, size } from '../../../../../base/browser/dom.js';
-import { Color } from '../../../../../base/common/color.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { $, getWindow, isAncestorOfActiveElement, size } from '@vswork/core/browser/dom.js';
+import { Color } from '@vswork/core/common/color.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	derived,
@@ -17,16 +17,16 @@ import {
 	ITransaction,
 	observableValue,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Direction, ISerializedGrid, IViewDeserializer, SerializableGrid, Sizing } from '../../../../../base/browser/ui/grid/grid.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { contrastBorder } from '../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Direction, ISerializedGrid, IViewDeserializer, SerializableGrid, Sizing } from '@vswork/core/browser/ui/grid/grid.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { contrastBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
 import { agentsPanelBorder } from '../../common/theme.js';
 import { ChatOriginKind, IChat, ISession, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { ISessionsService } from '../sessionsService.js';

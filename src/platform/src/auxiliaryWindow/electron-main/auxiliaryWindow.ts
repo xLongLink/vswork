@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { BrowserWindow, BrowserWindowConstructorOptions, WebContents } from 'electron';
-import { Event } from '../../../base/common/event.js';
-import { isLinux, isMacintosh, isWindows } from '../../../base/common/platform.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
 import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService.js';

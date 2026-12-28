@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { IRemoteExplorerService, REMOTE_EXPLORER_TYPE_KEY } from '../../../services/remote/common/remoteExplorerService.js';
-import { ISelectOptionItem } from '../../../../base/browser/ui/selectBox/selectBox.js';
+import { ISelectOptionItem } from '@vswork/core/browser/ui/selectBox/selectBox.js';
 import { IViewDescriptor } from '../../../common/views.js';
-import { isStringArray } from '../../../../base/common/types.js';
+import { isStringArray } from '@vswork/core/common/types.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { VIEWLET_ID } from './remoteExplorer.js';
-import { getVirtualWorkspaceLocation } from '../../../../platform/workspace/common/virtualWorkspace.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { Disposable, DisposableMap } from '../../../../base/common/lifecycle.js';
+import { getVirtualWorkspaceLocation } from '@vswork/platform/workspace/common/virtualWorkspace.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
 
 interface IRemoteSelectItem extends ISelectOptionItem {
 	authority: string[];

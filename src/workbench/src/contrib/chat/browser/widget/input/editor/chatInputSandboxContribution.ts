@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { combinedDisposable, IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { autorun, IObservable } from '../../../../../../../base/common/observable.js';
-import { ICodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../../../../editor/common/config/editorOptions.js';
-import { localize } from '../../../../../../../nls.js';
+import { combinedDisposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { localize } from '@vswork/core/nls.js';
 
 export function getSandboxPlaceholder(placeholder: string, sandboxToggleChecked: boolean): string {
 	return placeholder && sandboxToggleChecked ? localize('chat.input.placeholder.sandboxEnabled', '{0} (sandbox enabled)', placeholder) : placeholder;

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { ISizeService } from '../../../../platform/theme/common/sizeService.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { getWindow, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { getPartOverlayCornerRadius } from '../../../browser/part.js';
 
 /** Refreshes the Welcome focus outline when size tokens or themes change the editor card's corners without a layout. */

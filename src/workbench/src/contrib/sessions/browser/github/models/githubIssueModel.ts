@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../../../base/common/async.js';
-import { cancelOnDispose } from '../../../../../../base/common/cancellation.js';
-import { structuralEquals } from '../../../../../../base/common/equals.js';
-import { isCancellationError } from '../../../../../../base/common/errors.js';
-import { Disposable, DisposableSet, DisposableStore, IDisposable, ReferenceCollection, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../../../base/common/map.js';
-import { IObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { ApiRequestOptions } from '../../../../../../platform/github/common/client/request.js';
-import { compareRequestPriority, RequestPriority } from '../../../../../../platform/github/common/types.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableSet, DisposableStore, IDisposable, ReferenceCollection, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { compareRequestPriority, RequestPriority } from '@vswork/platform/github/common/types.js';
 import { IGitHubIssue } from '../../../common/github/types.js';
 import { GitHubIssueFetcher } from '../fetchers/githubIssueFetcher.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';

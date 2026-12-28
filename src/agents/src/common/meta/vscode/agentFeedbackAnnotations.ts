@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { Mutable } from '../../../../../base/common/types.js';
-import type { Annotation, AnnotationEntry } from '../../state/protocol/state.js';
+import type { Mutable } from '@vswork/core/common/types.js';
+import type { Annotation, AnnotationEntry } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * Shared convention for carrying agent-feedback semantics inside an

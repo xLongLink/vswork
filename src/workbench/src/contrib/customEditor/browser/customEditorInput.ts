@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow } from '../../../../base/browser/dom.js';
-import { CodeWindow } from '../../../../base/browser/window.js';
-import { toAction } from '../../../../base/common/actions.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { IReference } from '../../../../base/common/lifecycle.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { Selection, SelectionDirection } from '../../../../editor/common/core/selection.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { dirname, isEqual } from '../../../../base/common/resources.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IResourceEditorInput, ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IUndoRedoService } from '../../../../platform/undoRedo/common/undoRedo.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IReference } from '@vswork/core/common/lifecycle.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Selection, SelectionDirection } from '@vswork/editor/common/core/selection.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { dirname, isEqual } from '@vswork/core/common/resources.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IResourceEditorInput, ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import {
 	EditorInputCapabilities,
 	GroupIdentifier,
@@ -44,7 +44,7 @@ import { IEditorGroupsService } from '../../../services/editor/common/editorGrou
 import { IFilesConfigurationService } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
 import { IUntitledTextEditorService } from '../../../services/untitled/common/untitledTextEditorService.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { WebviewIconPath } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { ICustomTextEditorNavigation } from '../common/customTextEditorNavigation.js';
 import { CustomEditorOutline } from './customEditorOutline.js';

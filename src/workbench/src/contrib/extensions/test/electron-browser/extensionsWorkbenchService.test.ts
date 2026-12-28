@@ -5,9 +5,9 @@
 
 import * as sinon from 'sinon';
 import assert from 'assert';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';
 import {
 	ExtensionState,
 	AutoCheckUpdatesConfigurationKey,
@@ -42,7 +42,7 @@ import {
 	ExtensionManagementErrorCode,
 	IDeprecationInfo,
 	MarketplaceDeprecationConfigKey
-} from '../../../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	IWorkbenchExtensionEnablementService,
 	EnablementState,
@@ -52,60 +52,60 @@ import {
 	IWorkbenchExtensionManagementService
 } from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { IExtensionRecommendationsService } from '../../../../services/extensionRecommendations/common/extensionRecommendations.js';
-import { getGalleryExtensionId } from '../../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+import { getGalleryExtensionId } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import {
 	anExtensionManagementServerService,
 	TestExtensionEnablementService
 } from '../../../../services/extensionManagement/test/browser/extensionEnablementService.test.js';
-import { ExtensionGalleryService } from '../../../../../platform/extensionManagement/common/extensionGalleryService.js';
-import { IURLService } from '../../../../../platform/url/common/url.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { Event, Emitter } from '../../../../../base/common/event.js';
-import { IPager } from '../../../../../base/common/paging.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { ExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionGalleryService.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { IPager } from '@vswork/core/common/paging.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { TestExtensionTipsService, TestSharedProcessService } from '../../../../test/electron-browser/workbenchTestServices.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IProgressService } from '../../../../../platform/progress/common/progress.js';
+import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IProgressService } from '@vswork/platform/progress/common/progress.js';
 import { ProgressService } from '../../../../services/progress/browser/progressService.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { NativeURLService } from '../../../../../platform/url/common/urlService.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { ExtensionType, ExtensionIdentifier, TargetPlatform } from '../../../../../platform/extensions/common/extensions.js';
-import { ExtensionKind } from '../../../../../platform/environment/common/environment.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { NativeURLService } from '@vswork/platform/url/common/urlService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ExtensionType, ExtensionIdentifier, TargetPlatform } from '@vswork/platform/extensions/common/extensions.js';
+import { ExtensionKind } from '@vswork/platform/environment/common/environment.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { RemoteAgentService } from '../../../../services/remote/electron-browser/remoteAgentService.js';
-import { ISharedProcessService } from '../../../../../platform/ipc/electron-browser/services.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
 import { TestContextService, TestProductService } from '../../../../test/common/workbenchTestServices.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
 import { TestLifecycleService } from '../../../../test/browser/workbenchTestServices.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { platform } from '../../../../../base/common/platform.js';
-import { arch } from '../../../../../base/common/process.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { platform } from '@vswork/core/common/platform.js';
+import { arch } from '@vswork/core/common/process.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Mutable } from '../../../../../base/common/types.js';
-import { IUpdateService, State } from '../../../../../platform/update/common/update.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { IUpdateService, State } from '@vswork/platform/update/common/update.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
 import { UserDataProfileService } from '../../../../services/userDataProfile/common/userDataProfileService.js';
 import { IUserDataProfileService } from '../../../../services/userDataProfile/common/userDataProfile.js';
-import { toUserDataProfile } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IMeteredConnectionService } from '../../../../../platform/meteredConnection/common/meteredConnection.js';
+import { toUserDataProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
 import {
 	ExtensionGalleryManifestStatus,
 	ExtensionGalleryServiceUrlConfigKey,
 	IExtensionGalleryManifestService
-} from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
+} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ExtensionsInput } from '../../common/extensionsInput.js';
 

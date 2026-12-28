@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionDropTarget.css';
-import { $, addDisposableListener, DragAndDropObserver, EventHelper, EventType, getWindow, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { RunOnceScheduler } from '../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { assertReturnsAllDefined, assertReturnsDefined } from '../../../../../base/common/types.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
-import { activeContrastBorder } from '../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
+import { $, addDisposableListener, DragAndDropObserver, EventHelper, EventType, getWindow, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { assertReturnsAllDefined, assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+import { activeContrastBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
 import { EDITOR_DRAG_AND_DROP_BACKGROUND } from '../../../../common/theme.js';
 import { DraggedSessionIdentifier, getSessionChatDragData, isSessionChatDrag } from '../dnd.js';
 import {
@@ -21,12 +21,12 @@ import {
 	PASS_THROUGH_MODIFIER_LABEL,
 	registerPassThroughDropTarget
 } from '../../../../browser/dnd.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ISession, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { ISessionGridPane } from '../../../../services/sessions/browser/sessionGridPane.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionsService, SessionGridDirection } from '../sessionsService.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 
 /** Where a dragged session drops on a target view: beside it on a side, or in its middle, `'center'`, in place of what it shows. */
 type DropSide = SessionGridDirection | 'center';

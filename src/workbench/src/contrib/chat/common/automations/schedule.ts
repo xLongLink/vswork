@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { getErrorMessage } from '../../../../../base/common/errors.js';
-import { validateAutomationCron } from '../../../../../platform/agentHost/common/automationCron.js';
+import { localize } from '@vswork/core/nls.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { validateAutomationCron } from '@vswork/agents/common/automationCron.js';
 import { IAutomationSchedule } from './automation.js';
 
 /** Projects a fixed UTC schedule into local wall-clock fields using a Date.getTimezoneOffset() value. */

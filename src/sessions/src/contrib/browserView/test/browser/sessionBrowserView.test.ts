@@ -4,32 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { extUri, isEqual } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IBrowserViewOwner } from '../../../../../platform/browserView/common/browserView.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IEditorWillOpenEvent } from '../../../../../workbench/common/editor.js';
-import { BrowserEditorInput } from '../../../../../workbench/contrib/browserView/common/browserEditorInput.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { extUri, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IBrowserViewOwner } from '@vswork/platform/browserView/common/browserView.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IEditorWillOpenEvent } from '@vswork/workbench/common/editor.js';
+import { BrowserEditorInput } from '@vswork/workbench/contrib/browserView/common/browserEditorInput.js';
 import {
 	IBrowserViewContextualFilter,
 	IBrowserViewModel,
 	IBrowserViewOpenHandler,
 	IBrowserViewWorkbenchService
-} from '../../../../../workbench/contrib/browserView/common/browserView.js';
-import { getSessionChatOfResource, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IFocusedSessionHostService, ISessionHost } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IChat, ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { stubSessionHosts } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/browserView/common/browserView.js';
+import { getSessionChatOfResource, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IEditorGroup, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IFocusedSessionHostService, ISessionHost } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChat, ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { stubSessionHosts } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { SessionBrowserViewController } from '../../browser/sessionBrowserView.js';
 
 suite('SessionBrowserViewController', () => {

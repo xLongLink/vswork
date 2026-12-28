@@ -5,20 +5,20 @@
 
 import './tabCompletion.js';
 import './snippets.service.contribution.js';
-import { IJSONSchema, IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
-import * as nls from '../../../../nls.js';
-import { registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import * as JSONContributionRegistry from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import * as nls from '@vswork/core/nls.js';
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import * as JSONContributionRegistry from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { ConfigureSnippetsAction } from './commands/configureSnippets.js';
 import { ApplyFileSnippetAction } from './commands/fileTemplateSnippets.js';
 import { InsertSnippetAction } from './commands/insertSnippet.js';
 import { SurroundWithSnippetEditorAction } from './commands/surroundWithSnippet.js';
 import { SnippetCodeActions } from './snippetCodeActionProvider.js';
-import { Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { editorConfigurationBaseNode } from '../../../../editor/common/config/editorConfigurationSchema.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { editorConfigurationBaseNode } from '@vswork/editor/common/config/editorConfigurationSchema.js';
 
 // actions
 registerAction2(InsertSnippetAction);

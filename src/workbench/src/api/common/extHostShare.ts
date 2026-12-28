@@ -6,9 +6,9 @@
 import type * as vscode from 'vscode';
 import { ExtHostShareShape, IMainContext, IShareableItemDto, MainContext, MainThreadShareShape } from './extHost.protocol.js';
 import { DocumentSelector, Range } from './extHostTypeConverters.js';
-import { IURITransformer } from '../../../base/common/uriIpc.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 
 export class ExtHostShare implements ExtHostShareShape {
 	private static handlePool: number = 0;

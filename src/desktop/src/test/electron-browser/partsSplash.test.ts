@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mock } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { IPartsSplash } from '../../../platform/theme/common/themeService.js';
-import { ThemeTypeSelector } from '../../../platform/theme/common/theme.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IPartsSplash } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeTypeSelector } from '@vswork/platform/theme/common/theme.js';
 import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRadius } from '../../electron-browser/workbench/partsSplash.js';
 
 suite('Parts splash layout', () => {

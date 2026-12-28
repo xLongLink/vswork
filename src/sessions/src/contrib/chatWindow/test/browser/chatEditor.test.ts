@@ -4,49 +4,49 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { autorun, constObservable, IObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IViewEditorRegistry, ViewEditorExtensions } from '../../../../../workbench/browser/parts/editor/viewEditorRegistry.js';
-import { ChatWindowLayoutMode } from '../../../../../workbench/contrib/chatWindow/common/chatWindowLayout.js';
-import { $ } from '../../../../../base/browser/dom.js';
-import { setARIAContainer } from '../../../../../base/browser/ui/aria/aria.js';
-import { pixelSpinnerIcon } from '../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { INewSessionDraftHost } from '../../../../../workbench/contrib/sessions/browser/parts/chatView.js';
-import { ISessionPaneContent } from '../../../../../workbench/services/sessions/common/sessionPane.js';
-import { Event } from '../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { ChatAgentLocation } from '../../../../../workbench/contrib/chat/common/constants.js';
-import { ChatModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { ChatModelStore, IStartSessionProps } from '../../../../../workbench/contrib/chat/common/model/chatModelStore.js';
-import { IChatAgentService } from '../../../../../workbench/contrib/chat/common/participants/chatAgents.js';
-import { CHAT_MODEL_HOLD_TIMEOUT } from '../../../../../workbench/contrib/sessions/browser/chatEditor/sessionChatOpening.js';
-import { IChatModelReference, IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatWindow, IChatWindowOpenOptions, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { IContentPart, IEditorGroup } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { testPaneContentOf } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { autorun, constObservable, IObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IViewEditorRegistry, ViewEditorExtensions } from '@vswork/workbench/browser/parts/editor/viewEditorRegistry.js';
+import { ChatWindowLayoutMode } from '@vswork/workbench/contrib/chatWindow/common/chatWindowLayout.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import { pixelSpinnerIcon } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { INewSessionDraftHost } from '@vswork/workbench/contrib/sessions/browser/parts/chatView.js';
+import { ISessionPaneContent } from '@vswork/workbench/services/sessions/common/sessionPane.js';
+import { Event } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { ChatAgentLocation } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { ChatModel } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { ChatModelStore, IStartSessionProps } from '@vswork/workbench/contrib/chat/common/model/chatModelStore.js';
+import { IChatAgentService } from '@vswork/workbench/contrib/chat/common/participants/chatAgents.js';
+import { CHAT_MODEL_HOLD_TIMEOUT } from '@vswork/workbench/contrib/sessions/browser/chatEditor/sessionChatOpening.js';
+import { IChatModelReference, IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatWindow, IChatWindowOpenOptions, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { IContentPart, IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { testPaneContentOf } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { createSessionViewTestServices, createTestActiveSession } from '../../../../test/browser/sessionViewTestUtils.js';
-import { isIMenuItem, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { CLOSE_SESSION_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import { isIMenuItem, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { CLOSE_SESSION_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 // The session header's actions, which the tab bar shows for a chat while its header hides
 import '../../../sessions/browser/sessionsActions.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { MultipleSessionsVisibleContext, SessionInChatEditorContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { fillSessionChatDragData } from '../../../../../workbench/contrib/sessions/browser/dnd.js';
-import { Verbosity } from '../../../../../workbench/common/editor.js';
-import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IChat, ISession, ISessionPreparationProgress, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { MultipleSessionsVisibleContext, SessionInChatEditorContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { fillSessionChatDragData } from '@vswork/workbench/contrib/sessions/browser/dnd.js';
+import { Verbosity } from '@vswork/workbench/common/editor.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IChat, ISession, ISessionPreparationProgress, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
 import {
 	ChatEditorInput,
 	getChatEditorInputDetails,
@@ -58,14 +58,14 @@ import {
 	SESSION_CHAT_VIEW_MINIMUM_HEIGHT,
 	SESSION_CHAT_VIEW_TYPE,
 	SessionChatViewInputOnly
-} from '../../../../../workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
-import { IChatEditorComposer } from '../../../../../workbench/contrib/sessions/browser/chatEditor/chatEditorContent.js';
+} from '@vswork/workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
+import { IChatEditorComposer } from '@vswork/workbench/contrib/sessions/browser/chatEditor/chatEditorContent.js';
 import { ChatWindowSessionDropTarget } from '../../browser/chatWindowSessionDropTarget.js';
-import '../../../../../workbench/contrib/sessions/browser/media/chatBackground.css';
+import '@vswork/workbench/contrib/sessions/browser/media/chatBackground.css';
 // What paints the layers of the session view of a chat editor, and the color of a chat that is not the active one
-import '../../../../../workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/chatGroupsView.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/sessionView.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionsGridContent.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatGroupsView.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionView.css';
 
 suite('Session chat view editor', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

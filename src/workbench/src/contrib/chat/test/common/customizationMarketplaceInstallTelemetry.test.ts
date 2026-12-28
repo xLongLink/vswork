@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	getAvailableCustomizationMarketplaceInstallTelemetryContext,
 	getCustomizationMarketplaceInstallTelemetryContext,
 	runCustomizationMarketplaceInstallWithTelemetry
 } from '../../common/customizationMarketplaceInstallTelemetry.js';
-import { TestDataTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
+import { TestDataTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
 
 suite('Customization marketplace install telemetry', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

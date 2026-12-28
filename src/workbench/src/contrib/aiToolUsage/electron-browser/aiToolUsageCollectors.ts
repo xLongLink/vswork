@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { context } from '../../../../base/parts/sandbox/electron-browser/globals.js';
+import { context } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
 import { getLaunchEnvironmentTools } from '../common/aiToolFingerprints.js';
 import { AiToolSignal, IAiToolSnapshot, IAiToolSnapshotCollector } from '../common/aiToolUsage.js';
 

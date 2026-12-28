@@ -11,8 +11,8 @@ import {
 	ISemanticTokensDto,
 	decodeSemanticTokensDto
 } from '../../../common/services/semanticTokensDto.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('SemanticTokensDto', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

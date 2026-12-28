@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../base/common/async.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { AbstractMeteredConnectionService } from '../common/meteredConnection.js';

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { SessionSummaryMeta } from './state/sessionState.js';
-import type { ArtifactOrigin } from '../../artifactIntegrations/common/artifactIntegration.js';
+import type { SessionSummaryMeta } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import type { ArtifactOrigin } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 
 /**
  * The kinds an agent can record for a chat, as either an artifact (the chat

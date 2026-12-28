@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ExtensionRecommendations, ExtensionRecommendation } from './extensionRecommendations.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ExtensionRecommendationReason } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';
 
 export class WebRecommendations extends ExtensionRecommendations {

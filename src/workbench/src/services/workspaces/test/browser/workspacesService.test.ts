@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { Workspace, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
-import { isRecentFolder } from '../../../../../platform/workspaces/common/workspaces.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
+import { Workspace, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { isRecentFolder } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
 import { TestContextService, TestFileService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { BrowserWorkspacesService } from '../../browser/workspacesService.js';

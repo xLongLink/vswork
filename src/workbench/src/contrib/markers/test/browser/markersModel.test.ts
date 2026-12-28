@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { IMarker, MarkerSeverity, IRelatedInformation } from '../../../../../platform/markers/common/markers.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IMarker, MarkerSeverity, IRelatedInformation } from '@vswork/platform/markers/common/markers.js';
 import { MarkersModel, Marker, ResourceMarkers, RelatedInformation } from '../../browser/markersModel.js';
-import { groupBy } from '../../../../../base/common/collections.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { groupBy } from '@vswork/core/common/collections.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 class TestMarkersModel extends MarkersModel {
 	constructor(markers: IMarker[]) {

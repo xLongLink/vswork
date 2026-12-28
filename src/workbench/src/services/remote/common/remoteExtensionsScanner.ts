@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IRemoteAgentService } from './remoteAgentService.js';
-import { IRemoteExtensionsScannerService, RemoteExtensionsScannerChannelName } from '../../../../platform/remote/common/remoteExtensionsScanner.js';
-import * as platform from '../../../../base/common/platform.js';
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IRemoteExtensionsScannerService, RemoteExtensionsScannerChannelName } from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
 import { IRemoteUserDataProfilesService } from '../../userDataProfile/common/remoteUserDataProfiles.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IActiveLanguagePackService } from '../../localization/common/locale.js';
 import { IWorkbenchExtensionManagementService } from '../../extensionManagement/common/extensionManagement.js';
-import { Mutable } from '../../../../base/common/types.js';
-import { InstallExtensionSummary } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { InstallExtensionSummary } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 
 class RemoteExtensionsScannerService implements IRemoteExtensionsScannerService {
 	declare readonly _serviceBrand: undefined;

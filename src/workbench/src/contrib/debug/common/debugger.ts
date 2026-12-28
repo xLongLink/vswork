@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { isObject } from '../../../../base/common/types.js';
-import { IJSONSchema, IJSONSchemaMap, IJSONSchemaSnippet } from '../../../../base/common/jsonSchema.js';
-import { IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+import * as nls from '@vswork/core/nls.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { IJSONSchema, IJSONSchemaMap, IJSONSchemaSnippet } from '@vswork/core/common/jsonSchema.js';
+import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import {
 	IConfig,
 	IDebuggerContribution,
@@ -19,21 +19,21 @@ import {
 	IDebuggerMetadata,
 	DebugConfigurationProviderTriggerKind
 } from './debug.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IConfigurationResolverService } from '../../../services/configurationResolver/common/configurationResolver.js';
 import * as ConfigurationResolverUtils from '../../../services/configurationResolver/common/configurationResolverUtils.js';
-import { ITextResourcePropertiesService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { ITextResourcePropertiesService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { isDebuggerMainContribution } from './debugUtils.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { ITelemetryEndpoint } from '../../../../platform/telemetry/common/telemetry.js';
-import { cleanRemoteAuthority } from '../../../../platform/telemetry/common/telemetryUtils.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ITelemetryEndpoint } from '@vswork/platform/telemetry/common/telemetry.js';
+import { cleanRemoteAuthority } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { filter } from '../../../../base/common/objects.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { filter } from '@vswork/core/common/objects.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export class Debugger implements IDebugger, IDebuggerMetadata {
 	private debuggerContribution: IDebuggerContribution;

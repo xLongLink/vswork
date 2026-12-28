@@ -3,34 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { validateConstraint } from '../../../base/common/types.js';
-import { ICommandMetadata } from '../../../platform/commands/common/commands.js';
+import { validateConstraint } from '@vswork/core/common/types.js';
+import { ICommandMetadata } from '@vswork/platform/commands/common/commands.js';
 import * as extHostTypes from './extHostTypes.js';
 import * as extHostTypeConverter from './extHostTypeConverters.js';
-import { cloneAndChange } from '../../../base/common/objects.js';
+import { cloneAndChange } from '@vswork/core/common/objects.js';
 import { MainContext, MainThreadCommandsShape, ExtHostCommandsShape, ICommandDto, ICommandMetadataDto, MainThreadTelemetryShape } from './extHost.protocol.js';
-import { isNonEmptyArray } from '../../../base/common/arrays.js';
-import * as languages from '../../../editor/common/languages.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
+import * as languages from '@vswork/editor/common/languages.js';
 import type * as vscode from 'vscode';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { revive } from '../../../base/common/marshalling.js';
-import { IRange, Range } from '../../../editor/common/core/range.js';
-import { IPosition, Position } from '../../../editor/common/core/position.js';
-import { URI } from '../../../base/common/uri.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { IPosition, Position } from '@vswork/editor/common/core/position.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
-import { ISelection } from '../../../editor/common/core/selection.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
 import { TestItemImpl } from './extHostTestItem.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
-import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { TelemetryTrustedValue } from '../../../platform/telemetry/common/telemetryUtils.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { IExtHostTelemetry } from './extHostTelemetry.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { isCancellationError } from '../../../base/common/errors.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
 
 interface CommandHandler {
 	callback: Function;

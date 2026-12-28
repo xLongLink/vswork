@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Delayer, ThrottlerByKey } from '../../../../base/common/async.js';
-import { structuralEquals } from '../../../../base/common/equals.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedOpts, IObservable, IReaderWithStore, observableValue } from '../../../../base/common/observable.js';
-import { MicrotaskDelay } from '../../../../base/common/symbols.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { Delayer, ThrottlerByKey } from '@vswork/core/common/async.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, derivedOpts, IObservable, IReaderWithStore, observableValue } from '@vswork/core/common/observable.js';
+import { MicrotaskDelay } from '@vswork/core/common/symbols.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { compareCanvasDefinitions, type CanvasDefinitionSnapshot, ICanvasDefinition, isOpenableExtensionCanvasDefinition } from './canvas.js';
 import { canvasOwnerKey, ICanvasOwner } from '../../../common/canvasReference.js';
 

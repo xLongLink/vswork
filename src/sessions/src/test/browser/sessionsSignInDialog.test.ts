@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { mock } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { MockKeybindingService } from '../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IHostService } from '../../../workbench/services/host/browser/host.js';
-import { IWorkbenchLayoutService } from '../../../workbench/services/layout/browser/layoutService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { showMobileDialogSheet } from '../../browser/parts/dialogs/mobileDialogSheet.js';
 import { createSessionsSignInDialogOptions, SessionsSigningInDialog } from '../../browser/sessionsSignInDialog.js';
 import '../../browser/media/workbench.css';

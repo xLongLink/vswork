@@ -5,49 +5,49 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { match } from '../../../../../../../base/common/glob.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../../../../base/common/map.js';
-import { Schemas } from '../../../../../../../base/common/network.js';
-import { ISettableObservable, observableValue } from '../../../../../../../base/common/observable.js';
-import { basename, isEqual, isEqualOrParent, relativePath } from '../../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { Range } from '../../../../../../../editor/common/core/range.js';
-import { ILanguageService } from '../../../../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../../../../editor/common/services/model.js';
-import { ModelService } from '../../../../../../../editor/common/services/modelService.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { match } from '@vswork/core/common/glob.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { basename, isEqual, isEqualOrParent, relativePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ModelService } from '@vswork/editor/common/services/modelService.js';
 import {
 	IConfigurationChangeEvent,
 	IConfigurationOverrides,
 	IConfigurationService,
 	IConfigurationValue
-} from '../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
+} from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import {
 	ExtensionIdentifier,
 	IChatFileContribution,
 	IExtensionDescription,
 	TargetPlatform
-} from '../../../../../../../platform/extensions/common/extensions.js';
-import { IFileContent, IFileService, IReadFileOptions } from '../../../../../../../platform/files/common/files.js';
-import { FileService } from '../../../../../../../platform/files/common/fileService.js';
-import { InMemoryFileSystemProvider } from '../../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../../../platform/label/common/label.js';
-import { ILogService, NullLogService } from '../../../../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IWorkspaceContextService } from '../../../../../../../platform/workspace/common/workspace.js';
-import { testWorkspace } from '../../../../../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { IFileContent, IFileService, IReadFileOptions } from '@vswork/platform/files/common/files.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { IWorkbenchEnvironmentService } from '../../../../../../services/environment/common/environmentService.js';
 import { IFilesConfigurationService } from '../../../../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { IUserDataProfileService } from '../../../../../../services/userDataProfile/common/userDataProfile.js';
-import { toUserDataProfile } from '../../../../../../../platform/userDataProfile/common/userDataProfile.js';
+import { toUserDataProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { TestContextService, TestUserDataProfileService, TestWorkspaceTrustManagementService } from '../../../../../../test/common/workbenchTestServices.js';
 import { ChatRequestVariableSet, isPromptFileVariableEntry, toFileVariableEntry } from '../../../../common/attachments/chatVariableEntries.js';
 import {
@@ -84,7 +84,7 @@ import { IAgenticSkillsService, NullAgenticSkillsService } from '../../../../com
 import { readDisabledPromptFiles, storeDisabledPromptFiles } from '../../../../common/promptSyntax/service/disabledPromptFilesStorage.js';
 import { PromptsService } from '../../../../common/promptSyntax/service/promptsServiceImpl.js';
 import { mockFiles } from '../testUtils/mockFilesystem.js';
-import { InMemoryStorageService, IStorageService } from '../../../../../../../platform/storage/common/storage.js';
+import { InMemoryStorageService, IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IPathService } from '../../../../../../services/path/common/pathService.js';
 import { IFileMatch, IFileQuery, ISearchService } from '../../../../../../services/search/common/search.js';
 import { IExtensionService } from '../../../../../../services/extensions/common/extensions.js';
@@ -92,8 +92,8 @@ import { ExtensionMessageCollector, ExtensionsRegistry } from '../../../../../..
 import { IRemoteAgentService } from '../../../../../../services/remote/common/remoteAgentService.js';
 import { ChatConfiguration, ChatModeKind } from '../../../../common/constants.js';
 import { HookType } from '../../../../common/promptSyntax/hookTypes.js';
-import { IContextKeyChangeEvent, IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { IContextKeyChangeEvent, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import {
 	IAgentPlugin,
 	IAgentPluginAgent,
@@ -105,12 +105,12 @@ import {
 	IAgentPluginService,
 	IAgentPluginSkill
 } from '../../../../common/plugins/agentPluginService.js';
-import { PluginFormat } from '../../../../../../../platform/agentPlugins/common/pluginParsers.js';
-import { IWorkspaceTrustManagementService } from '../../../../../../../platform/workspace/common/workspaceTrust.js';
+import { PluginFormat } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 import {
 	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
 	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
-} from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { ChatPromptFilesExtensionPointHandler } from '../../../../common/promptSyntax/chatPromptFilesContribution.js';
 import { ChatModeService } from '../../../../common/chatModes.js';
 import {

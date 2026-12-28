@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { safeIntl } from '../../../../base/common/date.js';
-import { language } from '../../../../base/common/platform.js';
-import { localize } from '../../../../nls.js';
-import { describeAutomationCron, nextAutomationCronOccurrence } from '../../../../platform/agentHost/common/automationCron.js';
-import { getAutomationAfterDate, isAutomationAfterDateExpired } from '../../../../platform/agentHost/common/automationDisableConditions.js';
-import { IAutomationDescriptor, IAutomationRun, IAutomationSchedule } from '../../../../workbench/contrib/chat/common/automations/automation.js';
-import { AutomationCatalogueState, IAutomationProviderDescriptor } from '../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { automationTriggerSummary, hasAutomationEventTrigger } from '../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
-import { automationScheduleToLocal, DAYS_OF_WEEK } from '../../../../workbench/contrib/chat/common/automations/schedule.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { language } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { describeAutomationCron, nextAutomationCronOccurrence } from '@vswork/agents/common/automationCron.js';
+import { getAutomationAfterDate, isAutomationAfterDateExpired } from '@vswork/agents/common/automationDisableConditions.js';
+import { IAutomationDescriptor, IAutomationRun, IAutomationSchedule } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { AutomationCatalogueState, IAutomationProviderDescriptor } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { automationTriggerSummary, hasAutomationEventTrigger } from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
+import { automationScheduleToLocal, DAYS_OF_WEEK } from '@vswork/workbench/contrib/chat/common/automations/schedule.js';
 
 /**
  * What the saved definition and the clock say about an automation: switched on, switched off, past its end

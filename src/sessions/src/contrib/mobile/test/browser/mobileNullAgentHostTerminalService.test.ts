@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ITerminalChatService, ITerminalInstance } from '../../../../../workbench/contrib/terminal/browser/terminal.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITerminalChatService, ITerminalInstance } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
 import { MobileNullAgentHostTerminalService } from '../../browser/mobileNullAgentHostTerminalService.js';
 
 suite('MobileNullAgentHostTerminalService', () => {

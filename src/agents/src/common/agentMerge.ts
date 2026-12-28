@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { appendEscapedMarkdownInlineCode, escapeMarkdownLinkLabel, escapeMarkdownSyntaxTokens } from '../../../base/common/htmlContent.js';
-import { structuralEquals } from '../../../base/common/equals.js';
+import { localize } from '@vswork/core/nls.js';
+import { appendEscapedMarkdownInlineCode, escapeMarkdownLinkLabel, escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
 import { createSchema, schemaProperty } from './agentHostSchema.js';
-import { GitHubActor, PullRequestCheck, PullRequestChecks, PullRequestSnapshot } from '../../github/common/githubPullRequestService.js';
-import { getLatestPullRequestReviews, isPullRequestFeedbackAuthor } from '../../github/common/pullRequestFeedback.js';
-import { classifyRequiredPullRequestChecks, getPullRequestCheckState } from '../../github/common/pullRequestRequiredChecks.js';
-import { getWorkingDirectoryKey } from './agentHostWorkingDirectories.js';
+import { GitHubActor, PullRequestCheck, PullRequestChecks, PullRequestSnapshot } from '@vswork/platform/github/common/githubPullRequestService.js';
+import { getLatestPullRequestReviews, isPullRequestFeedbackAuthor } from '@vswork/platform/github/common/pullRequestFeedback.js';
+import { classifyRequiredPullRequestChecks, getPullRequestCheckState } from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
+import { getWorkingDirectoryKey } from '@vswork/platform/agentHost/common/agentHostWorkingDirectories.js';
 import { isPullRequestArtifactCheckExcluded } from './githubPullRequestArtifact.js';
 import { SessionConfigKey } from './sessionConfigKeys.js';
-import type { URI as ProtocolURI } from './state/sessionState.js';
+import type { URI as ProtocolURI } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const AgentMergeConfigKey = {
 	Enabled: 'agentMerge.enabled',

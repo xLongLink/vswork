@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { INativeComponentsDocument, NativeComponentsLimits } from '../../../common/nativeComponents/nativeComponents.js';
 import { parseNativeComponents } from '../../../common/nativeComponents/nativeComponentsParser.js';
 import { describeNativeComponents } from '../../../common/nativeComponents/nativeComponentsText.js';

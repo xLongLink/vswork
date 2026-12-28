@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { Emitter } from '../../../base/common/event.js';
-import { DisposableStore, dispose, IDisposable } from '../../../base/common/lifecycle.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
-import { assertType } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { NotebookDto } from './mainThreadNotebookDto.js';
 import { INotebookCellStatusBarService } from '../../contrib/notebook/common/notebookCellStatusBarService.js';
 import {
@@ -26,12 +26,12 @@ import { INotebookService, SimpleNotebookProviderInfo } from '../../contrib/note
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
 import { ExtHostContext, ExtHostNotebookShape, MainContext, MainThreadNotebookShape, NotebookDataDto } from '../common/extHost.protocol.js';
-import { IRelativePattern } from '../../../base/common/glob.js';
-import { revive } from '../../../base/common/marshalling.js';
+import { IRelativePattern } from '@vswork/core/common/glob.js';
+import { revive } from '@vswork/core/common/marshalling.js';
 import { INotebookFileMatchNoModel } from '../../contrib/search/common/searchNotebookHelpers.js';
 import { NotebookPriorityInfo } from '../../contrib/search/common/search.js';
-import { coalesce } from '../../../base/common/arrays.js';
-import { FileOperationError } from '../../../platform/files/common/files.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { FileOperationError } from '@vswork/platform/files/common/files.js';
 
 @extHostNamedCustomer(MainContext.MainThreadNotebook)
 export class MainThreadNotebooks implements MainThreadNotebookShape {

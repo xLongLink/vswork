@@ -12,14 +12,14 @@ import {
 	isAncestorOfActiveElement,
 	isHTMLElement,
 	isKeyboardEvent
-} from '../../../../../base/browser/dom.js';
-import { ButtonWithIcon } from '../../../../../base/browser/ui/button/button.js';
-import { List } from '../../../../../base/browser/ui/list/listWidget.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+} from '@vswork/core/browser/dom.js';
+import { ButtonWithIcon } from '@vswork/core/browser/ui/button/button.js';
+import { List } from '@vswork/core/browser/ui/list/listWidget.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 
 /** Shared disclosure chrome for the Autopilot and Activities cards. */
 export class ArtifactDetailsCard extends Disposable {

@@ -7,9 +7,9 @@ import { EditorConfiguration, IEnvConfiguration } from '../../../browser/config/
 import { EditorFontLigatures, EditorFontVariations } from '../../../common/config/editorOptions.js';
 import { BareFontInfo, FontInfo } from '../../../common/config/fontInfo.js';
 import { TestCodeEditorCreationOptions } from '../testCodeEditor.js';
-import { AccessibilitySupport } from '../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
+import { AccessibilitySupport } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
 
 export class TestConfiguration extends EditorConfiguration {
 	constructor(opts: Readonly<TestCodeEditorCreationOptions>) {

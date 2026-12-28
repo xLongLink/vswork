@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './emptyFileEditor.contribution.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { combinedDisposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { localize2 } from '../../../../nls.js';
-import { Action2, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { BrowserViewCommandId } from '../../../../platform/browserView/common/browserView.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { isWindowCommandContext, IWindowCommandContext } from '../../../../workbench/common/windowCommandContext.js';
-import { BrowserEditorInput } from '../../../../workbench/contrib/browserView/common/browserEditorInput.js';
-import { IBrowserViewWorkbenchService } from '../../../../workbench/contrib/browserView/common/browserView.js';
-import { openNewSearchEditor } from '../../../../workbench/contrib/searchEditor/browser/searchEditorActions.js';
-import { IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { EditorsOrder, isEditorCommandsContext } from '../../../../workbench/common/editor.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { combinedDisposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { BrowserViewCommandId } from '@vswork/platform/browserView/common/browserView.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { isWindowCommandContext, IWindowCommandContext } from '@vswork/workbench/common/windowCommandContext.js';
+import { BrowserEditorInput } from '@vswork/workbench/contrib/browserView/common/browserEditorInput.js';
+import { IBrowserViewWorkbenchService } from '@vswork/workbench/contrib/browserView/common/browserView.js';
+import { openNewSearchEditor } from '@vswork/workbench/contrib/searchEditor/browser/searchEditorActions.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { EditorsOrder, isEditorCommandsContext } from '@vswork/workbench/common/editor.js';
 import {
 	ActiveAuxiliaryContext,
 	ActiveEditorContext,
@@ -31,30 +31,30 @@ import {
 	IsSessionsWindowContext,
 	IsTopRightEditorGroupContext,
 	MainEditorAreaVisibleContext
-} from '../../../../workbench/common/contextkeys.js';
-import { IsQuickChatSessionContext, SessionWithWorkspaceContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { IsQuickChatSessionContext, SessionWithWorkspaceContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	DesktopChangesTabAvailableContext,
 	DesktopChangesTabMissingContext,
 	DesktopFilesTabAvailableContext,
 	DesktopFilesTabMissingContext
 } from '../../../common/agentsWindowContextKeys.js';
-import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
+import { SessionsCategories } from '@vswork/workbench/contrib/sessions/common/categories.js';
 import {
 	CHAT_WINDOW_OPEN_BROWSER_COMMAND_ID,
 	CHAT_WINDOW_OPEN_CHANGES_COMMAND_ID,
 	CHAT_WINDOW_OPEN_FILES_COMMAND_ID,
 	NEW_FILE_TAB_COMMAND_ID
-} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { ISessionChangesService } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { SessionChangesEditorInput } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
-import { getMainWindowHost, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { Menus, SessionActivityBarGroup } from '../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { SessionChangesEditorInput } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
+import { getMainWindowHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
-import { ChatWindowLayoutCommandsContext, resolveChatWindowOfContext } from '../../../../workbench/contrib/chatWindow/browser/chatWindowLayoutActions.js';
-import { IChatWindow, IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { SESSIONS_FILES_CONTAINER_ID } from '../../../../workbench/contrib/files/common/files.js';
+import { ChatWindowLayoutCommandsContext, resolveChatWindowOfContext } from '@vswork/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.js';
+import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { SESSIONS_FILES_CONTAINER_ID } from '@vswork/workbench/contrib/files/common/files.js';
 
 export const NEW_BROWSER_TAB_COMMAND_ID = 'workbench.action.agentSessions.newBrowserTab';
 export const OPEN_BROWSER_COMMAND_ID = 'workbench.action.agentSessions.openBrowser';

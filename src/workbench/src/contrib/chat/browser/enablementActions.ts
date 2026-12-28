@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action, IAction } from '../../../../base/common/actions.js';
-import { localize } from '../../../../nls.js';
-import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
+import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { ContributionEnablementState, IEnablementModel, isContributionDisabled } from '../common/enablement.js';
 
 /**

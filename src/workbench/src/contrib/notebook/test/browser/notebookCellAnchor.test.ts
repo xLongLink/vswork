@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ScrollEvent } from '../../../../../base/common/scrollable.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { ScrollEvent } from '@vswork/core/common/scrollable.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { CellFocusMode } from '../../browser/notebookBrowser.js';
 import { NotebookCellAnchor } from '../../browser/view/notebookCellAnchor.js';
-import { Emitter } from '../../../../../base/common/event.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import { INotebookExecutionStateService } from '../../common/notebookExecutionStateService.js';
 import { CellKind, NotebookCellExecutionState, NotebookSetting } from '../../common/notebookCommon.js';
 import { CodeCellViewModel } from '../../browser/viewModel/codeCellViewModel.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IListView } from '../../../../../base/browser/ui/list/listView.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IListView } from '@vswork/core/browser/ui/list/listView.js';
 
 suite('NotebookCellAnchor', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mock } from '../../../../base/test/common/mock.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ITelemetryService, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import { DiffAlgorithmRollout, DiffTimingSampler, IDiffTimingSamplingOptions } from '../../../browser/services/diffAlgorithmRollout.js';
 import { IDiffTiming } from '../../../common/services/diffTiming.js';
 import { ITextResourceConfigurationService } from '../../../common/services/textResourceConfiguration.js';

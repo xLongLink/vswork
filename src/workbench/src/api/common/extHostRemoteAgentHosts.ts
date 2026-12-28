@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { parseRemoteAgentHostAddress } from '../../../platform/agentHost/common/remoteAgentHostAddress.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { parseRemoteAgentHostAddress } from '@vswork/agents/common/remoteAgentHostAddress.js';
 import { IMainContext, MainContext, MainThreadRemoteAgentHostsShape } from './extHost.protocol.js';
 import { Disposable } from './extHostTypes.js';
 

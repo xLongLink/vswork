@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TextFileEditorModel } from '../../common/textFileEditorModel.js';
 import {
 	EncodingMode,
@@ -22,30 +22,30 @@ import {
 	TestReadonlyTextFileEditorModel,
 	getLastResolvedFileStat
 } from '../../../../test/browser/workbenchTestServices.js';
-import { assertThrowsAsync, ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
+import { assertThrowsAsync, ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
 import { TextFileEditorModelManager } from '../../common/textFileEditorModelManager.js';
-import { FileOperationResult, FileOperationError, NotModifiedSinceFileOperationError } from '../../../../../platform/files/common/files.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { assertReturnsDefined } from '../../../../../base/common/types.js';
-import { createTextBufferFactory } from '../../../../../editor/common/model/textModel.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { FileOperationResult, FileOperationError, NotModifiedSinceFileOperationError } from '@vswork/platform/files/common/files.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { createTextBufferFactory } from '@vswork/editor/common/model/textModel.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { SaveReason, SaveSourceRegistry } from '../../../../common/editor.js';
-import { isEqual } from '../../../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { UTF16be } from '../../common/encoding.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { FileService } from '../../../../../platform/files/common/fileService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { BrowserTextFileService } from '../../browser/browserTextFileService.js';
-import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
-import { computeStringDiffWithMetadata } from '../../../../../editor/common/services/editorWebWorker.js';
-import { TestEditorWorkerService } from '../../../../../editor/test/common/services/testEditorWorkerService.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { EndOfLineSequence } from '../../../../../editor/common/model.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { computeStringDiffWithMetadata } from '@vswork/editor/common/services/editorWebWorker.js';
+import { TestEditorWorkerService } from '@vswork/editor/test/common/services/testEditorWorkerService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { EndOfLineSequence } from '@vswork/editor/common/model.js';
 
 suite('Files - TextFileEditorModel', () => {
 	function getLastModifiedTime(model: TextFileEditorModel): number {

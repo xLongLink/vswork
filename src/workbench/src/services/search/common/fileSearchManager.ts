@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as path from '../../../../base/common/path.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import * as strings from '../../../../base/common/strings.js';
-import * as glob from '../../../../base/common/glob.js';
-import * as resources from '../../../../base/common/resources.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { URI } from '../../../../base/common/uri.js';
+import * as path from '@vswork/core/common/path.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import * as strings from '@vswork/core/common/strings.js';
+import * as glob from '@vswork/core/common/glob.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	IFileMatch,
 	IFileSearchProviderStats,

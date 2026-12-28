@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { tildify } from '../../../../../base/common/labels.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { constObservable, IObservable } from '../../../../../base/common/observable.js';
-import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { tildify } from '@vswork/core/common/labels.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { getSessionApplication } from '../../../../services/sessions/common/sessionApplication.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { computePullRequestIcon, GitHubPullRequestState } from '../../../../contrib/sessions/common/github/types.js';
 import {
 	appendNestedStatusHoverSection,
@@ -41,8 +41,8 @@ import { ISessionsProvider } from '../../../../contrib/sessions/common/sessionsP
 import { ISessionSummaryHoverData, SessionSummaryHoverWidget } from '../../../../contrib/chat/browser/agentSessions/sessionSummaryHover.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 
-import '../../../../../base/browser/ui/hover/hoverWidget.css';
-import '../../../../../platform/hover/browser/hover.css';
+import '@vswork/core/browser/ui/hover/hoverWidget.css';
+import '@vswork/platform/hover/browser/hover.css';
 
 // ============================================================================
 // Mock helpers — the Agents window's data source (ISession)

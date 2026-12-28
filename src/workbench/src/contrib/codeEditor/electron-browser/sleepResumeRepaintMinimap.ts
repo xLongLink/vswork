@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 class SleepResumeRepaintMinimap extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.sleepResumeRepaintMinimap';

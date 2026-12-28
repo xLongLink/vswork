@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/editorPart.css';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { InstantiationType, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { IAuxiliaryWindowService } from '../../../workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { ILifecycleService } from '../../../workbench/services/lifecycle/common/lifecycle.js';
-import { IEditorGroupView } from '../../../workbench/browser/parts/editor/editor.js';
-import { EditorParts as EditorPartsBase } from '../../../workbench/browser/parts/editor/editorParts.js';
-import { GroupIdentifier } from '../../../workbench/common/editor.js';
-import { GroupDirection, IEditorGroupsService } from '../../../workbench/services/editor/common/editorGroupsService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IAuxiliaryWindowService } from '@vswork/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
+import { ILifecycleService } from '@vswork/workbench/services/lifecycle/common/lifecycle.js';
+import { IEditorGroupView } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { EditorParts as EditorPartsBase } from '@vswork/workbench/browser/parts/editor/editorParts.js';
+import { GroupIdentifier } from '@vswork/workbench/common/editor.js';
+import { GroupDirection, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import { IAgentWorkbenchLayoutService } from '../workbench.js';
-import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { MainEditorPart } from './editorPart.js';
 import { DesktopMainEditorPart } from './desktopEditorPart.js';
-import { createMainWindowInstantiationService } from '../../../workbench/services/sessions/browser/sessionHost.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
+import { createMainWindowInstantiationService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 
 export class EditorParts extends EditorPartsBase {
 	/**

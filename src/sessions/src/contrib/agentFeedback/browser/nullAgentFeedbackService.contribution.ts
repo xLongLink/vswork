@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IRange } from '../../../../editor/common/core/range.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import {
 	AGENT_FEEDBACK_NEW_SESSION_RESOURCE,
 	IAgentFeedbackAddedEvent,
@@ -22,10 +22,10 @@ import {
 	IAgentFeedbackSubmittedEvent,
 	INavigableSessionComment,
 	IAgentFeedbackContext
-} from '../../../../workbench/contrib/sessions/browser/agentFeedback.js';
-import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../../../../workbench/contrib/sessions/browser/agentFeedbackModel.js';
-import { ICodeReviewSuggestion } from '../../../../workbench/contrib/sessions/browser/codeReviewService.js';
-import { IFeedbackPullRequest } from '../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentFeedback.js';
+import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '@vswork/workbench/contrib/sessions/browser/agentFeedbackModel.js';
+import { ICodeReviewSuggestion } from '@vswork/workbench/contrib/sessions/browser/codeReviewService.js';
+import { IFeedbackPullRequest } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
 
 /**
  * No-op implementation of {@link IAgentFeedbackService} used on web,

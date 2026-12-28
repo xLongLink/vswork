@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, EventType, isHTMLElement } from '../../../../../../../base/browser/dom.js';
-import { Action } from '../../../../../../../base/common/actions.js';
-import { timeout } from '../../../../../../../base/common/async.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../../../base/common/lifecycle.js';
-import { autorun, observableValue } from '../../../../../../../base/common/observable.js';
+import { $, EventType, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
-import { BaseObservable } from '../../../../../../../base/common/observableInternal/observables/baseObservable.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { upcastPartial } from '../../../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../../../base/test/common/virtualScheduling/index.js';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
+import { BaseObservable } from '@vswork/core/common/observableInternal/observables/baseObservable.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 import { TestMenuService, workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { IChatWidget, IChatWidgetService } from '../../../../browser/chat.js';
 import { ChatSubagentContentPart } from '../../../../browser/widget/chatContentParts/chatSubagentContentPart.js';
@@ -33,25 +33,25 @@ import { IChatResponseViewModel, IChatViewModel } from '../../../../common/model
 import { ChatRequestModel, ChatResponseModelChangeReason } from '../../../../common/model/chatModel.js';
 import { ChatToolInvocation } from '../../../../common/model/chatProgressTypes/chatToolInvocation.js';
 import { IChatMarkdownAnchorService } from '../../../../browser/widget/chatContentParts/chatMarkdownAnchorService.js';
-import { IMarkdownRenderer, IMarkdownRendererService, MarkdownRendererService } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IRenderedMarkdown, MarkdownRenderOptions } from '../../../../../../../base/browser/markdownRenderer.js';
-import { IMarkdownString, isMarkdownString } from '../../../../../../../base/common/htmlContent.js';
+import { IMarkdownRenderer, IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IRenderedMarkdown, MarkdownRenderOptions } from '@vswork/core/browser/markdownRenderer.js';
+import { IMarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { EditorPool, DiffEditorPool } from '../../../../browser/widget/chatContentParts/chatContentCodePools.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { AccessibilityWorkbenchSettingId } from '../../../../../accessibility/browser/accessibilityConfiguration.js';
-import { URI } from '../../../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { RunSubagentTool } from '../../../../common/tools/builtinTools/runSubagentTool.js';
 import { CollapsibleListPool } from '../../../../browser/widget/chatContentParts/chatReferencesContentPart.js';
 import { ToolDataSource } from '../../../../common/tools/languageModelToolsService.js';
 import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../../../common/languageModels.js';
-import { IAccessibilityService } from '../../../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { IActionViewItemFactory, IActionViewItemService } from '../../../../../../../platform/actions/browser/actionViewItemService.js';
-import { IMenuActionOptions, IMenuService, MenuId, MenuItemAction } from '../../../../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
-import { CommandsRegistry, ICommandService } from '../../../../../../../platform/commands/common/commands.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { IActionViewItemFactory, IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { IMenuActionOptions, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
 	CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID,
 	CHAT_SUBAGENT_RESOURCE_QUERY_PARAM,
@@ -68,10 +68,10 @@ import {
 } from '../../../../browser/widget/chatContentParts/chatSubagentOpenChat.js';
 import { FusionPhasePillActionViewItem, ISubagentPhaseContext } from '../../../../browser/widget/chatContentParts/fusionPhasePillActionViewItem.js';
 import { ACTIVE_GROUP, SIDE_GROUP } from '../../../../../../services/editor/common/editorService.js';
-import { ActionBar } from '../../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IOpenerService, OpenOptions } from '../../../../../../../platform/opener/common/opener.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
 import { IChatPetService } from '../../../../browser/chatPetService.js';
-import { ITextEditorOptions } from '../../../../../../../platform/editor/common/editor.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
 
 function getPillButton(container: Element): HTMLElement {
 	const button = container.querySelector<HTMLElement>('.chat-subagent-pill-content');

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getCustomizationsPanelMenu, getCustomizationsPanelRows, ICustomizationsPanelMcpServer } from '../../common/customizationsPanelModel.js';
 
 function server(name: string, overrides: Partial<ICustomizationsPanelMcpServer> = {}): ICustomizationsPanelMcpServer {

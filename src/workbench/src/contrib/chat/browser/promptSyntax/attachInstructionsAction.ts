@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { IChatWidget } from '../chat.js';
 import { CHAT_CATEGORY } from '../actions/chatActions.js';
-import { localize, localize2 } from '../../../../../nls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
 import { PromptFilePickers } from './pickers/promptFilePickers.js';
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatContextPickerItem, IChatContextPickerPickItem, IChatContextPicker } from '../attachments/chatContextPickService.js';
-import { IQuickPickSeparator } from '../../../../../platform/quickinput/common/quickInput.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { getCleanPromptName } from '../../common/promptSyntax/config/promptFileLocations.js';
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';
-import { compare } from '../../../../../base/common/strings.js';
+import { compare } from '@vswork/core/common/strings.js';
 import { IPromptFileVariableEntry, PromptFileVariableKind, toPromptFileVariableEntry } from '../../common/attachments/chatVariableEntries.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 
 /**
  * Action ID for the `Attach Instruction` action.

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
@@ -15,21 +15,21 @@ import {
 	registerWorkbenchServices
 } from '../fixtureUtils.js';
 import { InlineChatAffordanceWidget } from '../../../../contrib/inlineChat/browser/inlineChatAffordanceWidget.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { EditorContextKeys } from '../../../../../editor/common/editorContextKeys.js';
-import { IMenuService, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { IMenuService, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
 import { ChatContextKeys } from '../../../../contrib/chat/common/actions/chatContextKeys.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { observableCodeEditor } from '../../../../../editor/browser/observableCodeEditor.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { observableCodeEditor } from '@vswork/editor/browser/observableCodeEditor.js';
 
 // Register menu items
 import '../../../../contrib/inlineChat/browser/inlineChatActions.js';
-import '../../../../../editor/contrib/codeAction/browser/codeActionContributions.js';
+import '@vswork/editor/contrib/codeAction/browser/codeActionContributions.js';
 
 import '../../../../contrib/inlineChat/browser/media/inlineChatEditorAffordance.css';
-import '../../../../../base/browser/ui/codicons/codiconStyles.js';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
 
 const SAMPLE_CODE = `function greet(name: string): string {
 	return "Hello, " + name;

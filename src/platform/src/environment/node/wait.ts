@@ -5,7 +5,7 @@
 
 import { writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { randomPath } from '../../../base/common/extpath.js';
+import { randomPath } from '@vswork/core/common/extpath.js';
 
 export function createWaitMarkerFileSync(verbose?: boolean): string | undefined {
 	const randomWaitMarkerPath = randomPath(tmpdir());

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { escapeTerminalCompletionLabel } from '../../browser/terminalCompletionService.js';
-import { GeneralShellType, PosixShellType, TerminalShellType, WindowsShellType } from '../../../../../../platform/terminal/common/terminal.js';
+import { GeneralShellType, PosixShellType, TerminalShellType, WindowsShellType } from '@vswork/platform/terminal/common/terminal.js';
 import { strictEqual } from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('escapeTerminalCompletionLabel', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

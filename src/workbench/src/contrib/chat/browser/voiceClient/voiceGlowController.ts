@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/voiceGlow.css';
-import { $ } from '../../../../../base/browser/dom.js';
-import { Color } from '../../../../../base/common/color.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { DEFAULT_VOICE_GLOW_COLORS, GlowThemeKind, IVoiceGlowColors, resolveVoiceRimAccent, VoiceRimMood } from './voiceGlow.js';
 
 export type { GlowThemeKind };

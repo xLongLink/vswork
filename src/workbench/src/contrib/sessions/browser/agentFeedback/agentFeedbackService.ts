@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { createSingleCallFunction } from '../../../../../base/common/functional.js';
-import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
-import { derived, IObservable, runOnChange, waitForState } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { derived, IObservable, runOnChange, waitForState } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IChatEditingService } from '../../../chat/common/editing/chatEditingService.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionsService } from '../sessionsService.js';
@@ -42,8 +42,8 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { ChatRequestQueueKind, ResponseModelState } from '../../../chat/common/chatService/chatService.js';
 import { IChatResponseModel } from '../../../chat/common/model/chatModel.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IFeedbackPullRequest } from '../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IFeedbackPullRequest } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
 import { ICodeReviewSuggestion } from '../codeReviewService.js';
 import {
 	ChatOriginKind,

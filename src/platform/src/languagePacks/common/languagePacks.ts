@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { language } from '../../../base/common/platform.js';
-import { URI } from '../../../base/common/uri.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { language } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IQuickPickItem } from '../../quickinput/common/quickInput.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { IExtensionGalleryService, IGalleryExtension } from '../../extensionManagement/common/extensionManagement.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 

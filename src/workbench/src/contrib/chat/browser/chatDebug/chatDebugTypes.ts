@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
-import { BreadcrumbsItem, BreadcrumbsWidget } from '../../../../../base/browser/ui/breadcrumbs/breadcrumbsWidget.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { BreadcrumbsItem, BreadcrumbsWidget } from '@vswork/core/browser/ui/breadcrumbs/breadcrumbsWidget.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 
 const $ = DOM.$;
 

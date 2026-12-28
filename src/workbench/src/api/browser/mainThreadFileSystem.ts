@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../base/common/event.js';
-import { IDisposable, toDisposable, DisposableStore, DisposableMap } from '../../../base/common/lifecycle.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable, toDisposable, DisposableStore, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import {
 	IFileWriteOptions,
 	FileSystemProviderCapabilities,
@@ -27,11 +27,11 @@ import {
 	toFileSystemProviderErrorCode,
 	IFileStatWithPartialMetadata,
 	IFileStat
-} from '../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostContext, ExtHostFileSystemShape, IFileChangeDto, MainContext, MainThreadFileSystemShape } from '../common/extHost.protocol.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 
 @extHostNamedCustomer(MainContext.MainThreadFileSystem)
 export class MainThreadFileSystem implements MainThreadFileSystemShape {

@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { Command } from '../../../../editor/common/languages.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { IMenu } from '../../../../platform/actions/common/actions.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { ResourceTree } from '../../../../base/common/resourceTree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Command } from '@vswork/editor/common/languages.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { IMenu } from '@vswork/platform/actions/common/actions.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ResourceTree } from '@vswork/core/common/resourceTree.js';
 import { ISCMHistoryProvider } from './history.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { IObservable } from '../../../../base/common/observable.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 import { ISCMArtifact, ISCMArtifactGroup, ISCMArtifactProvider } from './artifact.js';
 
 export const VIEWLET_ID = 'workbench.view.scm';

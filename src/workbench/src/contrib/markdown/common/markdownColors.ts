@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { registerColor, editorInfoForeground, editorWarningForeground, editorErrorForeground } from '../../../../platform/theme/common/colorRegistry.js';
-import { chartsGreen, chartsPurple } from '../../../../platform/theme/common/colors/chartsColors.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerColor, editorInfoForeground, editorWarningForeground, editorErrorForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { chartsGreen, chartsPurple } from '@vswork/platform/theme/common/colors/chartsColors.js';
 
 /*
  * Markdown alert colors for GitHub-style alert syntax.

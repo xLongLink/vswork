@@ -4,41 +4,41 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as os from 'os';
-import { Emitter, Event } from '../../base/common/event.js';
-import { cloneAndChange } from '../../base/common/objects.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import * as path from '../../base/common/path.js';
-import * as platform from '../../base/common/platform.js';
-import { removeDangerousEnvVariables } from '../../base/common/processes.js';
-import { URI } from '../../base/common/uri.js';
-import { IURITransformer } from '../../base/common/uriIpc.js';
-import { IServerChannel } from '../../base/parts/ipc/common/ipc.js';
-import { createRandomIPCHandle } from '../../base/parts/ipc/node/ipc.net.js';
-import { RemoteAgentConnectionContext } from '../../platform/remote/common/remoteAgentEnvironment.js';
-import { IPtyHostService, IShellLaunchConfig, ITerminalProfile } from '../../platform/terminal/common/terminal.js';
-import { IGetTerminalLayoutInfoArgs, ISetTerminalLayoutInfoArgs } from '../../platform/terminal/common/terminalProcess.js';
-import { IWorkspaceFolder } from '../../platform/workspace/common/workspace.js';
-import { createURITransformer } from '../../base/common/uriTransformer.js';
-import { CLIServerBase, ICommandsExecuter } from '../../workbench/api/node/extHostCLIServer.js';
-import { IEnvironmentVariableCollection } from '../../platform/terminal/common/environmentVariable.js';
-import { MergedEnvironmentVariableCollection } from '../../platform/terminal/common/environmentVariableCollection.js';
-import { deserializeEnvironmentDescriptionMap, deserializeEnvironmentVariableCollection } from '../../platform/terminal/common/environmentVariableShared.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { cloneAndChange } from '@vswork/core/common/objects.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import * as path from '@vswork/core/common/path.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { removeDangerousEnvVariables } from '@vswork/core/common/processes.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { createRandomIPCHandle } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { IPtyHostService, IShellLaunchConfig, ITerminalProfile } from '@vswork/platform/terminal/common/terminal.js';
+import { IGetTerminalLayoutInfoArgs, ISetTerminalLayoutInfoArgs } from '@vswork/platform/terminal/common/terminalProcess.js';
+import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
+import { CLIServerBase, ICommandsExecuter } from '@vswork/workbench/api/node/extHostCLIServer.js';
+import { IEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariable.js';
+import { MergedEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableCollection.js';
+import { deserializeEnvironmentDescriptionMap, deserializeEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableShared.js';
 import {
 	ICreateTerminalProcessArguments,
 	ICreateTerminalProcessResult,
 	IWorkspaceFolderData,
 	RemoteTerminalChannelEvent,
 	RemoteTerminalChannelRequest
-} from '../../workbench/contrib/terminal/common/remote/terminal.js';
-import * as terminalEnvironment from '../../workbench/contrib/terminal/common/terminalEnvironment.js';
-import { AbstractVariableResolverService } from '../../workbench/services/configurationResolver/common/variableResolver.js';
+} from '@vswork/workbench/contrib/terminal/common/remote/terminal.js';
+import * as terminalEnvironment from '@vswork/workbench/contrib/terminal/common/terminalEnvironment.js';
+import { AbstractVariableResolverService } from '@vswork/workbench/services/configurationResolver/common/variableResolver.js';
 import { buildUserEnvironment } from './extensionHostConnection.js';
 import { IServerEnvironmentService } from './serverEnvironmentService.js';
-import { IProductService } from '../../platform/product/common/productService.js';
-import { IExtensionManagementService } from '../../platform/extensionManagement/common/extensionManagement.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { shouldUseEnvironmentVariableCollection } from '../../platform/terminal/common/terminalEnvironment.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { shouldUseEnvironmentVariableCollection } from '@vswork/platform/terminal/common/terminalEnvironment.js';
 
 class CustomVariableResolver extends AbstractVariableResolverService {
 	constructor(

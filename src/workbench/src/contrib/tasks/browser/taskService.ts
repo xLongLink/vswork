@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+import * as nls from '@vswork/core/nls.js';
+import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { ITaskSystem } from '../common/taskSystem.js';
 import { ExecutionEngine } from '../common/tasks.js';
 import { AbstractTaskService, IWorkspaceFolderConfigurationResult } from './abstractTaskService.js';
 import { ITaskFilter, ITaskService } from '../common/taskService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 
 export class TaskService extends AbstractTaskService {
 	private static readonly ProcessTaskSystemSupportMessage = nls.localize('taskService.processTaskSystem', 'Process task system is not support in the web.');

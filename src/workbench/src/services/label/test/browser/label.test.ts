@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as resources from '../../../../../base/common/resources.js';
+import * as resources from '@vswork/core/common/resources.js';
 import assert from 'assert';
 import { TestEnvironmentService, TestLifecycleService, TestPathService, TestRemoteAgentService } from '../../../../test/browser/workbenchTestServices.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { LabelService } from '../../common/labelService.js';
 import { TestContextService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
-import { WorkbenchMode, Workspace as BaseWorkspace, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
-import { TestWorkspace, Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { WorkbenchMode, Workspace as BaseWorkspace, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { TestWorkspace, Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { Memento } from '../../../../common/memento.js';
-import { ResourceLabelFormatter, Verbosity } from '../../../../../platform/label/common/label.js';
-import { sep } from '../../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+import { ResourceLabelFormatter, Verbosity } from '@vswork/platform/label/common/label.js';
+import { sep } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
 const uriIdentityService = {
 	_serviceBrand: undefined,

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { createEnvVarResolver, EnvVarEnvironment, hasEnvVarReferences, IEnvVarResolverOptions } from '../../../../platform/mcp/common/envVarResolution.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createEnvVarResolver, EnvVarEnvironment, hasEnvVarReferences, IEnvVarResolverOptions } from '@vswork/platform/mcp/common/envVarResolution.js';
 import { McpServerEnvironmentVariableExpansion, McpServerLaunch, McpServerTransportType } from './mcpTypes.js';
 
 export interface IMcpEnvironmentVariableExpansionContext {

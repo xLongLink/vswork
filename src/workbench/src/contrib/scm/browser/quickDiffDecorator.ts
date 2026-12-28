@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
 import './media/dirtydiffDecorator.css';
-import { Disposable, DisposableStore, DisposableMap, IReference } from '../../../../base/common/lifecycle.js';
-import { Event } from '../../../../base/common/event.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ModelDecorationOptions } from '../../../../editor/common/model/textModel.js';
-import { themeColorFromId } from '../../../../platform/theme/common/themeService.js';
-import { ICodeEditor, isCodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IEditorDecorationsCollection } from '../../../../editor/common/editorCommon.js';
-import { OverviewRulerLane, IModelDecorationOptions, MinimapPosition, IModelDeltaDecoration } from '../../../../editor/common/model.js';
-import * as domStylesheetsJs from '../../../../base/browser/domStylesheets.js';
+import { Disposable, DisposableStore, DisposableMap, IReference } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
+import { ICodeEditor, isCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
+import { OverviewRulerLane, IModelDecorationOptions, MinimapPosition, IModelDeltaDecoration } from '@vswork/editor/common/model.js';
+import * as domStylesheetsJs from '@vswork/core/browser/domStylesheets.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import {
 	ChangeType,
@@ -30,13 +30,13 @@ import {
 } from '../common/quickDiff.js';
 import { QuickDiffModel, IQuickDiffModelService } from './quickDiffModel.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ContextKeyTrueExpr, ContextKeyFalseExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { autorun, IObservable, observableFromEvent } from '../../../../base/common/observable.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { ContextKeyTrueExpr, ContextKeyFalseExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { autorun, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { registerAction2, Action2, MenuId } from '../../../../platform/actions/common/actions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { registerAction2, Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export const quickDiffDecorationCount = new RawContextKey<number>('quickDiffDecorationCount', 0);
 

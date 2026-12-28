@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/customizationCountWidget.css';
-import * as DOM from '../../../../base/browser/dom.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 /** Rolls only changed customization-count digits, without delaying the accessible value. */
 export class CustomizationCountWidget extends Disposable {

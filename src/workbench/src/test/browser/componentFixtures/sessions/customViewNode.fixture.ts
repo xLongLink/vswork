@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../../../base/browser/dom.js';
-import { constObservable, IObservable } from '../../../../../base/common/observable.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { AbstractCustomView, ICustomViewDescriptor } from '../../../../contrib/sessions/browser/customView.js';
-import { CustomViewNode } from '../../../../../sessions/browser/parts/customViewNode.js';
+import { CustomViewNode } from '@vswork/sessions/browser/parts/customViewNode.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../fixtureUtils.js';
 
 const NODE_WIDTH = 720;

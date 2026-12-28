@@ -6,11 +6,11 @@
 import { IPendingSessionItem, isPendingSessionItem } from './pendingSessions.js';
 import '../media/sessionsList.css';
 import '../media/disclosure.css';
-import { IReader } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
-import { RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IChat, ISession, ISessionEnvironment, SessionStatus } from '../../../../services/sessions/common/session.js';
 import { ISessionGroup } from '../sessionGroupsService.js';
 import { IPinnedCanvas } from '../pinnedCanvases.js';

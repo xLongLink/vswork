@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './standaloneQuickInput.css';
-import { Event } from '../../../../base/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '../../../browser/editorBrowser.js';
 import { EditorContributionInstantiation, registerEditorContribution } from '../../../browser/editorExtensions.js';
 import { IEditorContribution } from '../../../common/editorCommon.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
 	IQuickInputService,
 	IQuickPickItem,
@@ -22,17 +22,17 @@ import {
 	IQuickWidget,
 	IQuickTree,
 	IQuickTreeItem
-} from '../../../../platform/quickinput/common/quickInput.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { EditorScopedLayoutService } from '../standaloneLayoutService.js';
 import { ICodeEditorService } from '../../../browser/services/codeEditorService.js';
-import { QuickInputController, IQuickInputControllerHost } from '../../../../platform/quickinput/browser/quickInputController.js';
-import { QuickInputService } from '../../../../platform/quickinput/browser/quickInputService.js';
-import { createSingleCallFunction } from '../../../../base/common/functional.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { QuickInputController, IQuickInputControllerHost } from '@vswork/platform/quickinput/browser/quickInputController.js';
+import { QuickInputService } from '@vswork/platform/quickinput/browser/quickInputService.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 
 class EditorScopedQuickInputService extends QuickInputService {
 	private host: IQuickInputControllerHost | undefined = undefined;

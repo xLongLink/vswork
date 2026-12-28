@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { extUriBiasedIgnorePathCase, IExtUri } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { extUriBiasedIgnorePathCase, IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 /**
  * Whether a session belongs to a window's own workspace by the `.code-workspace` file the session records as created in

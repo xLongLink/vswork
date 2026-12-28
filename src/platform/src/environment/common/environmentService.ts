@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toLocalISOString } from '../../../base/common/date.js';
-import { memoize } from '../../../base/common/decorators.js';
-import { FileAccess, Schemas } from '../../../base/common/network.js';
-import { dirname, join, normalize, posix, resolve, win32 } from '../../../base/common/path.js';
-import { OS, OperatingSystem } from '../../../base/common/platform.js';
-import { env } from '../../../base/common/process.js';
-import { joinPath } from '../../../base/common/resources.js';
-import { URI } from '../../../base/common/uri.js';
+import { toLocalISOString } from '@vswork/core/common/date.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { dirname, join, normalize, posix, resolve, win32 } from '@vswork/core/common/path.js';
+import { OS, OperatingSystem } from '@vswork/core/common/platform.js';
+import { env } from '@vswork/core/common/process.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { NativeParsedArgs } from './argv.js';
 import { ExtensionKind, IExtensionHostDebugParams, INativeEnvironmentService } from './environment.js';
 import { IProductService } from '../../product/common/productService.js';

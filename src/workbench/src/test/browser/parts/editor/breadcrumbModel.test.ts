@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { IWorkspaceFoldersChangeEvent, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IWorkspaceFoldersChangeEvent, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { BreadcrumbsModel, FileElement } from '../../../../browser/parts/editor/breadcrumbsModel.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { FileKind } from '../../../../../platform/files/common/files.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
 import { TestContextService } from '../../../common/workbenchTestServices.js';
-import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { IOutlineService } from '../../../../services/outline/browser/outline.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MockLabelService } from '../../../../services/label/test/common/mockLabelService.js';
 import { IWorkspaceFolderLabelService } from '../../../../services/workspaces/common/workspaceFolderLabelService.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { ExtUri } from '../../../../../base/common/resources.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ExtUri } from '@vswork/core/common/resources.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 suite('Breadcrumb Model', function () {
 	let model: BreadcrumbsModel;

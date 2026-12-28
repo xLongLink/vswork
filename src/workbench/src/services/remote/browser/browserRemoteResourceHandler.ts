@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { getMediaOrTextMime } from '../../../../base/common/mime.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { FileOperationError, FileOperationResult, IFileContent, IFileService } from '../../../../platform/files/common/files.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { getMediaOrTextMime } from '@vswork/core/common/mime.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { FileOperationError, FileOperationResult, IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
 import { IRemoteResourceProvider, IResourceUriProvider } from '../../../browser/web.api.js';
-import { IBrowserResourceService } from '../../../../platform/files/common/browserResourceService.js';
+import { IBrowserResourceService } from '@vswork/platform/files/common/browserResourceService.js';
 
 export class BrowserRemoteResourceLoader extends Disposable {
 	constructor(

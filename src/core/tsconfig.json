@@ -2,8 +2,8 @@
 	"extends": "../../build/config/tsconfig.json",
 	"include": [
 		"src/**/*.ts",
-		"../typings",
 		"../vscode-dts/vscode*.d.ts",
-		"../editor/src/monaco.d.ts"
+		"../editor/src/monaco.d.ts",
+		"../typings"
 	]
 }

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { HierarchicalKind } from '../../../../../base/common/hierarchicalKind.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { DocumentDropEdit } from '../../../../common/languages.js';
 import { sortEditsByYieldTo } from '../../browser/edit.js';
 

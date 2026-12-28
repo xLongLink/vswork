@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from '../../../../base/browser/dom.js';
-import { Sequencer, timeout } from '../../../../base/common/async.js';
-import { encodeHex, VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
-import { FileAccess, Schemas } from '../../../../base/common/network.js';
-import { isAbsolute, posix, win32 } from '../../../../base/common/path.js';
-import { basename, dirname, extname, isEqual, isEqualOrParent, joinPath, normalizePath } from '../../../../base/common/resources.js';
-import { isObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { AGENT_HOST_SCHEME, toAgentHostUri } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { FileOperationResult, IFileService, IFileStatWithPartialMetadata, toFileOperationResult } from '../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ColorScheme, isDark, isHighContrast } from '../../../../platform/theme/common/theme.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { Sequencer, timeout } from '@vswork/core/common/async.js';
+import { encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { isAbsolute, posix, win32 } from '@vswork/core/common/path.js';
+import { basename, dirname, extname, isEqual, isEqualOrParent, joinPath, normalizePath } from '@vswork/core/common/resources.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { AGENT_HOST_SCHEME, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { FileOperationResult, IFileService, IFileStatWithPartialMetadata, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ColorScheme, isDark, isHighContrast } from '@vswork/platform/theme/common/theme.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	CountTokensCallback,
 	IPreparedToolInvocation,
@@ -34,7 +34,7 @@ import {
 	IToolResult,
 	ToolDataSource,
 	ToolProgress
-} from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
+} from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
 import {
 	chatBackgroundImageExtensions,
 	ChatBackgroundImageLayout,
@@ -43,9 +43,9 @@ import {
 	getChatBackgroundPresetLabel,
 	ISessionsChatBackgroundService,
 	SessionsChatBackgroundPreset
-} from '../../../../workbench/contrib/sessions/browser/chatBackgroundService.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
+} from '@vswork/workbench/contrib/sessions/browser/chatBackgroundService.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 
 export const SetChatBackgroundToolId = 'vscode_setChatBackground';
 export const SetChatBackgroundToolReferenceName = 'setChatBackground';

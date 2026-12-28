@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { URI } from '../../../../base/common/uri.js';
-import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { LogLevel } from '../../../../platform/log/common/log.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { LogLevel } from '@vswork/platform/log/common/log.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 /**
  * Mime type used by the output editor.

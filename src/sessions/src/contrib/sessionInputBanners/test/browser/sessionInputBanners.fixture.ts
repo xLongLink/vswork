@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../base/common/codicons.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import {
 	ISessionInputBanner,
 	SessionInputBannerWidget
-} from '../../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionInputBannerWidget.js';
+} from '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionInputBannerWidget.js';
 
 export default defineThemedFixtureGroup(
 	{ path: 'sessions/inputBanners/' },

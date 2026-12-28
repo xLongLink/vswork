@@ -12,60 +12,60 @@ import {
 	TargetPlatform,
 	IRelaxedExtensionManifest,
 	parseEnabledApiProposalNames
-} from '../../../../platform/extensions/common/extensions.js';
+} from '@vswork/platform/extensions/common/extensions.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { IScannedExtension, IWebExtensionsScannerService, ScanOptions } from '../common/extensionManagement.js';
-import { isWeb, Language } from '../../../../base/common/platform.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { FileOperationError, FileOperationResult, IFileService } from '../../../../platform/files/common/files.js';
-import { Queue } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { isWeb, Language } from '@vswork/core/common/platform.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { FileOperationError, FileOperationResult, IFileService } from '@vswork/platform/files/common/files.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import {
 	IExtensionGalleryService,
 	IExtensionInfo,
 	IGalleryExtension,
 	IGalleryMetadata,
 	Metadata
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	areSameExtensions,
 	getGalleryExtensionId,
 	getExtensionId,
 	isMalicious
-} from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ITranslations, localizeManifest } from '../../../../platform/extensionManagement/common/extensionNls.js';
-import { localize, localize2 } from '../../../../nls.js';
-import * as semver from '../../../../base/common/semver/semver.js';
-import { isString, isUndefined } from '../../../../base/common/types.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ITranslations, localizeManifest } from '@vswork/platform/extensionManagement/common/extensionNls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import * as semver from '@vswork/core/common/semver/semver.js';
+import { isString, isUndefined } from '@vswork/core/common/types.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import { IExtensionManifestPropertiesService } from '../../extensions/common/extensionManifestPropertiesService.js';
 import {
 	IExtensionResourceLoaderService,
 	migratePlatformSpecificExtensionGalleryResourceURL
-} from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
+} from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
 import { IEditorService } from '../../editor/common/editorService.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { basename } from '../../../../base/common/path.js';
-import { IExtensionStorageService } from '../../../../platform/extensionManagement/common/extensionStorage.js';
-import { isNonEmptyArray } from '../../../../base/common/arrays.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { basename } from '@vswork/core/common/path.js';
+import { IExtensionStorageService } from '@vswork/platform/extensionManagement/common/extensionStorage.js';
+import { isNonEmptyArray } from '@vswork/core/common/arrays.js';
 import { ILifecycleService, LifecyclePhase } from '../../lifecycle/common/lifecycle.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { validateExtensionManifest } from '../../../../platform/extensions/common/extensionValidator.js';
-import Severity from '../../../../base/common/severity.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { validateExtensionManifest } from '@vswork/platform/extensions/common/extensionValidator.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
 type GalleryExtensionInfo = { readonly id: string; preRelease?: boolean; migrateStorageFrom?: string };
 type ExtensionInfo = { readonly id: string; preRelease: boolean };

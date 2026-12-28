@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MAX_TIMEOUT_DELAY } from '../../../../base/common/async.js';
-import { isIOS } from '../../../../base/common/platform.js';
-import { localize } from '../../../../nls.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { MAX_TIMEOUT_DELAY } from '@vswork/core/common/async.js';
+import { isIOS } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { SashGrippersController, SashSettingsController } from './sash.js';

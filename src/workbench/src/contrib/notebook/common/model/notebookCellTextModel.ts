@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { hash, StringSHA1 } from '../../../../../base/common/hash.js';
-import { Disposable, DisposableStore, dispose } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import * as UUID from '../../../../../base/common/uuid.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import * as model from '../../../../../editor/common/model.js';
-import { PieceTreeTextBuffer } from '../../../../../editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.js';
-import { createTextBuffer, TextModel } from '../../../../../editor/common/model/textModel.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../editor/common/languages/modesRegistry.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { hash, StringSHA1 } from '@vswork/core/common/hash.js';
+import { Disposable, DisposableStore, dispose } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as UUID from '@vswork/core/common/uuid.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import * as model from '@vswork/editor/common/model.js';
+import { PieceTreeTextBuffer } from '@vswork/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.js';
+import { createTextBuffer, TextModel } from '@vswork/editor/common/model/textModel.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { NotebookCellOutputTextModel } from './notebookCellOutputTextModel.js';
 import {
 	CellInternalMetadataChangedEvent,
@@ -30,11 +30,11 @@ import {
 	TransientCellMetadata,
 	TransientOptions
 } from '../notebookCommon.js';
-import { ThrottledDelayer } from '../../../../../base/common/async.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
 import { ILanguageDetectionService } from '../../../../services/languageDetection/common/languageDetectionWorkerService.js';
-import { toFormattedString } from '../../../../../base/common/jsonFormatter.js';
-import { IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
-import { splitLines } from '../../../../../base/common/strings.js';
+import { toFormattedString } from '@vswork/core/common/jsonFormatter.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { splitLines } from '@vswork/core/common/strings.js';
 import { INotebookLoggingService } from '../notebookLoggingService.js';
 
 export class NotebookCellTextModel extends Disposable implements ICell {

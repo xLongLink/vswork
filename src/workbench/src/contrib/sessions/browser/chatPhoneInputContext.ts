@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IChatPhoneInputSessionContext } from '../../chat/browser/widget/input/chatPhoneInputPresenter.js';
 import { IChat, ISession } from '../../../services/sessions/common/session.js';
 

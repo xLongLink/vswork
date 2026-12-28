@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { AnchorAlignment, AnchorPosition } from '../../../../base/common/layout.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { localize } from '../../../../nls.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService, IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { ContextViewHandler } from '../../../../platform/contextview/browser/contextViewService.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { AnchorAlignment, AnchorPosition } from '@vswork/core/common/layout.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ContextViewHandler } from '@vswork/platform/contextview/browser/contextViewService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { ISessionPullRequestCreation, ISessionPullRequestOptions, SessionPullRequestSignInRequiredError } from '../../sessions/common/pullRequestCreation.js';
 import { CreatePullRequestFocusedContext } from '../../sessions/common/changes.js';
 import { CreatePullRequestPreferences } from '../../sessions/common/createPullRequestPreferences.js';

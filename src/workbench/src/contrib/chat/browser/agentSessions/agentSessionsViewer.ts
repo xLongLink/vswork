@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/agentsessionsviewer.css';
-import { addDisposableListener, clearNode, h, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { localize } from '../../../../../nls.js';
-import { IIdentityProvider, IListVirtualDelegate, NotSelectableGroupId, NotSelectableGroupIdType } from '../../../../../base/browser/ui/list/list.js';
-import { AriaRole } from '../../../../../base/browser/ui/aria/aria.js';
-import { IListAccessibilityProvider } from '../../../../../base/browser/ui/list/listWidget.js';
-import { ITreeCompressionDelegate } from '../../../../../base/browser/ui/tree/asyncDataTree.js';
-import { ICompressedTreeNode } from '../../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
-import { ICompressibleKeyboardNavigationLabelProvider, ICompressibleTreeRenderer } from '../../../../../base/browser/ui/tree/objectTree.js';
+import { addDisposableListener, clearNode, h, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { localize } from '@vswork/core/nls.js';
+import { IIdentityProvider, IListVirtualDelegate, NotSelectableGroupId, NotSelectableGroupIdType } from '@vswork/core/browser/ui/list/list.js';
+import { AriaRole } from '@vswork/core/browser/ui/aria/aria.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ITreeCompressionDelegate } from '@vswork/core/browser/ui/tree/asyncDataTree.js';
+import { ICompressedTreeNode } from '@vswork/core/browser/ui/tree/compressedObjectTreeModel.js';
+import { ICompressibleKeyboardNavigationLabelProvider, ICompressibleTreeRenderer } from '@vswork/core/browser/ui/tree/objectTree.js';
 import {
 	ITreeNode,
 	ITreeElementRenderDetails,
@@ -19,8 +19,8 @@ import {
 	ITreeSorter,
 	ITreeDragAndDrop,
 	ITreeDragOverReaction
-} from '../../../../../base/browser/ui/tree/tree.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+} from '@vswork/core/browser/ui/tree/tree.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	AgentSessionSection,
 	AgentSessionStatus,
@@ -39,50 +39,50 @@ import {
 	isAgentSessionsModel,
 	isSessionInProgressStatus
 } from './agentSessionsModel.js';
-import { IconLabel } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { ThemeIcon, themeColorFromId } from '../../../../../base/common/themables.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
-import { fromNow, getDurationString } from '../../../../../base/common/date.js';
-import { FuzzyScore, createMatches } from '../../../../../base/common/filters.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { ThemeIcon, themeColorFromId } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { fromNow, getDurationString } from '@vswork/core/common/date.js';
+import { FuzzyScore, createMatches } from '@vswork/core/common/filters.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { allowedChatMarkdownHtmlTags } from '../widget/chatContentMarkdownRenderer.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IDragAndDropData } from '../../../../../base/browser/dnd.js';
-import { ListViewTargetSector } from '../../../../../base/browser/ui/list/listView.js';
-import { coalesce } from '../../../../../base/common/arrays.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IDragAndDropData } from '@vswork/core/browser/dnd.js';
+import { ListViewTargetSector } from '@vswork/core/browser/ui/list/listView.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { fillEditorsDragData } from '../../../../browser/dnd.js';
-import { HoverStyle, IDelayedHoverOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IntervalTimer } from '../../../../../base/common/async.js';
-import { MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { MenuId } from '../../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { HoverStyle, IDelayedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IntervalTimer } from '@vswork/core/common/async.js';
+import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
-import { MarkdownString, IMarkdownString } from '../../../../../base/common/htmlContent.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { MarkdownString, IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { AgentSessionHoverWidget } from './agentSessionHoverWidget.js';
 import { AgentSessionChatToolbar, AgentSessionProviders, getAgentSessionProvider, getAgentSessionProviderIcon } from './agentSessions.js';
 import { agentSessionNeedsInputForeground } from '../../../../common/agentsColors.js';
 import { AgentSessionsGrouping, AgentSessionsSorting } from './agentSessionsFilter.js';
-import { autorun, IObservable, observableFromEvent } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+import { autorun, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { AgentSessionApprovalModel } from './agentSessionApprovalModel.js';
-import { BugIndicatingError } from '../../../../../base/common/errors.js';
-import { compareIgnoreCase } from '../../../../../base/common/strings.js';
-import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { compareIgnoreCase } from '@vswork/core/common/strings.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { IChatSessionsService } from '../../common/chatSessionsService.js';
 import { IVoicePlaybackService } from '../../common/voicePlaybackService.js';
 import { IChatSessionAttentionService } from '../../common/sessionObserver/chatSessionObserver.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { createPixelSpinner, IPixelSpinner } from '../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { createPixelSpinner, IPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 export type AgentSessionListItem = IAgentSession | IAgentSessionSection | IAgentSessionShowMore | IAgentSessionShowLess;
 

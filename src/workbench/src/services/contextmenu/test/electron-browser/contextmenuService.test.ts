@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getZoomFactor, setZoomFactor } from '../../../../../base/browser/browser.js';
-import { ModifierKeyEmitter } from '../../../../../base/browser/dom.js';
-import { AnchorAlignment } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Action, ActionRunner, Separator, SubmenuAction, toAction } from '../../../../../base/common/actions.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { isLinux, isMacintosh, isWindows } from '../../../../../base/common/platform.js';
-import { IContextMenuItem, IPopupOptions } from '../../../../../base/parts/contextmenu/common/contextmenu.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { NullCommandService } from '../../../../../platform/commands/test/common/nullCommandService.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { FocusMode } from '../../../../../platform/native/common/native.js';
+import { getZoomFactor, setZoomFactor } from '@vswork/core/browser/browser.js';
+import { ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
+import { AnchorAlignment } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action, ActionRunner, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { IContextMenuItem, IPopupOptions } from '@vswork/core/parts/contextmenu/common/contextmenu.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { NullCommandService } from '@vswork/platform/commands/test/common/nullCommandService.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { FocusMode } from '@vswork/platform/native/common/native.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { IHostService } from '../../../host/browser/host.js';
 import { NativeContextMenuService } from '../../electron-browser/contextmenuService.js';
-import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('Native ContextMenuService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

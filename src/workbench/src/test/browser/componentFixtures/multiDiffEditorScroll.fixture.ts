@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { Button, IButtonStyles } from '../../../../base/browser/ui/button/button.js';
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { ValueWithChangeEvent } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button, IButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { ValueWithChangeEvent } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	ITransaction,
@@ -17,25 +17,25 @@ import {
 	derived,
 	observableValue,
 	transaction
-} from '../../../../base/common/observable.js';
+} from '@vswork/core/common/observable.js';
 import {
 	CompressedVirtualizedScrollView,
 	ICompressedVirtualizedScrollViewContext
-} from '../../../../editor/browser/widget/multiDiffEditor/compressedVirtualizedScrollView.js';
+} from '@vswork/editor/browser/widget/multiDiffEditor/compressedVirtualizedScrollView.js';
 import {
 	computeCompressedVirtualizedScrollLayout,
 	ICompressedVirtualizedScrollLayout
-} from '../../../../editor/browser/widget/multiDiffEditor/compressedVirtualizedScrollLayout.js';
-import { IMultiDiffEditorModel } from '../../../../editor/browser/widget/multiDiffEditor/model.js';
+} from '@vswork/editor/browser/widget/multiDiffEditor/compressedVirtualizedScrollLayout.js';
+import { IMultiDiffEditorModel } from '@vswork/editor/browser/widget/multiDiffEditor/model.js';
 import {
 	IVirtualizedItemBindingContext,
 	ManagedVirtualizedItem,
 	VirtualizedItemBinding,
 	VirtualizedItemManager,
 	VirtualizedItemTemplate
-} from '../../../../editor/browser/widget/multiDiffEditor/virtualizedItemManager.js';
-import { OffsetRange } from '../../../../editor/common/core/ranges/offsetRange.js';
-import { TestDiffProviderFactoryService } from '../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
+} from '@vswork/editor/browser/widget/multiDiffEditor/virtualizedItemManager.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { TestDiffProviderFactoryService } from '@vswork/editor/test/browser/diff/testDiffProviderFactoryService.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from './fixtureUtils.js';
 import {
 	createMultiDiffEditorFixtureDocuments,

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IExtensionHostProfileService } from '../../electron-browser/runtimeExtensionsEditor.js';
 import { ExtensionsAutoProfiler } from '../../electron-browser/extensionsAutoProfiler.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';

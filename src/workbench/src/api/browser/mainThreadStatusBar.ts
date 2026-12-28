@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { MainThreadStatusBarShape, MainContext, ExtHostContext, StatusBarItemDto, ExtHostStatusBarShape } from '../common/extHost.protocol.js';
-import { ThemeColor } from '../../../base/common/themables.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { DisposableMap, toDisposable, Disposable } from '../../../base/common/lifecycle.js';
-import { Command } from '../../../editor/common/languages.js';
-import { IAccessibilityInformation } from '../../../platform/accessibility/common/accessibility.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
+import { DisposableMap, toDisposable, Disposable } from '@vswork/core/common/lifecycle.js';
+import { Command } from '@vswork/editor/common/languages.js';
+import { IAccessibilityInformation } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IExtensionStatusBarItemService, StatusBarUpdateKind } from './statusBarExtensionPoint.js';
 import { IStatusbarEntry, StatusbarAlignment } from '../../services/statusbar/browser/statusbar.js';
-import { IManagedHoverTooltipMarkdownString } from '../../../base/browser/ui/hover/hover.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
+import { IManagedHoverTooltipMarkdownString } from '@vswork/core/browser/ui/hover/hover.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 
 @extHostNamedCustomer(MainContext.MainThreadStatusBar)
 export class MainThreadStatusBar extends Disposable implements MainThreadStatusBarShape {

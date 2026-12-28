@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestColorTheme, TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { TestExtensionService, TestStorageService } from '../../../common/workbenchTestServices.js';
 import { TestHostService, TestLayoutService, TestMenuService, workbenchInstantiationService } from '../../workbenchTestServices.js';
 import { ActivitybarPart, ActivityBarCompositeBar } from '../../../../browser/parts/activitybar/activitybarPart.js';
-import { IViewSize } from '../../../../../base/browser/ui/grid/grid.js';
+import { IViewSize } from '@vswork/core/browser/ui/grid/grid.js';
 import {
 	COMPACT_FLOATING_PANEL_OUTER_MARGIN,
 	isCompactMenuInTitlebar,
@@ -23,8 +23,8 @@ import {
 	Parts,
 	Position
 } from '../../../../services/layout/browser/layoutService.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IPaneCompositePart } from '../../../../browser/parts/paneCompositePart.js';
 import {
 	getPinnedViewContainers,
@@ -33,15 +33,15 @@ import {
 	PaneCompositeBar,
 	setWindowPinnedViewContainers
 } from '../../../../browser/parts/paneCompositeBar.js';
-import { timeout } from '../../../../../base/common/async.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { ViewPaneContainer } from '../../../../browser/parts/views/viewPaneContainer.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { Event, Emitter } from '../../../../../base/common/event.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import { IPaneComposite } from '../../../../common/panecomposite.js';
 import { Extensions, PaneCompositeDescriptor } from '../../../../browser/panecomposite.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IViewContainerModel, IViewDescriptorService, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
 import { IActivityService } from '../../../../services/activity/common/activity.js';
 import {
@@ -52,18 +52,18 @@ import {
 	MODERN_ACTIVITY_BAR_BACKGROUND,
 	MODERN_ACTIVITY_BAR_INACTIVE_BACKGROUND
 } from '../../../../common/theme.js';
-import { editorBackground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { ActionsOrientation } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { Dimension } from '../../../../../base/browser/dom.js';
+import { editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
 import { GlobalCompositeBar } from '../../../../browser/parts/globalCompositeBar.js';
-import { IMenu, IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { IUpdateService, StateType } from '../../../../../platform/update/common/update.js';
+import { IMenu, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
 import { CustomMenubarControl } from '../../../../browser/parts/titlebar/menubarControl.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { getMenuBarVisibility, hasNativeMenu, hasNativeTitlebar } from '../../../../../platform/window/common/window.js';
-import { isMacintosh, isWeb } from '../../../../../base/common/platform.js';
-import { setFullscreen } from '../../../../../base/browser/browser.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { getMenuBarVisibility, hasNativeMenu, hasNativeTitlebar } from '@vswork/platform/window/common/window.js';
+import { isMacintosh, isWeb } from '@vswork/core/common/platform.js';
+import { setFullscreen } from '@vswork/core/browser/browser.js';
 
 function stubMenubarServices(instantiationService: TestInstantiationService): void {
 	// The custom menu bar expects the main menu to have at least one (possibly empty) group.

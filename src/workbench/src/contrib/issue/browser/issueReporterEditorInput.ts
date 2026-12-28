@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { URI } from '../../../../base/common/uri.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { EditorInput, IEditorCloseHandler } from '../../../common/editor/editorInput.js';
 import { EditorInputCapabilities, GroupIdentifier } from '../../../common/editor.js';
-import { ConfirmResult, IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { ConfirmResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IssueReporterAttachment, IssueReporterData, IssueReporterLayout, IssueType } from '../common/issue.js';
 import { IIssueReporterDiagnosticsState, IScreenshot } from './issueReporterOverlay.js';
-import { $, addDisposableListener, EventType } from '../../../../base/browser/dom.js';
-import { DisposableMap, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { $, addDisposableListener, EventType } from '@vswork/core/browser/dom.js';
+import { DisposableMap, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 const issueReporterIcon = registerIcon('issue-reporter', Codicon.report, localize('issueReporterIcon', 'Icon for the issue reporter editor.'));
 

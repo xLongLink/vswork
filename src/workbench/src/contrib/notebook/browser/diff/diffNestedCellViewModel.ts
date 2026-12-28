@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { PrefixSumComputer } from '../../../../../editor/common/model/prefixSumComputer.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { PrefixSumComputer } from '@vswork/editor/common/model/prefixSumComputer.js';
 import { IDiffNestedCellViewModel } from './notebookDiffEditorBrowser.js';
 import { ICellOutputViewModel, IGenericCellViewModel } from '../notebookBrowser.js';
 import { CellViewModelStateChangeEvent } from '../notebookViewEvents.js';

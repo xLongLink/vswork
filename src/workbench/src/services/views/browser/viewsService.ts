@@ -3,35 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable, toDisposable, DisposableStore, DisposableMap } from '../../../../base/common/lifecycle.js';
+import { Disposable, IDisposable, toDisposable, DisposableStore, DisposableMap } from '@vswork/core/common/lifecycle.js';
 import { IViewDescriptorService, ViewContainer, IViewDescriptor, IView, ViewContainerLocation, IViewPaneContainer } from '../../../common/views.js';
 import { FocusedViewContext, getEnabledViewContainerContextKey, getVisbileViewContextKey, LayoutModeContext } from '../../../common/contextkeys.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { isString } from '../../../../base/common/types.js';
-import { MenuId, registerAction2, Action2, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { isString } from '@vswork/core/common/types.js';
+import { MenuId, registerAction2, Action2, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IPaneComposite } from '../../../common/panecomposite.js';
-import { ServicesAccessor, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { ServicesAccessor, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ViewPaneContainer } from '../../../browser/parts/views/viewPaneContainer.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { PaneCompositeDescriptor, PaneCompositeRegistry, PaneComposite } from '../../../browser/panecomposite.js';
 import { IWorkbenchLayoutService, Parts } from '../../layout/browser/layoutService.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IProgressIndicator } from '../../../../platform/progress/common/progress.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IProgressIndicator } from '@vswork/platform/progress/common/progress.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { IEditorGroupsService } from '../../editor/common/editorGroupsService.js';
 import { FilterViewPaneContainer } from '../../../browser/parts/views/viewsViewlet.js';
 import { IPaneCompositePartService } from '../../panecomposite/browser/panecomposite.js';
-import { ICommandActionTitle, ILocalizedString } from '../../../../platform/action/common/action.js';
+import { ICommandActionTitle, ILocalizedString } from '@vswork/platform/action/common/action.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IViewsService } from '../common/viewsService.js';
 

@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { ExtensionsRegistry, IExtensionPointUser } from '../../extensions/common/extensionsRegistry.js';
 import { isProposedApiEnabled } from '../../extensions/common/extensions.js';
-import * as resources from '../../../../base/common/resources.js';
-import { IFileService, FileChangeType } from '../../../../platform/files/common/files.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { IFileService, FileChangeType } from '@vswork/platform/files/common/files.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { FileAccess } from '../../../../base/common/network.js';
-import { createLinkElement } from '../../../../base/browser/dom.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { createLinkElement } from '@vswork/core/browser/dom.js';
 import { IWorkbenchThemeService } from '../common/workbenchThemeService.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 
 interface ICSSExtensionPoint {
 	path: string;

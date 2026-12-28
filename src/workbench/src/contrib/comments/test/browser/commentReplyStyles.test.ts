@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { Button, unthemedButtonStyles } from '../../../../../base/browser/ui/button/button.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import '../../../../../base/browser/ui/inputbox/inputBox.css';
-import '../../../../../editor/contrib/placeholderText/browser/placeholderText.css';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Button, unthemedButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import '@vswork/core/browser/ui/inputbox/inputBox.css';
+import '@vswork/editor/contrib/placeholderText/browser/placeholderText.css';
 import '../../../../browser/media/style.css';
 import '../../browser/media/review.css';
 

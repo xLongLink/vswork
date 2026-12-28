@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ResourceMap, ResourceSet } from '../../../../../../base/common/map.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { ITransaction, ObservablePromise, observableValue } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { nullDocumentDiff } from '../../../../../../editor/common/diff/documentDiffProvider.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ITransaction, ObservablePromise, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { nullDocumentDiff } from '@vswork/editor/common/diff/documentDiffProvider.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { SaveReason } from '../../../../../common/editor.js';
 import { CellEditType, CellKind, ICell, ICellEditOperation, NotebookCellsChangeType } from '../../../../notebook/common/notebookCommon.js';
 import { ChatEditingModifiedNotebookEntry } from '../../../browser/chatEditing/chatEditingModifiedNotebookEntry.js';
@@ -23,8 +23,8 @@ import {
 } from '../../../browser/chatEditing/notebook/helpers.js';
 import { ICellDiffInfo } from '../../../browser/chatEditing/notebook/notebookCellChanges.js';
 import { ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
-import { hash } from '../../../../../../base/common/hash.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 
 suite('ChatEditingModifiedNotebookEntry', function () {
 	suite('Keep Inserted Cell', function () {

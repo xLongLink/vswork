@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import Severity from '../../../../base/common/severity.js';
+import { Event } from '@vswork/core/common/event.js';
+import Severity from '@vswork/core/common/severity.js';
 import {
 	IConfirmation,
 	IConfirmationResult,

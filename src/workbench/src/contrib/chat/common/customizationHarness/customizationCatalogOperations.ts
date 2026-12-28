@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { IObservable } from '../../../../../base/common/observable.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IObservable } from '@vswork/core/common/observable.js';
 import {
 	ICustomizationMarketplaceResource,
 	ICustomizationMarketplaceSourcePage,
 	ICustomizationMarketplaceSourceQuery,
 	ICustomizationMarketplaceSourceRecoveryAction
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { IRecordedCustomizationMarketplaceResource } from '../customizationMarketplaceInstallService.js';
 import { ICustomizationInventory } from './customizationHarnessTypes.js';
 

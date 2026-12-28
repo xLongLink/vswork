@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { uppercaseFirstLetter } from '../../../../base/common/strings.js';
-import { localize } from '../../../../nls.js';
+import { uppercaseFirstLetter } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
 import type { ISessionApplication } from './session.js';
 
 export const UNKNOWN_SESSION_APPLICATION_ID = 'unknown';

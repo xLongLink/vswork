@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureCodeWindow, mainWindow } from '../../../../../base/browser/window.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ProxyChannel } from '../../../../../base/parts/ipc/common/ipc.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMainProcessService } from '../../../../../platform/ipc/common/mainProcessService.js';
-import { INativeHostService } from '../../../../../platform/native/common/native.js';
-import { IRemoteAuthorityResolverService } from '../../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { ITunnelService } from '../../../../../platform/tunnel/common/tunnel.js';
-import { IWebviewManagerService } from '../../../../../platform/webview/common/webviewManagerService.js';
+import { ensureCodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { ITunnelService } from '@vswork/platform/tunnel/common/tunnel.js';
+import { IWebviewManagerService } from '@vswork/platform/webview/common/webviewManagerService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { WebviewThemeDataProvider } from '../../browser/themeing.js';
 import { ElectronWebviewElement } from '../../electron-browser/webviewElement.js';

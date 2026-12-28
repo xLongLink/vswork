@@ -5,10 +5,10 @@
 
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { ISplashStorageService } from '../browser/splash.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { PartsSplash } from '../browser/partsSplash.js';
-import { IPartsSplash } from '../../../../platform/theme/common/themeService.js';
+import { IPartsSplash } from '@vswork/platform/theme/common/themeService.js';
 
 class SplashStorageService implements ISplashStorageService {
 	_serviceBrand: undefined;

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IVoicePendingQuestion } from '../../../common/voiceClient/voiceClientService.js';
 import { formatQuestionPrompt } from '../../../common/voiceClient/voicePendingNarration.js';
 

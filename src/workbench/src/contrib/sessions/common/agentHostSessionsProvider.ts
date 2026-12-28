@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../platform/agentHost/common/agentHostSessionType.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Event } from '../../../../base/common/event.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { IObservable, IReader } from '../../../../base/common/observable.js';
-import { equals } from '../../../../base/common/objects.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
-import { AuthenticateParams, AuthenticateResult, type AgentProvider, type IAgentPluginInstallation } from '../../../../platform/agentHost/common/agent.js';
-import { RemoteAgentHostConnectionStatus } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { ResolveSessionConfigResult, SessionConfigValueItem } from '../../../../platform/agentHost/common/state/protocol/commands.js';
+import { LOCAL_AGENT_HOST_PROVIDER_ID } from '@vswork/agents/common/agentHostSessionType.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { AuthenticateParams, AuthenticateResult, type AgentProvider, type IAgentPluginInstallation } from '@vswork/platform/agentHost/common/agent.js';
+import { RemoteAgentHostConnectionStatus } from '@vswork/agents/common/remoteAgentHostService.js';
+import { ResolveSessionConfigResult, SessionConfigValueItem } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
 import {
 	AgentCustomization,
 	Customization,
@@ -28,17 +28,17 @@ import {
 	type McpServerState,
 	type RootState,
 	type TextRange
-} from '../../../../platform/agentHost/common/state/protocol/state.js';
-import { withCustomizationEnablement, type CustomizationDisabledReason } from '../../../../platform/agentHost/common/customizationEnablement.js';
-import { isNativeAgentHost } from '../../../../platform/agentHost/common/meta/agentHostSessionUrisMeta.js';
-import { ActionType } from '../../../../platform/agentHost/common/state/sessionActions.js';
-import { StateComponents } from '../../../../platform/agentHost/common/state/sessionState.js';
-import { type McpServerSource } from '../../../../platform/agentHost/common/meta/mcpCustomizationMeta.js';
-import type { IMcpServerConfiguration } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { withCustomizationEnablement, type CustomizationDisabledReason } from '@vswork/agents/common/customizationEnablement.js';
+import { isNativeAgentHost } from '@vswork/agents/common/meta/agentHostSessionUrisMeta.js';
+import { ActionType } from '@vswork/platform/agentHost/common/state/sessionActions.js';
+import { StateComponents } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { type McpServerSource } from '@vswork/agents/common/meta/mcpCustomizationMeta.js';
+import type { IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { ISessionConfigProvider, ISessionPermissionOption, ISessionsProvider } from './sessionsProvider.js';
 import { ISession, ISessionAgentRef } from '../../../services/sessions/common/session.js';
-import type { AgentMergeSessionOverrides, AgentMergeSessionState } from '../../../../platform/agentHost/common/agentMerge.js';
-import type { ISessionSandboxPolicy } from '../../../../platform/agentHost/common/meta/agentSandboxPolicyMeta.js';
+import type { AgentMergeSessionOverrides, AgentMergeSessionState } from '@vswork/agents/common/agentMerge.js';
+import type { ISessionSandboxPolicy } from '@vswork/agents/common/meta/agentSandboxPolicyMeta.js';
 
 /**
  * Progress emitted while an agent-host provider is establishing a connection.

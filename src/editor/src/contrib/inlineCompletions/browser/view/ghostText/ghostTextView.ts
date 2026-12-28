@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createTrustedTypesPolicy } from '../../../../../../base/browser/trustedTypes.js';
-import { renderIcon } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import { createTrustedTypesPolicy } from '@vswork/core/browser/trustedTypes.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	autorun,
@@ -17,8 +17,8 @@ import {
 	derivedOpts,
 	observableSignalFromEvent,
 	observableValue
-} from '../../../../../../base/common/observable.js';
-import * as strings from '../../../../../../base/common/strings.js';
+} from '@vswork/core/common/observable.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { applyFontInfo } from '../../../../../browser/config/domFontInfo.js';
 import {
 	ContentWidgetPositionPreference,
@@ -42,15 +42,15 @@ import { RenderLineInput, renderViewLine } from '../../../../../common/viewLayou
 import { GhostText, GhostTextReplacement, IGhostTextLine } from '../../model/ghostText.js';
 import { RangeSingleLine } from '../../../../../common/core/ranges/rangeSingleLine.js';
 import { ColumnRange } from '../../../../../common/core/ranges/columnRange.js';
-import { addDisposableListener, getWindow, isHTMLElement, n } from '../../../../../../base/browser/dom.js';
+import { addDisposableListener, getWindow, isHTMLElement, n } from '@vswork/core/browser/dom.js';
 import './ghostTextView.css';
-import { IMouseEvent, StandardMouseEvent } from '../../../../../../base/browser/mouseEvent.js';
+import { IMouseEvent, StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { CodeEditorWidget } from '../../../../../browser/widget/codeEditor/codeEditorWidget.js';
 import { TokenWithTextArray } from '../../../../../common/tokens/tokenWithTextArray.js';
 import { InlineCompletionViewData } from '../inlineEdits/inlineEditsViewInterface.js';
 import { InlineDecorationType } from '../../../../../common/viewModel/inlineDecorations.js';
-import { equals, sum } from '../../../../../../base/common/arrays.js';
-import { equalsIfDefinedC, IEquatable, thisEqualsC } from '../../../../../../base/common/equals.js';
+import { equals, sum } from '@vswork/core/common/arrays.js';
+import { equalsIfDefinedC, IEquatable, thisEqualsC } from '@vswork/core/common/equals.js';
 
 export interface IGhostTextWidgetData {
 	readonly ghostText: GhostText | GhostTextReplacement;

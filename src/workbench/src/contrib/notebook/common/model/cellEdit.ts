@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IResourceUndoRedoElement, UndoRedoElementType } from '../../../../../platform/undoRedo/common/undoRedo.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { IResourceUndoRedoElement, UndoRedoElementType } from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { NotebookCellTextModel } from './notebookCellTextModel.js';
 import { ISelectionState, NotebookCellMetadata } from '../notebookCommon.js';
 

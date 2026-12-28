@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Color } from '../../../../../base/common/color.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { ColorIdentifier, Extensions as ThemingExtensions, IColorRegistry, isColorDefaults } from '../../../../../platform/theme/common/colorRegistry.js';
-import { ColorScheme } from '../../../../../platform/theme/common/theme.js';
-import { IColorTheme } from '../../../../../platform/theme/common/themeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ColorIdentifier, Extensions as ThemingExtensions, IColorRegistry, isColorDefaults } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import '../../browser/suggestWidget.js';
 
 const colorRegistry = Registry.as<IColorRegistry>(ThemingExtensions.ColorContribution);

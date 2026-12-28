@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject, isStringArray } from '../../../../../base/common/types.js';
+import { isObject, isStringArray } from '@vswork/core/common/types.js';
 
 const sandboxPolicyKey = 'vscode.resolvedSandboxPolicy';
 

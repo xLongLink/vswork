@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../nls.js';
-import { URI } from '../../base/common/uri.js';
-import { dirname, isEqual, basenameOrAuthority } from '../../base/common/resources.js';
-import { IconLabel, IIconLabelValueOptions, IIconLabelCreationOptions } from '../../base/browser/ui/iconLabel/iconLabel.js';
-import { ILanguageService } from '../../editor/common/languages/language.js';
-import { IWorkspaceContextService } from '../../platform/workspace/common/workspace.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { IModelService } from '../../editor/common/services/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { dirname, isEqual, basenameOrAuthority } from '@vswork/core/common/resources.js';
+import { IconLabel, IIconLabelValueOptions, IIconLabelCreationOptions } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ITextFileService } from '../services/textfile/common/textfiles.js';
 import {
 	DECORATION_BADGE_CLASS,
@@ -20,22 +20,22 @@ import {
 	IDecorationsService,
 	IResourceDecorationChangeEvent
 } from '../services/decorations/common/decorations.js';
-import { Schemas } from '../../base/common/network.js';
-import { FileKind, FILES_ASSOCIATIONS_CONFIG } from '../../platform/files/common/files.js';
-import { ITextModel } from '../../editor/common/model.js';
-import { IThemeService } from '../../platform/theme/common/themeService.js';
-import { Event, Emitter } from '../../base/common/event.js';
-import { ILabelService } from '../../platform/label/common/label.js';
-import { getIconClasses } from '../../editor/common/services/getIconClasses.js';
-import { Disposable, dispose, IDisposable, MutableDisposable } from '../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { normalizeDriveLetter } from '../../base/common/labels.js';
-import { IRange } from '../../editor/common/core/range.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { asCssVariable } from '../../platform/theme/common/colorUtils.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { FileKind, FILES_ASSOCIATIONS_CONFIG } from '@vswork/platform/files/common/files.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { Disposable, dispose, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { normalizeDriveLetter } from '@vswork/core/common/labels.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
 import { INotebookDocumentService, extractCellOutputDetails } from '../services/notebook/common/notebookDocumentService.js';
-import { $, append } from '../../base/browser/dom.js';
-import { containsRTL, prevCharLength } from '../../base/common/strings.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { containsRTL, prevCharLength } from '@vswork/core/common/strings.js';
 
 export interface IResourceLabelProps {
 	resource?: URI | { primary?: URI; secondary?: URI };

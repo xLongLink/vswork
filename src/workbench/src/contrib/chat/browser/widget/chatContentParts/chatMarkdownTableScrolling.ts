@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../../base/browser/keyboardEvent.js';
-import { DomScrollableElement } from '../../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { KeyCode } from '../../../../../../base/common/keyCodes.js';
-import { Lazy } from '../../../../../../base/common/lazy.js';
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 
-import { INewScrollDimensions, INewScrollPosition, ScrollbarVisibility } from '../../../../../../base/common/scrollable.js';
+import { INewScrollDimensions, INewScrollPosition, ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 
 const TABLE_SCROLL_STEP = 40;
 

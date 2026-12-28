@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { derivedOpts, IObservable } from '../../../../base/common/observable.js';
-import { isEqualOrParent, relativePath } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { observableContextKey } from '../../../../platform/observable/common/platformObservableUtils.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { derivedOpts, IObservable } from '@vswork/core/common/observable.js';
+import { isEqualOrParent, relativePath } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { observableContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { getChatPillLocationHover, type IChatPillEntry, type IChatPillSection } from '../../../browser/chatPills.js';
 import { IsPhoneLayoutContext } from '../../../common/contextkeys.js';
 import { AICustomizationManagementCommands, AICustomizationManagementSection } from './aiCustomization/aiCustomizationManagement.js';

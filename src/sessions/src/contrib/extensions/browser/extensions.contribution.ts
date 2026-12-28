@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import {
 	ConfigurationScope,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { EXTENSION_IDENTIFIER_PATTERN } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { EXTENSION_IDENTIFIER_PATTERN } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
 	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
 	MANAGE_EXTENSION_COMMAND_ID
-} from '../../../../platform/extensions/common/extensions.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { aiCustomizationManagementSectionRegistry } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
-import { AICustomizationManagementSection } from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { extensionsViewIcon } from '../../../../workbench/contrib/extensions/browser/extensionsIcons.js';
+} from '@vswork/platform/extensions/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { aiCustomizationManagementSectionRegistry } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
+import { AICustomizationManagementSection } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { extensionsViewIcon } from '@vswork/workbench/contrib/extensions/browser/extensionsIcons.js';
 // The Manage actions of the pages of extensions offer copying their details, like in editor windows.
-import '../../../../workbench/contrib/extensions/browser/extensionsCopyActions.js';
+import '@vswork/workbench/contrib/extensions/browser/extensionsCopyActions.js';
 import { AgentsWindowExtensionAutoEnablementExperiment } from './agentsWindowExtensionAutoEnablementExperiment.js';
 import { AgentsWindowExtensionAutoEnablementTelemetry } from './agentsWindowExtensionAutoEnablementTelemetry.js';
 import { manageExtension } from './agentsWindowExtensionManageCommand.js';
@@ -37,7 +37,7 @@ import {
 	AgentsWindowExtensionSuggestionsService,
 	getExtensionSuggestionsSectionBadge,
 	IAgentsWindowExtensionSuggestionsService
-} from '../../../../workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
+} from '@vswork/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
 import {
 	AGENTS_WINDOW_CONFIRM_UNINSTALL_SETTING,
 	AGENTS_WINDOW_EXTENSIONS_BACK_COMMAND_ID,

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, Separator, toAction } from '../../../base/common/actions.js';
-import { localize } from '../../../nls.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
 import { IWorkbenchLayoutService } from '../../services/layout/browser/layoutService.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { EventHelper, addDisposableListener, getActiveDocument, getWindow, isHTMLInputElement, isHTMLTextAreaElement } from '../../../base/browser/dom.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { EventHelper, addDisposableListener, getActiveDocument, getWindow, isHTMLInputElement, isHTMLTextAreaElement } from '@vswork/core/browser/dom.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../common/contributions.js';
-import { IClipboardService } from '../../../platform/clipboard/common/clipboardService.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { Event as BaseEvent } from '../../../base/common/event.js';
-import { Lazy } from '../../../base/common/lazy.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Event as BaseEvent } from '@vswork/core/common/event.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export function createTextInputActions(clipboardService: IClipboardService, logService: ILogService): IAction[] {
 	return [

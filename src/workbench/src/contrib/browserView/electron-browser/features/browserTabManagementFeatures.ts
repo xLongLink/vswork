@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../../../nls.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ServicesAccessor, IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ServicesAccessor, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
 import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
 import { IEditorGroup, IEditorGroupsService, GroupsOrder } from '../../../../services/editor/common/editorGroupsService.js';
 import { EditorsOrder, EditorResourceAccessor, GroupIdentifier, SideBySideEditor, IEditorCommandsContext } from '../../../../common/editor.js';
@@ -18,19 +18,19 @@ import {
 	IQuickPickSeparator,
 	QuickInputButtonLocation,
 	IQuickPick
-} from '../../../../../platform/quickinput/common/quickInput.js';
-import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
+import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewUri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
-import { logBrowserOpen } from '../../../../../platform/browserView/common/browserViewTelemetry.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { AGENT_HOST_SCHEME } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { BrowserViewCommandId } from '../../../../../platform/browserView/common/browserView.js';
+import { logBrowserOpen } from '@vswork/platform/browserView/common/browserViewTelemetry.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { AGENT_HOST_SCHEME } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { BrowserViewCommandId } from '@vswork/platform/browserView/common/browserView.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
 import {
 	BROWSER_FILE_SCHEMES,
@@ -45,19 +45,19 @@ import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
-import { isLocalhostAuthority, isAllInterfacesAuthority } from '../../../../../platform/url/common/trustedDomains.js';
-import { IConfigurationService, isConfigured } from '../../../../../platform/configuration/common/configuration.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ExternalUriOpenerPriority } from '../../../../../editor/common/languages.js';
+import { isLocalhostAuthority, isAllInterfacesAuthority } from '@vswork/platform/url/common/trustedDomains.js';
+import { IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ExternalUriOpenerPriority } from '@vswork/editor/common/languages.js';
 import { registerBuiltInExternalUriOpener } from '../../../externalUriOpener/common/configuration.js';
 import { IExternalOpenerProvider, IExternalUriOpener, IExternalUriOpenerService } from '../../../externalUriOpener/common/externalUriOpenerService.js';
 import { ToggleTitleBarConfigAction } from '../../../../browser/parts/titlebar/titlebarActions.js';
 import { NewTabButtonEntryAction } from '../../../../browser/parts/editor/newTabButton.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { match } from '../../../../../base/common/glob.js';
-import { $, addDisposableListener, EventType } from '../../../../../base/browser/dom.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { match } from '@vswork/core/common/glob.js';
+import { $, addDisposableListener, EventType } from '@vswork/core/browser/dom.js';
 import {
 	BrowserEditor,
 	BrowserEditorContribution,
@@ -69,23 +69,23 @@ import {
 	IBrowserUrlSuggestion,
 	IBrowserUrlSuggestionProvider
 } from '../browserEditor.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IPreferencesService } from '../../../../services/preferences/common/preferences.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import {
 	IsSessionsWindowContext,
 	ResourceContextKey,
 	EditorTitleContextEditorIdContext,
 	MultipleEditorsSelectedInGroupContext
 } from '../../../../common/contextkeys.js';
-import { matchesSomeScheme, Schemas } from '../../../../../base/common/network.js';
+import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
 import { BrowserNavigationFeatures } from './browserNavigationFeatures.js';
-import { IEditorOptions, ViewColumn } from '../../../../../platform/editor/common/editor.js';
-import { IExternalUriOpenContext } from '../../../../../platform/opener/common/opener.js';
+import { IEditorOptions, ViewColumn } from '@vswork/platform/editor/common/editor.js';
+import { IExternalUriOpenContext } from '@vswork/platform/opener/common/opener.js';
 
 const CONTEXT_BROWSER_EDITOR_OPEN = new RawContextKey<boolean>(
 	'browserEditorOpen',

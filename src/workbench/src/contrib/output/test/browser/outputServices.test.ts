@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IWebWorkerService } from '../../../../../platform/webWorker/browser/webWorkerService.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { IDefaultLogLevelsService } from '../../../../services/log/common/defaultLogLevels.js';
 import { Extensions, IOutputChannel, IOutputChannelDescriptor, IOutputChannelRegistry } from '../../../../services/output/common/output.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';

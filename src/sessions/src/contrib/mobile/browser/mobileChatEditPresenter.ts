@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	ChatEditCompareModelFactory,
 	IChatEditDiff,
 	IChatEditPresentationService
-} from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
-import { IChatExternalEdit } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatTextEditGroup } from '../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { IChatResponseViewModel } from '../../../../workbench/contrib/chat/common/model/chatViewModel.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
+import { IChatExternalEdit } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatTextEditGroup } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { IChatResponseViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
 import { IMobileDiffViewData, MOBILE_OPEN_DIFF_VIEW_COMMAND_ID } from '../../../browser/parts/mobile/contributions/mobileDiffView.js';
 import { MobileChatEditRow } from './mobileChatEditRow.js';
 

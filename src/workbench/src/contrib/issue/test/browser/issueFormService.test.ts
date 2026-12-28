@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import assert from 'assert';
 import { restore, stub } from 'sinon';
-import { CodeWindow, mainWindow } from '../../../../../base/browser/window.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { decodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IFileContent, IFileService } from '../../../../../platform/files/common/files.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IGitHubAccountClient } from '../../../../../platform/github/common/account/account.js';
-import { IGitHubAnonymousClient } from '../../../../../platform/github/common/anonymous/anonymous.js';
-import { ApiRequestOptions } from '../../../../../platform/github/common/client/request.js';
-import { Issue } from '../../../../../platform/github/common/core/issues.js';
-import { GitHubRequestError } from '../../../../../platform/github/common/githubTypes.js';
-import { SchemaError } from '../../../../../platform/github/common/client/schema.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import product from '../../../../../platform/product/common/product.js';
+import { CodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { IGitHubAccountClient } from '@vswork/platform/github/common/account/account.js';
+import { IGitHubAnonymousClient } from '@vswork/platform/github/common/anonymous/anonymous.js';
+import { ApiRequestOptions } from '@vswork/platform/github/common/client/request.js';
+import { Issue } from '@vswork/platform/github/common/core/issues.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { SchemaError } from '@vswork/platform/github/common/client/schema.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import product from '@vswork/platform/product/common/product.js';
 import { AuthenticationSession } from '../../../../services/authentication/common/authentication.js';
 import { IAuxiliaryWindow, IAuxiliaryWindowService } from '../../../../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -55,7 +55,7 @@ import {
 	issueReporterVideoFixtures,
 	issueReporterWebpFixture
 } from '../common/issueReporterMediaFixtures.js';
-import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
+import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
 
 suite('IssueFormService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

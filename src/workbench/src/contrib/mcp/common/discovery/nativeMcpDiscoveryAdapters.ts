@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { Platform } from '../../../../../base/common/platform.js';
-import { Mutable } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { INativeMcpDiscoveryData } from '../../../../../platform/mcp/common/nativeMcpDiscoveryHelper.js';
-import { getCopilotGlobalMcpConfigurationResource } from '../../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Platform } from '@vswork/core/common/platform.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { INativeMcpDiscoveryData } from '@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js';
+import { getCopilotGlobalMcpConfigurationResource } from '@vswork/platform/mcp/common/mcpCopilotGlobalConfiguration.js';
 import { ExternalDiscoverySource } from '../mcpConfiguration.js';
 import { McpCollectionSortOrder, McpServerDefinition, McpServerLaunch, McpServerTransportType } from '../mcpTypes.js';
 

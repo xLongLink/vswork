@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfirmation, IConfirmationResult, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { IOnboardingTryoutRunOptions } from '../../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IURLHandler, IURLService } from '../../../../../platform/url/common/url.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfirmation, IConfirmationResult, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { IOnboardingTryoutRunOptions } from '@vswork/platform/onboarding/common/onboardingTryoutHandoff.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IURLHandler, IURLService } from '@vswork/platform/url/common/url.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { OnboardingTryoutUrlHandler } from '../../browser/onboardingTryoutUrlHandler.js';
 import {

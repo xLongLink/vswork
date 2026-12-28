@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { observableValue } from '../../../../../base/common/observable.js';
+import { observableValue } from '@vswork/core/common/observable.js';
 import { ContributionEnablementState, IEnablementModel } from '../../../chat/common/enablement.js';
 import { IAutostartResult, IMcpServer, IMcpService, LazyCollectionState } from '../../common/mcpTypes.js';
 

@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, Separator } from '../../../../base/common/actions.js';
-import { IMenuService, SubmenuItemAction, MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
+import { IAction, Separator } from '@vswork/core/common/actions.js';
+import { IMenuService, SubmenuItemAction, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IUpdateService } from '../../../../platform/update/common/update.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IUpdateService } from '@vswork/platform/update/common/update.js';
 import { IOpenRecentAction, MenubarControl } from '../../../browser/parts/titlebar/menubarControl.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import {
 	IMenubarData,
 	IMenubarMenu,
@@ -24,15 +24,15 @@ import {
 	IMenubarMenuItemSubmenu,
 	IMenubarMenuItemAction,
 	MenubarMenuItem
-} from '../../../../platform/menubar/common/menubar.js';
-import { IMenubarService } from '../../../../platform/menubar/electron-browser/menubar.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
+} from '@vswork/platform/menubar/common/menubar.js';
+import { IMenubarService } from '@vswork/platform/menubar/electron-browser/menubar.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { OpenRecentAction } from '../../../browser/actions/windowActions.js';
-import { isICommandActionToggleInfo } from '../../../../platform/action/common/action.js';
-import { getFlatContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import { isICommandActionToggleInfo } from '@vswork/platform/action/common/action.js';
+import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 
 export class NativeMenubarControl extends MenubarControl {
 	constructor(

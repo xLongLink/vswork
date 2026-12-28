@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../base/browser/dom.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { Disposable, IDisposable, IReference, RefCountedDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
-import { assertType } from '../../../../../../base/common/types.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { ISingleEditOperation } from '../../../../../../editor/common/core/editOperation.js';
-import { TextEdit } from '../../../../../../editor/common/languages.js';
-import { createTextBufferFactoryFromSnapshot } from '../../../../../../editor/common/model/textModel.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import { DefaultModelSHA1Computer } from '../../../../../../editor/common/services/modelService.js';
-import { IResolvedTextEditorModel, ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { localize } from '../../../../../../nls.js';
-import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, IReference, RefCountedDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { assertType } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
+import { createTextBufferFactoryFromSnapshot } from '@vswork/editor/common/model/textModel.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { DefaultModelSHA1Computer } from '@vswork/editor/common/services/modelService.js';
+import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { localize } from '@vswork/core/nls.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatProgressRenderableResponseContent, IChatTextEditGroup } from '../../../common/model/chatModel.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { IChatResponseViewModel, isResponseVM } from '../../../common/model/chatViewModel.js';

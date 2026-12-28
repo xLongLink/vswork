@@ -8,9 +8,9 @@ import { Duplex } from 'stream';
 import type * as http from 'http';
 import type * as https from 'https';
 
-import { findFreePortFaster } from '../../../base/node/ports.js';
-import { Limiter } from '../../../base/common/async.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { findFreePortFaster } from '@vswork/core/node/ports.js';
+import { Limiter } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ILogService } from '../../log/common/log.js';
 import { ITunnelProxyInfo } from '../common/tunnelProxy.js';
 import { generateSelfSignedCert } from './selfSignedCert.js';

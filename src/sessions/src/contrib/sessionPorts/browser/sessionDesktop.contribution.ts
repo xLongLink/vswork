@@ -3,38 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { bindContextKey, observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { bindContextKey, observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import {
 	ActiveEditorContext,
 	AuxiliaryBarVisibleContext,
 	IsAuxiliaryWindowContext,
 	IsSessionsWindowContext,
 	MainEditorAreaVisibleContext
-} from '../../../../workbench/common/contextkeys.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { EditorsOrder } from '../../../../workbench/common/editor.js';
-import { Menus, SessionActivityBarGroup } from '../../../../workbench/contrib/sessions/browser/menus.js';
-import { OPEN_SESSION_DESKTOP_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { SessionPortsAvailable } from '../../../../workbench/contrib/sessions/common/sessionPorts.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { EditorsOrder } from '@vswork/workbench/common/editor.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { OPEN_SESSION_DESKTOP_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { SessionPortsAvailable } from '@vswork/workbench/contrib/sessions/common/sessionPorts.js';
 import {
 	ISessionPortItem,
 	ISessionPortsService,
 	SESSION_DESKTOP_ENABLED_SETTING,
 	supportsSessionDesktopPreview
-} from '../../../../workbench/services/sessions/common/sessionPorts.js';
-import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import '../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktop.contribution.js';
-import { SessionDesktopEditorInput } from '../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktopEditor.js';
-import { SESSION_DESKTOP_PORT } from '../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktopViewer.js';
+} from '@vswork/workbench/services/sessions/common/sessionPorts.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionDesktop.contribution.js';
+import { SessionDesktopEditorInput } from '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionDesktopEditor.js';
+import { SESSION_DESKTOP_PORT } from '@vswork/workbench/contrib/sessions/browser/sessionPorts/sessionDesktopViewer.js';
 
 export const VIEW_SESSION_DESKTOP_COMMAND_ID = 'sessions.ports.viewDesktop';
 

@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../nls.js';
-import Severity from '../../../base/common/severity.js';
-import { IAction, toAction } from '../../../base/common/actions.js';
+import * as nls from '@vswork/core/nls.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
 import { MainThreadMessageServiceShape, MainContext, MainThreadMessageOptions } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { IDialogService, IPromptButton } from '../../../platform/dialogs/common/dialogs.js';
-import { INotificationService, INotificationSource, NotificationPriority } from '../../../platform/notification/common/notification.js';
-import { Event } from '../../../base/common/event.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
-import { MANAGE_EXTENSION_COMMAND_ID } from '../../../platform/extensions/common/extensions.js';
+import { IDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { INotificationService, INotificationSource, NotificationPriority } from '@vswork/platform/notification/common/notification.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { MANAGE_EXTENSION_COMMAND_ID } from '@vswork/platform/extensions/common/extensions.js';
 import { IExtensionService } from '../../services/extensions/common/extensions.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { legacyExtensionLinkParsing } from '../../../platform/notification/common/notificationLegacy.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { legacyExtensionLinkParsing } from '@vswork/platform/notification/common/notificationLegacy.js';
 import {
 	extensionNotificationTelemetry,
 	NotificationActionTelemetryId,
 	withNotificationActionTelemetry
-} from '../../../platform/notification/common/notificationTelemetry.js';
+} from '@vswork/platform/notification/common/notificationTelemetry.js';
 
 @extHostNamedCustomer(MainContext.MainThreadMessageService)
 export class MainThreadMessageService implements MainThreadMessageServiceShape {

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, getWindow } from '../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { IToolBarOptions, ToggleMenuAction, ToolBar } from '../../../base/browser/ui/toolbar/toolbar.js';
+import { addDisposableListener, getWindow } from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IToolBarOptions, ToggleMenuAction, ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
 import {
 	IAction,
 	Separator,
@@ -13,14 +13,14 @@ import {
 	toAction,
 	WorkbenchActionExecutedClassification,
 	WorkbenchActionExecutedEvent
-} from '../../../base/common/actions.js';
-import { coalesceInPlace } from '../../../base/common/arrays.js';
-import { intersection } from '../../../base/common/collections.js';
-import { BugIndicatingError } from '../../../base/common/errors.js';
-import { Emitter } from '../../../base/common/event.js';
-import { Iterable } from '../../../base/common/iterator.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
-import { localize } from '../../../nls.js';
+} from '@vswork/core/common/actions.js';
+import { coalesceInPlace } from '@vswork/core/common/arrays.js';
+import { intersection } from '@vswork/core/common/collections.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import { createActionViewItem, getActionBarActions } from './menuEntryActionViewItem.js';
 import { IMenu, IMenuActionOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../common/actions.js';
 import { createConfigureKeybindingAction } from '../common/menuService.js';

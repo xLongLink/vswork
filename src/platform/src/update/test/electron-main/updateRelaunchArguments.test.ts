@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NativeParsedArgs } from '../../../environment/common/argv.js';
 import { getRelaunchArguments, quoteWindowsArgument } from '../../electron-main/updateRelaunchArguments.js';
 

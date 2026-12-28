@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { IAccountPolicyGateService, whenAccountPolicySettled } from '../common/accountPolicyService.js';
 import { AccountPolicyGateContribution } from './accountPolicyGateContribution.js';
 

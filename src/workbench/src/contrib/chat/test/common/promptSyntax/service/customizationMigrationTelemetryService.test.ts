@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { DeferredPromise } from '../../../../../../../base/common/async.js';
-import { observableValue } from '../../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../../../platform/log/common/log.js';
-import { TestTelemetryService } from '../../../../../../../platform/telemetry/test/common/testTelemetryService.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { TestTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
 import { IChatService } from '../../../../common/chatService/chatService.js';
 import { IChatModel, IChatRequestModel, IChatResponseModel } from '../../../../common/model/chatModel.js';
 import { CustomizationMigrationType, FileCustomizationMigrationFailureReason } from '../../../../common/promptSyntax/service/customizationMigrationService.js';

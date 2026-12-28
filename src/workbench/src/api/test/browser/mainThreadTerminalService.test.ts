@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { OperatingSystem } from '../../../../base/common/platform.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { timeout } from '../../../../base/common/async.js';
-import { Event } from '../../../../base/common/event.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
-import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { CwdDetectionCapability } from '../../../../platform/terminal/common/capabilities/cwdDetectionCapability.js';
-import { TerminalCapabilityStore, TerminalCapabilityStoreMultiplexer } from '../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { CwdDetectionCapability } from '@vswork/platform/terminal/common/capabilities/cwdDetectionCapability.js';
+import { TerminalCapabilityStore, TerminalCapabilityStoreMultiplexer } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 import {
 	EnvironmentVariableMutatorType,
 	IEnvironmentVariableMutator,
 	ISerializableEnvironmentVariableCollection
-} from '../../../../platform/terminal/common/environmentVariable.js';
-import { TerminalLocation, TerminalLocationConfigValue } from '../../../../platform/terminal/common/terminal.js';
+} from '@vswork/platform/terminal/common/environmentVariable.js';
+import { TerminalLocation, TerminalLocationConfigValue } from '@vswork/platform/terminal/common/terminal.js';
 import { IViewDescriptorService } from '../../../common/views.js';
 import {
 	ITerminalEditorService,

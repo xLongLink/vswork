@@ -2,12 +2,12 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { IModelDeltaDecoration } from '../../../../../../editor/common/model.js';
-import { ModelDecorationOptions } from '../../../../../../editor/common/model/textModel.js';
-import { FindDecorations } from '../../../../../../editor/contrib/find/browser/findDecorations.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { overviewRulerSelectionHighlightForeground, overviewRulerFindMatchForeground } from '../../../../../../platform/theme/common/colorRegistry.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IModelDeltaDecoration } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
+import { FindDecorations } from '@vswork/editor/contrib/find/browser/findDecorations.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { overviewRulerSelectionHighlightForeground, overviewRulerFindMatchForeground } from '@vswork/platform/theme/common/colorRegistry.js';
 import {
 	CellFindMatchWithIndex,
 	ICellModelDecorations,

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { GPUFeatureStatus } from 'electron';
-import { Event } from '../../../base/common/event.js';
-import { Disposable, MutableDisposable } from '../../../base/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { IGPULogMessage } from '../../diagnostics/common/diagnostics.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { IGPUProcessMainService } from './gpuProcessMainService.js';

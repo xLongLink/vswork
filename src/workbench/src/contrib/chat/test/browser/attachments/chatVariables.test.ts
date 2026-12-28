@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ICodeEditorService } from '../../../../../../editor/browser/services/codeEditorService.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { TrackedRangeStickiness } from '../../../../../../editor/common/model.js';
-import { TestCodeEditorService } from '../../../../../../editor/test/browser/editorTestServices.js';
-import { createTestCodeEditor } from '../../../../../../editor/test/browser/testCodeEditor.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
-import { ServiceCollection } from '../../../../../../platform/instantiation/common/serviceCollection.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { TestThemeService } from '../../../../../../platform/theme/test/common/testThemeService.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { TrackedRangeStickiness } from '@vswork/editor/common/model.js';
+import { TestCodeEditorService } from '@vswork/editor/test/browser/editorTestServices.js';
+import { createTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { IDynamicVariable, toAttachedContextDynamicVariable } from '../../../common/attachments/chatVariables.js';
 import { IChatWidget } from '../../../browser/chat.js';
 import { getDynamicVariablesForWidget, getSelectedToolAndToolSetsForWidget } from '../../../browser/attachments/chatVariables.js';
 import { ChatDynamicVariableModel, dynamicVariableDecorationType } from '../../../browser/attachments/chatDynamicVariables.js';
 import { IChatRequestVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 import { IToolData, ToolDataSource, ToolAndToolSetEnablementMap } from '../../../common/tools/languageModelToolsService.js';
-import { observableValue } from '../../../../../../base/common/observable.js';
+import { observableValue } from '@vswork/core/common/observable.js';
 
 function createMockVariable(overrides?: Partial<IDynamicVariable>): IDynamicVariable {
 	return {

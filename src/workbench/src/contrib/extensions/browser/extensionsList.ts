@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/extension.css';
-import { append, $ } from '../../../../base/browser/dom.js';
-import { IDisposable, dispose, combinedDisposable } from '../../../../base/common/lifecycle.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
-import { IPagedRenderer } from '../../../../base/browser/ui/list/listPaging.js';
+import { append, $ } from '@vswork/core/browser/dom.js';
+import { IDisposable, dispose, combinedDisposable } from '@vswork/core/common/lifecycle.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
+import { IPagedRenderer } from '@vswork/core/browser/ui/list/listPaging.js';
 import { IExtension, ExtensionContainers, ExtensionState, IExtensionsWorkbenchService, IExtensionsViewState } from '../common/extensions.js';
 import {
 	ManageExtensionAction,
@@ -29,7 +29,7 @@ import {
 	ClearLanguageAction,
 	UpdateAction
 } from './extensionsActions.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import {
 	RatingsWidget,
 	InstallCountWidget,
@@ -48,13 +48,13 @@ import {
 } from './extensionsWidgets.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { registerThemingParticipant, IColorTheme, ICssStyleCollector } from '../../../../platform/theme/common/themeService.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { registerThemingParticipant, IColorTheme, ICssStyleCollector } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { WORKBENCH_BACKGROUND } from '../../../common/theme.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
-import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 import { extensionVerifiedPublisherIconColor, verifiedPublisherIcon } from '../../../services/extensionManagement/common/extensionsIcons.js';
 
 const EXTENSION_LIST_ELEMENT_HEIGHT = 72;

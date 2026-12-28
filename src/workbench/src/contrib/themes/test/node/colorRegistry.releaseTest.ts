@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IColorRegistry, Extensions, ColorContribution, asCssVariableName } from '../../../../../platform/theme/common/colorRegistry.js';
-import { ISizeRegistry, Extensions as SizeExtensions, asCssVariableName as asSizeCssVariableName } from '../../../../../platform/theme/common/sizeUtils.js';
-import { asTextOrError } from '../../../../../platform/request/common/request.js';
-import * as pfs from '../../../../../base/node/pfs.js';
-import * as path from '../../../../../base/common/path.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IColorRegistry, Extensions, ColorContribution, asCssVariableName } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ISizeRegistry, Extensions as SizeExtensions, asCssVariableName as asSizeCssVariableName } from '@vswork/platform/theme/common/sizeUtils.js';
+import { asTextOrError } from '@vswork/platform/request/common/request.js';
+import * as pfs from '@vswork/core/node/pfs.js';
+import * as path from '@vswork/core/common/path.js';
 import assert from 'assert';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { RequestService } from '../../../../../platform/request/node/requestService.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { RequestService } from '@vswork/platform/request/node/requestService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 // eslint-disable-next-line local/code-import-patterns
 import '../../../../workbench.desktop.main.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { INativeEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { FileAccess } from '../../../../../base/common/network.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { FileAccess } from '@vswork/core/common/network.js';
 
 interface ColorInfo {
 	description: string;

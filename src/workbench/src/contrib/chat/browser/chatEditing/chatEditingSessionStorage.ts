@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../../../base/common/types.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { hashAsync } from '../../../../../base/common/hash.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { revive } from '../../../../../base/common/marshalling.js';
-import { joinPath } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { EditSuggestionId } from '../../../../../editor/common/textModelEditSource.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { hashAsync } from '@vswork/core/common/hash.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { EditSuggestionId } from '@vswork/editor/common/textModelEditSource.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { Dto } from '../../../../services/extensions/common/proxyIdentifier.js';
 import { ISnapshotEntry, ModifiedFileEntryState, WorkingSetDisplayMetadata } from '../../common/editing/chatEditingService.js';
 import { getChatSessionStorageResource } from '../../common/model/chatUri.js';

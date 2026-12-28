@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { Event } from '../../../base/common/event.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
 import { createDecorator, IInstantiationService } from '../../instantiation/common/instantiation.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { IBrowserViewGroupFilter, IBrowserViewGroupService } from '../common/browserViewGroup.js';
 import { IBrowserViewCreationContext } from '../common/browserView.js';
 import { BrowserViewGroup } from './browserViewGroup.js';

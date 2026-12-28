@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { extUri } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { AgentsWorkspaceContextService } from '../../../../../workbench/services/configuration/browser/agents/agentsWorkspaceContextService.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { AgentsWorkspaceContextService } from '@vswork/workbench/services/configuration/browser/agents/agentsWorkspaceContextService.js';
 import { SessionsMcpWorkspaceInstallTargetService } from '../../browser/mcpWorkspaceInstallTargetService.js';
 
 suite('Sessions MCP workspace install targets', () => {

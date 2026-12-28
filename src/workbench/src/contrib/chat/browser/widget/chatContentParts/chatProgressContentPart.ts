@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append, hide, isHTMLElement, setVisibility } from '../../../../../../base/browser/dom.js';
-import { IRenderedMarkdown, renderAsPlaintext } from '../../../../../../base/browser/markdownRenderer.js';
-import { alert, status } from '../../../../../../base/browser/ui/aria/aria.js';
-import { RunOnceScheduler } from '../../../../../../base/common/async.js';
-import { Action } from '../../../../../../base/common/actions.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { structuralEquals } from '../../../../../../base/common/equals.js';
-import { MarkdownString, type IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { stripIcons } from '../../../../../../base/common/iconLabels.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { hasKey } from '../../../../../../base/common/types.js';
-import { IMarkdownRenderer } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IProductService } from '../../../../../../platform/product/common/productService.js';
-import { localize } from '../../../../../../nls.js';
+import { $, append, hide, isHTMLElement, setVisibility } from '@vswork/core/browser/dom.js';
+import { IRenderedMarkdown, renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { alert, status } from '@vswork/core/browser/ui/aria/aria.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { MarkdownString, type IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IChatProgressMessage,
 	IChatTask,
@@ -32,19 +32,19 @@ import { renderFileWidgets } from './chatInlineAnchorWidget.js';
 import { IChatContentPart, IChatContentPartRenderContext } from './chatContentParts.js';
 import { getToolApprovalMessage, isAskQuestionsToolInvocation } from './toolInvocationParts/chatToolPartUtilities.js';
 import { IChatMarkdownAnchorService } from './chatMarkdownAnchorService.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { AccessibilityWorkbenchSettingId } from '../../../../accessibility/browser/accessibilityConfiguration.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
-import { HoverStyle } from '../../../../../../base/browser/ui/hover/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
 import { ILanguageModelToolsService } from '../../../common/tools/languageModelToolsService.js';
-import { isEqual } from '../../../../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { buildPhrasePool, defaultThinkingMessages, maybePickFunWorkingMessage } from './chatThinkingContentPart.js';
 import { getChatWorkingProgressIcon, getCompactCodicon } from '../../chatIcons.js';
 import { ChatWorkingProgressLogo } from '../chatWorkingLogo.js';
 import { ChatLiveResponseStats } from '../chatLiveResponseStats.js';
 import { ChatConfiguration, ChatResponseStats } from '../../../common/constants.js';
-import { autorun, constObservable, derived, observableValue, transaction } from '../../../../../../base/common/observable.js';
-import { Link } from '../../../../../../platform/opener/browser/link.js';
+import { autorun, constObservable, derived, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
 import { animateChatProgress } from '../chatProgressAnimation.js';
 import { ChatActivityLabelTransition } from './chatActivityLabelTransition.js';
 import { ChatDropdownPillActionViewItem } from '../../../../../browser/chatDropdownPill.js';

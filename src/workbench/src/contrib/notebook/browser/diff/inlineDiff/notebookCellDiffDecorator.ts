@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { autorunWithStore, derived, observableFromEvent } from '../../../../../../base/common/observable.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorunWithStore, derived, observableFromEvent } from '@vswork/core/common/observable.js';
 import { INotebookEditor } from '../../notebookBrowser.js';
-import { ThrottledDelayer } from '../../../../../../base/common/async.js';
-import { ICodeEditor, IViewZone } from '../../../../../../editor/browser/editorBrowser.js';
-import { IEditorWorkerService } from '../../../../../../editor/common/services/editorWorker.js';
-import { EditorOption } from '../../../../../../editor/common/config/editorOptions.js';
-import { themeColorFromId } from '../../../../../../base/common/themables.js';
-import { RenderOptions, LineSource, renderLines } from '../../../../../../editor/browser/widget/diffEditor/components/diffEditorViewZones/renderLines.js';
+import { ThrottledDelayer } from '@vswork/core/common/async.js';
+import { ICodeEditor, IViewZone } from '@vswork/editor/browser/editorBrowser.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { themeColorFromId } from '@vswork/core/common/themables.js';
+import { RenderOptions, LineSource, renderLines } from '@vswork/editor/browser/widget/diffEditor/components/diffEditorViewZones/renderLines.js';
 import {
 	diffAddDecoration,
 	diffWholeLineAddDecoration,
 	diffDeleteDecoration
-} from '../../../../../../editor/browser/widget/diffEditor/registrations.contribution.js';
-import { IDocumentDiff } from '../../../../../../editor/common/diff/documentDiffProvider.js';
-import { ITextModel, TrackedRangeStickiness, MinimapPosition, IModelDeltaDecoration, OverviewRulerLane } from '../../../../../../editor/common/model.js';
-import { ModelDecorationOptions } from '../../../../../../editor/common/model/textModel.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
+} from '@vswork/editor/browser/widget/diffEditor/registrations.contribution.js';
+import { IDocumentDiff } from '@vswork/editor/common/diff/documentDiffProvider.js';
+import { ITextModel, TrackedRangeStickiness, MinimapPosition, IModelDeltaDecoration, OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { NotebookCellTextModel } from '../../../common/model/notebookCellTextModel.js';
-import { DetailedLineRangeMapping } from '../../../../../../editor/common/diff/rangeMapping.js';
+import { DetailedLineRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
 import {
 	minimapGutterAddedBackground,
 	minimapGutterDeletedBackground,
@@ -32,7 +32,7 @@ import {
 	overviewRulerModifiedForeground
 } from '../../../../scm/common/quickDiff.js';
 import { INotebookOriginalCellModelFactory } from './notebookOriginalCellModelFactory.js';
-import { InlineDecoration, InlineDecorationType } from '../../../../../../editor/common/viewModel/inlineDecorations.js';
+import { InlineDecoration, InlineDecorationType } from '@vswork/editor/common/viewModel/inlineDecorations.js';
 
 //TODO: allow client to set read-only - chateditsession should set read-only while making changes
 export class NotebookCellDiffDecorator extends DisposableStore {

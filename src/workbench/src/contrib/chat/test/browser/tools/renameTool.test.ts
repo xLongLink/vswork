@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { ExtUri, extUriBiasedIgnorePathCase } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { RenameProvider, WorkspaceEdit, Rejection } from '../../../../../../editor/common/languages.js';
-import { IMarkdownString } from '../../../../../../base/common/htmlContent.js';
-import { LanguageFeaturesService } from '../../../../../../editor/common/services/languageFeaturesService.js';
-import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
-import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
-import { IUriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IBulkEditService, IBulkEditResult } from '../../../../../../editor/browser/services/bulkEditService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ExtUri, extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { RenameProvider, WorkspaceEdit, Rejection } from '@vswork/editor/common/languages.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { LanguageFeaturesService } from '@vswork/editor/common/services/languageFeaturesService.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IBulkEditService, IBulkEditResult } from '@vswork/editor/browser/services/bulkEditService.js';
 import { RenameTool } from '../../../browser/tools/renameTool.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { IToolInvocation, IToolResult, IToolResultTextPart, ToolProgress } from '../../../common/tools/languageModelToolsService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 function getTextContent(result: IToolResult): string {
 	const part = result.content.find((p): p is IToolResultTextPart => p.kind === 'text');

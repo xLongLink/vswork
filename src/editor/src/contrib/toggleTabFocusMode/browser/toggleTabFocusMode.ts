@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { TabFocus } from '../../../browser/config/tabFocus.js';
-import * as nls from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
+import * as nls from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 
 export class ToggleTabFocusModeAction extends Action2 {
 	public static readonly ID = 'editor.action.toggleTabFocusMode';

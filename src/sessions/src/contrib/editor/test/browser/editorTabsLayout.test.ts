@@ -4,27 +4,27 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, Dimension, getTotalWidth, ModifierKeyEmitter, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Action } from '../../../../../base/common/actions.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TreeViewsDnDService } from '../../../../../editor/common/services/treeViewsDnd.js';
-import { ITreeViewsDnDService } from '../../../../../editor/common/services/treeViewsDndService.js';
-import { IMenu, IMenuChangeEvent, IMenuService, MenuId, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { DEFAULT_EDITOR_PART_OPTIONS, IEditorGroupsView, IEditorGroupView, IEditorPartsView } from '../../../../../workbench/browser/parts/editor/editor.js';
-import { MultiEditorTabsControl } from '../../../../../workbench/browser/parts/editor/multiEditorTabsControl.js';
-import { MultiRowEditorControl } from '../../../../../workbench/browser/parts/editor/multiRowEditorTabsControl.js';
-import { EditorInputCapabilities, EditorsOrder, IEditorPartOptions, IToolbarActions } from '../../../../../workbench/common/editor.js';
-import { EditorGroupModel } from '../../../../../workbench/common/editor/editorGroupModel.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { INotebookDocumentService, NotebookDocumentWorkbenchService } from '../../../../../workbench/services/notebook/common/notebookDocumentService.js';
-import { TestFileEditorInput, TestMenuService, workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import '../../../../../workbench/contrib/modernUI/browser/media/tabs.css';
-import '../../../../../workbench/contrib/modernUI/browser/connectedEditorTabs.js';
+import { $, Dimension, getTotalWidth, ModifierKeyEmitter, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDnd.js';
+import { ITreeViewsDnDService } from '@vswork/editor/common/services/treeViewsDndService.js';
+import { IMenu, IMenuChangeEvent, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { DEFAULT_EDITOR_PART_OPTIONS, IEditorGroupsView, IEditorGroupView, IEditorPartsView } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { MultiEditorTabsControl } from '@vswork/workbench/browser/parts/editor/multiEditorTabsControl.js';
+import { MultiRowEditorControl } from '@vswork/workbench/browser/parts/editor/multiRowEditorTabsControl.js';
+import { EditorInputCapabilities, EditorsOrder, IEditorPartOptions, IToolbarActions } from '@vswork/workbench/common/editor.js';
+import { EditorGroupModel } from '@vswork/workbench/common/editor/editorGroupModel.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { INotebookDocumentService, NotebookDocumentWorkbenchService } from '@vswork/workbench/services/notebook/common/notebookDocumentService.js';
+import { TestFileEditorInput, TestMenuService, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
+import '@vswork/workbench/contrib/modernUI/browser/connectedEditorTabs.js';
 import '../../../../browser/parts/media/editorPart.css';
 
 suite('Sessions - Editor tabs trailing layout', () => {

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { IChatAgentCommand } from '../../../common/participants/chatAgents.js';
 import { chatSubcommandLeader } from '../../../common/requestParser/chatParserTypes.js';
 import { IChatRendererContent } from '../../../common/model/chatViewModel.js';
 import { ChatTreeItem } from '../../chat.js';
 import { IChatContentPart } from './chatContentParts.js';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { localize } from '../../../../../../nls.js';
-import { Button } from '../../../../../../base/browser/ui/button/button.js';
-import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { HoverStyle } from '../../../../../../base/browser/ui/hover/hover.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { localize } from '@vswork/core/nls.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
 
 export class ChatAgentCommandContentPart extends Disposable implements IChatContentPart {
 	readonly domNode: HTMLElement = document.createElement('span');

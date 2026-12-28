@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../nls.js';
-import { ITelemetryData } from '../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceContextService, WorkbenchState, IWorkspaceFolder, hasWorkspaceFileExtension } from '../../../platform/workspace/common/workspace.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ITelemetryData } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceContextService, WorkbenchState, IWorkspaceFolder, hasWorkspaceFileExtension } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkspaceEditingService } from '../../services/workspaces/common/workspaceEditing.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
-import { ICommandService } from '../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ADD_ROOT_FOLDER_COMMAND_ID, ADD_ROOT_FOLDER_LABEL, PICK_WORKSPACE_FOLDER_COMMAND_ID, SET_ROOT_FOLDER_COMMAND_ID } from './workspaceCommands.js';
-import { IFileDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import { MenuRegistry, MenuId, Action2, registerAction2 } from '../../../platform/actions/common/actions.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { MenuRegistry, MenuId, Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import {
 	EmptyWorkspaceSupportContext,
 	EnterMultiRootWorkspaceSupportContext,
@@ -21,16 +21,16 @@ import {
 	WorkbenchStateContext,
 	WorkspaceFolderCountContext
 } from '../../common/contextkeys.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IHostService } from '../../services/host/browser/host.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
-import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
-import { IWorkspacesService } from '../../../platform/workspaces/common/workspaces.js';
-import { KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IsMacNativeContext } from '../../../platform/contextkey/common/contextkeys.js';
-import { ILocalizedString } from '../../../platform/action/common/action.js';
-import { Categories } from '../../../platform/action/common/actionCommonCategories.js';
+import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IsMacNativeContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 
 const workspacesCategory: ILocalizedString = localize2('workspaces', 'Workspaces');
 

@@ -5,14 +5,14 @@
 
 import assert from 'assert';
 import { workbenchInstantiationService, TestServiceAccessor, ITestTextFileEditorModelManager } from '../../../../test/browser/workbenchTestServices.js';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TextFileEditorModel } from '../../common/textFileEditorModel.js';
-import { FileOperation } from '../../../../../platform/files/common/files.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { FileOperation } from '@vswork/platform/files/common/files.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { EncodingMode } from '../../common/textfiles.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 suite('Files - TextFileService', () => {
 	const disposables = new DisposableStore();

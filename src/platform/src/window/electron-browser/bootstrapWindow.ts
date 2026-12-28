@@ -5,7 +5,7 @@
 
 /* eslint-disable no-restricted-globals */
 
-import type { IMainWindowSandboxGlobals } from '../../../base/parts/sandbox/electron-browser/globals.js';
+import type { IMainWindowSandboxGlobals } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
 import type { INativeWindowConfiguration } from '../common/window.js';
 
 // This module runs before the CSS import map and localization are installed.

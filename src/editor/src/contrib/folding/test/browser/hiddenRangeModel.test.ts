@@ -9,7 +9,7 @@ import { HiddenRangeModel } from '../../browser/hiddenRangeModel.js';
 import { computeRanges } from '../../browser/indentRangeProvider.js';
 import { createTextModel } from '../../../../test/common/testTextModel.js';
 import { TestDecorationProvider } from './foldingModel.test.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 interface ExpectedRange {
 	startLineNumber: number;

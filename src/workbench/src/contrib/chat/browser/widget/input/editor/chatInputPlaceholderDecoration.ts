@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IRange } from '../../../../../../../editor/common/core/range.js';
-import { inputPlaceholderForeground } from '../../../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService } from '../../../../../../../platform/theme/common/themeService.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { inputPlaceholderForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
 /**
  * Computes the editor range used to render inline placeholder (ghost text)

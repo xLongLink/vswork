@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Throttler } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import { ExtUri } from '../../../base/common/resources.js';
-import { isString } from '../../../base/common/types.js';
-import { URI, UriDto } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { Throttler } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ExtUri } from '@vswork/core/common/resources.js';
+import { isString } from '@vswork/core/common/types.js';
+import { URI, UriDto } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	createFileSystemProviderError,
 	FileChangeType,
@@ -25,8 +25,8 @@ import {
 	IStat,
 	IWatchOptions
 } from '../common/files.js';
-import { IndexedDB } from '../../../base/browser/indexedDB.js';
-import { BroadcastDataChannel } from '../../../base/browser/broadcast.js';
+import { IndexedDB } from '@vswork/core/browser/indexedDB.js';
+import { BroadcastDataChannel } from '@vswork/core/browser/broadcast.js';
 
 // Standard FS Errors (expected to be thrown in production when invalid FS operations are requested)
 const ERR_FILE_NOT_FOUND = createFileSystemProviderError(localize('fileNotExists', 'File does not exist'), FileSystemProviderErrorCode.FileNotFound);

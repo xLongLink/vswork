@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../base/common/event.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { ExtHostNotebookRenderersShape, IMainContext, MainContext, MainThreadNotebookRenderersShape } from './extHost.protocol.js';
 import { ExtHostNotebookController } from './extHostNotebook.js';
 import { ExtHostNotebookEditor } from './extHostNotebookEditor.js';

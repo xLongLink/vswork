@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ChatFetchResponseType,
 	FilterReason,
@@ -16,7 +16,7 @@ import {
 } from '../../common/chatErrorMessages.js';
 import { ChatEntitlement } from '../../../../services/chat/common/chatEntitlementService.js';
 import { ChatErrorLevel } from '../../common/chatService/chatService.js';
-import type { ErrorInfo } from '../../../../../platform/agentHost/common/state/protocol/state.js';
+import type { ErrorInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /** Wraps a `_meta` bag in a minimal {@link ErrorInfo} so the reader sees the right source type. */
 function errorInfo(meta: Record<string, unknown> | undefined): ErrorInfo {

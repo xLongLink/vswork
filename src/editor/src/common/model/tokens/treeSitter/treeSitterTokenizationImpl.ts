@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { setTimeout0 } from '../../../../../base/common/platform.js';
-import { StopWatch } from '../../../../../base/common/stopwatch.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { setTimeout0 } from '@vswork/core/common/platform.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import { LanguageId } from '../../../encodedTokenAttributes.js';
 import { ILanguageIdCodec, QueryCapture } from '../../../languages.js';
 import { IModelContentChangedEvent, IModelTokensChangedEvent } from '../../../textModelEvents.js';
@@ -14,14 +14,14 @@ import { findLikelyRelevantLines } from '../../textModelTokens.js';
 import { TokenStore, TokenUpdate, TokenQuality } from './tokenStore.js';
 import { TreeSitterTree, RangeChange, RangeWithOffsets } from './treeSitterTree.js';
 import type * as TreeSitter from '@vscode/tree-sitter-wasm';
-import { autorun, autorunHandleChanges, IObservable, recordChanges, runOnChange } from '../../../../../base/common/observable.js';
+import { autorun, autorunHandleChanges, IObservable, recordChanges, runOnChange } from '@vswork/core/common/observable.js';
 import { LineRange } from '../../../core/ranges/lineRange.js';
 import { LineTokens } from '../../../tokens/lineTokens.js';
 import { Position } from '../../../core/position.js';
 import { Range } from '../../../core/range.js';
-import { isDefined } from '../../../../../base/common/types.js';
+import { isDefined } from '@vswork/core/common/types.js';
 import { ITreeSitterThemeService } from '../../../services/treeSitter/treeSitterThemeService.js';
-import { BugIndicatingError } from '../../../../../base/common/errors.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
 
 export class TreeSitterTokenizationImpl extends Disposable {
 	private readonly _tokenStore: TokenStore;

@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AbstractPaneCompositePart } from '../../../workbench/browser/parts/paneCompositePart.js';
-import { Parts } from '../../../workbench/services/layout/browser/layoutService.js';
-import { agentsDetailBackground } from '../../../workbench/contrib/sessions/common/theme.js';
-import { asCssVariable } from '../../../platform/theme/common/colorUtils.js';
+import { AbstractPaneCompositePart } from '@vswork/workbench/browser/parts/paneCompositePart.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { agentsDetailBackground } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
 import { AuxiliaryBarPart } from './auxiliaryBarPart.js';
-import { PaneComposite } from '../../../workbench/browser/panecomposite.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { MutableDisposable } from '../../../base/common/lifecycle.js';
-import { ViewPaneContainer } from '../../../workbench/browser/parts/views/viewPaneContainer.js';
+import { PaneComposite } from '@vswork/workbench/browser/panecomposite.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ViewPaneContainer } from '@vswork/workbench/browser/parts/views/viewPaneContainer.js';
 
 /**
  * Desktop variant of the auxiliary bar. In the desktop layout the

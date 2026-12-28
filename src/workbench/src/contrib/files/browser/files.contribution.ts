@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { sep } from '../../../../base/common/path.js';
-import { EXCLUDE_EXCEPTION_KEY_PATTERN } from '../../../../base/common/glob.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import * as nls from '@vswork/core/nls.js';
+import { sep } from '@vswork/core/common/path.js';
+import { EXCLUDE_EXCEPTION_KEY_PATTERN } from '@vswork/core/common/glob.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IConfigurationRegistry,
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope,
 	IConfigurationPropertySchema
-} from '../../../../platform/configuration/common/configurationRegistry.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { IFileEditorInput, IEditorFactoryRegistry, EditorExtensions } from '../../../common/editor.js';
 import {
@@ -23,36 +23,36 @@ import {
 	FILES_READONLY_INCLUDE_CONFIG,
 	FILES_READONLY_EXCLUDE_CONFIG,
 	FILES_READONLY_FROM_PERMISSIONS_CONFIG
-} from '../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { SortOrder, LexicographicOptions, FILE_EDITOR_INPUT_ID, BINARY_TEXT_FILE_MODE, UndoConfirmLevel, IFilesConfiguration } from '../common/files.js';
 import { TextFileEditorTracker } from './editors/textFileEditorTracker.js';
 import { TextFileSaveErrorHandler } from './editors/textFileSaveErrorHandler.js';
 import { FileEditorInput } from './editors/fileEditorInput.js';
 import { BinaryFileEditor } from './editors/binaryFileEditor.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { isNative, isWeb, isWindows } from '../../../../base/common/platform.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { isNative, isWeb, isWindows } from '@vswork/core/common/platform.js';
 import { ExplorerViewletViewsContribution } from './explorerViewlet.js';
 import { IEditorPaneRegistry, EditorPaneDescriptor } from '../../../browser/editor.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { ExplorerService, UNDO_REDO_SOURCE } from './explorerService.js';
 import { GUESSABLE_ENCODINGS, SUPPORTED_ENCODINGS } from '../../../services/textfile/common/encoding.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { WorkspaceWatcher } from './workspaceWatcher.js';
-import { editorConfigurationBaseNode } from '../../../../editor/common/config/editorConfigurationSchema.js';
+import { editorConfigurationBaseNode } from '@vswork/editor/common/config/editorConfigurationSchema.js';
 import { DirtyFilesIndicator } from '../common/dirtyFilesIndicator.js';
-import { UndoCommand, RedoCommand } from '../../../../editor/browser/editorExtensions.js';
-import { IUndoRedoService } from '../../../../platform/undoRedo/common/undoRedo.js';
+import { UndoCommand, RedoCommand } from '@vswork/editor/browser/editorExtensions.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { IExplorerService } from './files.js';
 import { FileEditorInputSerializer, FileEditorWorkingCopyEditorHandler } from './editors/fileEditorHandler.js';
-import { ModesRegistry } from '../../../../editor/common/languages/modesRegistry.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { ModesRegistry } from '@vswork/editor/common/languages/modesRegistry.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { TextFileEditor } from './editors/textFileEditor.js';
 import { IUntitledDocumentTelemetryService } from '../../../services/untitled/common/untitledDocumentTelemetry.js';
 import { UntitledDocumentTelemetry } from './untitledDocumentTelemetry.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { URI } from '../../../../base/common/uri.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 class FileUriLabelContribution implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.fileUriLabel';

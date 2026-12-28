@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { Comment, CommentThread } from '../../../../../editor/common/languages.js';
-import { createCodeEditorServices } from '../../../../../editor/test/browser/testCodeEditor.js';
-import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { Comment, CommentThread } from '@vswork/editor/common/languages.js';
+import { createCodeEditorServices } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { TestMenuService } from '../../../../test/browser/workbenchTestServices.js';
 import { ICommentThreadWidget } from '../../common/commentThreadWidget.js';
 import { CommentMenus } from '../../browser/commentMenus.js';

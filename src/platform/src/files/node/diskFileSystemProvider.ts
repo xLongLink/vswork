@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Stats, constants, promises } from 'fs';
-import { Barrier, retry, timeout } from '../../../base/common/async.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../base/common/errors.js';
-import { Event } from '../../../base/common/event.js';
-import { isEqual } from '../../../base/common/extpath.js';
-import { DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { basename, dirname, join } from '../../../base/common/path.js';
-import { isLinux, isWindows } from '../../../base/common/platform.js';
-import { extUriBiasedIgnorePathCase, joinPath, basename as resourcesBasename, dirname as resourcesDirname } from '../../../base/common/resources.js';
-import { newWriteableStream, ReadableStreamEvents } from '../../../base/common/stream.js';
-import { URI } from '../../../base/common/uri.js';
-import { IDirent, Promises, RimRafMode, SymlinkSupport } from '../../../base/node/pfs.js';
-import { localize } from '../../../nls.js';
+import { Barrier, retry, timeout } from '@vswork/core/common/async.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isEqual } from '@vswork/core/common/extpath.js';
+import { DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename, dirname, join } from '@vswork/core/common/path.js';
+import { isLinux, isWindows } from '@vswork/core/common/platform.js';
+import { extUriBiasedIgnorePathCase, joinPath, basename as resourcesBasename, dirname as resourcesDirname } from '@vswork/core/common/resources.js';
+import { newWriteableStream, ReadableStreamEvents } from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IDirent, Promises, RimRafMode, SymlinkSupport } from '@vswork/core/node/pfs.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	createFileSystemProviderError,
 	IFileAtomicReadOptions,

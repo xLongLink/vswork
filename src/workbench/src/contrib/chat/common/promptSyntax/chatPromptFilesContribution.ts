@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../../../base/common/lifecycle.js';
-import { ResourceSet } from '../../../../../base/common/map.js';
-import { joinPath, isEqualOrParent, getComparisonKey } from '../../../../../base/common/resources.js';
-import { localize } from '../../../../../nls.js';
-import { ExtensionIdentifier, IExtensionDescription, IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
+import { joinPath, isEqualOrParent, getComparisonKey } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { ExtensionIdentifier, IExtensionDescription, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import * as extensionsRegistry from '../../../../services/extensions/common/extensionsRegistry.js';
 import { IPromptsService, PromptsStorage } from './service/promptsService.js';
 import { IChatExtensionCustomizationsService } from './service/chatExtensionCustomizationsService.js';
 import { PromptsType } from './promptTypes.js';
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	Extensions,
 	IExtensionFeaturesRegistry,
@@ -26,7 +26,7 @@ import {
 	IRowData,
 	ITableData
 } from '../../../../services/extensionManagement/common/extensionFeatures.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 
 interface IRawChatFileContribution {
 	readonly path: string;

@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from '../../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedObservableWithCache, IObservable, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { MicrotaskDelay } from '../../../../../base/common/symbols.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, derivedObservableWithCache, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { MicrotaskDelay } from '@vswork/core/common/symbols.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { HasDockedDetailsContext } from '../../../../common/agentsWindowContextKeys.js';
-import { CHANGES_VIEW_CONTAINER_ID } from '../../../../../workbench/contrib/sessions/common/changes.js';
-import { IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { getChangesViewChecksObs } from '../../../../../workbench/contrib/sessionChanges/browser/checksViewModel.js';
-import { SESSIONS_FILES_CONTAINER_ID } from '../../../../../workbench/contrib/files/common/files.js';
-import { getMainWindowHost, ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
+import { CHANGES_VIEW_CONTAINER_ID } from '@vswork/workbench/contrib/sessions/common/changes.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { getChangesViewChecksObs } from '@vswork/workbench/contrib/sessionChanges/browser/checksViewModel.js';
+import { SESSIONS_FILES_CONTAINER_ID } from '@vswork/workbench/contrib/files/common/files.js';
+import { getMainWindowHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 
 export const enum DetailPanelTarget {
 	Hidden,

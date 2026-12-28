@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { raceCancellationError, raceTimeout } from '../../../../base/common/async.js';
-import { BaseActionViewItem, IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Button, IButton, unthemedButtonStyles } from '../../../../base/browser/ui/button/button.js';
-import { Checkbox } from '../../../../base/browser/ui/toggle/toggle.js';
-import { Switch } from '../../../../base/browser/ui/toggle/switch.js';
-import { Radio } from '../../../../base/browser/ui/radio/radio.js';
-import { InputBox } from '../../../../base/browser/ui/inputbox/inputBox.js';
-import { AnchorPosition } from '../../../../base/browser/ui/contextview/contextview.js';
-import { ISelectBoxDelegate, ISelectBoxOptions, ISelectOptionItem, SelectBox } from '../../../../base/browser/ui/selectBox/selectBox.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { cancelOnDispose, CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { getErrorMessage, isCancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { raceCancellationError, raceTimeout } from '@vswork/core/common/async.js';
+import { BaseActionViewItem, IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Button, IButton, unthemedButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { Switch } from '@vswork/core/browser/ui/toggle/switch.js';
+import { Radio } from '@vswork/core/browser/ui/radio/radio.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { AnchorPosition } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { ISelectBoxDelegate, ISelectBoxOptions, ISelectOptionItem, SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { cancelOnDispose, CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { getErrorMessage, isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -32,108 +32,108 @@ import {
 	observableValue,
 	transaction,
 	waitForState
-} from '../../../../base/common/observable.js';
-import { extUriIgnorePathCase, getComparisonKey, isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isStringArray } from '../../../../base/common/types.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { EditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { SuggestController } from '../../../../editor/contrib/suggest/browser/suggestController.js';
-import { Context as SuggestContext } from '../../../../editor/contrib/suggest/browser/suggest.js';
-import { State as SuggestState } from '../../../../editor/contrib/suggest/browser/suggestModel.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../../../platform/actionWidget/browser/actionList.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { isAutomationAfterDate, isAutomationAfterDateExpired } from '../../../../platform/agentHost/common/automationDisableConditions.js';
+} from '@vswork/core/common/observable.js';
+import { extUriIgnorePathCase, getComparisonKey, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isStringArray } from '@vswork/core/common/types.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { EditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
+import { Context as SuggestContext } from '@vswork/editor/contrib/suggest/browser/suggest.js';
+import { State as SuggestState } from '@vswork/editor/contrib/suggest/browser/suggestModel.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ActionListItemKind, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { isAutomationAfterDate, isAutomationAfterDateExpired } from '@vswork/agents/common/automationDisableConditions.js';
 import {
 	AutomationDisableConditionKind,
 	type AutomationAfterDateCondition
-} from '../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
-import { createInstantHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { IQuickInputService, IQuickTreeItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { IWorkspaceTrustRequestService } from '../../../../platform/workspace/common/workspaceTrust.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultSelectBoxStyles, getInputBoxStyle } from '../../../../platform/theme/browser/defaultStyles.js';
-import { asCssVariable } from '../../../../platform/theme/common/colorUtils.js';
-import { selectBorder } from '../../../../platform/theme/common/colors/inputColors.js';
-import { hasNativeContextMenu } from '../../../../platform/window/common/window.js';
-import { IResolvedFolderWorkspace, IWorkspacePickerItem, WorkspacePicker } from '../../../../workbench/contrib/sessions/browser/chat/sessionWorkspacePicker.js';
-import { BranchPicker, IBranchPickerBranch, NEW_WORKTREE_LABEL } from '../../../../workbench/contrib/sessions/browser/chat/branchPicker.js';
-import { MobileSessionTypePicker } from '../../../../workbench/contrib/sessions/browser/chat/mobile/mobileSessionTypePicker.js';
-import { isMobilePickerSheetTarget } from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+} from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
+import { createInstantHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IQuickInputService, IQuickTreeItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { defaultButtonStyles, defaultCheckboxStyles, defaultSelectBoxStyles, getInputBoxStyle } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { selectBorder } from '@vswork/platform/theme/common/colors/inputColors.js';
+import { hasNativeContextMenu } from '@vswork/platform/window/common/window.js';
+import { IResolvedFolderWorkspace, IWorkspacePickerItem, WorkspacePicker } from '@vswork/workbench/contrib/sessions/browser/chat/sessionWorkspacePicker.js';
+import { BranchPicker, IBranchPickerBranch, NEW_WORKTREE_LABEL } from '@vswork/workbench/contrib/sessions/browser/chat/branchPicker.js';
+import { MobileSessionTypePicker } from '@vswork/workbench/contrib/sessions/browser/chat/mobile/mobileSessionTypePicker.js';
+import { isMobilePickerSheetTarget } from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 import {
 	GITHUB_REMOTE_FILE_SCHEME,
 	ISession,
 	ISessionWorkspaceBrowseAction,
 	SESSION_WORKSPACE_GROUP_LOCAL
-} from '../../../../workbench/services/sessions/common/session.js';
-import { DEFAULT_SESSION_WORKSPACE_ICON } from '../../../../workbench/services/sessions/common/sessionWorkspaceAppearance.js';
-import { IGitRepository, IGitService } from '../../../../workbench/contrib/git/common/gitService.js';
-import { AutomationInterval, AutomationTarget, IAutomationDescriptor } from '../../../../workbench/contrib/chat/common/automations/automation.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { DEFAULT_SESSION_WORKSPACE_ICON } from '@vswork/workbench/services/sessions/common/sessionWorkspaceAppearance.js';
+import { IGitRepository, IGitService } from '@vswork/workbench/contrib/git/common/gitService.js';
+import { AutomationInterval, AutomationTarget, IAutomationDescriptor } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	AutomationToolCatalog,
 	IAutomationCustomizationChoice,
 	IAutomationProviderConfiguration,
 	IAutomationService,
 	IAutomationTool
-} from '../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { automationScheduleToUTC, DAYS_OF_WEEK, getAutomationCronValidationError } from '../../../../workbench/contrib/chat/common/automations/schedule.js';
-import { describeAutomationCron } from '../../../../platform/agentHost/common/automationCron.js';
-import { automationTriggerFamily, AutomationTriggerFamily } from '../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
-import { CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ChatAgentLocation } from '../../../../workbench/contrib/chat/common/constants.js';
-import { SessionType } from '../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { AgentSessionTarget } from '../../../../workbench/contrib/chat/browser/agentSessions/agentSessions.js';
-import { IChatWidget, ISessionTypePickerDelegate } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { ChatInputPart, IChatInputPartOptions, IChatInputStyles } from '../../../../workbench/contrib/chat/browser/widget/input/chatInputPart.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { automationScheduleToUTC, DAYS_OF_WEEK, getAutomationCronValidationError } from '@vswork/workbench/contrib/chat/common/automations/schedule.js';
+import { describeAutomationCron } from '@vswork/agents/common/automationCron.js';
+import { automationTriggerFamily, AutomationTriggerFamily } from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
+import { CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ChatAgentLocation } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { SessionType } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { AgentSessionTarget } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessions.js';
+import { IChatWidget, ISessionTypePickerDelegate } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { ChatInputPart, IChatInputPartOptions, IChatInputStyles } from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputPart.js';
 import {
 	ChatInputPickerResponsiveLayout,
 	IChatInputPickerResponsiveLayoutItem
-} from '../../../../workbench/contrib/chat/browser/widget/input/chatInputPickerResponsiveLayout.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputPickerResponsiveLayout.js';
 import {
 	settingsTextInputBackground,
 	settingsTextInputBorder,
 	settingsTextInputForeground
-} from '../../../../workbench/contrib/preferences/common/settingsEditorColorRegistry.js';
-import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/workbench/contrib/preferences/common/settingsEditorColorRegistry.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { AutomationIsolationModel, normalizeAutomationBranchNames } from '../common/isolationGroupModel.js';
-import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IAutomationSessionConfiguration } from '../../../../workbench/contrib/sessions/common/sessionsProvider.js';
+import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IAutomationSessionConfiguration } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import {
 	showMobileWorkspacePickerSheet,
 	shouldUseMobileWorkspacePickerSheet
-} from '../../../../workbench/contrib/sessions/browser/chat/mobile/mobileWorkspacePickerSheet.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/mobile/mobileWorkspacePickerSheet.js';
 import { AutomationInputCompletions } from './automationInputCompletions.js';
 import { AutomationTriggerEditor, IAutomationTriggerFormState } from './automationTriggerEditor.js';
 import { AutomationCronInput } from './automationCronInput.js';
 import { AUTOMATIONS_MODAL_SETTING } from './automationsEditorInput.js';
-import { NewChatModelPickerService, INewChatModelPickerService } from '../../../../workbench/contrib/sessions/browser/chat/newChatModelPicker.js';
-import { createNewSessionControlToolbar } from '../../../../workbench/contrib/sessions/browser/chat/newSessionConfigToolbars.js';
-import { ISessionModelSelection, SessionModelSelection } from '../../../../workbench/contrib/sessions/browser/chat/sessionModelSelection.js';
+import { NewChatModelPickerService, INewChatModelPickerService } from '@vswork/workbench/contrib/sessions/browser/chat/newChatModelPicker.js';
+import { createNewSessionControlToolbar } from '@vswork/workbench/contrib/sessions/browser/chat/newSessionConfigToolbars.js';
+import { ISessionModelSelection, SessionModelSelection } from '@vswork/workbench/contrib/sessions/browser/chat/sessionModelSelection.js';
 import {
 	createSessionHostServices,
 	getMainWindowHost,
 	ISessionHostService,
 	SessionHost,
 	SessionHostKind
-} from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { setHostSessionContextKeys } from '../../../../workbench/contrib/sessions/common/sessionContextKeys.js';
-import { SessionUsesCombinedConfigPickerContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
+} from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { setHostSessionContextKeys } from '@vswork/workbench/contrib/sessions/common/sessionContextKeys.js';
+import { SessionUsesCombinedConfigPickerContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
-import { pickDateTime, pickDateTimeAtAnchor } from '../../../../workbench/contrib/sessions/browser/scheduledChatTimePicker.js';
-import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobileLayout.js';
+import { pickDateTime, pickDateTimeAtAnchor } from '@vswork/workbench/contrib/sessions/browser/scheduledChatTimePicker.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
 
 const $ = DOM.$;
 

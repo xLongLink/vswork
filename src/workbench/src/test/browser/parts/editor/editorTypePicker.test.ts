@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { SubmenuAction } from '../../../../../base/common/actions.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IEditorOptions, TextEditorSelectionRevealType } from '../../../../../platform/editor/common/editor.js';
+import { SubmenuAction } from '@vswork/core/common/actions.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IEditorOptions, TextEditorSelectionRevealType } from '@vswork/platform/editor/common/editor.js';
 import {
 	DEFAULT_EDITOR_ASSOCIATION,
 	EditorInputCapabilities,
@@ -30,11 +30,11 @@ import {
 } from '../../../../services/editor/common/editorResolverService.js';
 import { IEditorService, PreferredGroup, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
 import { IEditorGroupsView, IEditorGroupView } from '../../../../browser/parts/editor/editor.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
 import { TextEditorPaneSelection } from '../../../../browser/parts/editor/textEditor.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 suite('Editor Type Picker', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from 'assert';
-import { Event } from '../../../../../../base/common/event.js';
-import { OperatingSystem } from '../../../../../../base/common/platform.js';
-import { IChannel } from '../../../../../../base/parts/ipc/common/ipc.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { Event } from '@vswork/core/common/event.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestContextService, TestExtensionService, TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import { IExtensionService } from '../../../../../services/extensions/common/extensions.js';
-import { EnvironmentVariableMutatorType, type IEnvironmentVariableCollection } from '../../../../../../platform/terminal/common/environmentVariable.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
+import { EnvironmentVariableMutatorType, type IEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariable.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IWorkbenchConfigurationService } from '../../../../../services/configuration/common/configuration.js';
 import { IConfigurationResolverService } from '../../../../../services/configurationResolver/common/configurationResolver.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
-import { IRemoteAuthorityResolverService } from '../../../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IEnvironmentVariableService } from '../../../common/environmentVariable.js';
 import { EnvironmentVariableService } from '../../../common/environmentVariableService.js';
-import { ITerminalLogService, type ITerminalProcessOptions } from '../../../../../../platform/terminal/common/terminal.js';
+import { ITerminalLogService, type ITerminalProcessOptions } from '@vswork/platform/terminal/common/terminal.js';
 import { RemoteTerminalChannelClient, type ICreateTerminalProcessArguments } from '../../../common/remote/remoteTerminalChannel.js';
 import { RemoteTerminalChannelRequest } from '../../../common/remote/terminal.js';
 import type { ICompleteTerminalConfiguration } from '../../../common/terminal.js';

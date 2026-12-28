@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { MenuId, MenuRegistry } from '../../../platform/actions/common/actions.js';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../platform/configuration/common/configurationRegistry.js';
-import { IsMacNativeContext } from '../../../platform/contextkey/common/contextkeys.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { isLinux, isWeb, isWindows } from '../../../base/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { IsMacNativeContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { isLinux, isWeb, isWindows } from '@vswork/core/common/platform.js';
 import { AgentsWindowMenus } from '../agentsWindowMenus.js';
 import { SESSIONS_SHOW_APPLICATION_MENU_SETTING } from './applicationMenu.js';
 

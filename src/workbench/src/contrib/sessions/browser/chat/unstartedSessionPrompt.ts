@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, toAction } from '../../../../../base/common/actions.js';
-import { createErrorWithActions, isErrorWithActions, toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { localize } from '../../../../../nls.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { INotificationService, NotificationMessage, Severity } from '../../../../../platform/notification/common/notification.js';
+import { IAction, toAction } from '@vswork/core/common/actions.js';
+import { createErrorWithActions, isErrorWithActions, toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { localize } from '@vswork/core/nls.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { INotificationService, NotificationMessage, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IChatDraft } from '../../../chat/common/attachments/chatDraft.js';
 import { ISession } from '../../../../services/sessions/common/session.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';

@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { illegalState } from '../../../base/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { illegalState } from '@vswork/core/common/errors.js';
 import { ExtHostDocumentSaveParticipantShape, IWorkspaceEditDto, MainThreadBulkEditsShape } from './extHost.protocol.js';
 import { TextEdit } from './extHostTypes.js';
 import { Range, TextDocumentSaveReason, EndOfLine } from './extHostTypeConverters.js';
 import { ExtHostDocuments } from './extHostDocuments.js';
 import { SaveReason } from '../../common/editor.js';
 import type * as vscode from 'vscode';
-import { LinkedList } from '../../../base/common/linkedList.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
 
 type Listener = [Function, unknown, IExtensionDescription];

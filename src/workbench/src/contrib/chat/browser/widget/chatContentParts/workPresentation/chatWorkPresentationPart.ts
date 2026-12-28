@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../../../../base/browser/keyboardEvent.js';
-import { StandardMouseEvent } from '../../../../../../../base/browser/mouseEvent.js';
-import { status } from '../../../../../../../base/browser/ui/aria/aria.js';
-import { Button } from '../../../../../../../base/browser/ui/button/button.js';
-import { Action } from '../../../../../../../base/common/actions.js';
-import { equals } from '../../../../../../../base/common/arrays.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { escapeIcons } from '../../../../../../../base/common/iconLabels.js';
-import { KeyCode, KeyMod } from '../../../../../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../../../../base/common/map.js';
-import { autorun, constObservable, IObservable, observableFromEventOpts, observableValue } from '../../../../../../../base/common/observable.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../../nls.js';
-import { IContextMenuService } from '../../../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { ILayoutService } from '../../../../../../../platform/layout/browser/layoutService.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { defaultButtonStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { escapeIcons } from '@vswork/core/common/iconLabels.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { autorun, constObservable, IObservable, observableFromEventOpts, observableValue } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IChatService } from '../../../../common/chatService/chatService.js';
 import { IChatModel } from '../../../../common/model/chatModel.js';
 import { isResponseVM } from '../../../../common/model/chatViewModel.js';
@@ -40,7 +40,7 @@ import {
 	WORK_PRESENTATION_LANGUAGE_ID,
 	WorkPresentationKind,
 	WorkPresentationMediaType
-} from '../../../../../../../platform/agentHost/common/workPresentation.js';
+} from '@vswork/agents/common/workPresentation.js';
 import { IChatWidgetService } from '../../../chat.js';
 import { IDisposableReference } from '../chatCollections.js';
 import { EditorPool } from '../chatContentCodePools.js';

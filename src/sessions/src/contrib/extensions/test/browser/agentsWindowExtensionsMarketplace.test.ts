@@ -4,52 +4,52 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { singlePagePager } from '../../../../../base/common/paging.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/runWithFakedTimers.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IDialogService, IPrompt } from '../../../../../platform/dialogs/common/dialogs.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { singlePagePager } from '@vswork/core/common/paging.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/runWithFakedTimers.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IDialogService, IPrompt } from '@vswork/platform/dialogs/common/dialogs.js';
 import {
 	ExtensionGalleryManifestStatus,
 	IExtensionGalleryManifestService
-} from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 import {
 	ExtensionManagementError,
 	ExtensionManagementErrorCode,
 	IAllowedExtensionsService,
 	IExtensionGalleryService,
 	IQueryOptions
-} from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { InstallDropdownAction } from '../../../../../workbench/contrib/extensions/browser/extensionsActions.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { InstallDropdownAction } from '@vswork/workbench/contrib/extensions/browser/extensionsActions.js';
 import {
 	ExtensionState,
 	IExtension,
 	IExtensionsWorkbenchService,
 	InstallExtensionOptions
-} from '../../../../../workbench/contrib/extensions/common/extensions.js';
-import { IWorkbenchIssueService } from '../../../../../workbench/contrib/issue/common/issue.js';
+} from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { IWorkbenchIssueService } from '@vswork/workbench/contrib/issue/common/issue.js';
 import {
 	IExtensionManagementServerService,
 	IWorkbenchExtensionManagementService
-} from '../../../../../workbench/services/extensionManagement/common/extensionManagement.js';
-import { IExtensionManifestPropertiesService } from '../../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
-import { IExtensionService } from '../../../../../workbench/services/extensions/common/extensions.js';
-import { IPreferencesService } from '../../../../../workbench/services/preferences/common/preferences.js';
-import { IWorkbenchThemeService } from '../../../../../workbench/services/themes/common/workbenchThemeService.js';
+} from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
+import { IExtensionManifestPropertiesService } from '@vswork/workbench/services/extensions/common/extensionManifestPropertiesService.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { IPreferencesService } from '@vswork/workbench/services/preferences/common/preferences.js';
+import { IWorkbenchThemeService } from '@vswork/workbench/services/themes/common/workbenchThemeService.js';
 import {
 	AGENTS_WINDOW_MARKETPLACE_QUERY_SOURCE,
 	AgentsWindowMarketplaceSearch,

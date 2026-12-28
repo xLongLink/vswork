@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionsGridContent.css';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IColorTheme, IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { agentsPanelBorder } from '../../common/theme.js';
-import { Direction, ISerializedGrid, Sizing } from '../../../../../base/browser/ui/grid/grid.js';
+import { Direction, ISerializedGrid, Sizing } from '@vswork/core/browser/ui/grid/grid.js';
 import { ActiveSessionsContext, MultipleSessionsVisibleContext, SessionsFocusContext } from '../../common/contextkeys.js';
 import {
 	addDisposableGenericMouseDownListener,
@@ -18,13 +18,13 @@ import {
 	isAncestorOfActiveElement,
 	isHTMLElement,
 	trackFocus
-} from '../../../../../base/browser/dom.js';
+} from '@vswork/core/browser/dom.js';
 import { SessionView } from './sessionView.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, observableSignal } from '../../../../../base/common/observable.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Color } from '../../../../../base/common/color.js';
-import { contrastBorder } from '../../../../../platform/theme/common/colorRegistry.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, derived, observableSignal } from '@vswork/core/common/observable.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Color } from '@vswork/core/common/color.js';
+import { contrastBorder } from '@vswork/platform/theme/common/colorRegistry.js';
 import { SessionDropTarget, ISessionDropTargetDelegate } from './sessionDropTarget.js';
 import { IChatViewFactory } from '../chatViewFactory.js';
 import { noSessionPickerVisibility, SessionPickerVisibilityContextKeys } from '../../common/sessionPickerVisibility.js';
@@ -32,9 +32,9 @@ import { ISessionGridSlot, SessionGridRequest } from '../../../../services/sessi
 import { ISessionGridPane, SessionGridPaneKind } from '../../../../services/sessions/browser/sessionGridPane.js';
 import type { ISessionHost } from '../../../../services/sessions/browser/sessionHost.js';
 import { SessionGridLayout } from '../../../../browser/parts/sessions/sessionGridLayout.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ISessionsPartContent, ISessionsPartContentHost, ISessionsPartContentLayout } from '../../../../browser/parts/sessions/sessionsPartContent.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { SESSIONS_SPLIT_SIZING_SETTING } from '../../common/sessionConfig.js';
 
 interface IGridSlot {

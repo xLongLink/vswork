@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { constObservable } from '../../../../../base/common/observable.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
 	defineComponentFixture,
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
-} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { ICustomizationsPanelDataSource } from '../../browser/customizationsPanelDataSource.js';
 import { CustomizationsPanelWidget } from '../../browser/customizationsPanelWidget.js';
 import { ICustomizationsPanelInput } from '../../common/customizationsPanelModel.js';

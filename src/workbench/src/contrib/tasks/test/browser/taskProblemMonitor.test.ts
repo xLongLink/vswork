@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IMarker, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IMarker, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { ITerminalInstance } from '../../../terminal/browser/terminal.js';
 import { TaskProblemMonitor } from '../../browser/taskProblemMonitor.js';
 import { AbstractProblemCollector } from '../../common/problemCollectors.js';

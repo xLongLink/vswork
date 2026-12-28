@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ProxyChannel } from '../../../../../base/parts/ipc/common/ipc.js';
-import { Client as MessagePortClient } from '../../../../../base/parts/ipc/common/ipc.mp.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IPtyHostProcessReplayEvent } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { createLocalPtyChannel } from '../../../../../platform/terminal/common/localPtyChannel.js';
-import { ILocalPtyService, IPtyService, TerminalIpcChannels } from '../../../../../platform/terminal/common/terminal.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { Client as MessagePortClient } from '@vswork/core/parts/ipc/common/ipc.mp.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IPtyHostProcessReplayEvent } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { createLocalPtyChannel } from '@vswork/platform/terminal/common/localPtyChannel.js';
+import { ILocalPtyService, IPtyService, TerminalIpcChannels } from '@vswork/platform/terminal/common/terminal.js';
 import { LocalPty } from '../../electron-browser/localPty.js';
 
 suite('LocalPty replay', () => {

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { TextEdit } from '../../../../../../editor/common/languages.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
 import { NotebookTextModel } from '../../../../notebook/common/model/notebookTextModel.js';
 import { CellEditType, ICellEditOperation } from '../../../../notebook/common/notebookCommon.js';
 import { INotebookService } from '../../../../notebook/common/notebookService.js';

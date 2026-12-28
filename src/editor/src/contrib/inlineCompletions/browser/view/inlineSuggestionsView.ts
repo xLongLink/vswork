@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createStyleSheetFromObservable } from '../../../../../base/browser/domStylesheets.js';
-import { createHotClass } from '../../../../../base/common/hotReloadHelpers.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { createStyleSheetFromObservable } from '@vswork/core/browser/domStylesheets.js';
+import { createHotClass } from '@vswork/core/common/hotReloadHelpers.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
 	derived,
 	mapObservableArrayCached,
@@ -15,8 +15,8 @@ import {
 	ISettableObservable,
 	constObservable,
 	observableValue
-} from '../../../../../base/common/observable.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/core/common/observable.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { observableCodeEditor } from '../../../../browser/observableCodeEditor.js';
 import { EditorOption } from '../../../../common/config/editorOptions.js';

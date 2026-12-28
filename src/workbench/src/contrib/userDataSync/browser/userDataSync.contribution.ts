@@ -5,15 +5,15 @@
 
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { UserDataSyncWorkbenchContribution } from './userDataSync.js';
-import { IUserDataAutoSyncService, UserDataSyncError, UserDataSyncErrorCode } from '../../../../platform/userDataSync/common/userDataSync.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
-import { isWeb } from '../../../../base/common/platform.js';
+import { IUserDataAutoSyncService, UserDataSyncError, UserDataSyncErrorCode } from '@vswork/platform/userDataSync/common/userDataSync.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { UserDataSyncTrigger } from './userDataSyncTrigger.js';
-import { toAction } from '../../../../base/common/actions.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { SHOW_SYNC_LOG_COMMAND_ID } from '../../../services/userDataSync/common/userDataSync.js';
 

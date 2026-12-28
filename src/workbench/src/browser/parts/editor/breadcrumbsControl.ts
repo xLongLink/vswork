@@ -3,51 +3,51 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { PixelRatio } from '../../../../base/browser/pixelRatio.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
 import {
 	BreadcrumbsItem,
 	BreadcrumbsWidget,
 	IBreadcrumbsItemEvent,
 	IBreadcrumbsWidgetStyles
-} from '../../../../base/browser/ui/breadcrumbs/breadcrumbsWidget.js';
-import { applyDragImage } from '../../../../base/browser/ui/dnd/dnd.js';
-import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import { IManagedHover } from '../../../../base/browser/ui/hover/hover.js';
-import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { timeout } from '../../../../base/common/async.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { combinedDisposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { basename, isEqual } from '../../../../base/common/resources.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { DocumentSymbol } from '../../../../editor/common/languages.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { OutlineElement } from '../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IContextViewService, IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { fillInSymbolsDragData, LocalSelectionTransfer } from '../../../../platform/dnd/browser/dnd.js';
-import { FileKind, IFileService, IFileStat } from '../../../../platform/files/common/files.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationService } from '../../../../platform/instantiation/common/instantiationService.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IListService, WorkbenchAsyncDataTree, WorkbenchDataTree, WorkbenchListFocusContextKey } from '../../../../platform/list/browser/listService.js';
-import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { defaultBreadcrumbsWidgetStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+} from '@vswork/core/browser/ui/breadcrumbs/breadcrumbsWidget.js';
+import { applyDragImage } from '@vswork/core/browser/ui/dnd/dnd.js';
+import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
+import { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { combinedDisposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DocumentSymbol } from '@vswork/editor/common/languages.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { OutlineElement } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextViewService, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { fillInSymbolsDragData, LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+import { FileKind, IFileService, IFileStat } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IListService, WorkbenchAsyncDataTree, WorkbenchDataTree, WorkbenchListFocusContextKey } from '@vswork/platform/list/browser/listService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { defaultBreadcrumbsWidgetStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { EditorResourceAccessor, IEditorPartOptions, SideBySideEditor } from '../../../common/editor.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { hiddenEditorTypesSettingId, IEditorResolverService } from '../../../services/editor/common/editorResolverService.js';
@@ -61,8 +61,8 @@ import { BreadcrumbsFilePicker, BreadcrumbsOutlinePicker } from './breadcrumbsPi
 import { IEditorGroupView } from './editor.js';
 import { createEditorTypeActions, editorTypeDisplayLabel, getAvailableEditorTypes, IAvailableEditorTypes } from './editorTypePicker.js';
 import './media/breadcrumbscontrol.css';
-import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 
 class OutlineItem extends BreadcrumbsItem {
 	private readonly _disposables = new DisposableStore();

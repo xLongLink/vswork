@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './nativeEditContext.css';
-import { isFirefox } from '../../../../../base/browser/browser.js';
-import { addDisposableListener, getActiveElement, getShadowRoot, getWindow, getWindowId } from '../../../../../base/browser/dom.js';
-import { FastDomNode } from '../../../../../base/browser/fastDomNode.js';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { isFirefox } from '@vswork/core/browser/browser.js';
+import { addDisposableListener, getActiveElement, getShadowRoot, getWindow, getWindowId } from '@vswork/core/browser/dom.js';
+import { FastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { EditorOption } from '../../../../common/config/editorOptions.js';
 import { EndOfLinePreference, IModelDeltaDecoration } from '../../../../common/model.js';
 import {
@@ -39,13 +39,13 @@ import { PositionOffsetTransformer } from '../../../../common/core/text/position
 import { EditContext } from './editContextFactory.js';
 import { NativeEditContextRegistry } from './nativeEditContextRegistry.js';
 import { IEditorAriaOptions } from '../../../editorBrowser.js';
-import { isHighSurrogate, isLowSurrogate } from '../../../../../base/common/strings.js';
-import { IME } from '../../../../../base/common/ime.js';
+import { isHighSurrogate, isLowSurrogate } from '@vswork/core/common/strings.js';
+import { IME } from '@vswork/core/common/ime.js';
 import { OffsetRange } from '../../../../common/core/ranges/offsetRange.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { inputLatency } from '../../../../../base/browser/performance.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { MutableDisposable } from '../../../../../base/common/lifecycle.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { inputLatency } from '@vswork/core/browser/performance.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
 
 // Corresponds to classes in nativeEditContext.css
 enum CompositionClassName {

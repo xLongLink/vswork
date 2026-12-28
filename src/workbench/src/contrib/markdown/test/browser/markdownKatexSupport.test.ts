@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { basicMarkupHtmlTags, defaultAllowedAttrs, safeSetInnerHtml } from '../../../../../base/browser/domSanitize.js';
-import { renderMarkdown } from '../../../../../base/browser/markdownRenderer.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { assertSnapshot } from '../../../../../base/test/common/snapshot.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { basicMarkupHtmlTags, defaultAllowedAttrs, safeSetInnerHtml } from '@vswork/core/browser/domSanitize.js';
+import { renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { assertSnapshot } from '@vswork/core/test/common/snapshot.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MarkedKatexSupport } from '../../browser/markedKatexSupport.js';
 
 suite('Markdown Katex Support Test', () => {

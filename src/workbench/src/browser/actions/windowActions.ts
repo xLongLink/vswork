@@ -3,45 +3,45 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize, localize2 } from '../../../nls.js';
-import { IWindowOpenable } from '../../../platform/window/common/window.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import { MenuRegistry, MenuId, Action2, registerAction2 } from '../../../platform/actions/common/actions.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IWindowOpenable } from '@vswork/platform/window/common/window.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { MenuRegistry, MenuId, Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { IsMainWindowFullscreenContext } from '../../common/contextkeys.js';
-import { IsMacNativeContext, IsDevelopmentContext, IsWebContext, IsIOSContext } from '../../../platform/contextkey/common/contextkeys.js';
-import { Categories } from '../../../platform/action/common/actionCommonCategories.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IQuickInputButton, IQuickInputService, IQuickPickSeparator, IKeyMods, IQuickPickItem } from '../../../platform/quickinput/common/quickInput.js';
+import { IsMacNativeContext, IsDevelopmentContext, IsWebContext, IsIOSContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IQuickInputButton, IQuickInputService, IQuickPickSeparator, IKeyMods, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	IWorkspaceContextService,
 	IWorkspaceIdentifier,
 	isWorkspaceIdentifier,
 	isSingleFolderWorkspaceIdentifier
-} from '../../../platform/workspace/common/workspace.js';
-import { ILabelService, Verbosity } from '../../../platform/label/common/label.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { IModelService } from '../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../editor/common/languages/language.js';
-import { IRecent, isRecentFolder, isRecentWorkspace, IWorkspacesService } from '../../../platform/workspaces/common/workspaces.js';
-import { URI } from '../../../base/common/uri.js';
-import { getIconClasses } from '../../../editor/common/services/getIconClasses.js';
-import { FileKind } from '../../../platform/files/common/files.js';
-import { splitRecentLabel } from '../../../base/common/labels.js';
-import { isMacintosh, isWeb, isWindows } from '../../../base/common/platform.js';
-import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/platform/workspace/common/workspace.js';
+import { ILabelService, Verbosity } from '@vswork/platform/label/common/label.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IRecent, isRecentFolder, isRecentWorkspace, IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { FileKind } from '@vswork/platform/files/common/files.js';
+import { splitRecentLabel } from '@vswork/core/common/labels.js';
+import { isMacintosh, isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { inQuickPickContext, getQuickNavigateHandler } from '../quickaccess.js';
 import { IHostService } from '../../services/host/browser/host.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
-import { isFolderBackupInfo, isWorkspaceBackupInfo } from '../../../platform/backup/common/backup.js';
-import { getActiveElement, getActiveWindow, isHTMLElement } from '../../../base/browser/dom.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { isFolderBackupInfo, isWorkspaceBackupInfo } from '@vswork/platform/backup/common/backup.js';
+import { getActiveElement, getActiveWindow, isHTMLElement } from '@vswork/core/browser/dom.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
-import { isEqual } from '../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 
 export const inRecentFilesPickerContextKey = 'inRecentFilesPicker';
 

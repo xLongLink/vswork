@@ -7,7 +7,7 @@ import type { Task } from '../../../../../tasks/common/taskService.js';
 import type { ITerminalInstance } from '../../../../../terminal/browser/terminal.js';
 import type { ILinkLocation } from '../../taskHelpers.js';
 import type { IMarker as XtermMarker } from '@xterm/xterm';
-import type { URI } from '../../../../../../../base/common/uri.js';
+import type { URI } from '@vswork/core/common/uri.js';
 
 export interface IConfirmationPrompt {
 	prompt: string;

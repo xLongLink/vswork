@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import * as resources from '../../../../base/common/resources.js';
-import * as objects from '../../../../base/common/objects.js';
+import * as nls from '@vswork/core/nls.js';
+import * as resources from '@vswork/core/common/resources.js';
+import * as objects from '@vswork/core/common/objects.js';
 import {
 	IFileService,
 	IFileStat,
@@ -13,41 +13,41 @@ import {
 	IFileStatWithPartialMetadata,
 	FileSystemProviderErrorCode,
 	toFileSystemProviderErrorCode
-} from '../../../../platform/files/common/files.js';
-import { IQuickInputService, IQuickPickItem, IQuickPick, ItemActivation } from '../../../../platform/quickinput/common/quickInput.js';
-import { URI } from '../../../../base/common/uri.js';
-import { isWindows, OperatingSystem } from '../../../../base/common/platform.js';
-import { ISaveDialogOptions, IOpenDialogOptions, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { getIconClasses } from '../../../../editor/common/services/getIconClasses.js';
-import { Schemas } from '../../../../base/common/network.js';
+} from '@vswork/platform/files/common/files.js';
+import { IQuickInputService, IQuickPickItem, IQuickPick, ItemActivation } from '@vswork/platform/quickinput/common/quickInput.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isWindows, OperatingSystem } from '@vswork/core/common/platform.js';
+import { ISaveDialogOptions, IOpenDialogOptions, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { getIconClasses } from '@vswork/editor/common/services/getIconClasses.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { IContextKeyService, IContextKey, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { equalsIgnoreCase, format, startsWithIgnoreCase } from '../../../../base/common/strings.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IRemoteAgentEnvironment } from '../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { isValidBasename } from '../../../../base/common/extpath.js';
-import { win32 } from '../../../../base/common/path.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { createCancelablePromise, CancelablePromise } from '../../../../base/common/async.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { ICommandHandler } from '../../../../platform/commands/common/commands.js';
+import { IContextKeyService, IContextKey, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { equalsIgnoreCase, format, startsWithIgnoreCase } from '@vswork/core/common/strings.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { isValidBasename } from '@vswork/core/common/extpath.js';
+import { win32 } from '@vswork/core/common/path.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { createCancelablePromise, CancelablePromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ICommandHandler } from '@vswork/platform/commands/common/commands.js';
 import { IEditorService } from '../../editor/common/editorService.js';
-import { normalizeDriveLetter } from '../../../../base/common/labels.js';
+import { normalizeDriveLetter } from '@vswork/core/common/labels.js';
 import { SaveReason } from '../../../common/editor.js';
 import { IPathService } from '../../path/common/pathService.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { getActiveDocument } from '../../../../base/browser/dom.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { getActiveDocument } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 export namespace OpenLocalFileCommand {
 	export const ID = 'workbench.action.files.openLocalFile';

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IAgentHostCustomizationService } from '../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { getEffectiveMcpServerCount } from '../../chat/browser/aiCustomization/mcpServerCount.js';
 import { ICustomizationHarnessService } from '../../chat/common/customizationHarnessService.js';

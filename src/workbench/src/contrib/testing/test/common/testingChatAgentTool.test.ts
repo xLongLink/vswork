@@ -5,20 +5,20 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { Mutable } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { ExtUri, IExtUri } from '../../../../../base/common/resources.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ExtUri, IExtUri } from '@vswork/core/common/resources.js';
 import {
 	createFileSystemProviderError,
 	FileOperationError,
@@ -26,9 +26,9 @@ import {
 	FileSystemProviderErrorCode,
 	IFileService,
 	IFileStatWithPartialMetadata
-} from '../../../../../platform/files/common/files.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/files/common/files.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { IToolInvocation, IToolInvocationPreparationContext, IToolProgressStep, IToolResult } from '../../../chat/common/tools/languageModelToolsService.js';
 import { FileCoverage, ICoverageAccessor, TestCoverage } from '../../common/testCoverage.js';
 import { LiveTestResult } from '../../common/testResult.js';
@@ -50,8 +50,8 @@ import {
 	TestsDiff
 } from '../../common/testTypes.js';
 import { ITestProfileService } from '../../common/testProfileService.js';
-import { observableValue } from '../../../../../base/common/observable.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { TestId } from '../../common/testId.js';
 import {
 	RunTestTool,

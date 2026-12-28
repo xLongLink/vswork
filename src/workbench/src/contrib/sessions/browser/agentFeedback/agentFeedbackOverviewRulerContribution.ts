@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { IEditorContribution, IEditorDecorationsCollection } from '../../../../../editor/common/editorCommon.js';
-import { overviewRulerInfo } from '../../../../../editor/common/core/editorColorRegistry.js';
-import { OverviewRulerLane } from '../../../../../editor/common/model.js';
-import { themeColorFromId } from '../../../../../platform/theme/common/themeService.js';
-import { registerColor } from '../../../../../platform/theme/common/colorRegistry.js';
-import { localize } from '../../../../../nls.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IEditorContribution, IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
+import { overviewRulerInfo } from '@vswork/editor/common/core/editorColorRegistry.js';
+import { OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IAgentFeedbackService } from '../agentFeedback.js';
 import { AgentFeedbackState } from '../agentFeedbackModel.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { AGENTS_WINDOW_EDITOR_COMMENTS_SETTING } from '../../../comments/common/commentsConfiguration.js';
 
 const overviewRulerAgentFeedbackForeground = registerColor(

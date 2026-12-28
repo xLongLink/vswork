@@ -5,11 +5,11 @@
 
 import assert from 'assert';
 import { readFileSync } from 'fs';
-import { Barrier, raceTimeout, timeout } from '../../../../../base/common/async.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import { join, resolve } from '../../../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
+import { Barrier, raceTimeout, timeout } from '@vswork/core/common/async.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { join, resolve } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';
 
 suite('Webview service worker', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

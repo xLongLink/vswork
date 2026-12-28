@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { localize } from '../../../../../nls.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { localize } from '@vswork/core/nls.js';
 import { IChatRequestVariableEntry } from '../../common/attachments/chatVariableEntries.js';
 
 export const ScreenshotVariableId = 'screenshot-focused-window';

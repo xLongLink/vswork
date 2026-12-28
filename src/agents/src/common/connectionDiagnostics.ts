@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { generateUuid } from '../../../base/common/uuid.js';
-import { onUnexpectedError } from '../../../base/common/errors.js';
-import { parseGitHubRequestId } from '../../github/common/client/headers.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { parseGitHubRequestId } from '@vswork/platform/github/common/client/headers.js';
 
-export { parseGitHubRequestId as getGitHubRequestId } from '../../github/common/client/headers.js';
+export { parseGitHubRequestId as getGitHubRequestId } from '@vswork/platform/github/common/client/headers.js';
 
 export const connectionCloseReasons = [
 	'unknown',

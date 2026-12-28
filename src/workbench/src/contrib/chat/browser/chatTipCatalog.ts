@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { localize } from '../../../../nls.js';
-import { ContextKeyExpr, ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
-import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { AgentsWindowOpenSource } from '../../../../platform/window/common/window.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { ContextKeyExpr, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { AgentsWindowOpenSource } from '@vswork/platform/window/common/window.js';
 import {
 	ChatConfiguration,
 	ChatModeKind,

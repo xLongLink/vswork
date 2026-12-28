@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import {
 	ISCMViewService,
 	ISCMRepository,
@@ -16,18 +16,18 @@ import {
 	ISCMRepositorySelectionMode,
 	ISCMRepositoryNotice
 } from '../common/scm.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { SCMMenus } from './menus.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { debounce } from '../../../../base/common/decorators.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { compareFileNames, comparePaths } from '../../../../base/common/comparers.js';
-import { basename } from '../../../../base/common/resources.js';
-import { sep } from '../../../../base/common/path.js';
-import { binarySearch } from '../../../../base/common/arrays.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { debounce } from '@vswork/core/common/decorators.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { compareFileNames, comparePaths } from '@vswork/core/common/comparers.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { sep } from '@vswork/core/common/path.js';
+import { binarySearch } from '@vswork/core/common/arrays.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import {
 	autorun,
@@ -40,14 +40,14 @@ import {
 	observableFromEventOpts,
 	observableValue,
 	runOnChange
-} from '../../../../base/common/observable.js';
+} from '@vswork/core/common/observable.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { EditorResourceAccessor } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
-import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
+import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { getSCMRepositoryIcon } from './util.js';
 
 /**

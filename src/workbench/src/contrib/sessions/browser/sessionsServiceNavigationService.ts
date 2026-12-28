@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../../../base/common/observable.js';
-import { localize } from '../../../../nls.js';
-import { isMobile, isWeb } from '../../../../base/common/platform.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { isMobile, isWeb } from '@vswork/core/common/platform.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ISessionGridPane, SessionGridPaneKind } from '../../../services/sessions/browser/sessionGridPane.js';
 import { ISessionHost } from '../../../services/sessions/browser/sessionHost.js';
 import { IChat, ISession, ISessionWorkspaceConfig } from '../../../services/sessions/common/session.js';
 import { ISessionsPartService } from '../../../services/sessions/browser/sessionsPartService.js';
-import { isEqual } from '../../../../base/common/resources.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { WorkspaceSelectionOrigin } from '../../../services/sessions/common/workspaceSelection.js';
 import { inheritableSessionTarget, ISessionsManagementService } from '../common/sessionsManagement.js';
 import { CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID } from './mobile/mobileSheetNavigation.js';

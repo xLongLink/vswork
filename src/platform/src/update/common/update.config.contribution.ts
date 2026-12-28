@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isMacintosh, isWeb, isWindows } from '../../../base/common/platform.js';
-import { PolicyCategory } from '../../../base/common/policy.js';
-import { localize } from '../../../nls.js';
+import { isMacintosh, isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { localize } from '@vswork/core/nls.js';
 import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../configuration/common/configurationRegistry.js';
 import { Registry } from '../../registry/common/platform.js';
 

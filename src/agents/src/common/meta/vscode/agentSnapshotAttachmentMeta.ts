@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../../base/common/network.js';
-import { normalizePath } from '../../../../../base/common/resources.js';
-import { isString } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { MessageAttachmentKind, type MessageAttachment } from '../../state/protocol/state.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { normalizePath } from '@vswork/core/common/resources.js';
+import { isString } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MessageAttachmentKind, type MessageAttachment } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * Namespaced `_meta` slot recording the host-space `file:` URI that an embedded attachment (such

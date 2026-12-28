@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 /**
  * An illustration that is rendered inline, so that it can use theme variables and animations.

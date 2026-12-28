@@ -2,12 +2,12 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { TimeoutTimer } from '../../../../../base/common/async.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IObservableWithChange, IObservable, runOnChange } from '../../../../../base/common/observable.js';
-import { BaseStringEdit } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { StringText } from '../../../../../editor/common/core/text/abstractText.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { TimeoutTimer } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservableWithChange, IObservable, runOnChange } from '@vswork/core/common/observable.js';
+import { BaseStringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { StringText } from '@vswork/editor/common/core/text/abstractText.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ArcTracker } from '../../common/arcTracker.js';
 import type { IScmRepoAdapter } from './scmAdapter.js';
 

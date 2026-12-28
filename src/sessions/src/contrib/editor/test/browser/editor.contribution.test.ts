@@ -4,51 +4,51 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Dimension } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { decodeKeybinding, ResolvedKeybinding } from '../../../../../base/common/keybindings.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS } from '../../../../../workbench/browser/parts/sessions/agentsPartCard.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IAccessibleViewService } from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IMenuService, isIMenuItem, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { BrowserViewCommandId } from '../../../../../platform/browserView/common/browserView.js';
-import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyExpression, ContextKeyValue, IContext, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { decodeKeybinding, ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
+import { AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibleViewService } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IMenuService, isIMenuItem, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { BrowserViewCommandId } from '@vswork/platform/browserView/common/browserView.js';
+import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyExpression, ContextKeyValue, IContext, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import {
 	MockContextKeyService,
 	MockKeybindingService,
 	MockScopableContextKeyService
-} from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { USLayoutResolvedKeybinding } from '../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { FileOperationError, FileOperationResult, IFileService } from '../../../../../platform/files/common/files.js';
-import { IQuickInputService, IQuickPick, IQuickPickItem, QuickInputType } from '../../../../../platform/quickinput/common/quickInput.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { editorBackground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { Extensions as ThemeServiceExtensions, IThemingRegistry } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { FileOperationError, FileOperationResult, IFileService } from '@vswork/platform/files/common/files.js';
+import { IQuickInputService, IQuickPick, IQuickPickItem, QuickInputType } from '@vswork/platform/quickinput/common/quickInput.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { Extensions as ThemeServiceExtensions, IThemingRegistry } from '@vswork/platform/theme/common/themeService.js';
 import {
 	EditorExtensions,
 	EditorInputCapabilities,
@@ -56,43 +56,43 @@ import {
 	IEditorFactoryRegistry,
 	ITextDiffEditorPane,
 	IVisibleEditorPane
-} from '../../../../../workbench/common/editor.js';
-import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { TAB_ACTIVE_BACKGROUND } from '../../../../../workbench/common/theme.js';
+} from '@vswork/workbench/common/editor.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import { TAB_ACTIVE_BACKGROUND } from '@vswork/workbench/common/theme.js';
 import {
 	IPartVisibilityChangeEvent,
 	IWorkbenchLayoutService,
 	LayoutSettings,
 	ModernUIEditorTabStyle,
 	Parts
-} from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { IAuxiliaryWindow, IAuxiliaryWindowService } from '../../../../../workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { IEditorGroup, IEditorGroupsService, IEditorPart, IModalEditorPart } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { generateColorThemeCSS } from '../../../../../workbench/services/themes/browser/colorThemeCss.js';
-import { ColorThemeData } from '../../../../../workbench/services/themes/common/colorThemeData.js';
-import { BrowserEditorInput } from '../../../../../workbench/contrib/browserView/common/browserEditorInput.js';
-import { IBrowserViewWorkbenchService } from '../../../../../workbench/contrib/browserView/common/browserView.js';
-import { NEW_UNTITLED_FILE_COMMAND_ID } from '../../../../../workbench/contrib/files/browser/fileConstants.js';
-import { TERMINAL_VIEW_ID } from '../../../../../workbench/contrib/terminal/common/terminal.js';
-import { openNewSearchEditor } from '../../../../../workbench/contrib/searchEditor/browser/searchEditorActions.js';
-import { IFileQuery, ISearchComplete, ISearchService } from '../../../../../workbench/services/search/common/search.js';
+} from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IAuxiliaryWindow, IAuxiliaryWindowService } from '@vswork/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IEditorGroup, IEditorGroupsService, IEditorPart, IModalEditorPart } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { generateColorThemeCSS } from '@vswork/workbench/services/themes/browser/colorThemeCss.js';
+import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
+import { BrowserEditorInput } from '@vswork/workbench/contrib/browserView/common/browserEditorInput.js';
+import { IBrowserViewWorkbenchService } from '@vswork/workbench/contrib/browserView/common/browserView.js';
+import { NEW_UNTITLED_FILE_COMMAND_ID } from '@vswork/workbench/contrib/files/browser/fileConstants.js';
+import { TERMINAL_VIEW_ID } from '@vswork/workbench/contrib/terminal/common/terminal.js';
+import { openNewSearchEditor } from '@vswork/workbench/contrib/searchEditor/browser/searchEditorActions.js';
+import { IFileQuery, ISearchComplete, ISearchService } from '@vswork/workbench/services/search/common/search.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
-import { NEW_FILE_TAB_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { ISessionFileChange, ISessionWorkspace } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
-import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
-import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID, MoveModalEditorToMainWindowAction } from '../../../../../workbench/browser/parts/editor/editorCommands.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { SideBySideEditorInput } from '../../../../../workbench/common/editor/sideBySideEditorInput.js';
-import { IView } from '../../../../../workbench/common/views.js';
-import { IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
-import { ChangesViewPane } from '../../../../../workbench/contrib/sessionChanges/browser/changesView.js';
+import { NEW_FILE_TAB_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { ISessionFileChange, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
+import { SessionChangesEditorInput } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID, MoveModalEditorToMainWindowAction } from '@vswork/workbench/browser/parts/editor/editorCommands.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { SideBySideEditorInput } from '@vswork/workbench/common/editor/sideBySideEditorInput.js';
+import { IView } from '@vswork/workbench/common/views.js';
+import { IChangesViewService } from '@vswork/workbench/contrib/sessions/common/changesViewService.js';
+import { ChangesViewPane } from '@vswork/workbench/contrib/sessionChanges/browser/changesView.js';
 import {
 	NEW_BROWSER_TAB_COMMAND_ID,
 	NEW_CHANGES_TAB_COMMAND_ID,
@@ -108,7 +108,7 @@ import {
 import { EmptyFileEditor, EmptyFileEditorFocusedContext, OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID } from '../../browser/emptyFileEditor.js';
 import '../../browser/emptyFileEditor.contribution.js';
 import { EmptyFileEditorSearch, EmptyFileEditorSearchPickerFocusedContext } from '../../browser/emptyFileEditorSearch.js';
-import { EmptyFileEditorInput, EmptyFileEditorSerializer } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { EmptyFileEditorInput, EmptyFileEditorSerializer } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 import {
 	ActiveAuxiliaryContext,
 	ActiveEditorContext,
@@ -118,7 +118,7 @@ import {
 	IsSessionsWindowContext,
 	IsTopRightEditorGroupContext,
 	MainEditorAreaVisibleContext
-} from '../../../../../workbench/common/contextkeys.js';
+} from '@vswork/workbench/common/contextkeys.js';
 import {
 	createEditorParts,
 	registerTestEditor,
@@ -126,9 +126,9 @@ import {
 	TestFileEditorInput,
 	TestLayoutService,
 	workbenchInstantiationService
-} from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { createFileStat } from '../../../../../workbench/test/common/workbenchTestServices.js';
-import { IsQuickChatSessionContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { createFileStat } from '@vswork/workbench/test/common/workbenchTestServices.js';
+import { IsQuickChatSessionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	DesktopChangesTabAvailableContext,
 	DesktopChangesTabMissingContext,
@@ -138,16 +138,16 @@ import {
 
 // Import editor contribution to trigger action registration.
 import { OpenModalEditorInEditorAction, SessionsTabStyleContribution } from '../../browser/editor.contribution.js';
-import '../../../../../workbench/contrib/search/browser/searchQuickAccess.contribution.js';
+import '@vswork/workbench/contrib/search/browser/searchQuickAccess.contribution.js';
 import '../../../../browser/media/workbench.css';
-import '../../../../../workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
 import '../../../../browser/parts/media/editorPart.css';
 import {
 	ITestSessionWithChat,
 	stubSessionHostsFromSessionsService,
 	withCreatedStatus
-} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { SESSIONS_FILES_CONTAINER_ID } from '../../../../../workbench/contrib/files/common/files.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { SESSIONS_FILES_CONTAINER_ID } from '@vswork/workbench/contrib/files/common/files.js';
 
 /** The editor parts of a Files tab of the main window: no part other than the main part. */
 const noOtherEditorParts = upcastPartial<IEditorGroupsService>({ parts: [] });

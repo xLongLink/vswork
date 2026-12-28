@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { URI } from '../../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { TextFileEditorModel } from './textFileEditorModel.js';
-import { dispose, IDisposable, Disposable, DisposableStore, DisposableResourceMap } from '../../../../base/common/lifecycle.js';
+import { dispose, IDisposable, Disposable, DisposableStore, DisposableResourceMap } from '@vswork/core/common/lifecycle.js';
 import {
 	ITextFileEditorModel,
 	ITextFileEditorModelManager,
@@ -17,8 +17,8 @@ import {
 	ITextFileSaveEvent,
 	ITextFileSaveParticipant
 } from './textfiles.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ResourceMap } from '../../../../base/common/map.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
 import {
 	IFileService,
 	FileChangesEvent,
@@ -26,23 +26,23 @@ import {
 	FileChangeType,
 	IFileSystemProviderRegistrationEvent,
 	IFileSystemProviderCapabilitiesChangeEvent
-} from '../../../../platform/files/common/files.js';
-import { Promises, ResourceQueue } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
+} from '@vswork/platform/files/common/files.js';
+import { Promises, ResourceQueue } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { TextFileSaveParticipant } from './textFileSaveParticipant.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import {
 	IStoredFileWorkingCopySaveParticipantContext,
 	IWorkingCopyFileService,
 	WorkingCopyFileEvent
 } from '../../workingCopy/common/workingCopyFileService.js';
-import { ITextSnapshot } from '../../../../editor/common/model.js';
-import { extname, joinPath } from '../../../../base/common/resources.js';
-import { createTextBufferFactoryFromSnapshot } from '../../../../editor/common/model/textModel.js';
-import { PLAINTEXT_EXTENSION, PLAINTEXT_LANGUAGE_ID } from '../../../../editor/common/languages/modesRegistry.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IProgress, IProgressStep } from '../../../../platform/progress/common/progress.js';
+import { ITextSnapshot } from '@vswork/editor/common/model.js';
+import { extname, joinPath } from '@vswork/core/common/resources.js';
+import { createTextBufferFactoryFromSnapshot } from '@vswork/editor/common/model/textModel.js';
+import { PLAINTEXT_EXTENSION, PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IProgress, IProgressStep } from '@vswork/platform/progress/common/progress.js';
 
 interface ITextFileEditorModelToRestore {
 	readonly source: URI;

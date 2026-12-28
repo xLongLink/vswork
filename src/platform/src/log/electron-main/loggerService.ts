@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResourceMap } from '../../../base/common/map.js';
-import { URI } from '../../../base/common/uri.js';
-import { Event } from '../../../base/common/event.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
 import { refineServiceDecorator } from '../../instantiation/common/instantiation.js';
 import { DidChangeLoggersEvent, ILogger, ILoggerOptions, ILoggerResource, ILoggerService, LogLevel, isLogLevel } from '../common/log.js';
 import { LoggerService } from '../node/loggerService.js';

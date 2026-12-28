@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asCSSUrl } from '../../../../base/browser/cssValue.js';
-import { createStyleSheet } from '../../../../base/browser/domStylesheets.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { hash } from '../../../../base/common/hash.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
+import { asCSSUrl } from '@vswork/core/browser/cssValue.js';
+import { createStyleSheet } from '@vswork/core/browser/domStylesheets.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 interface ICanvasIconStyle {
 	readonly className: string;

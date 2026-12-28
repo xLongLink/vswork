@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILinuxKeyboardMapping, macLinuxKeyboardMappingEquals } from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
-import { IKeyboardLayoutData } from '../../../../platform/keyboardLayout/common/keyboardLayoutService.js';
+import { ILinuxKeyboardMapping, macLinuxKeyboardMappingEquals } from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
+import { IKeyboardLayoutData } from '@vswork/platform/keyboardLayout/common/keyboardLayoutService.js';
 
 /**
  * What a key press tells about the keyboard layout that produced it.

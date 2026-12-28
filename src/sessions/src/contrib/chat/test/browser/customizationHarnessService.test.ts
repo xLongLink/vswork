@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Event } from '../../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { SessionType } from '../../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { IPromptsService } from '../../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { SessionType } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { IPromptsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
 import { SessionsCustomizationHarnessService } from '../../browser/customizationHarnessService.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IChatSessionContext, IActiveChatSessionService } from '../../../../../workbench/contrib/chat/common/activeChatSessionService.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IChatSessionContext, IActiveChatSessionService } from '@vswork/workbench/contrib/chat/common/activeChatSessionService.js';
 
 suite('SessionsCustomizationHarnessService', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

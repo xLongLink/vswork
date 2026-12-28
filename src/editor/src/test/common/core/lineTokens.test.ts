@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MetadataConsts } from '../../../common/encodedTokenAttributes.js';
 import { LanguageIdCodec } from '../../../common/services/languagesRegistry.js';
 import { IViewLineTokens, LineTokens } from '../../../common/tokens/lineTokens.js';

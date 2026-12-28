@@ -24,18 +24,18 @@ import {
 	logDefaultSettingExperimentTrigger,
 	SessionsAccessibilityProvider
 } from './sessionsListRenderers.js';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { $ } from '../../../../../base/browser/dom.js';
-import { IListStyles } from '../../../../../base/browser/ui/list/listWidget.js';
-import { ITreeContextMenuEvent } from '../../../../../base/browser/ui/tree/tree.js';
-import { RenderIndentGuides } from '../../../../../base/browser/ui/tree/abstractTree.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { FuzzyScore } from '../../../../../base/common/filters.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, IReader, autorun } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { MenuId, IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IListStyles } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ITreeContextMenuEvent } from '@vswork/core/browser/ui/tree/tree.js';
+import { RenderIndentGuides } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, IReader, autorun } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { MenuId, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
 	SessionProviderIdContext,
 	SessionSupportsDeleteContext,
@@ -51,17 +51,17 @@ import {
 	SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING,
 	SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING
 } from '../../common/sessionConfig.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { WorkbenchObjectTree } from '../../../../../platform/list/browser/listService.js';
-import { IStyleOverride } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
+import { IStyleOverride } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ISession } from '../../../../services/sessions/common/session.js';
 import { AgentSessionApprovalModel } from '../../../chat/browser/agentSessions/agentSessionApprovalModel.js';
-import { IAction, Separator } from '../../../../../base/common/actions.js';
+import { IAction, Separator } from '@vswork/core/common/actions.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { getMainWindowHost, ISessionHostService } from '../../../../services/sessions/browser/sessionHost.js';
 import { ISessionsNavigationService } from '../sessionsNavigationService.js';

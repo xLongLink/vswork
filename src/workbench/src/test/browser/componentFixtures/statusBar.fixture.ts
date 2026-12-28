@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { nativeHoverDelegate } from '../../../../platform/hover/browser/hover.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { nativeHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
 import { StatusbarEntryItem } from '../../../browser/parts/statusbar/statusbarItem.js';
 import { IStatusbarEntry } from '../../../services/statusbar/browser/statusbar.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from './fixtureUtils.js';

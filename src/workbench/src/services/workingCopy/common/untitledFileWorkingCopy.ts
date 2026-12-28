@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { VSBufferReadableStream } from '../../../../base/common/buffer.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { VSBufferReadableStream } from '@vswork/core/common/buffer.js';
 import { IWorkingCopyBackup, IWorkingCopySaveEvent, WorkingCopyCapabilities } from './workingCopy.js';
 import { IFileWorkingCopy, IFileWorkingCopyModel, IFileWorkingCopyModelFactory, SnapshotContext } from './fileWorkingCopy.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IWorkingCopyService } from './workingCopyService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ISaveOptions } from '../../../common/editor.js';
-import { raceCancellation } from '../../../../base/common/async.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { raceCancellation } from '@vswork/core/common/async.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IWorkingCopyBackupService } from './workingCopyBackup.js';
-import { emptyStream } from '../../../../base/common/stream.js';
+import { emptyStream } from '@vswork/core/common/stream.js';
 
 /**
  * Untitled file specific working copy model factory.

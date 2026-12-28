@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { ActionsOrientation } from '../../../base/browser/ui/actionbar/actionbar.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import { IActivityService } from '../../services/activity/common/activity.js';
 import { IWorkbenchLayoutService, LayoutSettings, Parts } from '../../services/layout/browser/layoutService.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IDisposable, DisposableStore, Disposable, DisposableMap, combinedDisposable } from '../../../base/common/lifecycle.js';
-import { IColorTheme } from '../../../platform/theme/common/themeService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IDisposable, DisposableStore, Disposable, DisposableMap, combinedDisposable } from '@vswork/core/common/lifecycle.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { CompositeBar, ICompositeBarItem, CompositeDragAndDrop } from './compositeBar.js';
-import { Dimension, isMouseEvent } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { createCSSRule } from '../../../base/browser/domStylesheets.js';
-import { asCSSUrl } from '../../../base/browser/cssValue.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
+import { Dimension, isMouseEvent } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { createCSSRule } from '@vswork/core/browser/domStylesheets.js';
+import { asCSSUrl } from '@vswork/core/browser/cssValue.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IExtensionService } from '../../services/extensions/common/extensions.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import {
 	ToggleCompositePinnedAction,
 	ICompositeBarColors,
@@ -28,20 +28,20 @@ import {
 	ICompositeBarActionItem
 } from './compositeBarActions.js';
 import { IViewDescriptorService, ViewContainer, IViewContainerModel, ViewContainerLocation } from '../../common/views.js';
-import { IContextKeyService, ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
-import { hasKey, isString } from '../../../base/common/types.js';
+import { IContextKeyService, ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { hasKey, isString } from '@vswork/core/common/types.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
-import { isNative } from '../../../base/common/platform.js';
+import { isNative } from '@vswork/core/common/platform.js';
 import { Before2D, ICompositeDragAndDrop } from '../dnd.js';
-import { ThemeIcon } from '../../../base/common/themables.js';
-import { IAction, Separator, SubmenuAction, toAction } from '../../../base/common/actions.js';
-import { StringSHA1 } from '../../../base/common/hash.js';
-import { GestureEvent } from '../../../base/browser/touch.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IAction, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
+import { StringSHA1 } from '@vswork/core/common/hash.js';
+import { GestureEvent } from '@vswork/core/browser/touch.js';
 import { IPaneCompositePart } from './paneCompositePart.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IViewsService } from '../../services/views/common/viewsService.js';
-import { RunOnceScheduler } from '../../../base/common/async.js';
-import { Event } from '../../../base/common/event.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IPinnedViewContainerState } from '../../services/panecomposite/browser/panecomposite.js';
 
 interface IPlaceholderViewContainer {

@@ -2,15 +2,15 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import * as dom from '../../../base/browser/dom.js';
-import { ActionBar } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { hasRequiredAncestorClasses, IAnchor } from '../../../base/browser/ui/contextview/contextview.js';
-import { IAction } from '../../../base/common/actions.js';
-import { disposableTimeout } from '../../../base/common/async.js';
-import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { hasRequiredAncestorClasses, IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import './actionWidget.css';
-import { localize, localize2 } from '../../../nls.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import {
 	acceptSelectedActionCommand,
 	ActionList,
@@ -27,8 +27,8 @@ import { InstantiationType, registerSingleton } from '../../instantiation/common
 import { createDecorator, IInstantiationService, ServicesAccessor } from '../../instantiation/common/instantiation.js';
 import { KeybindingWeight } from '../../keybinding/common/keybindingsRegistry.js';
 import { inputActiveOptionBackground, registerColor } from '../../theme/common/colorRegistry.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { IListAccessibilityProvider } from '../../../base/browser/ui/list/listWidget.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
 import { ACTION_WIDGET_ANIMATED_CLASS, ACTION_WIDGET_DROPDOWN_MOTION_CLASS, finishActionWidgetOpeningAnimation } from './actionWidgetMotion.js';
 
 registerColor(

@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
 import {
 	ChatEntitlement,
 	getQuotaUsage,
 	IChatEntitlementService,
 	IQuotaSnapshot,
 	QuotaUsageKind
-} from '../../../../workbench/services/chat/common/chatEntitlementService.js';
+} from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 
 const STARTUP_ACCOUNT_TIMEOUT_MS = 30_000;
 

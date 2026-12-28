@@ -5,8 +5,8 @@
 
 import assert from 'assert';
 import { getNonWhitespacePrefix } from '../../browser/snippetsService.js';
-import { Position } from '../../../../../editor/common/core/position.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('getNonWhitespacePrefix', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

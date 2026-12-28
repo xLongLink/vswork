@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../../../base/browser/window.js';
-import { DeferredPromise, retry } from '../../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../../base/common/buffer.js';
-import { Event } from '../../../../../../../base/common/event.js';
-import { toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { observableValue } from '../../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { IFileService } from '../../../../../../../platform/files/common/files.js';
-import { ILogService, NullLogService } from '../../../../../../../platform/log/common/log.js';
-import type { IImageGenerationToolUsage } from '../../../../../../../platform/agentHost/common/meta/agentImageGenerationMeta.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DeferredPromise, retry } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import type { IImageGenerationToolUsage } from '@vswork/agents/common/meta/agentImageGenerationMeta.js';
 import { TestFileService } from '../../../../../../test/common/workbenchTestServices.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { IChatToolInvocationSerialized, ToolConfirmKind } from '../../../../common/chatService/chatService.js';

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../base/common/uri.js';
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { ChatModeKind, ChatPermissionLevel, ChatProgressAnimation, ChatProgressVerbosity } from '../../../../contrib/chat/common/constants.js';
 import { ChatToolInvocation } from '../../../../contrib/chat/common/model/chatProgressTypes/chatToolInvocation.js';
 import { IChatQuestionCarousel, ToolConfirmKind } from '../../../../contrib/chat/common/chatService/chatService.js';
@@ -26,7 +26,7 @@ import {
 	ToolCallStatus,
 	ToolResultContentType,
 	type ICompletedToolCall
-} from '../../../../../platform/agentHost/common/state/sessionState.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { completedToolCallToSerialized } from '../../../../contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.js';
 
 const messages: readonly IFixtureMessage[] = [

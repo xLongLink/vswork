@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { getNextModelInCycle, isModelHiddenInPicker } from '../../../chat/browser/widget/input/chatInputModelUtils.js';
 import type { IChatInputHostModelSelection } from '../../../chat/browser/widget/input/chatInputPart.js';
 import { ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService } from '../../../chat/common/languageModels.js';

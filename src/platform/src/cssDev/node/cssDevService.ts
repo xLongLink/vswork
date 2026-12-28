@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { spawn } from 'child_process';
-import { relative } from '../../../base/common/path.js';
-import { FileAccess } from '../../../base/common/network.js';
-import { rgDiskPath } from '../../../base/node/ripgrep.js';
-import { StopWatch } from '../../../base/common/stopwatch.js';
+import { relative } from '@vswork/core/common/path.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { rgDiskPath } from '@vswork/core/node/ripgrep.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';

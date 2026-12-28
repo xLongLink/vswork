@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IAction } from '../../../../../base/common/actions.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IMenu, IMenuChangeEvent, MenuItemAction, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IMenu, IMenuChangeEvent, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { connectPrimaryMenu } from '../../browser/util.js';
 
 suite('SCM - connectPrimaryMenu', () => {

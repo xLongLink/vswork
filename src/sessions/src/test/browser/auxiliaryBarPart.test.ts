@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, Parts } from '../../../workbench/services/layout/browser/layoutService.js';
-import { IViewDescriptorService } from '../../../workbench/common/views.js';
-import { ViewDescriptorService } from '../../../workbench/services/views/browser/viewDescriptorService.js';
-import { TestLayoutService, workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IViewDescriptorService } from '@vswork/workbench/common/views.js';
+import { ViewDescriptorService } from '@vswork/workbench/services/views/browser/viewDescriptorService.js';
+import { TestLayoutService, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { AuxiliaryBarPart } from '../../browser/parts/auxiliaryBarPart.js';
 
 class MutableTestLayoutService extends TestLayoutService {

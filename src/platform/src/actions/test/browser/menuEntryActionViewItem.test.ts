@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IContextMenuDelegate } from '../../../../base/browser/contextmenu.js';
-import { $, append, ModifierKeyEmitter } from '../../../../base/browser/dom.js';
-import { Menu, unthemedMenuStyles } from '../../../../base/browser/ui/menu/menu.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { toDisposable } from '../../../../base/common/lifecycle.js';
-import { Separator, toAction } from '../../../../base/common/actions.js';
-import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { Event } from '../../../../base/common/event.js';
-import { isLinux, isWindows } from '../../../../base/common/platform.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { mock } from '../../../../base/test/common/mock.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { $, append, ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
+import { Menu, unthemedMenuStyles } from '@vswork/core/browser/ui/menu/menu.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Separator, toAction } from '@vswork/core/common/actions.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isLinux, isWindows } from '@vswork/core/common/platform.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { ICommandService } from '../../../commands/common/commands.js';
 import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../../contextkey/common/contextkey.js';
 import { MockContextKeyService, MockKeybindingService } from '../../../keybinding/test/common/mockKeybindingService.js';

@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { Event } from '../../../../../base/common/event.js';
-import { registerAction2, Action2 } from '../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ILayoutService } from '../../../../../platform/layout/browser/layoutService.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { ITextFileService } from '../../../../../workbench/services/textfile/common/textfiles.js';
-import { IFocusedSessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { ITextFileService } from '@vswork/workbench/services/textfile/common/textfiles.js';
+import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import {
 	IFileDiffViewData,
 	IMobileDiffViewData,
 	MobileDiffView,
 	MOBILE_OPEN_DIFF_VIEW_COMMAND_ID,
 	openMobileDiffView
-} from '../../../../../sessions/browser/parts/mobile/contributions/mobileDiffView.js';
-import { MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID, toRow, rowToDiffData } from '../../../../../sessions/browser/parts/mobile/contributions/mobileChangesView.js';
-import { MobileMultiDiffView, IMobileMultiDiffViewData } from '../../../../../sessions/browser/parts/mobile/contributions/mobileMultiDiffView.js';
-import { IsPhoneLayoutContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { localize, localize2 } from '../../../../../nls.js';
+} from '../../../../browser/parts/mobile/contributions/mobileDiffView.js';
+import { MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID, toRow, rowToDiffData } from '../../../../browser/parts/mobile/contributions/mobileChangesView.js';
+import { MobileMultiDiffView, IMobileMultiDiffViewData } from '../../../../browser/parts/mobile/contributions/mobileMultiDiffView.js';
+import { IsPhoneLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 
 // Module-level slots for the active overlays so a re-invocation of the
 // command (e.g. rapid double-tap) closes the prior overlay before opening

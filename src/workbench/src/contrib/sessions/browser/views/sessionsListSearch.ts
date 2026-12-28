@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../../base/browser/ui/aria/aria.js';
-import { IContextViewProvider } from '../../../../../base/browser/ui/contextview/contextview.js';
-import { AbstractFindController, AbstractTree, IFindFilter, IFindWidgetStyles } from '../../../../../base/browser/ui/tree/abstractTree.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { FuzzyScore, IMatch } from '../../../../../base/common/filters.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../../base/common/map.js';
-import { nextCharLength } from '../../../../../base/common/strings.js';
-import { localize } from '../../../../../nls.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { IContextViewProvider } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { AbstractFindController, AbstractTree, IFindFilter, IFindWidgetStyles } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { FuzzyScore, IMatch } from '@vswork/core/common/filters.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { nextCharLength } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 /**
  * Text of a session that a search matches besides its title and the titles of its chats:

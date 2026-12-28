@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { sum } from '../../../../../base/common/arrays.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import { sum } from '@vswork/core/common/arrays.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ITextModel } from '../../../../common/model.js';
 import { IModelContentChangedEvent } from '../../../../common/textModelEvents.js';
 

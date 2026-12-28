@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { clearMarks, mark } from '../../../../base/common/performance.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { clearMarks, mark } from '@vswork/core/common/performance.js';
+import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import type { IChatSession } from './chatSessionsService.js';
 import type { IChatModel } from './model/chatModel.js';
 

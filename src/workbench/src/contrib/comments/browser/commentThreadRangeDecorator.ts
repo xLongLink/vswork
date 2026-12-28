@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, dispose, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IRange } from '../../../../editor/common/core/range.js';
-import { CommentThread, CommentThreadCollapsibleState } from '../../../../editor/common/languages.js';
-import { IModelDeltaDecoration } from '../../../../editor/common/model.js';
-import { ModelDecorationOptions } from '../../../../editor/common/model/textModel.js';
+import { Disposable, dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { CommentThread, CommentThreadCollapsibleState } from '@vswork/editor/common/languages.js';
+import { IModelDeltaDecoration } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
 import { ICommentInfo, ICommentService } from './commentService.js';
 
 class CommentThreadRangeDecoration implements IModelDeltaDecoration {

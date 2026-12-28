@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 
-import * as Objects from '../../../../base/common/objects.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
-import { Platform } from '../../../../base/common/platform.js';
-import * as Types from '../../../../base/common/types.js';
-import * as UUID from '../../../../base/common/uuid.js';
+import * as Objects from '@vswork/core/common/objects.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { Platform } from '@vswork/core/common/platform.js';
+import * as Types from '@vswork/core/common/types.js';
+import * as UUID from '@vswork/core/common/uuid.js';
 
-import { ValidationStatus, IProblemReporter as IProblemReporterBase } from '../../../../base/common/parsers.js';
+import { ValidationStatus, IProblemReporter as IProblemReporterBase } from '@vswork/core/common/parsers.js';
 import {
 	INamedProblemMatcher,
 	ProblemMatcherParser,
@@ -22,13 +22,13 @@ import {
 	ProblemMatcher
 } from './problemMatcher.js';
 
-import { IWorkspaceFolder, IWorkspace } from '../../../../platform/workspace/common/workspace.js';
+import { IWorkspaceFolder, IWorkspace } from '@vswork/platform/workspace/common/workspace.js';
 import * as Tasks from './tasks.js';
 import { ITaskDefinitionRegistry, TaskDefinitionRegistry } from './taskDefinitionRegistry.js';
 import { ConfiguredInput } from '../../../services/configurationResolver/common/configurationResolver.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ShellExecutionSupportedContext, ProcessExecutionSupportedContext } from './taskService.js';
-import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 
 export const enum ShellQuoting {
 	/**

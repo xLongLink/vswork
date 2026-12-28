@@ -16,17 +16,17 @@ import {
 	matchTerminalPromptOption,
 	OutputMonitor
 } from '../../browser/tools/monitoring/outputMonitor.js';
-import { CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IExecution, IPollingResult, OutputMonitorState } from '../../browser/tools/monitoring/types.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { ITerminalLogService } from '../../../../../../platform/terminal/common/terminal.js';
-import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { ITerminalLogService } from '@vswork/platform/terminal/common/terminal.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { IToolInvocationContext } from '../../../../chat/common/tools/languageModelToolsService.js';
 import { LocalChatSessionUri } from '../../../../chat/common/model/chatUri.js';
-import { isNumber } from '../../../../../../base/common/types.js';
+import { isNumber } from '@vswork/core/common/types.js';
 
 suite('OutputMonitor', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

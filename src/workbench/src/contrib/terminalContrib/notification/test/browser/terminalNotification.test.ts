@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { strictEqual } from 'assert';
-import { Emitter, Event } from '../../../../../../base/common/event.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	NotificationPriority,
 	Severity,
@@ -14,7 +14,7 @@ import {
 	type INotificationHandle,
 	type INotificationProgress,
 	type NotificationMessage
-} from '../../../../../../platform/notification/common/notification.js';
+} from '@vswork/platform/notification/common/notification.js';
 import { TerminalNotificationHandler, type IOsc99NotificationHost } from '../../browser/terminalNotificationHandler.js';
 
 class TestNotificationProgress implements INotificationProgress {

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { ParseError, parse, getNodeType } from '../../../../base/common/json.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import * as types from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { ParseError, parse, getNodeType } from '@vswork/core/common/json.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import * as types from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	CharacterPair,
 	CommentRule,
@@ -20,16 +20,16 @@ import {
 	IndentAction,
 	IndentationRule,
 	OnEnterRule
-} from '../../../../editor/common/languages/languageConfiguration.js';
-import { ILanguageConfigurationService } from '../../../../editor/common/languages/languageConfigurationRegistry.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { Extensions, IJSONContributionRegistry } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+} from '@vswork/editor/common/languages/languageConfiguration.js';
+import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { Extensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { getParseErrorMessage } from '../../../../base/common/jsonErrorMessages.js';
-import { IExtensionResourceLoaderService } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { hash } from '../../../../base/common/hash.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { getParseErrorMessage } from '@vswork/core/common/jsonErrorMessages.js';
+import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 interface IRegExp {
 	pattern: string;

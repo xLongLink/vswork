@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, DisposableStore } from '../../../base/common/lifecycle.js';
+import { Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
 	ExtHostContext,
 	MainThreadTreeViewsShape,
@@ -26,22 +26,22 @@ import {
 	ITreeViewDataProvider
 } from '../../common/views.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { distinct } from '../../../base/common/arrays.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { isUndefinedOrNull, isNumber, hasKey } from '../../../base/common/types.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
+import { distinct } from '@vswork/core/common/arrays.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { isUndefinedOrNull, isNumber, hasKey } from '@vswork/core/common/types.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IExtensionService } from '../../services/extensions/common/extensions.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { createStringDataTransferItem, UriList, VSDataTransfer } from '../../../base/common/dataTransfer.js';
-import { Mimes } from '../../../base/common/mime.js';
-import { URI } from '../../../base/common/uri.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { createStringDataTransferItem, UriList, VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { DataTransferFileCache } from '../common/shared/dataTransferCache.js';
 import * as typeConvert from '../common/extHostTypeConverters.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IViewsService } from '../../services/views/common/viewsService.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 @extHostNamedCustomer(MainContext.MainThreadTreeViews)
 export class MainThreadTreeViews extends Disposable implements MainThreadTreeViewsShape {

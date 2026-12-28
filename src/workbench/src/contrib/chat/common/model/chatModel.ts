@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asArray, equals as arraysEqual } from '../../../../../base/common/arrays.js';
-import { softAssertNever } from '../../../../../base/common/assert.js';
-import { VSBuffer, decodeHex, encodeHex } from '../../../../../base/common/buffer.js';
-import { IStringDictionary } from '../../../../../base/common/collections.js';
-import { BugIndicatingError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { appendEscapedMarkdownInlineCode, IMarkdownString, MarkdownString, isMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { revive } from '../../../../../base/common/marshalling.js';
-import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
-import { marked } from '../../../../../base/common/marked/marked.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { equals } from '../../../../../base/common/objects.js';
+import { asArray, equals as arraysEqual } from '@vswork/core/common/arrays.js';
+import { softAssertNever } from '@vswork/core/common/assert.js';
+import { VSBuffer, decodeHex, encodeHex } from '@vswork/core/common/buffer.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { appendEscapedMarkdownInlineCode, IMarkdownString, MarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { marked } from '@vswork/core/common/marked/marked.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { equals } from '@vswork/core/common/objects.js';
 import {
 	IObservable,
 	IReader,
@@ -32,21 +32,21 @@ import {
 	observableValueOpts,
 	registerAutorunSelfDisposable,
 	transaction
-} from '../../../../../base/common/observable.js';
-import { basename, isEqual } from '../../../../../base/common/resources.js';
-import { hasKey, WithDefinedProps } from '../../../../../base/common/types.js';
-import { isUriComponents, URI, UriDto } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { ISelection } from '../../../../../editor/common/core/selection.js';
-import { TextEdit } from '../../../../../editor/common/languages.js';
-import { EditSuggestionId } from '../../../../../editor/common/textModelEditSource.js';
-import { localize } from '../../../../../nls.js';
-import { parseAgentMergePrompt } from '../../../../../platform/agentHost/common/agentMergePrompt.js';
-import { ArtifactRequestPresentation } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { isArtifactRequestPresentation } from '../../../../../platform/artifactIntegrations/common/artifactPresentationValidation.js';
-import { canLog, ILogService, LogLevel } from '../../../../../platform/log/common/log.js';
+} from '@vswork/core/common/observable.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { hasKey, WithDefinedProps } from '@vswork/core/common/types.js';
+import { isUriComponents, URI, UriDto } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { ISelection } from '@vswork/editor/common/core/selection.js';
+import { TextEdit } from '@vswork/editor/common/languages.js';
+import { EditSuggestionId } from '@vswork/editor/common/textModelEditSource.js';
+import { localize } from '@vswork/core/nls.js';
+import { parseAgentMergePrompt } from '@vswork/agents/common/agentMergePrompt.js';
+import { ArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { isArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/common/artifactPresentationValidation.js';
+import { canLog, ILogService, LogLevel } from '@vswork/platform/log/common/log.js';
 import { CellUri, ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import {
 	ChatRequestToolReferenceEntry,
@@ -142,8 +142,8 @@ import { ChatRequestTextPart, IChatPromptText, IParsedChatRequest, reviveParsedC
 import { chatSessionResourceToId, LocalChatSessionUri } from './chatUri.js';
 import { ObjectMutationLog } from './objectMutationLog.js';
 import type { ICanvasContext } from '../../../canvases/common/canvas.js';
-import type { IChatSessionHistoryStatus } from '../../../../../platform/chat/common/chatSessionHistory.js';
-import type { IAgentModelConfigurationReport } from '../../../../../platform/agentHost/common/agentModelConfiguration.js';
+import type { IChatSessionHistoryStatus } from '@vswork/platform/chat/common/chatSessionHistory.js';
+import type { IAgentModelConfigurationReport } from '@vswork/agents/common/agentModelConfiguration.js';
 
 /**
  * Represents a queued chat request waiting to be processed.

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { Radio } from '../../../../base/browser/ui/radio/radio.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Radio } from '@vswork/core/browser/ui/radio/radio.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from './fixtureUtils.js';
 
 export default defineThemedFixtureGroup(

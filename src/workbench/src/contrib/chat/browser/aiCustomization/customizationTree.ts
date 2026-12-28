@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IListRenderer } from '../../../../../base/browser/ui/list/list.js';
-import { ITreeRenderer } from '../../../../../base/browser/ui/tree/tree.js';
-import { localize } from '../../../../../nls.js';
+import { IListRenderer } from '@vswork/core/browser/ui/list/list.js';
+import { ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
+import { localize } from '@vswork/core/nls.js';
 
 export interface ICustomizationTreeGroup<T> {
 	readonly id: string;

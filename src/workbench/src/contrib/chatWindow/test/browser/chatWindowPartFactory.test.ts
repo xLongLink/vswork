@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { constObservable } from '../../../../../base/common/observable.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { getPartName } from '../../../../browser/parts/editor/editorPartActions.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../../common/editor.js';
 import { BeforeAuxiliaryWindowUnloadEvent, IAuxiliaryWindow } from '../../../../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
 import { IEditorGroupsService, IEditorPart } from '../../../../services/editor/common/editorGroupsService.js';
 import { createEditorParts, registerTestEditor, TestFileEditorInput, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ChatWindowPartFactory } from '../../browser/chatWindowPartFactory.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationService } from '../../../../../platform/instantiation/common/instantiationService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
 import { IChatWindowLook } from '../../browser/chatWindow.js';
 
 suite('Chat window: part factory', () => {

@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../../../base/common/arrays.js';
-import { raceCancellationError, raceTimeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { asGitHubAccount } from '../../../../../base/common/defaultAccount.js';
-import { getErrorMessage, isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Lazy } from '../../../../../base/common/lazy.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun } from '../../../../../base/common/observable.js';
-import { compareIgnoreCase } from '../../../../../base/common/strings.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IPlatformCustomizationMarketplaceService } from '../../../../../platform/customizationMarketplace/common/platformCustomizationMarketplaceService.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { raceCancellationError, raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { asGitHubAccount } from '@vswork/core/common/defaultAccount.js';
+import { getErrorMessage, isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { compareIgnoreCase } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IPlatformCustomizationMarketplaceService } from '@vswork/platform/customizationMarketplace/common/platformCustomizationMarketplaceService.js';
 import {
 	createLazyCustomizationMarketplaceProvider,
 	CustomizationMarketplaceQueryProgressCallback,
@@ -32,24 +32,24 @@ import {
 	ICustomizationMarketplaceSourceInfo,
 	ICustomizationMarketplaceSourceRecoveryAction,
 	ICustomizationMarketplaceSourcesChangeEvent
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import {
 	affectsCustomizationMarketplaceSources,
 	CustomizationMarketplaceConfiguration,
 	CustomizationMarketplaceSources,
 	getEnabledCustomizationMarketplaceSources,
 	queryEnabledCustomizationMarketplaceSources
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import {
 	createMcpGalleryMarketplaceProviders,
 	getAllMcpGalleryMarketplaceSourceInfos,
 	getCustomizationMarketplaceSourceInfos
-} from '../../../../../platform/customizationMarketplace/common/mcpGalleryMarketplaceProvider.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IMcpGalleryManifestService } from '../../../../../platform/mcp/common/mcpGalleryManifest.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/customizationMarketplace/common/mcpGalleryMarketplaceProvider.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IAuthenticationService } from '../../../../services/authentication/common/authentication.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import {

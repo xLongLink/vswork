@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { ExtHostWorkspace } from '../../common/extHostWorkspace.js';
 import { ConfigurationInspect, ExtHostConfigProvider } from '../../common/extHostConfiguration.js';
 import { MainThreadConfigurationShape, IConfigurationInitData } from '../../common/extHost.protocol.js';
-import { ConfigurationModel, ConfigurationModelParser } from '../../../../platform/configuration/common/configurationModels.js';
+import { ConfigurationModel, ConfigurationModelParser } from '@vswork/platform/configuration/common/configurationModels.js';
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { IWorkspaceFolder, WorkbenchMode, WorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
-import { ConfigurationTarget, IConfigurationModel, IConfigurationChange } from '../../../../platform/configuration/common/configuration.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IWorkspaceFolder, WorkbenchMode, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
+import { ConfigurationTarget, IConfigurationModel, IConfigurationChange } from '@vswork/platform/configuration/common/configuration.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { IExtHostInitDataService } from '../../common/extHostInitDataService.js';
 import { IExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';
-import { FileSystemProviderCapabilities } from '../../../../platform/files/common/files.js';
-import { isLinux } from '../../../../base/common/platform.js';
+import { FileSystemProviderCapabilities } from '@vswork/platform/files/common/files.js';
+import { isLinux } from '@vswork/core/common/platform.js';
 import { IURITransformerService } from '../../common/extHostUriTransformerService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('ExtHostConfiguration', function () {
 	class RecordingShape extends mock<MainThreadConfigurationShape>() {

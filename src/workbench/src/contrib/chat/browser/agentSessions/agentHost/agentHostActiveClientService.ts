@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce, distinct } from '../../../../../../base/common/arrays.js';
-import { DeferredPromise, Delayer } from '../../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { onUnexpectedError } from '../../../../../../base/common/errors.js';
-import { hash } from '../../../../../../base/common/hash.js';
-import { Disposable, IDisposable, IReference } from '../../../../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../../../../base/common/map.js';
-import { equals } from '../../../../../../base/common/objects.js';
-import { derived, IObservable, ISettableObservable, observableFromEvent, observableValue, transaction } from '../../../../../../base/common/observable.js';
-import { type IExtUri } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { isCopilotAgentHostSessionType, isRemoteAgentHostSessionType } from '../../../../../../platform/agentHost/common/agentHostSessionType.js';
-import type { AgentCustomization, SessionActiveClient, ToolDefinition } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import type { ClientPluginCustomization } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import { coalesce, distinct } from '@vswork/core/common/arrays.js';
+import { DeferredPromise, Delayer } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { derived, IObservable, ISettableObservable, observableFromEvent, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { type IExtUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isCopilotAgentHostSessionType, isRemoteAgentHostSessionType } from '@vswork/agents/common/agentHostSessionType.js';
+import type { AgentCustomization, SessionActiveClient, ToolDefinition } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { ClientPluginCustomization } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import {
 	CLIENT_SEMANTIC_SEARCH_REFERENCE_NAME,
 	CLIENT_SEMANTIC_SEARCH_TOOL_ID,
 	SEMANTIC_SEARCH_TOOL_NAME
-} from '../../../../../../platform/agentHost/common/semanticSearchConstants.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
-import { createDecorator, IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IStorageService } from '../../../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
+} from '@vswork/agents/common/semanticSearchConstants.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { RunTestTool, TestFailureTool } from '../../../../testing/common/testingChatAgentTool.js';
 import { ITestResultService } from '../../../../testing/common/testResultService.js';
 import { ITestService } from '../../../../testing/common/testService.js';
@@ -42,8 +42,8 @@ import { COPILOT_AGENT_HOST_ONLY_TOOL_TAG, createAgentFileToolReferenceNameResol
 import { IAgentHostToolSetEnablementService, isCopilotCliSessionType, isToolEnabledInSet } from './agentHostToolSetEnablementService.js';
 import { AgentHostMcpServerSupportScope, IAgentHostMcpServerSupportScope } from './agentHostMcpServerSupportScope.js';
 import { type ISyncedCustomizationOrigin, SyncedCustomizationBundler } from './syncedCustomizationBundler.js';
-import { Iterable } from '../../../../../../base/common/iterator.js';
-import { type IAgentHostResourceUriMapper } from '../../../../../../platform/agentHost/common/agentHostUri.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { type IAgentHostResourceUriMapper } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { toAgentHostClientCustomization } from '../../../common/agentHostSessionCustomizations.js';
 
 export const IAgentHostActiveClientService = createDecorator<IAgentHostActiveClientService>('agentHostActiveClientService');

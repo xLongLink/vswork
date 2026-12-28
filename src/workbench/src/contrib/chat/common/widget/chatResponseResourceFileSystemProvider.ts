@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { canceled } from '../../../../../base/common/errors.js';
-import { Event } from '../../../../../base/common/event.js';
-import { createSingleCallFunction } from '../../../../../base/common/functional.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
-import { newWriteableStream, ReadableStreamEvents } from '../../../../../base/common/stream.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { canceled } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
+import { newWriteableStream, ReadableStreamEvents } from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	createFileSystemProviderError,
 	FileSystemProviderCapabilities,
@@ -26,7 +26,7 @@ import {
 	IFileSystemProviderWithFileReadStreamCapability,
 	IFileSystemProviderWithFileReadWriteCapability,
 	IStat
-} from '../../../../../platform/files/common/files.js';
+} from '@vswork/platform/files/common/files.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { ChatResponseResource, IChatModel } from '../model/chatModel.js';
 import { IChatService, IChatToolInvocation, IChatToolInvocationSerialized } from '../chatService/chatService.js';

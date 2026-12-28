@@ -4,51 +4,51 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Event } from '../../../../../base/common/event.js';
-import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
-import { decodeKeybinding } from '../../../../../base/common/keybindings.js';
-import { OS } from '../../../../../base/common/platform.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { isIMenuItem, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { KeybindingsRegistry } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
-import { IChatPetService } from '../../../../../workbench/contrib/chat/browser/chatPetService.js';
-import { ModelPickerActionItem } from '../../../../../workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerActionItem.js';
-import { IChatPhoneInputPresenter } from '../../../../../workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { IChatSessionsService } from '../../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { MockChatSessionsService } from '../../../../../workbench/contrib/chat/test/common/mockChatSessionsService.js';
-import { ILanguageModelChatMetadataAndIdentifier } from '../../../../../workbench/contrib/chat/common/languageModels.js';
-import { IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { IsSessionsWindowContext } from '../../../../../workbench/common/contextkeys.js';
+import { Event } from '@vswork/core/common/event.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { decodeKeybinding } from '@vswork/core/common/keybindings.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { isIMenuItem, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { IChatPetService } from '@vswork/workbench/contrib/chat/browser/chatPetService.js';
+import { ModelPickerActionItem } from '@vswork/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerActionItem.js';
+import { IChatPhoneInputPresenter } from '@vswork/workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { IChatSessionsService } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { MockChatSessionsService } from '@vswork/workbench/contrib/chat/test/common/mockChatSessionsService.js';
+import { ILanguageModelChatMetadataAndIdentifier } from '@vswork/workbench/contrib/chat/common/languageModels.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
 import {
 	ModelComparisonAvailableContext,
 	ModelComparisonPickerFocusedContext
-} from '../../../../../workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerComparison.js';
-import { COMPARE_SESSION_MODELS_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { SessionView } from '../../../../../workbench/contrib/sessions/browser/parts/sessionView.js';
-import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { IsPhoneLayoutContext, SessionUsesCombinedConfigPickerContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ModelPicker, ModelPickerActionViewItem } from '../../../../../workbench/contrib/sessions/browser/chat/modelPicker.js';
-import { INewChatModelPickerService, NewChatModelPickerService } from '../../../../../workbench/contrib/sessions/browser/chat/newChatModelPicker.js';
-import { ISessionModelSelection } from '../../../../../workbench/contrib/sessions/browser/chat/sessionModelSelection.js';
+} from '@vswork/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerComparison.js';
+import { COMPARE_SESSION_MODELS_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { SessionView } from '@vswork/workbench/contrib/sessions/browser/parts/sessionView.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { IsPhoneLayoutContext, SessionUsesCombinedConfigPickerContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ModelPicker, ModelPickerActionViewItem } from '@vswork/workbench/contrib/sessions/browser/chat/modelPicker.js';
+import { INewChatModelPickerService, NewChatModelPickerService } from '@vswork/workbench/contrib/sessions/browser/chat/newChatModelPicker.js';
+import { ISessionModelSelection } from '@vswork/workbench/contrib/sessions/browser/chat/sessionModelSelection.js';
 import {
 	createModelSelectionState,
 	EMPTY_MODEL_SELECTION_STATE,
 	hasSelectableModel,
 	hasSendableModelSelection,
 	normalizeModelPickerOptions
-} from '../../../../../workbench/contrib/sessions/browser/chat/sessionModelPickerState.js';
-import { ITestSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/sessionModelPickerState.js';
+import { ITestSessionsService } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import '../../browser/modelPicker.js';
 
 const aModel = { identifier: 'copilot-gpt-4o', metadata: {} } as ILanguageModelChatMetadataAndIdentifier;

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../base/common/network.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { TaskRunSource } from '../../../../workbench/contrib/tasks/common/tasks.js';
-import { ITaskService } from '../../../../workbench/contrib/tasks/common/taskService.js';
-import { IChat, ISession } from '../../../../workbench/services/sessions/common/session.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { TaskRunSource } from '@vswork/workbench/contrib/tasks/common/tasks.js';
+import { ITaskService } from '@vswork/workbench/contrib/tasks/common/taskService.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { ISessionTaskRunner } from './sessionTaskRunner.js';
 import { ITaskEntry } from './sessionsTasksService.js';
 

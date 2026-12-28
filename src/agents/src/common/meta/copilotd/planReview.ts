@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../../nls.js';
-import { isObject } from '../../../../../base/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { isObject } from '@vswork/core/common/types.js';
 import { getPlanActionDescription, type IAgentHostPlanReview } from '../../agentHostPlanReview.js';
-import { ChatInputQuestionKind, type ChatInputRequest } from '../../state/protocol/state.js';
+import { ChatInputQuestionKind, type ChatInputRequest } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /** Recognizes Copilot's plan-input convention without relying on request or resource URI formats. */
 export function readCopilotPlanReview(request: ChatInputRequest): { review: IAgentHostPlanReview; feedbackQuestionId: string } | undefined {

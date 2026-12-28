@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getErrorMessage } from '../../../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { OperatingSystem } from '../../../../base/common/platform.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { DiskFileSystemProviderClient } from '../../../../platform/files/common/diskFileSystemProviderClient.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IRemoteAgentEnvironment } from '../../../../platform/remote/common/remoteAgentEnvironment.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { DiskFileSystemProviderClient } from '@vswork/platform/files/common/diskFileSystemProviderClient.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 import { IRemoteAgentConnection, IRemoteAgentService } from './remoteAgentService.js';
 
 export const REMOTE_FILE_SYSTEM_CHANNEL_NAME = 'remoteFilesystem';

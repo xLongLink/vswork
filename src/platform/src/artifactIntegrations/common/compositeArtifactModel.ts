@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { derived, IObservable, IReader } from '../../../base/common/observable.js';
+import { derived, IObservable, IReader } from '@vswork/core/common/observable.js';
 import { ArtifactActor, ArtifactJsonValue, ArtifactRun, ArtifactSnapshot, IArtifactModel } from './artifactIntegration.js';
 
 /** Combines presentation without moving an integration's execution or persistence authority. */

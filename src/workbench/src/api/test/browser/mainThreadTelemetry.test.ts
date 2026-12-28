@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { isValidCapiAssignmentContext } from '../../browser/mainThreadTelemetry.js';
 
 suite('MainThreadTelemetry - CAPI assignment context', () => {

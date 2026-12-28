@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { TimeoutTimer } from '../../../../../../base/common/async.js';
-import { Disposable } from '../../../../../../base/common/lifecycle.js';
-import { derived, IObservable } from '../../../../../../base/common/observable.js';
-import { localize } from '../../../../../../nls.js';
-import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
+import { TimeoutTimer } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
 import {
 	computeLocalModelConsentScope,
 	LocalModelEnabledSettingId,
@@ -17,14 +17,14 @@ import {
 	type ILocalModelLoadV1,
 	type ILocalModelOfferV1,
 	type ILocalModelStatusV1
-} from '../../../../../../platform/agentHost/common/localModel.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
-import { Severity } from '../../../../../../platform/notification/common/notification.js';
-import { observableConfigValue, observableContextKey } from '../../../../../../platform/observable/common/platformObservableUtils.js';
-import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
+} from '@vswork/platform/agentHost/common/localModel.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { Severity } from '@vswork/platform/notification/common/notification.js';
+import { observableConfigValue, observableContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ILocalModelInteractionHandler } from '../../../../../services/agentHost/common/localModelService.js';
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 

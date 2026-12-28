@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { IWalkthrough } from '../../../../platform/extensions/common/extensions.js';
+import { localize } from '@vswork/core/nls.js';
+import { IWalkthrough } from '@vswork/platform/extensions/common/extensions.js';
 import { ExtensionsRegistry } from '../../../services/extensions/common/extensionsRegistry.js';
 
 const titleTranslated = localize('title', 'Title');

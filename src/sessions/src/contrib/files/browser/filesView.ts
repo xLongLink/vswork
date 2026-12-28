@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/filesView.css';
-import * as dom from '../../../../base/browser/dom.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IViewPaneLocationColors, IViewPaneOptions, ViewPane } from '../../../../workbench/browser/parts/views/viewPane.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IViewDescriptorService } from '../../../../workbench/common/views.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { agentsPanelBackground } from '../../../../workbench/contrib/sessions/common/theme.js';
-import { ExplorerView } from '../../../../workbench/contrib/files/browser/views/explorerView.js';
-import { ExplorerDelegate } from '../../../../workbench/contrib/files/browser/views/explorerViewer.js';
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Event } from '../../../../base/common/event.js';
-import { NEW_FILE_TAB_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IViewPaneLocationColors, IViewPaneOptions, ViewPane } from '@vswork/workbench/browser/parts/views/viewPane.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IViewDescriptorService } from '@vswork/workbench/common/views.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { agentsPanelBackground } from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { ExplorerView } from '@vswork/workbench/contrib/files/browser/views/explorerView.js';
+import { ExplorerDelegate } from '@vswork/workbench/contrib/files/browser/views/explorerViewer.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Event } from '@vswork/core/common/event.js';
+import { NEW_FILE_TAB_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 
 const $ = dom.$;
 

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILink } from '../../../../editor/common/languages.js';
-import { URI } from '../../../../base/common/uri.js';
-import * as extpath from '../../../../base/common/extpath.js';
-import * as resources from '../../../../base/common/resources.js';
-import * as strings from '../../../../base/common/strings.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { IWebWorkerServerRequestHandler, IWebWorkerServer } from '../../../../base/common/worker/webWorker.js';
-import { WorkerTextModelSyncServer, ICommonModel } from '../../../../editor/common/services/textModelSync/textModelSync.impl.js';
+import { ILink } from '@vswork/editor/common/languages.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as extpath from '@vswork/core/common/extpath.js';
+import * as resources from '@vswork/core/common/resources.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IWebWorkerServerRequestHandler, IWebWorkerServer } from '@vswork/core/common/worker/webWorker.js';
+import { WorkerTextModelSyncServer, ICommonModel } from '@vswork/editor/common/services/textModelSync/textModelSync.impl.js';
 
 export interface IResourceCreator {
 	toResource: (folderRelativePath: string) => URI | null;

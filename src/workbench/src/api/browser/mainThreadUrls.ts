@@ -5,11 +5,11 @@
 
 import { ExtHostContext, MainContext, MainThreadUrlsShape, ExtHostUrlsShape } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { IURLService, IOpenURLOptions } from '../../../platform/url/common/url.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
+import { IURLService, IOpenURLOptions } from '@vswork/platform/url/common/url.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IExtensionContributedURLHandler, IExtensionUrlHandler } from '../../services/extensions/browser/extensionUrlHandler.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { ITrustedDomainService } from '../../contrib/url/browser/trustedDomainService.js';
 
 class ExtensionUrlHandler implements IExtensionContributedURLHandler {

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import type { IDisposable } from '../../../base/common/lifecycle.js';
-import type { IAgentHostCredentialSource } from './agentHostCredentials.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import type { IAgentHostCredentialSource } from '@vswork/platform/agentHost/common/agentHostCredentials.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import type { ChangesetKind } from './changesetUri.js';
-import type { InvokeChangesetOperationParams, InvokeChangesetOperationResult } from './state/protocol/channels-changeset/commands.js';
-import type { ChangesetOperation, ISessionGitHubState, ISessionGitState, URI } from './state/sessionState.js';
+import type { InvokeChangesetOperationParams, InvokeChangesetOperationResult } from '@vswork/platform/agentHost/common/state/protocol/channels-changeset/commands.js';
+import type { ChangesetOperation, ISessionGitHubState, ISessionGitState, URI } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const IAgentHostChangesetOperationService = createDecorator<IAgentHostChangesetOperationService>('agentHostChangesetOperationService');
 

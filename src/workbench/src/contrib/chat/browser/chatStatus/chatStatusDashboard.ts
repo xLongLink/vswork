@@ -3,42 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, append, EventType, addDisposableListener, EventHelper, disposableWindowInterval, getWindow } from '../../../../../base/browser/dom.js';
-import { Gesture, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { renderLabelWithIcons } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { SelectBox } from '../../../../../base/browser/ui/selectBox/selectBox.js';
-import { Checkbox, TriStateCheckbox } from '../../../../../base/browser/ui/toggle/toggle.js';
-import { IAction, toAction, WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification } from '../../../../../base/common/actions.js';
-import { Sequencer } from '../../../../../base/common/async.js';
-import { CancellationToken, cancelOnDispose } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { safeIntl } from '../../../../../base/common/date.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { MutableDisposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { parseLinkedText } from '../../../../../base/common/linkedText.js';
-import { language } from '../../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { isObject } from '../../../../../base/common/types.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { IInlineCompletionsService } from '../../../../../editor/browser/services/inlineCompletionsService.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { localize } from '../../../../../nls.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, getConfigValueInTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IHoverService, nativeHoverDelegate } from '../../../../../platform/hover/browser/hover.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { Link } from '../../../../../platform/opener/browser/link.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultSelectBoxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { DomWidget } from '../../../../../platform/domWidget/browser/domWidget.js';
+import { $, append, EventType, addDisposableListener, EventHelper, disposableWindowInterval, getWindow } from '@vswork/core/browser/dom.js';
+import { Gesture, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { renderLabelWithIcons } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { Checkbox, TriStateCheckbox } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { IAction, toAction, WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification } from '@vswork/core/common/actions.js';
+import { Sequencer } from '@vswork/core/common/async.js';
+import { CancellationToken, cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { MutableDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { parseLinkedText } from '@vswork/core/common/linkedText.js';
+import { language } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInlineCompletionsService } from '@vswork/editor/browser/services/inlineCompletionsService.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ConfigurationTarget, getConfigValueInTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService, nativeHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { defaultButtonStyles, defaultCheckboxStyles, defaultSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { DomWidget } from '@vswork/platform/domWidget/browser/domWidget.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../../common/editor.js';
 import {
 	IChatEntitlementService,
@@ -51,14 +51,14 @@ import {
 	QuotaUsageKind
 } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
 import { ILevelUpOpenOptions, LEVEL_UP_ENABLED_SETTING_ID, LevelUpOpenSource, OPEN_LEVEL_UP_COMMAND_ID } from '../../common/levelUp/levelUpEntryPoints.js';
 import { isNewUser } from './chatStatus.js';
 import { IChatStatusItemService, ChatStatusEntry } from './chatStatusItemService.js';
-import { GitHubPaths, IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IDefaultChatAgent } from '../../../../../base/common/product.js';
-import { isCompletionsEnabled } from '../../../../../editor/common/services/completionsEnablement.js';
+import { GitHubPaths, IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IDefaultChatAgent } from '@vswork/core/common/product.js';
+import { isCompletionsEnabled } from '@vswork/editor/common/services/completionsEnablement.js';
 
 const completionsConfigurationTargets = [
 	ConfigurationTarget.WORKSPACE_FOLDER,

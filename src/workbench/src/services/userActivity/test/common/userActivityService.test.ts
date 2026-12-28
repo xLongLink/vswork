@@ -5,8 +5,8 @@
 
 import * as assert from 'assert';
 import * as sinon from 'sinon';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { IMarkActiveOptions, IUserActivityService, UserActivityService } from '../../common/userActivityService.js';
 
 const MARK_INACTIVE_DEBOUNCE = 10_000;

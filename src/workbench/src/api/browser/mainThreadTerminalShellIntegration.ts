@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-import { combinedDisposable, Disposable, DisposableMap, DisposableStore } from '../../../base/common/lifecycle.js';
-import { TerminalCapability, type ITerminalCommand } from '../../../platform/terminal/common/capabilities/capabilities.js';
+import { Event } from '@vswork/core/common/event.js';
+import { combinedDisposable, Disposable, DisposableMap, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { TerminalCapability, type ITerminalCommand } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import {
 	ExtHostContext,
 	MainContext,

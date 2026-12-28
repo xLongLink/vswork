@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import '../../../browser/widget/media/chat.css';
-import { $, getWindow } from '../../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { asCssVariableName } from '../../../../../../platform/theme/common/colorRegistry.js';
-import { ColorScheme, isHighContrast } from '../../../../../../platform/theme/common/theme.js';
+import { $, getWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { asCssVariableName } from '@vswork/platform/theme/common/colorRegistry.js';
+import { ColorScheme, isHighContrast } from '@vswork/platform/theme/common/theme.js';
 import { ColorThemeData } from '../../../../../services/themes/common/colorThemeData.js';
 import { chatSessionInProgressBorder, chatSessionNeedsInputBorder, chatSessionUnvisitedBorder } from '../../../common/widget/chatColors.js';
 

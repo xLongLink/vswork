@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LanguageSelector } from '../../../../../editor/common/languageSelector.js';
-import { localize } from '../../../../../nls.js';
+import { LanguageSelector } from '@vswork/editor/common/languageSelector.js';
+import { localize } from '@vswork/core/nls.js';
 
 /**
  * Documentation link for the reusable prompts feature.

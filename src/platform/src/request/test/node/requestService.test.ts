@@ -5,14 +5,14 @@
 
 import assert from 'assert';
 import type * as http from 'http';
-import { streamToBuffer } from '../../../../base/common/buffer.js';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { streamToBuffer } from '@vswork/core/common/buffer.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
 import { IRawRequestFunction, lookupKerberosAuthorization, NodeRequestOptions, nodeRequest } from '../../node/requestService.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
 
 suite('Request Service', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getMediaMime } from '../../../../base/common/mime.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILogger } from '../../../../platform/log/common/log.js';
+import { getMediaMime } from '@vswork/core/common/mime.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogger } from '@vswork/platform/log/common/log.js';
 import { Dto } from '../../../services/extensions/common/proxyIdentifier.js';
 import { IMcpIcons, McpServerLaunch, McpServerTransportType } from './mcpTypes.js';
 import { MCP } from './modelContextProtocol.js';

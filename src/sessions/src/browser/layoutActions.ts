@@ -3,48 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { alert } from '../../base/browser/ui/aria/aria.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { KeyCode, KeyMod } from '../../base/common/keyCodes.js';
-import { assertReturnsDefined } from '../../base/common/types.js';
-import { localize, localize2 } from '../../nls.js';
-import { Categories } from '../../platform/action/common/actionCommonCategories.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../platform/contextkey/common/contextkey.js';
-import { Menus, SessionActivityBarGroup } from '../../workbench/contrib/sessions/browser/menus.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from './agentsWindowMenus.js';
-import { ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../platform/keybinding/common/keybindingsRegistry.js';
-import { registerIcon } from '../../platform/theme/common/iconRegistry.js';
-import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '../../platform/accessibility/common/accessibility.js';
-import { TogglePanelAction } from '../../workbench/browser/parts/panel/panelActions.js';
-import { LayoutDensityMenu } from '../../workbench/browser/actions/layoutDensityActions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TogglePanelAction } from '@vswork/workbench/browser/parts/panel/panelActions.js';
+import { LayoutDensityMenu } from '@vswork/workbench/browser/actions/layoutDensityActions.js';
 import {
 	IsAuxiliaryWindowContext,
 	IsWindowAlwaysOnTopContext,
 	LayoutModeContext,
 	PanelVisibleContext,
 	SideBarVisibleContext
-} from '../../workbench/common/contextkeys.js';
-import { IWorkbenchLayoutService, Parts } from '../../workbench/services/layout/browser/layoutService.js';
+} from '@vswork/workbench/common/contextkeys.js';
+import { IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import {
 	SessionsWelcomeVisibleContext,
 	DesktopLayoutContext,
 	IsPhoneLayoutContext,
 	SessionActivityBarSizeContext
-} from '../../workbench/contrib/sessions/common/contextkeys.js';
-import { MenuActivityBarSize } from '../../workbench/browser/parts/activitybar/menuActivityBar.js';
-import { setSessionActivityBarSize } from '../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
-import { IStorageService } from '../../platform/storage/common/storage.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { MenuActivityBarSize } from '@vswork/workbench/browser/parts/activitybar/menuActivityBar.js';
+import { setSessionActivityBarSize } from '@vswork/workbench/browser/parts/sessions/sessionActivityBarHost.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { CustomViewAllowsPanelContext, CustomViewVisibleContext, SessionActivityBarLayoutActionsContext } from '../common/agentsWindowContextKeys.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING,
 	SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING,
 	SESSION_ACTIVITY_BAR_SETTING,
 	SESSIONS_FLOATING_DETAILS_SETTING,
 	SESSIONS_DETAILS_POSITION_SETTING
-} from '../../workbench/contrib/sessions/common/sessionConfig.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 
 MenuRegistry.appendMenuItem(MenuId.MenubarAppearanceMenu, {
 	title: localize('detailsPosition', 'Details Position'),

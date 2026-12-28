@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findLastIdxMonotonous } from '../../../../base/common/arraysFind.js';
+import { findLastIdxMonotonous } from '@vswork/core/common/arraysFind.js';
 import { StringEdit, StringReplacement } from '../edits/stringEdit.js';
 import { OffsetRange } from '../ranges/offsetRange.js';
 import { Position } from '../position.js';
 import { Range } from '../range.js';
 import type { TextReplacement, TextEdit } from '../edits/textEdit.js';
-import type { TextLength } from '../text/textLength.js';
+import type { TextLength } from './textLength.js';
 
 export abstract class PositionOffsetTransformerBase {
 	abstract getOffset(position: Position): number;

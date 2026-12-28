@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import {
 	IDynamicAuthenticationProviderStorageService,
 	DynamicAuthenticationProviderInfo,
 	DynamicAuthenticationProviderTokensChangeEvent
 } from '../common/dynamicAuthenticationProviderStorage.js';
-import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
-import { IAuthorizationTokenResponse, isAuthorizationTokenResponse } from '../../../../base/common/oauth.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Queue } from '../../../../base/common/async.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { IAuthorizationTokenResponse, isAuthorizationTokenResponse } from '@vswork/core/common/oauth.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Queue } from '@vswork/core/common/async.js';
 
 export class DynamicAuthenticationProviderStorageService extends Disposable implements IDynamicAuthenticationProviderStorageService {
 	declare readonly _serviceBrand: undefined;

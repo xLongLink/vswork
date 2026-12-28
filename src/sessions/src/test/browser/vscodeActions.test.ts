@@ -4,51 +4,51 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../../browser/parts/media/titlebarpart.css';
-import '../../../workbench/browser/media/style.css';
+import '@vswork/workbench/browser/media/style.css';
 import assert from 'assert';
-import { $, append } from '../../../base/browser/dom.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { Action } from '../../../base/common/actions.js';
-import { Codicon } from '../../../base/common/codicons.js';
-import { Event } from '../../../base/common/event.js';
-import { toDisposable } from '../../../base/common/lifecycle.js';
-import { constObservable } from '../../../base/common/observable.js';
-import { URI } from '../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { agentHostAuthority, toAgentHostUri } from '../../../platform/agentHost/common/agentHostUri.js';
-import { IRemoteAgentHostEntry, RemoteAgentHostEntryType } from '../../../platform/agentHost/common/remoteAgentHostService.js';
-import { IGitHubEnvironmentDevTunnelService } from '../../../platform/agentHost/common/missionControlEnvironment.js';
-import { NullGitHubEnvironmentDevTunnelService } from '../../../platform/agentHost/test/common/testGitHubEnvironmentDevTunnelService.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { NullHoverService } from '../../../platform/hover/test/browser/nullHoverService.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { IOpenerService } from '../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { getIconRegistry } from '../../../platform/theme/common/iconRegistry.js';
-import { NullTelemetryService } from '../../../platform/telemetry/common/telemetryUtils.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { TestExperimentTriggerTelemetryService } from '../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { NullLogService } from '../../../platform/log/common/log.js';
-import { IConfigurationChangeEvent } from '../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING } from '../../../platform/chat/common/chatSettings.js';
-import { NullWorkbenchAssignmentService } from '../../../workbench/services/assignment/test/common/nullAssignmentService.js';
-import { ContextKeyService } from '../../../platform/contextkey/browser/contextKeyService.js';
-import { IsAuxiliaryWindowContext, LayoutModeContext } from '../../../workbench/common/contextkeys.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { agentHostAuthority, toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { IRemoteAgentHostEntry, RemoteAgentHostEntryType } from '@vswork/agents/common/remoteAgentHostService.js';
+import { IGitHubEnvironmentDevTunnelService } from '@vswork/agents/common/missionControlEnvironment.js';
+import { NullGitHubEnvironmentDevTunnelService } from '@vswork/agents/test/common/testGitHubEnvironmentDevTunnelService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { getIconRegistry } from '@vswork/platform/theme/common/iconRegistry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING } from '@vswork/platform/chat/common/chatSettings.js';
+import { NullWorkbenchAssignmentService } from '@vswork/workbench/services/assignment/test/common/nullAssignmentService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IsAuxiliaryWindowContext, LayoutModeContext } from '@vswork/workbench/common/contextkeys.js';
 import { OpenInVSCodeAction } from '../../browser/actions/vscodeActions.js';
 import { OpenInVSCodeTitleBarWidget } from '../../browser/widget/openInVSCodeWidget.js';
 import { AgentsWindowMenus } from '../../browser/agentsWindowMenus.js';
-import { IAgentHostSessionsProvider } from '../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionsService } from '../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsProvider } from '../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { IChat, ISessionWorkspace } from '../../../workbench/services/sessions/common/session.js';
+import { IAgentHostSessionsProvider } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { IChat, ISessionWorkspace } from '@vswork/workbench/services/sessions/common/session.js';
 import {
 	ITestSessionsService,
 	ITestSessionWithChat,
 	stubSessionHostsFromSessionsService
-} from '../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 suite('Web Open in Editor', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

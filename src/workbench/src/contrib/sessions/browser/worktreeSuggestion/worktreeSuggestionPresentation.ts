@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { posix } from '../../../../../base/common/path.js';
-import { basename, extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
+import { posix } from '@vswork/core/common/path.js';
+import { basename, extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { ISessionFileChange } from '../../../../services/sessions/common/session.js';
 import type { IWorktreeSuggestion } from './worktreeSuggestionService.js';
 import { isIChatSessionFileChange2 } from '../../../../common/chatSessionFileChange.js';

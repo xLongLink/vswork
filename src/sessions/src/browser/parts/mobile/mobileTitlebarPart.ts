@@ -4,30 +4,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './mobileChatShell.css';
-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { $, addDisposableListener, append, EventType } from '../../../../base/browser/dom.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IAction, Separator } from '../../../../base/common/actions.js';
-import { localize } from '../../../../nls.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { IMenuService } from '../../../../platform/actions/common/actions.js';
-import { fillInActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { ACCOUNTS_AVATAR_SETTING, IAuthenticationService } from '../../../../workbench/services/authentication/common/authentication.js';
-import { getMainWindowHost, ISessionHost, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISessionFileChange } from '../../../../workbench/services/sessions/common/session.js';
-import { IsNewChatSessionContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { SideBarVisibleContext } from '../../../../workbench/common/contextkeys.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { $, addDisposableListener, append, EventType } from '@vswork/core/browser/dom.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IAction, Separator } from '@vswork/core/common/actions.js';
+import { localize } from '@vswork/core/nls.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { fillInActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { ACCOUNTS_AVATAR_SETTING, IAuthenticationService } from '@vswork/workbench/services/authentication/common/authentication.js';
+import { getMainWindowHost, ISessionHost, ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ISessionFileChange } from '@vswork/workbench/services/sessions/common/session.js';
+import { IsNewChatSessionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { SideBarVisibleContext } from '@vswork/workbench/common/contextkeys.js';
 import { AgentsWindowMenus } from '../../agentsWindowMenus.js';
 import { CustomViewVisibleContext } from '../../../common/agentsWindowContextKeys.js';
-import { ChatEntitlement, ChatEntitlementService, IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
+import { ChatEntitlement, ChatEntitlementService, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 import {
 	getAccountTitleBarState,
 	getAccountProfileImageUrl,
@@ -37,9 +37,9 @@ import {
 } from '../../accountTitleBarState.js';
 import { IChatDashboardService } from '../../chatDashboardService.js';
 import { MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID } from './contributions/mobileChangesView.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
 
 /**
  * Mobile titlebar — prepended above the workbench grid on phone viewports

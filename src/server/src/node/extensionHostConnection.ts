@@ -5,27 +5,27 @@
 
 import * as cp from 'child_process';
 import * as net from 'net';
-import { VSBuffer } from '../../base/common/buffer.js';
-import { Emitter, Event } from '../../base/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '../../base/common/lifecycle.js';
-import { FileAccess } from '../../base/common/network.js';
-import { delimiter, join } from '../../base/common/path.js';
-import { IProcessEnvironment, isWindows } from '../../base/common/platform.js';
-import { removeDangerousEnvVariables } from '../../base/common/processes.js';
-import { createRandomIPCHandle, NodeSocket, WebSocketNodeSocket } from '../../base/parts/ipc/node/ipc.net.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { IRemoteExtensionHostStartParams } from '../../platform/remote/common/remoteAgentConnection.js';
-import { getResolvedShellEnv } from '../../platform/shell/node/shellEnv.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { delimiter, join } from '@vswork/core/common/path.js';
+import { IProcessEnvironment, isWindows } from '@vswork/core/common/platform.js';
+import { removeDangerousEnvVariables } from '@vswork/core/common/processes.js';
+import { createRandomIPCHandle, NodeSocket, WebSocketNodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IRemoteExtensionHostStartParams } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { getResolvedShellEnv } from '@vswork/platform/shell/node/shellEnv.js';
 import { IExtensionHostStatusService } from './extensionHostStatusService.js';
 import { getNLSConfiguration } from './remoteLanguagePacks.js';
 import { IServerEnvironmentService } from './serverEnvironmentService.js';
-import { IPCExtHostConnection, SocketExtHostConnection, writeExtHostConnection } from '../../workbench/services/extensions/common/extensionHostEnv.js';
+import { IPCExtHostConnection, SocketExtHostConnection, writeExtHostConnection } from '@vswork/workbench/services/extensions/common/extensionHostEnv.js';
 import {
 	IExtHostReadyMessage,
 	IExtHostReduceGraceTimeMessage,
 	IExtHostSocketMessage
-} from '../../workbench/services/extensions/common/extensionHostProtocol.js';
+} from '@vswork/workbench/services/extensions/common/extensionHostProtocol.js';
 
 export async function buildUserEnvironment(
 	startParamsEnv: { [key: string]: string | null } = {},

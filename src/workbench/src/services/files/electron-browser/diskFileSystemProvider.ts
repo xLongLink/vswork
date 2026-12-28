@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Event } from '../../../../base/common/event.js';
-import { isLinux } from '../../../../base/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isLinux } from '@vswork/core/common/platform.js';
 import {
 	FileSystemProviderCapabilities,
 	IFileDeleteOptions,
@@ -25,18 +25,18 @@ import {
 	IFileChange,
 	IFileSystemProviderWithFileAtomicRenameCapability,
 	IFileRealpathOptions
-} from '../../../../platform/files/common/files.js';
-import { AbstractDiskFileSystemProvider } from '../../../../platform/files/common/diskFileSystemProvider.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { ReadableStreamEvents } from '../../../../base/common/stream.js';
-import { URI } from '../../../../base/common/uri.js';
-import { DiskFileSystemProviderClient, LOCAL_FILE_SYSTEM_CHANNEL_NAME } from '../../../../platform/files/common/diskFileSystemProviderClient.js';
-import { ILogMessage, AbstractUniversalWatcherClient } from '../../../../platform/files/common/watcher.js';
+} from '@vswork/platform/files/common/files.js';
+import { AbstractDiskFileSystemProvider } from '@vswork/platform/files/common/diskFileSystemProvider.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ReadableStreamEvents } from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DiskFileSystemProviderClient, LOCAL_FILE_SYSTEM_CHANNEL_NAME } from '@vswork/platform/files/common/diskFileSystemProviderClient.js';
+import { ILogMessage, AbstractUniversalWatcherClient } from '@vswork/platform/files/common/watcher.js';
 import { UniversalWatcherClient } from './watcherClient.js';
-import { ILoggerService, ILogService } from '../../../../platform/log/common/log.js';
+import { ILoggerService, ILogService } from '@vswork/platform/log/common/log.js';
 import { IUtilityProcessWorkerWorkbenchService } from '../../utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
-import { LogService } from '../../../../platform/log/common/logService.js';
+import { LogService } from '@vswork/platform/log/common/logService.js';
 
 /**
  * A sandbox ready disk file system provider that delegates almost all calls

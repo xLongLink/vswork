@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
 	IAccessibleViewContentProvider,
 	AccessibleViewProviderId,
 	IAccessibleViewOptions,
 	AccessibleViewType,
 	IAccessibleViewSymbol
-} from '../../../../../platform/accessibility/browser/accessibleView.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TerminalCapability, ITerminalCommand } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { ICurrentPartialCommand, isFullTerminalCommand } from '../../../../../platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
+} from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TerminalCapability, ITerminalCommand } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ICurrentPartialCommand, isFullTerminalCommand } from '@vswork/platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { ITerminalInstance, ITerminalService } from '../../../terminal/browser/terminal.js';
 import { BufferContentTracker } from './bufferContentTracker.js';

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, EventType, getWindow } from '../../../../../base/browser/dom.js';
-import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
+import { addDisposableListener, EventType, getWindow } from '@vswork/core/browser/dom.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 
 /**
  * Listens to the window that a chat shows in losing focus. A chat can render before it is attached, such as in a view

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import {
 	INotificationViewItem,
 	isNotificationViewItem,
@@ -14,20 +14,20 @@ import {
 	NotificationsPosition,
 	NotificationsSettings
 } from '../../../common/notifications.js';
-import { Action2, MenuRegistry, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { IListService, WorkbenchList } from '../../../../platform/list/browser/listService.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+import { Action2, MenuRegistry, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IListService, WorkbenchList } from '@vswork/platform/list/browser/listService.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { NotificationFocusedContext, NotificationsCenterVisibleContext, NotificationsToastsVisibleContext } from '../../../common/contextkeys.js';
-import { INotificationService, INotificationSourceFilter, NotificationsFilter } from '../../../../platform/notification/common/notification.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ActionRunner, IAction, WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification } from '../../../../base/common/actions.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '../../../../platform/accessibility/common/accessibility.js';
+import { INotificationService, INotificationSourceFilter, NotificationsFilter } from '@vswork/platform/notification/common/notification.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ActionRunner, IAction, WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification } from '@vswork/core/common/actions.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '@vswork/platform/accessibility/common/accessibility.js';
 import {
 	logNotificationAction,
 	logNotificationExpansion,

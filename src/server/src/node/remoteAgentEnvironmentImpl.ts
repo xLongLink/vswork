@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../base/common/event.js';
-import * as platform from '../../base/common/platform.js';
-import * as performance from '../../base/common/performance.js';
-import { URI } from '../../base/common/uri.js';
-import { createURITransformer } from '../../base/common/uriTransformer.js';
+import { Event } from '@vswork/core/common/event.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as performance from '@vswork/core/common/performance.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
 import {
 	IRemoteAgentEnvironmentDTO,
 	IGetEnvironmentDataArguments,
 	IGetExtensionHostExitInfoArguments
-} from '../../workbench/services/remote/common/remoteAgentEnvironmentChannel.js';
+} from '@vswork/workbench/services/remote/common/remoteAgentEnvironmentChannel.js';
 import { IServerEnvironmentService } from './serverEnvironmentService.js';
-import { IServerChannel } from '../../base/parts/ipc/common/ipc.js';
-import { transformOutgoingURIs } from '../../base/common/uriIpc.js';
-import { listProcesses } from '../../base/node/ps.js';
-import { getMachineInfo, collectWorkspaceStats } from '../../platform/diagnostics/node/diagnosticsService.js';
-import { IDiagnosticInfoOptions, IDiagnosticInfo } from '../../platform/diagnostics/common/diagnostics.js';
-import { basename } from '../../base/common/path.js';
-import { ProcessItem } from '../../base/common/processes.js';
+import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { transformOutgoingURIs } from '@vswork/core/common/uriIpc.js';
+import { listProcesses } from '@vswork/core/node/ps.js';
+import { getMachineInfo, collectWorkspaceStats } from '@vswork/platform/diagnostics/node/diagnosticsService.js';
+import { IDiagnosticInfoOptions, IDiagnosticInfo } from '@vswork/platform/diagnostics/common/diagnostics.js';
+import { basename } from '@vswork/core/common/path.js';
+import { ProcessItem } from '@vswork/core/common/processes.js';
 import { ServerConnectionToken, ServerConnectionTokenType } from './serverConnectionToken.js';
 import { IExtensionHostStatusService } from './extensionHostStatusService.js';
-import { IUserDataProfilesService } from '../../platform/userDataProfile/common/userDataProfile.js';
-import { joinPath } from '../../base/common/resources.js';
-import { ILogService } from '../../platform/log/common/log.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 export class RemoteAgentEnvironmentChannel implements IServerChannel {
 	private static _namePool = 1;

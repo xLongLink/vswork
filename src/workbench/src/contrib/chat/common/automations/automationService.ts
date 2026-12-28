@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '../../../../../base/common/observable.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { stableStringify } from '../../../../../base/common/objects.js';
-import { localize } from '../../../../../nls.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import type { AutomationTriggerDefinition } from '../../../../../platform/github/common/missionControl/automations.js';
-import type { Message } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { AutomationClientToolName } from '../../../../../platform/agentHost/common/vscodeClientToolNames.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { stableStringify } from '@vswork/core/common/objects.js';
+import { localize } from '@vswork/core/nls.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import type { AutomationTriggerDefinition } from '@vswork/platform/github/common/missionControl/automations.js';
+import type { Message } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { AutomationClientToolName } from '@vswork/agents/common/vscodeClientToolNames.js';
 import { ChatPermissionLevel } from '../constants.js';
 import {
 	IAutomationCloudTrigger,

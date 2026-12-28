@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { createFastDomNode } from '../../../../base/browser/fastDomNode.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { TestColorTheme } from '../../../../platform/theme/test/common/testThemeService.js';
+import { createFastDomNode } from '@vswork/core/browser/fastDomNode.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestColorTheme } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { HorizontalPosition, HorizontalRange, ILinesVisibleRangesRequest, LineVisibleRanges } from '../../../browser/view/renderingContext.js';
 import { IViewLinesTextRenderer, ViewLines } from '../../../browser/viewParts/viewLines/viewLines.js';
 import { Position } from '../../../common/core/position.js';

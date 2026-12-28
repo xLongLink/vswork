@@ -5,8 +5,8 @@
 
 import assert from 'assert';
 import { EventEmitter } from 'events';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CDPEvent, CDPTargetInfo, ICDPConnection } from '../../common/cdp/types.js';
 import type { BrowserView } from '../../electron-main/browserView.js';
 import { BrowserViewDebugger } from '../../electron-main/browserViewDebugger.js';

@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../colorPicker.css';
-import * as dom from '../../../../../base/browser/dom.js';
-import { Color } from '../../../../../base/common/color.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ColorPickerModel } from '../colorPickerModel.js';
-import { localize } from '../../../../../nls.js';
-import { editorHoverBackground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { localize } from '@vswork/core/nls.js';
+import { editorHoverBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { CloseButton } from './colorPickerCloseButton.js';
 import { ColorPickerWidgetType } from '../colorPickerParticipantUtils.js';
 

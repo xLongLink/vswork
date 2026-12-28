@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hash } from '../../../base/common/hash.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { basename, joinPath } from '../../../base/common/resources.js';
-import { URI, UriDto } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { basename, joinPath } from '@vswork/core/common/resources.js';
+import { URI, UriDto } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { FileOperationResult, IFileService, toFileOperationResult } from '../../files/common/files.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';
 import { IAnyWorkspaceIdentifier, isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier } from '../../workspace/common/workspace.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
-import { Promises } from '../../../base/common/async.js';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { escapeRegExpCharacters } from '../../../base/common/strings.js';
-import { isString, Mutable } from '../../../base/common/types.js';
+import { Promises } from '@vswork/core/common/async.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { isString, Mutable } from '@vswork/core/common/types.js';
 
 export const AGENTS_WINDOW_PROFILE_ID = 'agents';
 

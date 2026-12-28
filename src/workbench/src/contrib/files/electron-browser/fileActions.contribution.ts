@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { isWindows, isMacintosh } from '../../../../base/common/platform.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { KeyMod, KeyCode, KeyChord } from '../../../../base/common/keyCodes.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import * as nls from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { isWindows, isMacintosh } from '@vswork/core/common/platform.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { KeyMod, KeyCode, KeyChord } from '@vswork/core/common/keyCodes.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { getMultiSelectedResources, IExplorerService } from '../browser/files.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { revealResourcesInOS } from './fileCommands.js';
-import { MenuRegistry, MenuId } from '../../../../platform/actions/common/actions.js';
+import { MenuRegistry, MenuId } from '@vswork/platform/actions/common/actions.js';
 import { ResourceContextKey } from '../../../common/contextkeys.js';
 import { appendToCommandPalette, appendEditorTitleContextMenuItem } from '../browser/fileActions.contribution.js';
 import { SideBySideEditor, EditorResourceAccessor } from '../../../common/editor.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IListService } from '../../../../platform/list/browser/listService.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IListService } from '@vswork/platform/list/browser/listService.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 
 const REVEAL_IN_OS_COMMAND_ID = 'revealFileInOS';

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { escapeMarkdownSyntaxTokens } from '../../../../../base/common/htmlContent.js';
-import { localize } from '../../../../../nls.js';
-import { ChatInputQuestionKind, type ChatInputRequest } from '../../state/protocol/channels-chat/state.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { ChatInputQuestionKind, type ChatInputRequest } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
 import { ChatInputRequestPurpose, readChatInputRequestPurpose, withChatInputRequestPurpose } from './agentChatInputRequestMeta.js';
 
 /** `secret` for a password or passphrase, `text` for a visible answer, `confirm` for yes or no. */

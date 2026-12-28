@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { PastePayload } from '../../../../../../editor/browser/editorBrowser.js';
-import { CursorsController } from '../../../../../../editor/common/cursor/cursor.js';
-import { Handler, ITriggerEditorOperationEvent } from '../../../../../../editor/common/editorCommon.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { PastePayload } from '@vswork/editor/browser/editorBrowser.js';
+import { CursorsController } from '@vswork/editor/common/cursor/cursor.js';
+import { Handler, ITriggerEditorOperationEvent } from '@vswork/editor/common/editorCommon.js';
 import { NotebookMultiCursorController } from '../../../browser/contrib/multicursor/notebookMulticursor.js';
 import { ICellViewModel } from '../../../browser/notebookBrowser.js';
 

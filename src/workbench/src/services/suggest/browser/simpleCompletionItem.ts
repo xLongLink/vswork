@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { FuzzyScore } from '../../../../base/common/filters.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 export interface CompletionItemLabel {
 	label: string;

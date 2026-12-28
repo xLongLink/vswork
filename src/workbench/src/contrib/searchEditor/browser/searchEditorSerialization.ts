@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../../base/common/arrays.js';
-import { URI } from '../../../../base/common/uri.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { URI } from '@vswork/core/common/uri.js';
 import './media/searchEditor.css';
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import type { ITextModel } from '../../../../editor/common/model.js';
-import { localize } from '../../../../nls.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import type { ITextModel } from '@vswork/editor/common/model.js';
+import { localize } from '@vswork/core/nls.js';
 import type { SearchConfiguration } from './constants.js';
 import { ITextQuery, SearchSortOrder } from '../../../services/search/common/search.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';

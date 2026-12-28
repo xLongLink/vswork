@@ -3,48 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { AGENT_HOST_SCHEME } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IListService } from '../../../../platform/list/browser/listService.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { AGENT_HOST_SCHEME } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IListService } from '@vswork/platform/list/browser/listService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
 import {
 	IViewContainersRegistry,
 	IViewsRegistry,
 	ViewContainerLocation,
 	Extensions as ViewContainerExtensions,
 	WindowEnablement
-} from '../../../../workbench/common/views.js';
-import { ExplorerView } from '../../../../workbench/contrib/files/browser/views/explorerView.js';
-import { SESSIONS_FILES_CONTAINER_ID, SESSIONS_FILES_VIEW_ID } from '../../../../workbench/contrib/files/common/files.js';
-import { ViewPaneContainer } from '../../../../workbench/browser/parts/views/viewPaneContainer.js';
-import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
-import { ActiveEditorContext, IsSessionsWindowContext, ResourceContextKey, WorkspaceFolderCountContext } from '../../../../workbench/common/contextkeys.js';
-import { EditorResourceAccessor, SideBySideEditor } from '../../../../workbench/common/editor.js';
-import { resolveCommandsContext } from '../../../../workbench/browser/parts/editor/editorCommandsContext.js';
-import { FileDownload } from '../../../../workbench/contrib/files/browser/fileImportExport.js';
-import { IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
-import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
-import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+} from '@vswork/workbench/common/views.js';
+import { ExplorerView } from '@vswork/workbench/contrib/files/browser/views/explorerView.js';
+import { SESSIONS_FILES_CONTAINER_ID, SESSIONS_FILES_VIEW_ID } from '@vswork/workbench/contrib/files/common/files.js';
+import { ViewPaneContainer } from '@vswork/workbench/browser/parts/views/viewPaneContainer.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { ActiveEditorContext, IsSessionsWindowContext, ResourceContextKey, WorkspaceFolderCountContext } from '@vswork/workbench/common/contextkeys.js';
+import { EditorResourceAccessor, SideBySideEditor } from '@vswork/workbench/common/editor.js';
+import { resolveCommandsContext } from '@vswork/workbench/browser/parts/editor/editorCommandsContext.js';
+import { FileDownload } from '@vswork/workbench/contrib/files/browser/fileImportExport.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 import { SESSIONS_FILES_EMPTY_VIEW_ID, SessionsExplorerEmptyView, SessionsExplorerView } from './filesView.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import {
 	IsPhoneLayoutContext,
 	IsQuickChatSessionContext,
 	SessionHasWorkspaceContext,
 	DesktopLayoutContext
-} from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 
 const filesViewIcon = registerIcon(
 	'sessions-files-view-icon',

@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../../base/common/types.js';
-import { AsyncIterableProducer, raceCancellationError, Sequencer } from '../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Iterable } from '../../../../base/common/iterator.js';
-import * as json from '../../../../base/common/json.js';
-import { normalizeDriveLetter } from '../../../../base/common/labels.js';
-import { Disposable, DisposableStore, IDisposable, IReference, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { mapValues } from '../../../../base/common/objects.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { AsyncIterableProducer, raceCancellationError, Sequencer } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import * as json from '@vswork/core/common/json.js';
+import { normalizeDriveLetter } from '@vswork/core/common/labels.js';
+import { Disposable, DisposableStore, IDisposable, IReference, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { mapValues } from '@vswork/core/common/objects.js';
 import {
 	autorun,
 	autorunSelfDisposable,
@@ -28,24 +28,24 @@ import {
 	observableSignalFromEvent,
 	observableValue,
 	transaction
-} from '../../../../base/common/observable.js';
-import { basename } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { createURITransformer } from '../../../../base/common/uriTransformer.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { hasConfigurationVariable } from '../../../../platform/configuration/common/configurationVariables.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IMcpServerIdentity, McpServerPolicyValues } from '../../../../platform/mcp/common/allowedMcpServers.js';
-import { IAllowedMcpServersService } from '../../../../platform/mcp/common/mcpManagement.js';
-import { ILogger, ILoggerService } from '../../../../platform/log/common/log.js';
-import { INotificationService, IPromptChoice, Severity } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+} from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { hasConfigurationVariable } from '@vswork/platform/configuration/common/configurationVariables.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMcpServerIdentity, McpServerPolicyValues } from '@vswork/platform/mcp/common/allowedMcpServers.js';
+import { IAllowedMcpServersService } from '@vswork/platform/mcp/common/mcpManagement.js';
+import { ILogger, ILoggerService } from '@vswork/platform/log/common/log.js';
+import { INotificationService, IPromptChoice, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
@@ -96,7 +96,7 @@ import {
 import { ContributionEnablementState, IEnablementModel } from '../../chat/common/enablement.js';
 import { MCP } from './modelContextProtocol.js';
 import { McpApps } from './modelContextProtocolApps.js';
-import { UriTemplate } from '../../../../base/common/uriTemplate.js';
+import { UriTemplate } from '@vswork/core/common/uriTemplate.js';
 import {
 	ElicitationTelemetryClassification,
 	ElicitationTelemetryData,

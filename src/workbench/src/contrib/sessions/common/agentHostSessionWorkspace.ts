@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../base/common/codicons.js';
-import { constObservable, derived, IObservable } from '../../../../base/common/observable.js';
-import { extUri, basename } from '../../../../base/common/resources.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import type { ISessionGitState } from '../../../../platform/agentHost/common/state/sessionState.js';
-import { getRepositoryRootFromWorktree } from '../../../../platform/agentHost/common/worktreePaths.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable, derived, IObservable } from '@vswork/core/common/observable.js';
+import { extUri, basename } from '@vswork/core/common/resources.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { ISessionGitState } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { getRepositoryRootFromWorktree } from '@vswork/agents/common/worktreePaths.js';
 import {
 	IGitHubInfo,
 	ISessionFolder,

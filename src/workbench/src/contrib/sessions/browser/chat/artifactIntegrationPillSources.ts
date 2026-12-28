@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../../../base/common/arrays.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, derived, derivedOpts, IObservable, mapObservableArrayCached } from '../../../../../base/common/observable.js';
-import { ArtifactSnapshot, getArtifactMainContribution } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, derived, derivedOpts, IObservable, mapObservableArrayCached } from '@vswork/core/common/observable.js';
+import { ArtifactSnapshot, getArtifactMainContribution } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IChatPillEntry } from '../../../../browser/chatPills.js';
 import { ChatInputPillPins, createChatInputPillSource, IChatInputPillSource } from '../../../chat/browser/chatInputPills.js';
 import { SessionChatPillKind } from '../../../chat/common/sessionChatPills.js';

@@ -3,33 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../base/common/codicons.js';
-import { getActiveElement } from '../../base/browser/dom.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../base/common/themables.js';
-import { localize } from '../../nls.js';
-import { IAccessibilityService } from '../../platform/accessibility/common/accessibility.js';
-import { IActionViewItemService } from '../../platform/actions/browser/actionViewItemService.js';
-import { IMenuEntryActionViewItemOptions } from '../../platform/actions/browser/menuEntryActionViewItem.js';
-import { MenuItemAction, MenuRegistry } from '../../platform/actions/common/actions.js';
-import { ICommandService } from '../../platform/commands/common/commands.js';
-import { ContextKeyExpr, IContextKeyService } from '../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../platform/keybinding/common/keybinding.js';
-import { INotificationService, NotificationsFilter } from '../../platform/notification/common/notification.js';
-import { registerIcon } from '../../platform/theme/common/iconRegistry.js';
-import { IThemeService } from '../../platform/theme/common/themeService.js';
-import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../workbench/common/contributions.js';
-import { IsAuxiliaryWindowContext, IsSessionsWindowContext, NotificationsCenterVisibleContext } from '../../workbench/common/contextkeys.js';
-import { NotificationsCenter } from '../../workbench/browser/parts/notifications/notificationsCenter.js';
-import { TOGGLE_NOTIFICATIONS_CENTER } from '../../workbench/browser/parts/notifications/notificationsCommands.js';
-import { NotificationsStatus } from '../../workbench/browser/parts/notifications/notificationsStatus.js';
-import { Menus, SessionActivityBarGroup } from '../../workbench/contrib/sessions/browser/menus.js';
-import { SessionActivityBarActionViewItem } from '../../workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
-import { SessionActivityBarFloatingContext } from '../../workbench/contrib/sessions/common/contextkeys.js';
-import { ISessionActivityBarActivityService } from '../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
-import { ProgressBadge } from '../../workbench/services/activity/common/activity.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getActiveElement } from '@vswork/core/browser/dom.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { IMenuEntryActionViewItemOptions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { MenuItemAction, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService, NotificationsFilter } from '@vswork/platform/notification/common/notification.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
+import { IsAuxiliaryWindowContext, IsSessionsWindowContext, NotificationsCenterVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { NotificationsCenter } from '@vswork/workbench/browser/parts/notifications/notificationsCenter.js';
+import { TOGGLE_NOTIFICATIONS_CENTER } from '@vswork/workbench/browser/parts/notifications/notificationsCommands.js';
+import { NotificationsStatus } from '@vswork/workbench/browser/parts/notifications/notificationsStatus.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { SessionActivityBarActionViewItem } from '@vswork/workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
+import { SessionActivityBarFloatingContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ISessionActivityBarActivityService } from '@vswork/workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import { ProgressBadge } from '@vswork/workbench/services/activity/common/activity.js';
 
 const notificationsIcon = registerIcon('sessions-notifications', Codicon.bell, localize('notificationsIcon', 'Icon for the notifications activity bar entry.'));
 const doNotDisturbIcon = registerIcon(

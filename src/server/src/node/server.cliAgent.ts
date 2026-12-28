@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { OPTIONS, type Option } from '../../platform/environment/node/argv.js';
+import { OPTIONS, type Option } from '@vswork/platform/environment/node/argv.js';
 
 export function hasAgentCommand(args: readonly string[]): boolean {
 	let valueForOption = false;

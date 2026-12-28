@@ -4,23 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/dnd.css';
-import { DataTransfers, IDragAndDropData } from '../../base/browser/dnd.js';
-import { $, DragAndDropObserver, EventType, addDisposableListener, append, getActiveWindow, getWindow, onDidRegisterWindow } from '../../base/browser/dom.js';
-import { DragMouseEvent } from '../../base/browser/mouseEvent.js';
-import { renderFormattedText } from '../../base/browser/formattedTextRenderer.js';
-import { IListDragAndDrop } from '../../base/browser/ui/list/list.js';
-import { ElementsDragAndDropData, ListViewTargetSector } from '../../base/browser/ui/list/listView.js';
-import { ITreeDragOverReaction } from '../../base/browser/ui/tree/tree.js';
-import { coalesce } from '../../base/common/arrays.js';
-import { UriList, VSDataTransfer } from '../../base/common/dataTransfer.js';
-import { Emitter, Event } from '../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, markAsSingleton, toDisposable } from '../../base/common/lifecycle.js';
-import { stringify } from '../../base/common/marshalling.js';
-import { Mimes } from '../../base/common/mime.js';
-import { FileAccess, Schemas } from '../../base/common/network.js';
-import { isMacintosh, isWindows } from '../../base/common/platform.js';
-import { basename, isEqual } from '../../base/common/resources.js';
-import { URI } from '../../base/common/uri.js';
+import { DataTransfers, IDragAndDropData } from '@vswork/core/browser/dnd.js';
+import { $, DragAndDropObserver, EventType, addDisposableListener, append, getActiveWindow, getWindow, onDidRegisterWindow } from '@vswork/core/browser/dom.js';
+import { DragMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { renderFormattedText } from '@vswork/core/browser/formattedTextRenderer.js';
+import { IListDragAndDrop } from '@vswork/core/browser/ui/list/list.js';
+import { ElementsDragAndDropData, ListViewTargetSector } from '@vswork/core/browser/ui/list/listView.js';
+import { ITreeDragOverReaction } from '@vswork/core/browser/ui/tree/tree.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { UriList, VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable, markAsSingleton, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { stringify } from '@vswork/core/common/marshalling.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { basename, isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	CodeDataTransfers,
 	Extensions,
@@ -30,15 +30,15 @@ import {
 	LocalSelectionTransfer,
 	createDraggedEditorInputFromRawResourcesData,
 	extractEditorsAndFilesDropData
-} from '../../platform/dnd/browser/dnd.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { IInstantiationService, ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../platform/label/common/label.js';
-import { extractSelection, withSelection } from '../../platform/opener/common/opener.js';
-import { Registry } from '../../platform/registry/common/platform.js';
-import { IRectangle, IWindowOpenable } from '../../platform/window/common/window.js';
-import { IWorkspaceContextService, hasWorkspaceFileExtension, isTemporaryWorkspace } from '../../platform/workspace/common/workspace.js';
-import { IWorkspaceFolderCreationData, IWorkspacesService } from '../../platform/workspaces/common/workspaces.js';
+} from '@vswork/platform/dnd/browser/dnd.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { extractSelection, withSelection } from '@vswork/platform/opener/common/opener.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IRectangle, IWindowOpenable } from '@vswork/platform/window/common/window.js';
+import { IWorkspaceContextService, hasWorkspaceFileExtension, isTemporaryWorkspace } from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspaceFolderCreationData, IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
 import {
 	EditorResourceAccessor,
 	GroupIdentifier,
@@ -53,9 +53,9 @@ import { IEditorService } from '../services/editor/common/editorService.js';
 import { IHostService } from '../services/host/browser/host.js';
 import { ITextFileService } from '../services/textfile/common/textfiles.js';
 import { IWorkspaceEditingService } from '../services/workspaces/common/workspaceEditing.js';
-import { IEditorOptions } from '../../platform/editor/common/editor.js';
-import { mainWindow } from '../../base/browser/window.js';
-import { BroadcastDataChannel } from '../../base/browser/broadcast.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { BroadcastDataChannel } from '@vswork/core/browser/broadcast.js';
 
 /**
  * An input, such as a chat input, that takes the drags it accepts before the placement targets of the pane that

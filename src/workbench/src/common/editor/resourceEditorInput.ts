@@ -5,14 +5,14 @@
 
 import { Verbosity, EditorInputWithPreferredResource, EditorInputCapabilities, IFileLimitedEditorInputOptions } from '../editor.js';
 import { EditorInput } from './editorInput.js';
-import { URI } from '../../../base/common/uri.js';
-import { ByteSize, IFileReadLimits, IFileService, getLargeFileConfirmationLimit } from '../../../platform/files/common/files.js';
-import { ILabelService } from '../../../platform/label/common/label.js';
-import { dirname, isEqual } from '../../../base/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ByteSize, IFileReadLimits, IFileService, getLargeFileConfirmationLimit } from '@vswork/platform/files/common/files.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { dirname, isEqual } from '@vswork/core/common/resources.js';
 import { IFilesConfigurationService } from '../../services/filesConfiguration/common/filesConfigurationService.js';
-import { IMarkdownString } from '../../../base/common/htmlContent.js';
-import { isConfigured } from '../../../platform/configuration/common/configuration.js';
-import { ITextResourceConfigurationService } from '../../../editor/common/services/textResourceConfiguration.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
 import { ICustomEditorLabelService } from '../../services/editor/common/customEditorLabelService.js';
 
 /**

@@ -5,11 +5,11 @@
 
 import type * as vscode from 'vscode';
 import assert from 'assert';
-import { mock } from '../../../../base/test/common/mock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { BrowserTabDto, MainThreadBrowsersShape } from '../../common/extHost.protocol.js';
 import { ExtHostBrowsers } from '../../common/extHostBrowsers.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('ExtHostBrowsers', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

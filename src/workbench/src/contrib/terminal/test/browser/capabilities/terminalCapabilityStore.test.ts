@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, strictEqual } from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	TerminalCapability,
 	type ICommandDetectionCapability,
 	type ICwdDetectionCapability,
 	type INaiveCwdDetectionCapability,
 	type ITerminalCapabilityStore
-} from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
+} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import {
 	TerminalCapabilityStore,
 	TerminalCapabilityStoreMultiplexer
-} from '../../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
+} from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 
 suite('TerminalCapabilityStore', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

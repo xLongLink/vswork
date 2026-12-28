@@ -5,8 +5,8 @@
 
 // Shared agent size tokens for both workbenches and component fixtures.
 
-import { localize } from '../../nls.js';
-import { registerSize, sizeForAllThemes } from '../../platform/theme/common/sizeUtils.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerSize, sizeForAllThemes } from '@vswork/platform/theme/common/sizeUtils.js';
 
 export const AGENTS_FLOATING_PANEL_GAP = 4;
 

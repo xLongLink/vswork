@@ -5,17 +5,17 @@
 
 import assert from 'assert';
 import type { ProgressOptions } from 'vscode';
-import { encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { CancellationError, isCancellationError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { IAuthorizationServerMetadata } from '../../../../base/common/oauth.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ILogger, ILoggerService, NullLogger } from '../../../../platform/log/common/log.js';
-import { INotificationSource } from '../../../../platform/notification/common/notification.js';
-import { Progress } from '../../../../platform/progress/common/progress.js';
+import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IAuthorizationServerMetadata } from '@vswork/core/common/oauth.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILogger, ILoggerService, NullLogger } from '@vswork/platform/log/common/log.js';
+import { INotificationSource } from '@vswork/platform/notification/common/notification.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
 import { IAuthenticationProviderSessionOptions } from '../../../services/authentication/common/authentication.js';
 import { DynamicAuthProvider, IAuthorizationToken, reviveAccountIcon, TokenStore } from '../../common/extHostAuthentication.js';
 import { IProgressStepDto, MainThreadAuthenticationShape } from '../../common/extHost.protocol.js';

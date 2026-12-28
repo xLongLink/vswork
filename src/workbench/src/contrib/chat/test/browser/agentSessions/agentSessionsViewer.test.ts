@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import '../../../browser/agentSessions/media/agentsessionsviewer.css';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { mainWindow } from '../../../../../../base/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 suite('AgentSessionsViewer styles', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

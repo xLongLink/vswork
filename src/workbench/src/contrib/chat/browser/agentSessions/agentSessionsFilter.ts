@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { getOrSet } from '../../../../../base/common/map.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { localize } from '../../../../../nls.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { registerAction2, Action2, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { getOrSet } from '@vswork/core/common/map.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { registerAction2, Action2, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import {
 	getSessionWorktreeFolder,
 	getWorktreeFilterKey,
@@ -17,13 +17,13 @@ import {
 	ISessionWorktreeFolder,
 	IWorktreeFilterOption
 } from '../../common/sessionWorktreeFolders.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { isRemoteAgentHostSessionType } from '../../../../../platform/agentHost/common/agentHostSessionType.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { isRemoteAgentHostSessionType } from '@vswork/agents/common/agentHostSessionType.js';
 import { IChatSessionsService } from '../../common/chatSessionsService.js';
 import { ILocalChatAvailabilityService } from '../../common/localChatAvailability.js';
-import { runOnChange } from '../../../../../base/common/observable.js';
+import { runOnChange } from '@vswork/core/common/observable.js';
 import { AgentSessionProviders, getAgentSessionProvider, getAgentSessionProviderName } from './agentSessions.js';
 import { AgentSessionStatus, IAgentSession } from './agentSessionsModel.js';
 import { IAgentSessionsService } from './agentSessionsService.js';

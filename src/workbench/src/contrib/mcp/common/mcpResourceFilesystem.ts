@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { sumBy } from '../../../../base/common/arrays.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { decodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenPool, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Lazy } from '../../../../base/common/lazy.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../../base/common/map.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { newWriteableStream, ReadableStreamEvents } from '../../../../base/common/stream.js';
-import { equalsIgnoreCase } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
+import { sumBy } from '@vswork/core/common/arrays.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenPool, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { newWriteableStream, ReadableStreamEvents } from '@vswork/core/common/stream.js';
+import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	createFileSystemProviderError,
 	FileChangeType,
@@ -32,9 +32,9 @@ import {
 	IFileWriteOptions,
 	IStat,
 	IWatchOptions
-} from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IWebContentExtractorService } from '../../../../platform/webContentExtractor/common/webContentExtractor.js';
+} from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { McpServer } from './mcpServer.js';
 import { McpServerRequestHandler } from './mcpServerRequestHandler.js';

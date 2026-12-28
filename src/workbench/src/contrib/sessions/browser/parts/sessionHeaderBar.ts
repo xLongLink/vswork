@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatCompositeBar.css';
-import { IAction } from '../../../../../base/common/actions.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	$,
 	addDisposableGenericMouseDownListener,
@@ -17,15 +17,15 @@ import {
 	EventType,
 	getWindow,
 	isMouseEvent
-} from '../../../../../base/browser/dom.js';
-import { IconLabel } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
-import { IKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { autorun, derived, IObservable, IReader, observableValue } from '../../../../../base/common/observable.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { localize } from '../../../../../nls.js';
+} from '@vswork/core/browser/dom.js';
+import { IconLabel } from '@vswork/core/browser/ui/iconLabel/iconLabel.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { autorun, derived, IObservable, IReader, observableValue } from '@vswork/core/common/observable.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { localize } from '@vswork/core/nls.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionHost, sessionMenuArgs } from '../../../../services/sessions/browser/sessionHost.js';
 import {
@@ -36,12 +36,12 @@ import {
 	isSessionCreated,
 	SessionStatus
 } from '../../../../services/sessions/common/session.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
-import { IMenuActionOptions } from '../../../../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IMenuActionOptions } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { Menus } from '../menus.js';
-import { LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
+import { LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
 import {
 	DraggedSessionIdentifier,
 	fillSessionChatDragData,
@@ -50,19 +50,19 @@ import {
 	isSessionDragFromPaneEdge,
 	onDidEndSessionChatDrag
 } from '../dnd.js';
-import { applyDragImage } from '../../../../../base/browser/ui/dnd/dnd.js';
+import { applyDragImage } from '@vswork/core/browser/ui/dnd/dnd.js';
 import { applySessionBarThemeColors } from './sessionBarStyles.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { SessionStatusIcon } from '../sessionStatusIcon.js';
 import { getSessionConversationStatusAriaLabel } from '../sessionConversationGroups.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { createSessionActionViewItemProvider } from '../sessionActionViewItem.js';
 import { AGENTS_CHAT_PART_CLOSE_CHAT_COMMAND_ID, CLOSE_CHAT_COMMAND_ID, CLOSE_SESSION_COMMAND_ID } from '../../common/sessionCommands.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { HoverStyle } from '../../../../../base/browser/ui/hover/hover.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
 import { IChatService } from '../../../chat/common/chatService/chatService.js';
 import { ChatLiveResponseStats } from '../../../chat/browser/widget/chatLiveResponseStats.js';
 import { ChatResponseStats } from '../../../chat/common/constants.js';

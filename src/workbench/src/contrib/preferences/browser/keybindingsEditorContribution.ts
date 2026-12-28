@@ -3,30 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { registerEditorContribution, EditorContributionInstantiation } from '../../../../editor/browser/editorExtensions.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { SnippetController2 } from '../../../../editor/contrib/snippet/browser/snippetController2.js';
+import * as nls from '@vswork/core/nls.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { registerEditorContribution, EditorContributionInstantiation } from '@vswork/editor/browser/editorExtensions.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { SmartSnippetInserter } from '../common/smartSnippetInserter.js';
 import { DefineKeybindingOverlayWidget } from './keybindingWidgets.js';
-import { parseTree, Node } from '../../../../base/common/json.js';
+import { parseTree, Node } from '@vswork/core/common/json.js';
 import { WindowsNativeResolvedKeybinding } from '../../../services/keybinding/common/windowsKeyboardMapper.js';
-import { themeColorFromId } from '../../../../platform/theme/common/themeService.js';
-import { ThemeColor } from '../../../../base/common/themables.js';
-import { overviewRulerInfo, overviewRulerError } from '../../../../editor/common/core/editorColorRegistry.js';
-import { IModelDeltaDecoration, ITextModel, TrackedRangeStickiness, OverviewRulerLane } from '../../../../editor/common/model.js';
-import { KeybindingParser } from '../../../../base/common/keybindingParser.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { isEqual } from '../../../../base/common/resources.js';
+import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
+import { ThemeColor } from '@vswork/core/common/themables.js';
+import { overviewRulerInfo, overviewRulerError } from '@vswork/editor/common/core/editorColorRegistry.js';
+import { IModelDeltaDecoration, ITextModel, TrackedRangeStickiness, OverviewRulerLane } from '@vswork/editor/common/model.js';
+import { KeybindingParser } from '@vswork/core/common/keybindingParser.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { isEqual } from '@vswork/core/common/resources.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { DEFINE_KEYBINDING_EDITOR_CONTRIB_ID, IDefineKeybindingEditorContribution } from '../../../services/preferences/common/preferences.js';
-import { IEditorDecorationsCollection } from '../../../../editor/common/editorCommon.js';
+import { IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
 
 const NLS_KB_LAYOUT_ERROR_MESSAGE = nls.localize(
 	'defineKeybinding.kbLayoutErrorMessage',

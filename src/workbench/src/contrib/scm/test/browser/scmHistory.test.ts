@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ColorIdentifier } from '../../../../../platform/theme/common/colorUtils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ColorIdentifier } from '@vswork/platform/theme/common/colorUtils.js';
 import {
 	colorRegistry,
 	historyItemBaseRefColor,

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../base/common/uri.js';
-import { logSettingExperimentTrigger } from '../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService, TelemetryLevel } from '../../../platform/telemetry/common/telemetry.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import { DiffCaller, IDiffAlgorithmOptions, IDiffTiming } from '../../common/services/diffTiming.js';
 import { ITextResourceConfigurationService } from '../../common/services/textResourceConfiguration.js';
 

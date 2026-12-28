@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { toCanonicalName } from '../../textfile/common/encoding.js';
-import * as pfs from '../../../../base/node/pfs.js';
+import * as pfs from '@vswork/core/node/pfs.js';
 import { ITextQuery, ITextSearchStats } from '../common/search.js';
 import { TextSearchProvider2 } from '../common/searchExtTypes.js';
 import { TextSearchManager } from '../common/textSearchManager.js';

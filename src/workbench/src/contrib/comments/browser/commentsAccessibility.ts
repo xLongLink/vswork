@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ctxCommentEditorFocused } from './simpleCommentEditor.js';
 import { CommentContextKeys } from '../common/commentContextKeys.js';
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { CommentCommandId } from '../common/commentCommandIds.js';
-import { ToggleTabFocusModeAction } from '../../../../editor/contrib/toggleTabFocusMode/browser/toggleTabFocusMode.js';
+import { ToggleTabFocusModeAction } from '@vswork/editor/contrib/toggleTabFocusMode/browser/toggleTabFocusMode.js';
 import {
 	IAccessibleViewContentProvider,
 	AccessibleViewProviderId,
 	IAccessibleViewOptions,
 	AccessibleViewType
-} from '../../../../platform/accessibility/browser/accessibleView.js';
-import { IAccessibleViewImplementation } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 export namespace CommentAccessibilityHelpNLS {
 	export const intro = nls.localize('intro', 'The editor contains commentable range(s). Some useful commands include:');

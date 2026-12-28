@@ -14,17 +14,17 @@ import {
 	isSessionGroupItem,
 	isSessionSection
 } from './sessionsListCommon.js';
-import { IDelayedHoverOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, IReader } from '../../../../../base/common/observable.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { basename, IExtUri, isEqual } from '../../../../../base/common/resources.js';
-import { localize } from '../../../../../nls.js';
+import { IDelayedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, IReader } from '@vswork/core/common/observable.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { basename, IExtUri, isEqual } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
 import { isSideChat } from '../sideChatPlacement.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ChatSessionArchiveActionWording, getChatSessionArchivedSectionLabel } from '../../../../../platform/chat/common/sessionArchiveActions.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ChatSessionArchiveActionWording, getChatSessionArchivedSectionLabel } from '@vswork/platform/chat/common/sessionArchiveActions.js';
 import {
 	ChatInteractivity,
 	ChatOriginKind,
@@ -55,7 +55,7 @@ import { InboxPriorityOrder } from '../../common/sessionConfig.js';
 import { getSessionWorkspaceFileName, IRecentSessionWorkspace } from '../../../../services/sessions/common/sessionWorkspaces.js';
 import { getSessionInboxPriority, getSessionInboxSection, SessionInboxSection, sessionInboxSections } from '../../common/sessionInbox.js';
 import { ISessionGroupsService } from '../sessionGroupsService.js';
-import { IColorTheme } from '../../../../../platform/theme/common/themeService.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 import { getSessionWorkspaceCssColor } from '../../../../services/sessions/common/sessionWorkspaceAppearance.js';
 
 export const NEW_SESSION_SECTION_ID = 'newSession';

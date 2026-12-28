@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, h, EventType } from '../../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, autorunWithStore, derived } from '../../../../../base/common/observable.js';
+import { addDisposableListener, h, EventType } from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, autorunWithStore, derived } from '@vswork/core/common/observable.js';
 import { IGlyphMarginWidget, IGlyphMarginWidgetPosition } from '../../../editorBrowser.js';
 import { DiffEditorEditors } from '../components/diffEditorEditors.js';
 import { DiffEditorOptions } from '../diffEditorOptions.js';
@@ -17,7 +17,7 @@ import { LineRange, LineRangeSet } from '../../../../common/core/ranges/lineRang
 import { Range } from '../../../../common/core/range.js';
 import { LineRangeMapping, RangeMapping } from '../../../../common/diff/rangeMapping.js';
 import { GlyphMarginLane } from '../../../../common/model.js';
-import { localize } from '../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 
 const emptyArr: never[] = [];
 

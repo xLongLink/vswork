@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction } from '../../../../../../base/common/actions.js';
-import { IActionViewItem } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IDropdownMenuActionViewItemOptions } from '../../../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { IListStyles } from '../../../../../../base/browser/ui/list/listWidget.js';
-import { IStyleOverride } from '../../../../../../platform/theme/browser/defaultStyles.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IDropdownMenuActionViewItemOptions } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IListStyles } from '@vswork/core/browser/ui/list/listWidget.js';
+import { IStyleOverride } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { AgentSessionRefreshReason, IAgentSession } from '../../agentSessions/agentSessionsModel.js';
 
 /** The sessions list that the Chat view shows in its sessions section: its own, or one that a provider gives it. */

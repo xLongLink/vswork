@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NativeWindow } from '../../electron-browser/window.js';
-import { ITunnelService, RemoteTunnel } from '../../../platform/tunnel/common/tunnel.js';
-import { URI } from '../../../base/common/uri.js';
-import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IAddressProvider } from '../../../platform/remote/common/remoteAgentConnection.js';
+import { ITunnelService, RemoteTunnel } from '@vswork/platform/tunnel/common/tunnel.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IAddressProvider } from '@vswork/platform/remote/common/remoteAgentConnection.js';
 import { workbenchInstantiationService } from './workbenchTestServices.js';
-import { DisposableStore } from '../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 type PortMap = Record<number, number>;
 

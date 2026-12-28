@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { constObservable, IObservableWithChange } from '../../../../../../base/common/observable.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { constObservable, IObservableWithChange } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	ComponentFixtureContext,
 	createEditorServices,
@@ -14,27 +14,27 @@ import {
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
 } from '../../fixtureUtils.js';
-import { EditorExtensionsRegistry } from '../../../../../../editor/browser/editorExtensions.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { observableCodeEditor } from '../../../../../../editor/browser/observableCodeEditor.js';
-import { IEditorOptions } from '../../../../../../editor/common/config/editorOptions.js';
-import { Position } from '../../../../../../editor/common/core/position.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { ILanguageFeaturesService } from '../../../../../../editor/common/services/languageFeatures.js';
-import { InlineCompletionsController } from '../../../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
-import '../../../../../../editor/contrib/inlineCompletions/browser/inlineCompletions.contribution.js';
-import { InlineCompletionsSource, InlineCompletionsState } from '../../../../../../editor/contrib/inlineCompletions/browser/model/inlineCompletionsSource.js';
-import { InlineEditItem } from '../../../../../../editor/contrib/inlineCompletions/browser/model/inlineSuggestionItem.js';
-import { TextModelValueReference } from '../../../../../../editor/contrib/inlineCompletions/browser/model/textModelValueReference.js';
-import { JumpToView } from '../../../../../../editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/jumpToView.js';
-import { GutterIndicatorMenuContent } from '../../../../../../editor/contrib/inlineCompletions/browser/view/inlineEdits/components/gutterIndicatorMenu.js';
-import { InlineSuggestionGutterMenuData } from '../../../../../../editor/contrib/inlineCompletions/browser/view/inlineEdits/components/gutterIndicatorView.js';
-import { IUserInteractionService } from '../../../../../../platform/userInteraction/browser/userInteractionService.js';
+import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { observableCodeEditor } from '@vswork/editor/browser/observableCodeEditor.js';
+import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { InlineCompletionsController } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
+import '@vswork/editor/contrib/inlineCompletions/browser/inlineCompletions.contribution.js';
+import { InlineCompletionsSource, InlineCompletionsState } from '@vswork/editor/contrib/inlineCompletions/browser/model/inlineCompletionsSource.js';
+import { InlineEditItem } from '@vswork/editor/contrib/inlineCompletions/browser/model/inlineSuggestionItem.js';
+import { TextModelValueReference } from '@vswork/editor/contrib/inlineCompletions/browser/model/textModelValueReference.js';
+import { JumpToView } from '@vswork/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/jumpToView.js';
+import { GutterIndicatorMenuContent } from '@vswork/editor/contrib/inlineCompletions/browser/view/inlineEdits/components/gutterIndicatorMenu.js';
+import { InlineSuggestionGutterMenuData } from '@vswork/editor/contrib/inlineCompletions/browser/view/inlineEdits/components/gutterIndicatorView.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 
-import '../../../../../../editor/contrib/inlineCompletions/browser/hintsWidget/inlineCompletionsHintsWidget.css';
-import '../../../../../../editor/contrib/inlineCompletions/browser/view/inlineEdits/view.css';
-import '../../../../../../base/browser/ui/codicons/codiconStyles.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
+import '@vswork/editor/contrib/inlineCompletions/browser/hintsWidget/inlineCompletionsHintsWidget.css';
+import '@vswork/editor/contrib/inlineCompletions/browser/view/inlineEdits/view.css';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 const SAMPLE_CODE = `function fibonacci(n: number): number {
 	if (n <= 1) return n;

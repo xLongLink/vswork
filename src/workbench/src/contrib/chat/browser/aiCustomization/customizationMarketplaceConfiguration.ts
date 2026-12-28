@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { PolicyCategory } from '../../../../../base/common/policy.js';
-import { localize } from '../../../../../nls.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, IConfigurationPropertySchema } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { ICustomizationMarketplaceService } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationScope, IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ICustomizationMarketplaceService } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import {
 	affectsCustomizationMarketplaceSources,
 	CustomizationMarketplaceConfiguration,
 	getVisibleCustomizationMarketplaceSources
-} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import product from '../../../../../platform/product/common/product.js';
+} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import product from '@vswork/platform/product/common/product.js';
 import { IPluginMarketplaceService } from '../../common/plugins/pluginMarketplaceService.js';
 
 export const customizationMarketplaceConfigurationProperties = {

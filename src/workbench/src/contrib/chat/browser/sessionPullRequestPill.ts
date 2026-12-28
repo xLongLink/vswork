@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { derived, IObservable, isObservable } from '../../../../base/common/observable.js';
-import type { ThemeIcon } from '../../../../base/common/themables.js';
-import { localize } from '../../../../nls.js';
+import { derived, IObservable, isObservable } from '@vswork/core/common/observable.js';
+import type { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 import { getChatPillEntries, getChatPillEntryHoverActions, type IChatPillEntry, type IChatPillSection } from '../../../browser/chatPills.js';
 import { computePullRequestIcon, getHighestPriorityPullRequestIcon, type ChatPullRequestState } from '../../../common/chatPullRequest.js';
 import { type ISessionChatPillVisibilityService, SessionChatPillKind } from '../common/sessionChatPills.js';

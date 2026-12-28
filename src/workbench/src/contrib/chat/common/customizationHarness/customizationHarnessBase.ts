@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createSingleCallFunction } from '../../../../../base/common/functional.js';
-import { Disposable, IDisposable, IReference } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { Disposable, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ICustomizationHarness, ICustomizationHarnessOperations } from './customizationHarness.js';
 
 /**

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../../workbench/browser/parts/auxiliarybar/media/auxiliaryBarPart.css';
+import '@vswork/workbench/browser/parts/auxiliarybar/media/auxiliaryBarPart.css';
 import './media/auxiliaryBarPart.css';
-import { localize } from '../../../nls.js';
-import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { ActiveAuxiliaryContext, AuxiliaryBarFocusContext } from '../../../workbench/common/contextkeys.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ActiveAuxiliaryContext, AuxiliaryBarFocusContext } from '@vswork/workbench/common/contextkeys.js';
 import {
 	ACTIVITY_BAR_TOP_ACTIVE_BORDER,
 	ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER,
@@ -24,36 +24,36 @@ import {
 	PANEL_DRAG_AND_DROP_BORDER,
 	PANEL_INACTIVE_TITLE_FOREGROUND,
 	SIDE_BAR_TITLE_BORDER
-} from '../../../workbench/common/theme.js';
+} from '@vswork/workbench/common/theme.js';
 import {
 	agentsPanelBackground,
 	agentsPanelBorder,
 	agentsPanelForeground,
 	agentsBadgeBackground,
 	agentsBadgeForeground
-} from '../../../workbench/contrib/sessions/common/theme.js';
-import { IViewDescriptorService, ViewContainerLocation } from '../../../workbench/common/views.js';
-import { IExtensionService } from '../../../workbench/services/extensions/common/extensions.js';
-import { IWorkbenchLayoutService, Parts } from '../../../workbench/services/layout/browser/layoutService.js';
-import { HoverPosition } from '../../../base/browser/ui/hover/hoverWidget.js';
-import { IAction } from '../../../base/common/actions.js';
-import { assertReturnsDefined } from '../../../base/common/types.js';
-import { LayoutPriority } from '../../../base/browser/ui/splitview/splitview.js';
-import { AbstractPaneCompositePart, CompositeBarPosition } from '../../../workbench/browser/parts/paneCompositePart.js';
-import { Part } from '../../../workbench/browser/part.js';
-import { ActionsOrientation, IActionViewItem } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { IPaneCompositeBarOptions } from '../../../workbench/browser/parts/paneCompositeBar.js';
-import { IMenuService, IMenu, MenuId, MenuItemAction } from '../../../platform/actions/common/actions.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
+} from '@vswork/workbench/contrib/sessions/common/theme.js';
+import { IViewDescriptorService, ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { IExtensionService } from '@vswork/workbench/services/extensions/common/extensions.js';
+import { IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { LayoutPriority } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { AbstractPaneCompositePart, CompositeBarPosition } from '@vswork/workbench/browser/parts/paneCompositePart.js';
+import { Part } from '@vswork/workbench/browser/part.js';
+import { ActionsOrientation, IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IPaneCompositeBarOptions } from '@vswork/workbench/browser/parts/paneCompositeBar.js';
+import { IMenuService, IMenu, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { AgentsWindowMenus } from '../agentsWindowMenus.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
-import { DropdownWithPrimaryActionViewItem } from '../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
-import { IBaseActionViewItemOptions } from '../../../base/browser/ui/actionbar/actionViewItems.js';
-import { getFlatContextMenuActions } from '../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { Extensions } from '../../../workbench/browser/panecomposite.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { getSidePaneBottomFrameInset } from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { DropdownWithPrimaryActionViewItem } from '@vswork/platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
+import { IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Extensions } from '@vswork/workbench/browser/panecomposite.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { getSidePaneBottomFrameInset } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
 
 /**
  * Auxiliary bar part specifically for agent sessions workbench.

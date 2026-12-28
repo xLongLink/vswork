@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { alert } from '../../../../../base/browser/ui/aria/aria.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { cancelOnDispose } from '../../../../../base/common/cancellation.js';
-import { createHotClass } from '../../../../../base/common/hotReloadHelpers.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
+import { createHotClass } from '@vswork/core/common/hotReloadHelpers.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	ITransaction,
 	autorun,
@@ -21,17 +21,17 @@ import {
 	runOnChangeWithStore,
 	transaction,
 	waitForState
-} from '../../../../../base/common/observable.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { isUndefined } from '../../../../../base/common/types.js';
-import { localize } from '../../../../../nls.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { hotClassGetOriginalInstance } from '../../../../../platform/observable/common/wrapInHotClass.js';
+} from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { isUndefined } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { hotClassGetOriginalInstance } from '@vswork/platform/observable/common/wrapInHotClass.js';
 import { CoreEditingCommands } from '../../../../browser/coreCommands.js';
 import { ICodeEditor } from '../../../../browser/editorBrowser.js';
 import { observableCodeEditor } from '../../../../browser/observableCodeEditor.js';

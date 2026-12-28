@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as platform from '../../../../base/common/platform.js';
-import * as performance from '../../../../base/common/performance.js';
-import { URI, UriComponents, UriDto } from '../../../../base/common/uri.js';
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { IRemoteAgentEnvironment } from '../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { IDiagnosticInfoOptions, IDiagnosticInfo } from '../../../../platform/diagnostics/common/diagnostics.js';
-import { ITelemetryData, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as performance from '@vswork/core/common/performance.js';
+import { URI, UriComponents, UriDto } from '@vswork/core/common/uri.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { IDiagnosticInfoOptions, IDiagnosticInfo } from '@vswork/platform/diagnostics/common/diagnostics.js';
+import { ITelemetryData, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IExtensionHostExitInfo } from './remoteAgentService.js';
-import { revive } from '../../../../base/common/marshalling.js';
-import { IUserDataProfile } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { ProtocolConstants } from '../../../../base/parts/ipc/common/ipc.net.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { IUserDataProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { ProtocolConstants } from '@vswork/core/parts/ipc/common/ipc.net.js';
 
 export interface IGetEnvironmentDataArguments {
 	remoteAuthority: string;

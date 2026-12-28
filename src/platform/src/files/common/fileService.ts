@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../base/common/arrays.js';
-import { Promises, ResourceQueue } from '../../../base/common/async.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { Promises, ResourceQueue } from '@vswork/core/common/async.js';
 import {
 	bufferedStreamToBuffer,
 	bufferToReadable,
@@ -15,16 +15,16 @@ import {
 	VSBufferReadable,
 	VSBufferReadableBufferedStream,
 	VSBufferReadableStream
-} from '../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { Emitter } from '../../../base/common/event.js';
-import { hash } from '../../../base/common/hash.js';
-import { Iterable } from '../../../base/common/iterator.js';
-import { Disposable, DisposableStore, dispose, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
-import { Schemas } from '../../../base/common/network.js';
-import { mark } from '../../../base/common/performance.js';
-import { extUri, extUriIgnorePathCase, IExtUri, isAbsolutePath } from '../../../base/common/resources.js';
+} from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Disposable, DisposableStore, dispose, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { extUri, extUriIgnorePathCase, IExtUri, isAbsolutePath } from '@vswork/core/common/resources.js';
 import {
 	consumeStream,
 	isReadableBufferedStream,
@@ -34,9 +34,9 @@ import {
 	peekReadable,
 	peekStream,
 	transform
-} from '../../../base/common/stream.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+} from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ensureFileSystemProviderError,
 	etag,
@@ -96,7 +96,7 @@ import {
 } from './files.js';
 import { readFileIntoStream } from './io.js';
 import { ILogService } from '../../log/common/log.js';
-import { CancellationError, ErrorNoTelemetry } from '../../../base/common/errors.js';
+import { CancellationError, ErrorNoTelemetry } from '@vswork/core/common/errors.js';
 
 export class FileService extends Disposable implements IFileService {
 	declare readonly _serviceBrand: undefined;

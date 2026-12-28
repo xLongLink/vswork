@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { deepClone } from '../../../../base/common/objects.js';
-import { badgeBackground, chartsBlue, chartsPurple, foreground } from '../../../../platform/theme/common/colorRegistry.js';
-import { asCssVariable, ColorIdentifier, registerColor } from '../../../../platform/theme/common/colorUtils.js';
+import { localize } from '@vswork/core/nls.js';
+import { deepClone } from '@vswork/core/common/objects.js';
+import { badgeBackground, chartsBlue, chartsPurple, foreground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { asCssVariable, ColorIdentifier, registerColor } from '@vswork/platform/theme/common/colorUtils.js';
 import {
 	ISCMHistoryItem,
 	ISCMHistoryItemGraphNode,
@@ -15,15 +15,15 @@ import {
 	SCMIncomingHistoryItemId,
 	SCMOutgoingHistoryItemId
 } from '../common/history.js';
-import { rot } from '../../../../base/common/numbers.js';
-import { $, svgElem } from '../../../../base/browser/dom.js';
+import { rot } from '@vswork/core/common/numbers.js';
+import { $, svgElem } from '@vswork/core/browser/dom.js';
 import { PANEL_BACKGROUND } from '../../../common/theme.js';
-import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { IMarkdownString, isEmptyMarkdownString, isMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
-import { findLastIdx } from '../../../../base/common/arraysFind.js';
-import { htmlAttributeEncodeValue } from '../../../../base/common/strings.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IMarkdownString, isEmptyMarkdownString, isMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { findLastIdx } from '@vswork/core/common/arraysFind.js';
+import { htmlAttributeEncodeValue } from '@vswork/core/common/strings.js';
 
 export const SWIMLANE_HEIGHT = 22;
 export const SWIMLANE_WIDTH = 11;

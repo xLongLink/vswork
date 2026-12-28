@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import * as nls from '../../../nls.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import {
 	AuthenticationSession,
@@ -30,32 +30,32 @@ import {
 	MainContext,
 	MainThreadAuthenticationShape
 } from '../common/extHost.protocol.js';
-import { IDialogService, IPromptButton } from '../../../platform/dialogs/common/dialogs.js';
-import Severity from '../../../base/common/severity.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { NotificationTelemetryId, NotificationActionTelemetryId } from '../../../platform/notification/common/notificationTelemetry.js';
+import { IDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import Severity from '@vswork/core/common/severity.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { NotificationTelemetryId, NotificationActionTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
 import { ActivationKind, IExtensionService } from '../../services/extensions/common/extensions.js';
-import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { Emitter, Event } from '../../../base/common/event.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IAuthenticationAccessService } from '../../services/authentication/browser/authenticationAccessService.js';
 import { IAuthenticationUsageService } from '../../services/authentication/browser/authenticationUsageService.js';
 import { getAuthenticationProviderActivationEvent } from '../../services/authentication/browser/authenticationService.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { IOpenerService } from '../../../platform/opener/common/opener.js';
-import { CancellationError } from '../../../base/common/errors.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ExtensionHostKind } from '../../services/extensions/common/extensionHostKind.js';
 import { Dto, Proxied } from '../../services/extensions/common/proxyIdentifier.js';
-import { IURLService } from '../../../platform/url/common/url.js';
-import { DeferredPromise, raceTimeout } from '../../../base/common/async.js';
-import { fetchAuthorizationServerMetadata, IAuthorizationTokenResponse } from '../../../base/common/oauth.js';
+import { IURLService } from '@vswork/platform/url/common/url.js';
+import { DeferredPromise, raceTimeout } from '@vswork/core/common/async.js';
+import { fetchAuthorizationServerMetadata, IAuthorizationTokenResponse } from '@vswork/core/common/oauth.js';
 import { IDynamicAuthenticationProviderStorageService } from '../../services/authentication/common/dynamicAuthenticationProviderStorage.js';
-import { IClipboardService } from '../../../platform/clipboard/common/clipboardService.js';
-import { IQuickInputService } from '../../../platform/quickinput/common/quickInput.js';
-import { ISecretStorageService } from '../../../platform/secrets/common/secrets.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 import { mcpOAuthClientSecretStorageKey } from '../../contrib/mcp/common/mcpTypes.js';
-import { IProductService } from '../../../platform/product/common/productService.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IMcpEnterpriseManagedAuthIdpConfig, mcpEnterpriseManagedAuthIdpSection } from '../../contrib/mcp/common/mcpConfiguration.js';
 
 /** Revives session URIs received from the extension host. */

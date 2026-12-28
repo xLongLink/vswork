@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { Event } from '../../../base/common/event.js';
-import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IExtHostExtensionService } from './extHostExtensionService.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import {
@@ -24,8 +24,8 @@ import {
 	MainContext,
 	MainThreadGitExtensionShape
 } from './extHost.protocol.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
 
 const GIT_EXTENSION_ID = 'vscode.git';
 

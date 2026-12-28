@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { autorun, constObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IsPhoneLayoutContext } from '../../../../../workbench/common/contextkeys.js';
-import { buildSessionCustomizationSections, SessionCustomizations } from '../../../../../workbench/contrib/chat/browser/sessionCustomizations.js';
-import { ISessionChatCustomization, ISessionFolder, SessionCustomizationKind } from '../../../../../workbench/services/sessions/common/session.js';
+import { autorun, constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IsPhoneLayoutContext } from '@vswork/workbench/common/contextkeys.js';
+import { buildSessionCustomizationSections, SessionCustomizations } from '@vswork/workbench/contrib/chat/browser/sessionCustomizations.js';
+import { ISessionChatCustomization, ISessionFolder, SessionCustomizationKind } from '@vswork/workbench/services/sessions/common/session.js';
 
 suite('Session Customizations', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

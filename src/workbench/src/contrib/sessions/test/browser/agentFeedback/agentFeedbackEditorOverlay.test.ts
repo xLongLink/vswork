@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { IWorkbenchLayoutService } from '../../../../../services/layout/browser/layoutService.js';
 import { EditorGroupView } from '../../../../../browser/parts/editor/editorGroupView.js';
 import { ViewEditorInput } from '../../../../../browser/parts/editor/viewEditorInput.js';
 import { IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../../services/editor/common/editorGroupsService.js';
-import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
-import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { ProcessExplorerEditorInput } from '../../../../processExplorer/browser/processExplorerEditorInput.js';
 import {
 	createEditorParts,
@@ -24,8 +24,8 @@ import {
 	TestFileEditorInput,
 	workbenchInstantiationService
 } from '../../../../../test/browser/workbenchTestServices.js';
-import { SyncDescriptor } from '../../../../../../platform/instantiation/common/descriptors.js';
-import { Registry } from '../../../../../../platform/registry/common/platform.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../../../common/editor.js';
 import { ICodeReviewService } from '../../../browser/codeReviewService.js';
 import { EmptyFileEditorInput } from '../../../browser/emptyFileEditorInput.js';
@@ -37,8 +37,8 @@ import {
 } from '../../../browser/agentFeedback/agentFeedbackEditorOverlay.js';
 import { ISessionEditorComment } from '../../../browser/agentFeedback/sessionEditorComments.js';
 import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';
-import { constObservable } from '../../../../../../base/common/observable.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { ISessionHostService, SessionHost, SessionHostKind } from '../../../../../services/sessions/browser/sessionHost.js';
 import { IChat, ISession, SessionStatus } from '../../../../../services/sessions/common/session.js';
 import { ITestSessionWithChat } from '../sessionHostTestUtils.js';

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, getActiveElement, getWindow, isAncestor, isHTMLElement, runAtThisOrScheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
+import { $, getActiveElement, getWindow, isAncestor, isHTMLElement, runAtThisOrScheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
 import {
 	Direction,
 	GridNode,
@@ -16,13 +16,13 @@ import {
 	SerializableGrid,
 	Sizing,
 	isGridBranchNode
-} from '../../../../base/browser/ui/grid/grid.js';
-import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, observableValue } from '../../../../base/common/observable.js';
+} from '@vswork/core/browser/ui/grid/grid.js';
+import { Orientation } from '@vswork/core/browser/ui/sash/sash.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, observableValue } from '@vswork/core/common/observable.js';
 import { isSessionGridLeafData, projectSessionGrid, ISessionGridPlacement } from './sessionGridState.js';
-import { Color } from '../../../../base/common/color.js';
+import { Color } from '@vswork/core/common/color.js';
 import { getGridBottomCornerViews, getGridEdgeInsets, IGridEdgeInsets, NO_GRID_EDGE_INSETS, updateGridGapSashes } from '../partGrid/partGridGap.js';
 import { updateSashEndpoints } from '../../part.js';
 

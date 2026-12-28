@@ -6,22 +6,22 @@
 import assert from 'assert';
 import { setupInstantiationService, withTestNotebook } from '../testNotebookEditor.js';
 import { OutlineTarget } from '../../../../../services/outline/browser/outline.js';
-import { IFileIconTheme, IThemeService } from '../../../../../../platform/theme/common/themeService.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { Event } from '../../../../../../base/common/event.js';
+import { IFileIconTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import { IMarkerService } from '../../../../../../platform/markers/common/markers.js';
-import { MarkerService } from '../../../../../../platform/markers/common/markerService.js';
+import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
+import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
 import { CellKind, IOutputDto, NotebookCellMetadata } from '../../../common/notebookCommon.js';
 import { IActiveNotebookEditor, INotebookEditorPane } from '../../../browser/notebookBrowser.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { NotebookCellOutline, NotebookOutlineCreator } from '../../../browser/contrib/outline/notebookOutline.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ILanguageFeaturesService } from '../../../../../../editor/common/services/languageFeatures.js';
-import { LanguageFeaturesService } from '../../../../../../editor/common/services/languageFeaturesService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { LanguageFeaturesService } from '@vswork/editor/common/services/languageFeaturesService.js';
 import { IEditorPaneSelectionChangeEvent } from '../../../../../common/editor.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { INotebookOutlineEntryFactory, NotebookOutlineEntryFactory } from '../../../browser/viewModel/notebookOutlineEntryFactory.js';
 
 suite('Notebook Outline', function () {

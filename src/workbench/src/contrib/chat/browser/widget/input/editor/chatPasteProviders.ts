@@ -2,27 +2,27 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { alert, status } from '../../../../../../../base/browser/ui/aria/aria.js';
-import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
+import { alert, status } from '@vswork/core/browser/ui/aria/aria.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import {
 	createStringDataTransferItem,
 	IDataTransferFile,
 	IDataTransferItem,
 	IReadonlyVSDataTransfer,
 	VSDataTransfer
-} from '../../../../../../../base/common/dataTransfer.js';
-import { convertHtmlToMarkdown } from '../../../../../../../base/browser/htmlToMarkdown.js';
-import { HierarchicalKind } from '../../../../../../../base/common/hierarchicalKind.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { revive } from '../../../../../../../base/common/marshalling.js';
-import { Mimes } from '../../../../../../../base/common/mime.js';
-import { Schemas } from '../../../../../../../base/common/network.js';
-import { extname } from '../../../../../../../base/common/path.js';
-import { basename, joinPath } from '../../../../../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../../../../../base/common/uri.js';
-import { Position } from '../../../../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../../../../editor/common/core/range.js';
+} from '@vswork/core/common/dataTransfer.js';
+import { convertHtmlToMarkdown } from '@vswork/core/browser/htmlToMarkdown.js';
+import { HierarchicalKind } from '@vswork/core/common/hierarchicalKind.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { Mimes } from '@vswork/core/common/mime.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { extname } from '@vswork/core/common/path.js';
+import { basename, joinPath } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Position } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
 import {
 	DocumentPasteContext,
 	DocumentPasteEdit,
@@ -30,18 +30,18 @@ import {
 	DocumentPasteEditsSession,
 	DocumentPasteTriggerKind,
 	SymbolKinds
-} from '../../../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../../../editor/common/model.js';
-import { ILanguageFeaturesService } from '../../../../../../../editor/common/services/languageFeatures.js';
-import { IModelService } from '../../../../../../../editor/common/services/model.js';
-import { IOutlineModelService } from '../../../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { getDefinitionsAtPosition } from '../../../../../../../editor/contrib/gotoSymbol/browser/goToSymbol.js';
-import { localize } from '../../../../../../../nls.js';
-import { IEnvironmentService } from '../../../../../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
-import { ILogService } from '../../../../../../../platform/log/common/log.js';
+} from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { IOutlineModelService } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { getDefinitionsAtPosition } from '@vswork/editor/contrib/gotoSymbol/browser/goToSymbol.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IExtensionService, isProposedApiEnabled } from '../../../../../../services/extensions/common/extensions.js';
 import {
 	IChatRequestPasteVariableEntry,

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
 	workbenchInstantiationService,
 	TestFileEditorInput,
@@ -18,20 +18,20 @@ import {
 	registerTestSideBySideEditor
 } from '../../../../test/browser/workbenchTestServices.js';
 import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
-import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { IEditorGroupsService, GroupDirection } from '../../../editor/common/editorGroupsService.js';
 import { EditorNavigationStack, HistoryService } from '../../browser/historyService.js';
 import { IEditorService, SIDE_GROUP } from '../../../editor/common/editorService.js';
 import { EditorService } from '../../../editor/browser/editorService.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { GoFilter, GoScope, IHistoryService } from '../../common/history.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { EditorCloseContext, EditorPaneSelectionChangeReason, EditorsOrder, isResourceEditorInput, IUntypedEditorInput } from '../../../../common/editor.js';
-import { IResourceEditorInput, ITextEditorOptions } from '../../../../../platform/editor/common/editor.js';
+import { IResourceEditorInput, ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IResolvedTextFileEditorModel, ITextFileService } from '../../../textfile/common/textfiles.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
 	FileChangesEvent,
 	FileChangeType,
@@ -39,18 +39,18 @@ import {
 	FileOperationEvent,
 	IFileService,
 	IFileStatWithMetadata
-} from '../../../../../platform/files/common/files.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { isLinux } from '../../../../../base/common/platform.js';
-import { Selection } from '../../../../../editor/common/core/selection.js';
+} from '@vswork/platform/files/common/files.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
 import { EditorPane } from '../../../../browser/parts/editor/editorPane.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
-import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, toWorkspaceFolder, Workspace } from '../../../../../platform/workspace/common/workspace.js';
-import { testWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
+import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, toWorkspaceFolder, Workspace } from '@vswork/platform/workspace/common/workspace.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { TestContextService, TestFileService } from '../../../../test/common/workbenchTestServices.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 suite('HistoryService', function () {
 	const TEST_EDITOR_ID = 'MyTestEditorForEditorHistory';

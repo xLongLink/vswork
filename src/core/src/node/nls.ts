@@ -6,7 +6,7 @@
 import { join } from '../common/path.js';
 import { promises } from 'fs';
 import { mark } from '../common/performance.js';
-import { ILanguagePacks, INLSConfiguration } from '../../nls.js';
+import { ILanguagePacks, INLSConfiguration } from '../nls.js';
 import { Promises } from './pfs.js';
 
 export interface IResolveNLSConfigurationContext {

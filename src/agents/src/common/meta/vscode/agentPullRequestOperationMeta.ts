@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject } from '../../../../../base/common/types.js';
-import { localize } from '../../../../../nls.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
 import { AgentMergeActions, isAgentMergeMergePullRequest } from '../../agentMerge.js';
-import type { InvokeChangesetOperationResult } from '../../state/protocol/channels-changeset/commands.js';
-import { JsonRpcErrorCodes, ProtocolError } from '../../state/sessionProtocol.js';
+import type { InvokeChangesetOperationResult } from '@vswork/platform/agentHost/common/state/protocol/channels-changeset/commands.js';
+import { JsonRpcErrorCodes, ProtocolError } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
 
 export const PREPARE_PULL_REQUEST_OPERATION_ID = 'prepare-pull-request';
 

@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $ } from '../../../../base/browser/dom.js';
-import { IAction, Separator, toAction } from '../../../../base/common/actions.js';
-import { IContextMenuDelegate } from '../../../../base/browser/contextmenu.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { IAction, Separator, toAction } from '@vswork/core/common/actions.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ICommandService } from '../../../commands/common/commands.js';
 import { IContextKeyService } from '../../../contextkey/common/contextkey.js';
 import { IContextMenuMenuDelegate, IContextMenuService } from '../../../contextview/browser/contextView.js';
@@ -17,8 +17,8 @@ import { ITelemetryService } from '../../../telemetry/common/telemetry.js';
 import { TestTelemetryService } from '../../../telemetry/test/common/testTelemetryService.js';
 import { IMenu, IMenuItemHide, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../../common/actions.js';
 import { HiddenItemStrategy, IMenuWorkbenchToolBarOptions, IWorkbenchToolBarOptions, MenuWorkbenchToolBar, WorkbenchToolBar } from '../../browser/toolbar.js';
-import { ActionViewItem } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
-import { Event } from '../../../../base/common/event.js';
+import { ActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
+import { Event } from '@vswork/core/common/event.js';
 import { IActionViewItemService } from '../../browser/actionViewItemService.js';
 import { IInstantiationService } from '../../../instantiation/common/instantiation.js';
 

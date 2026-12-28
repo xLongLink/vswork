@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
-import { Event, Emitter } from '../../base/common/event.js';
-import { onUnexpectedError } from '../../base/common/errors.js';
-import { alert } from '../../base/browser/ui/aria/aria.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
 import {
 	EventType,
 	addDisposableListener,
@@ -24,9 +24,9 @@ import {
 	getActiveElement,
 	Dimension,
 	isHTMLElement
-} from '../../base/browser/dom.js';
-import { onDidChangeFullscreen, isFullscreen, isWCOEnabled } from '../../base/browser/browser.js';
-import { isWindows, isLinux, isMacintosh, isWeb, isIOS } from '../../base/common/platform.js';
+} from '@vswork/core/browser/dom.js';
+import { onDidChangeFullscreen, isFullscreen, isWCOEnabled } from '@vswork/core/browser/browser.js';
+import { isWindows, isLinux, isMacintosh, isWeb, isIOS } from '@vswork/core/common/platform.js';
 import { EditorInputCapabilities, GroupIdentifier, isResourceEditorInput, IUntypedEditorInput, pathsToEditors } from '../common/editor.js';
 import { SidebarPart } from './parts/sidebar/sidebarPart.js';
 import type { ChatHostPart } from './parts/chat/chatHostPart.js';
@@ -55,12 +55,12 @@ import {
 	ModernUIDensity,
 	IPartsLayoutState
 } from '../services/layout/browser/layoutService.js';
-import { isTemporaryWorkspace, IWorkspaceContextService, WorkbenchState } from '../../platform/workspace/common/workspace.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
-import { IConfigurationChangeEvent, IConfigurationService, isConfigured } from '../../platform/configuration/common/configuration.js';
-import { ChatAIDisabledSettingId } from '../../platform/chat/common/chatSettings.js';
+import { isTemporaryWorkspace, IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { IConfigurationChangeEvent, IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
 import { ITitleService } from '../services/title/browser/titleService.js';
-import { ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { StartupKind, ILifecycleService } from '../services/lifecycle/common/lifecycle.js';
 import {
 	getMenuBarVisibility,
@@ -74,7 +74,7 @@ import {
 	DEFAULT_WORKSPACE_WINDOW_SIZE,
 	hasNativeMenu,
 	MenuSettings
-} from '../../platform/window/common/window.js';
+} from '@vswork/platform/window/common/window.js';
 import { IHostService } from '../services/host/browser/host.js';
 import { IBrowserWorkbenchEnvironmentService } from '../services/environment/browser/environmentService.js';
 import { IEditorService } from '../services/editor/common/editorService.js';
@@ -98,35 +98,35 @@ import {
 	GridBranchNode,
 	GridNode,
 	isGridBranchNode
-} from '../../base/browser/ui/grid/grid.js';
+} from '@vswork/core/browser/ui/grid/grid.js';
 import { Part, relayoutWorkbenchParts, updateSashEndpoints } from './part.js';
 import { IStatusbarService } from '../services/statusbar/browser/statusbar.js';
-import { IFileService } from '../../platform/files/common/files.js';
-import { isCodeEditor } from '../../editor/browser/editorBrowser.js';
-import { coalesce } from '../../base/common/arrays.js';
-import { assertReturnsDefined } from '../../base/common/types.js';
-import { INotificationService, NotificationsFilter } from '../../platform/notification/common/notification.js';
-import { IThemeService } from '../../platform/theme/common/themeService.js';
-import { ISizeService } from '../../platform/theme/common/sizeService.js';
-import { panelsSpacing } from '../../platform/theme/common/sizeRegistry.js';
-import { isHighContrast } from '../../platform/theme/common/theme.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { isCodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { INotificationService, NotificationsFilter } from '@vswork/platform/notification/common/notification.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
+import { panelsSpacing } from '@vswork/platform/theme/common/sizeRegistry.js';
+import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
 import { WINDOW_ACTIVE_BORDER, WINDOW_INACTIVE_BORDER } from '../common/theme.js';
-import { LineNumbersType } from '../../editor/common/config/editorOptions.js';
-import { URI } from '../../base/common/uri.js';
+import { LineNumbersType } from '@vswork/editor/common/config/editorOptions.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IViewDescriptorService, IViewsRegistry, ViewContainerLocation, Extensions as ViewExtensions } from '../common/views.js';
-import { Registry } from '../../platform/registry/common/platform.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { DiffEditorInput } from '../common/editor/diffEditorInput.js';
-import { mark } from '../../base/common/performance.js';
+import { mark } from '@vswork/core/common/performance.js';
 import { IExtensionService } from '../services/extensions/common/extensions.js';
-import { ILogService } from '../../platform/log/common/log.js';
-import { DeferredPromise, Promises } from '../../base/common/async.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { DeferredPromise, Promises } from '@vswork/core/common/async.js';
 import { IBannerService } from '../services/banner/browser/bannerService.js';
 import { IPaneCompositePartService } from '../services/panecomposite/browser/panecomposite.js';
 import { AuxiliaryBarPart } from './parts/auxiliarybar/auxiliaryBarPart.js';
-import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IAuxiliaryWindowService } from '../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { CodeWindow, mainWindow } from '../../base/browser/window.js';
-import { localize } from '../../nls.js';
+import { CodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { localize } from '@vswork/core/nls.js';
 
 //#region Layout Implementation
 

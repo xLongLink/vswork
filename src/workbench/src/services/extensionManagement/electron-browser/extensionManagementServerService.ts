@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { localize } from '@vswork/core/nls.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { ExtensionInstallLocation, IExtensionManagementServer, IExtensionManagementServerService } from '../common/extensionManagement.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
-import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { ISharedProcessService } from '../../../../platform/ipc/electron-browser/services.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { NativeRemoteExtensionManagementService } from './remoteExtensionManagementService.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IExtension } from '../../../../platform/extensions/common/extensions.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IExtension } from '@vswork/platform/extensions/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { NativeExtensionManagementService } from './nativeExtensionManagementService.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 export class ExtensionManagementServerService extends Disposable implements IExtensionManagementServerService {
 	declare readonly _serviceBrand: undefined;

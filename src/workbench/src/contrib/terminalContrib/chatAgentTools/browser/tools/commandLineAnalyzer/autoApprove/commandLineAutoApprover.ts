@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { structuralEquals } from '../../../../../../../../base/common/equals.js';
-import { Disposable } from '../../../../../../../../base/common/lifecycle.js';
-import type { OperatingSystem } from '../../../../../../../../base/common/platform.js';
-import { escapeRegExpCharacters, regExpLeadsToEndlessLoop } from '../../../../../../../../base/common/strings.js';
-import { isObject } from '../../../../../../../../base/common/types.js';
-import type { URI } from '../../../../../../../../base/common/uri.js';
-import { ConfigurationTarget, IConfigurationService, type IConfigurationValue } from '../../../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../../../platform/instantiation/common/instantiation.js';
+import { structuralEquals } from '@vswork/core/common/equals.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import type { OperatingSystem } from '@vswork/core/common/platform.js';
+import { escapeRegExpCharacters, regExpLeadsToEndlessLoop } from '@vswork/core/common/strings.js';
+import { isObject } from '@vswork/core/common/types.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import { ConfigurationTarget, IConfigurationService, type IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ITerminalChatService } from '../../../../../../terminal/browser/terminal.js';
 import { TerminalChatAgentToolsSettingId } from '../../../../common/terminalChatAgentToolsConfiguration.js';
 import { isPowerShell } from '../../../runInTerminalHelpers.js';

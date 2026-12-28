@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DisposableStore, IReference, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, observableFromValueWithChangeEvent, observableValue, waitForState } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { isEditorOpenError } from '../../../../../workbench/common/editor.js';
-import { MultiDiffSourceResolverService } from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPullRequestModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
+import { DisposableStore, IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, observableFromValueWithChangeEvent, observableValue, waitForState } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { isEditorOpenError } from '@vswork/workbench/common/editor.js';
+import { MultiDiffSourceResolverService } from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPullRequestModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
 import { createPullRequestChangesEditorInput, PullRequestChangesMultiDiffSourceResolver } from '../../browser/pullRequestChangesMultiDiffSourceResolver.js';
-import { GitHubPullRequestState, IGitHubPullRequest, IGitHubPullRequestChanges } from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { parsePRContentUri } from '../../../../../workbench/contrib/sessions/common/github/utils.js';
+import { GitHubPullRequestState, IGitHubPullRequest, IGitHubPullRequestChanges } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { parsePRContentUri } from '@vswork/workbench/contrib/sessions/common/github/utils.js';
 
 suite('PullRequestChangesMultiDiffSourceResolver', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

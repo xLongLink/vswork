@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { n } from '../../../../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { BugIndicatingError } from '../../../../../../../base/common/errors.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../../../../base/common/lifecycle.js';
+import { n } from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { BugIndicatingError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IObservable,
 	ISettableObservable,
@@ -18,15 +18,15 @@ import {
 	observableFromEvent,
 	observableValue,
 	runOnChange
-} from '../../../../../../../base/common/observable.js';
-import { IAccessibilityService } from '../../../../../../../platform/accessibility/common/accessibility.js';
-import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../../../../../platform/theme/common/themeService.js';
+} from '@vswork/core/common/observable.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ObservableCodeEditor } from '../../../../../../browser/observableCodeEditor.js';
 import { Rect } from '../../../../../../common/core/2d/rect.js';
-import { HoverService } from '../../../../../../../platform/hover/browser/hoverService.js';
-import { HoverWidget } from '../../../../../../../platform/hover/browser/hoverWidget.js';
+import { HoverService } from '@vswork/platform/hover/browser/hoverService.js';
+import { HoverWidget } from '@vswork/platform/hover/browser/hoverWidget.js';
 import { EditorOption, RenderLineNumbersType } from '../../../../../../common/config/editorOptions.js';
 import { LineRange } from '../../../../../../common/core/ranges/lineRange.js';
 import { OffsetRange } from '../../../../../../common/core/ranges/offsetRange.js';
@@ -48,16 +48,16 @@ import {
 } from '../theme.js';
 import { mapOutFalsy, rectToProps } from '../utils/utils.js';
 import { GutterIndicatorMenuContent } from './gutterIndicatorMenu.js';
-import { assertNever } from '../../../../../../../base/common/assert.js';
+import { assertNever } from '@vswork/core/common/assert.js';
 import { Command, InlineCompletionCommand, IInlineCompletionModelInfo } from '../../../../../../common/languages.js';
 import { InlineSuggestionItem } from '../../../model/inlineSuggestionItem.js';
-import { localize } from '../../../../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { InlineCompletionsModel } from '../../../model/inlineCompletionsModel.js';
 import { InlineSuggestAlternativeAction } from '../../../model/InlineSuggestAlternativeAction.js';
-import { asCssVariable } from '../../../../../../../platform/theme/common/colorUtils.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { IUserInteractionService } from '../../../../../../../platform/userInteraction/browser/userInteractionService.js';
-import { Event, Emitter } from '../../../../../../../base/common/event.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 
 /**
  * Customization options for the gutter indicator appearance and behavior.

@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { arrayEquals, structuralEquals } from '../../../../base/common/equals.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { DebugOwner, derivedObservableWithCache, derivedOpts, IObservable, observableSignalFromEvent } from '../../../../base/common/observable.js';
-import { IdleDeadline, runWhenGlobalIdle } from '../../../../base/common/async.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { AGENT_HOST_FILE_SCHEME, toAgentHostFileUri } from '../../../../platform/agentHost/common/agentPluginManager.js';
-import type { AgentHostUriMapper, IAgentHostResourceUriMapper } from '../../../../platform/agentHost/common/agentHostUri.js';
+import { arrayEquals, structuralEquals } from '@vswork/core/common/equals.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { DebugOwner, derivedObservableWithCache, derivedOpts, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { IdleDeadline, runWhenGlobalIdle } from '@vswork/core/common/async.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { AGENT_HOST_FILE_SCHEME, toAgentHostFileUri } from '@vswork/agents/common/agentPluginManager.js';
+import type { AgentHostUriMapper, IAgentHostResourceUriMapper } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import {
 	CustomizationType,
 	ResponsePartKind,
@@ -26,9 +26,9 @@ import {
 	type ClientPluginCustomization,
 	type ToolCallState,
 	type Turn
-} from '../../../../platform/agentHost/common/state/sessionState.js';
-import { getSkillCustomizations } from '../../../../platform/agentHost/common/customizationEnablement.js';
-import { readCustomizationDiscoveryMeta } from '../../../../platform/agentHost/common/meta/customizationDiscoveryMeta.js';
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { getSkillCustomizations } from '@vswork/agents/common/customizationEnablement.js';
+import { readCustomizationDiscoveryMeta } from '@vswork/agents/common/meta/customizationDiscoveryMeta.js';
 import { AICustomizationSource, AICustomizationSources } from './aiCustomizationWorkspaceService.js';
 import { ISessionChatCustomization, SessionCustomizationKind } from '../../../common/sessionChatCustomizations.js';
 

@@ -6,6 +6,7 @@
 import { build, write } from 'bun';
 import * as fs from 'fs';
 import * as path from 'path';
+import { linkModules, moduleRoots, runtimePath } from './layout.ts';
 
 export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
@@ -22,7 +23,7 @@ export async function transpileFiles(root: string, outDir: string, entrypoints: 
 		external: ['*'],
 		target: 'browser',
 		format: 'esm',
-		tsconfig: path.resolve(import.meta.dirname, '../../src/tsconfig.json'),
+		tsconfig: path.resolve(import.meta.dirname, '../../build/config/tsconfig.json'),
 		sourcemap: 'external',
 	});
 	await mapWithConcurrency(outputs, MAX_CONCURRENT_FILE_OPERATIONS, async output => {
@@ -37,8 +38,9 @@ export async function transpileFiles(root: string, outDir: string, entrypoints: 
 			delete map.sourcesContent;
 		}
 		const encoded = Buffer.from(JSON.stringify(map)).toString('base64');
-		const code = adjustEsmUrl(await output.text());
-		await write(path.join(outDir, output.path), `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);
+		const source = output.path.replaceAll('\\', '/').replace(/^\.\//, '');
+		const code = linkModules(source, adjustEsmUrl(await output.text()));
+		await write(path.join(outDir, runtimePath(source)), `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);
 	});
 }
 
@@ -86,16 +88,16 @@ export async function mapWithConcurrency<T, R>(items: readonly T[], concurrency:
 }
 
 export function isClientSource(file: string): boolean {
-	return file.startsWith('src/') && !/^src\/(cli|extensions|resources)\//.test(file);
+	const [root, name, dir] = file.split('/');
+	return root === 'src' && !['cli', 'extensions', 'resources'].includes(name) && (!moduleRoots.has(name) || dir === 'src') && !file.includes('/node_modules/');
 }
 
-export function clientFiles(exclude: string[] = []) {
-	const cwd = path.resolve('src');
+export function clientFiles(exclude: string[] = [], cwd = path.resolve('src'), components = [...moduleRoots.keys()]) {
 	const sources: string[] = [];
 	const resources: string[] = [];
-	for (const entry of fs.globSync('**/*', {
+	for (const entry of fs.globSync(['typings/**/*', 'vscode-dts/**/*', ...components.map(name => `${name}/src/**/*`)], {
 		cwd, withFileTypes: true,
-		exclude: ['cli/**', 'extensions/**', 'resources/**', '**/node_modules/**', ...exclude]
+		exclude: ['**/node_modules/**', ...exclude]
 	})) {
 		const file = path.join(entry.parentPath, entry.name);
 		if (entry.isDirectory() || (entry.isSymbolicLink() && fs.statSync(file).isDirectory())) {
@@ -110,6 +112,30 @@ export function clientFiles(exclude: string[] = []) {
 	return { sources, resources };
 }
 
+// Release bundlers consume the same module tree as the unbundled editor, before TypeScript emit.
+export function stageSources(target: string): string {
+	if (!/^[a-z0-9-]+$/.test(target)) {
+		throw new Error(`Invalid build target: ${target}`);
+	}
+	const cwd = path.resolve(import.meta.dirname, '../../src');
+	const root = path.resolve(cwd, '..', `out-src-${target}`);
+	fs.rmSync(root, { recursive: true, force: true });
+	fs.mkdirSync(root, { recursive: true });
+	fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ extends: '../build/config/tsconfig.json' }));
+	const { sources, resources } = clientFiles([], cwd);
+	for (const file of [...sources, ...resources]) {
+		const source = path.relative(cwd, file).replaceAll('\\', '/');
+		const destination = path.join(root, runtimePath(source));
+		fs.mkdirSync(path.dirname(destination), { recursive: true });
+		if (file.endsWith('.ts')) {
+			fs.writeFileSync(destination, linkModules(source, fs.readFileSync(file, 'utf8')));
+		} else {
+			fs.copyFileSync(file, destination);
+		}
+	}
+	return root;
+}
+
 export async function applyIncrementalClientChanges(repoRoot: string, outDir: string, changedPaths: readonly string[]): Promise<void> {
 	const destinations = new Set<string>();
 	for (const changedPath of changedPaths) {
@@ -120,7 +146,7 @@ export async function applyIncrementalClientChanges(repoRoot: string, outDir: st
 	}
 
 	const operations = await mapWithConcurrency([...destinations], MAX_CONCURRENT_FILE_OPERATIONS, async destination => {
-		const destinationPath = path.join(repoRoot, outDir, destination);
+		const destinationPath = path.join(repoRoot, outDir, runtimePath(destination));
 		const resourceSource = path.join(repoRoot, 'src', destination);
 
 		if (!resourceSource.endsWith('.ts') && await isFile(resourceSource)) {

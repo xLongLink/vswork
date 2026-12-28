@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	registerColor,
 	editorBackground,
@@ -34,11 +34,11 @@ import {
 	inputBorder,
 	widgetBorder,
 	scrollbarShadow
-} from '../../platform/theme/common/colorRegistry.js';
-import { foreground } from '../../platform/theme/common/colors/baseColors.js';
-import { IColorTheme } from '../../platform/theme/common/themeService.js';
-import { Color } from '../../base/common/color.js';
-import { ColorScheme, isDark } from '../../platform/theme/common/theme.js';
+} from '@vswork/platform/theme/common/colorRegistry.js';
+import { foreground } from '@vswork/platform/theme/common/colors/baseColors.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ColorScheme, isDark } from '@vswork/platform/theme/common/theme.js';
 
 // < --- Workbench (not customizable) --- >
 

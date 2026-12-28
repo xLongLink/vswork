@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey } from '../../../../base/common/types.js';
+import { hasKey } from '@vswork/core/common/types.js';
 import { ToolCallStatus, type StringOrMarkdown, type ToolCallState, type ToolDefinition } from '../state/protocol/state.js';
 import type { IAgentMetadataSource } from './metadata.js';
 import { hasVSCodeToolCallMeta, readToolCallMeta as readVSCodeToolCallMeta, type ToolKind } from './vscode/agentToolCallMeta.js';

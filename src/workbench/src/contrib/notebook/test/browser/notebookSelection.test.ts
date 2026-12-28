@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { FoldingModel, updateFoldingStateAtIndex } from '../../browser/viewModel/foldingModel.js';
 import { runDeleteAction } from '../../browser/controller/cellOperations.js';
 import { NotebookCellSelectionCollection } from '../../browser/viewModel/cellSelectionCollection.js';
 import { CellEditType, CellKind, SelectionStateType } from '../../common/notebookCommon.js';
 import { createNotebookCellList, setupInstantiationService, TestCell, withTestNotebook } from './testNotebookEditor.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 
 suite('NotebookSelection', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

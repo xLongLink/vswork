@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { Sequencer } from '../../../base/common/async.js';
+import type { Sequencer } from '@vswork/core/common/async.js';
 import type { IAgentProviderSendStageRecorder } from './agentHostTelemetry.js';
 
 export const agentHostProviderOperations = [

@@ -6,10 +6,10 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import * as os from 'os';
-import { join } from '../../../base/common/path.js';
-import { connectionTokenCookieName, connectionTokenQueryName } from '../../../base/common/network.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { getRandomTestPath } from '../../../base/test/node/testUtils.js';
+import { join } from '@vswork/core/common/path.js';
+import { connectionTokenCookieName, connectionTokenQueryName } from '@vswork/core/common/network.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
 import {
 	MandatoryServerConnectionToken,
 	parseServerConnectionToken,

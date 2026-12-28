@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IMatch, matchesContiguousSubString, matchesWords } from '../../../../base/common/filters.js';
+import { IMatch, matchesContiguousSubString, matchesWords } from '@vswork/core/common/filters.js';
 
 const customizationSearchSeparators = /[\s\-_./]+/;
 

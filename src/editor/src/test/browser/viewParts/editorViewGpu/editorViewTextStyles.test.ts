@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { applyTextStyleRuns } from '../../../../browser/viewParts/editorViewGpu/editorViewTextStyles.js';
 import type { TokenInput } from '../../../../browser/viewParts/editorViewGpu/editorViewTypes.js';
 

@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as os from 'os';
-import { FileAccess } from '../../../base/common/network.js';
-import * as path from '../../../base/common/path.js';
-import { IProcessEnvironment, isMacintosh, isWindows } from '../../../base/common/platform.js';
-import * as process from '../../../base/common/process.js';
-import { format } from '../../../base/common/strings.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import { IProcessEnvironment, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import * as process from '@vswork/core/common/process.js';
+import { format } from '@vswork/core/common/strings.js';
 import { ILogService } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 import { IShellLaunchConfig, ITerminalEnvironment, ITerminalProcessOptions, ShellIntegrationInjectionFailureReason } from '../common/terminal.js';
@@ -16,8 +16,8 @@ import { EnvironmentVariableMutatorType } from '../common/environmentVariable.js
 import { deserializeEnvironmentVariableCollections } from '../common/environmentVariableShared.js';
 import { MergedEnvironmentVariableCollection } from '../common/environmentVariableCollection.js';
 import { chmod, mkdir, realpath } from 'fs/promises';
-import { isString, SingleOrMany } from '../../../base/common/types.js';
-import { getWindowsBuildNumberAsync } from '../../../base/node/windowsVersion.js';
+import { isString, SingleOrMany } from '@vswork/core/common/types.js';
+import { getWindowsBuildNumberAsync } from '@vswork/core/node/windowsVersion.js';
 
 export interface IShellIntegrationConfigInjection {
 	readonly type: 'injection';

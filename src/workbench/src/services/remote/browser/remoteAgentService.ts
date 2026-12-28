@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IRemoteAgentService } from '../common/remoteAgentService.js';
-import { IRemoteAuthorityResolverService, RemoteAuthorityResolverError } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
+import { IRemoteAuthorityResolverService, RemoteAuthorityResolverError } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { AbstractRemoteAgentService } from '../common/abstractRemoteAgentService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ISignService } from '../../../../platform/sign/common/sign.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { Severity } from '../../../../platform/notification/common/notification.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ISignService } from '@vswork/platform/sign/common/sign.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Severity } from '@vswork/platform/notification/common/notification.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { IHostService } from '../../host/browser/host.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
-import { IRemoteSocketFactoryService } from '../../../../platform/remote/common/remoteSocketFactoryService.js';
+import { IRemoteSocketFactoryService } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
 
 export class RemoteAgentService extends AbstractRemoteAgentService implements IRemoteAgentService {
 	constructor(

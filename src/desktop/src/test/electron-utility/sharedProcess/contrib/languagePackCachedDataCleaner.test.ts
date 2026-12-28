@@ -6,14 +6,14 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import { tmpdir } from 'os';
-import { errorHandler } from '../../../../../base/common/errors.js';
-import { join } from '../../../../../base/common/path.js';
-import { Promises } from '../../../../../base/node/pfs.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { getRandomTestPath } from '../../../../../base/test/node/testUtils.js';
-import { INativeEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { errorHandler } from '@vswork/core/common/errors.js';
+import { join } from '@vswork/core/common/path.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { getRandomTestPath } from '@vswork/core/test/node/testUtils.js';
+import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { LanguagePackCachedDataCleaner } from '../../../../electron-utility/sharedProcess/contrib/languagePackCachedDataCleaner.js';
 
 suite('LanguagePackCachedDataCleaner', () => {

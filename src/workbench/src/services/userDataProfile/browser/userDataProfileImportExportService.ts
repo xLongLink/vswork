@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/userDataProfileView.css';
-import { localize } from '../../../../nls.js';
-import { isMarkdownString } from '../../../../base/common/htmlContent.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { localize } from '@vswork/core/nls.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Emitter } from '@vswork/core/common/event.js';
 import {
 	IUserDataProfileImportExportService,
 	PROFILE_FILTER,
@@ -26,12 +26,12 @@ import {
 	isProfileURL,
 	PROFILE_URL_AUTHORITY_PREFIX
 } from '../common/userDataProfile.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IDialogService, IFileDialogService, IPromptButton } from '../../../../platform/dialogs/common/dialogs.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { IDialogService, IFileDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { URI } from '../../../../base/common/uri.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITreeItem, ITreeViewDataProvider } from '../../../common/views.js';
 import {
 	IUserDataProfile,
@@ -39,29 +39,29 @@ import {
 	IUserDataProfilesService,
 	ProfileResourceType,
 	ProfileResourceTypeFlags
-} from '../../../../platform/userDataProfile/common/userDataProfile.js';
+} from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { SettingsResource, SettingsResourceTreeItem } from './settingsResource.js';
 import { KeybindingsResource, KeybindingsResourceTreeItem } from './keybindingsResource.js';
 import { SnippetsResource, SnippetsResourceTreeItem } from './snippetsResource.js';
 import { TasksResource, TasksResourceTreeItem } from './tasksResource.js';
 import { ExtensionsResource, ExtensionsResourceExportTreeItem, ExtensionsResourceTreeItem } from './extensionsResource.js';
 import { GlobalStateResource, GlobalStateResourceExportTreeItem, GlobalStateResourceTreeItem } from './globalStateResource.js';
-import { InMemoryFileSystemProvider } from '../../../../platform/files/common/inMemoryFilesystemProvider.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { IQuickInputService, QuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { escapeRegExpCharacters } from '../../../../base/common/strings.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import Severity from '../../../../base/common/severity.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { asText, IRequestService } from '../../../../platform/request/common/request.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { Mutable, isUndefined } from '../../../../base/common/types.js';
-import { CancelablePromise, createCancelablePromise } from '../../../../base/common/async.js';
+import { IQuickInputService, QuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { asText, IRequestService } from '@vswork/platform/request/common/request.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { Mutable, isUndefined } from '@vswork/core/common/types.js';
+import { CancelablePromise, createCancelablePromise } from '@vswork/core/common/async.js';
 
 interface IUserDataProfileTemplate {
 	readonly name: string;

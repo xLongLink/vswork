@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mock } from '../../../../../base/test/common/mock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 
 /**
  * A data transfer as Chromium exposes it during `dragenter` and `dragover`: its types and item kinds are readable,

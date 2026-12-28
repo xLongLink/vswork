@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { ProgressBar } from '../../../../../../../base/browser/ui/progressbar/progressbar.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { getDurationString } from '../../../../../../../base/common/date.js';
-import { IMarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { Lazy } from '../../../../../../../base/common/lazy.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { getExtensionForMimeType, Mimes, normalizeMimeType } from '../../../../../../../base/common/mime.js';
-import { autorun } from '../../../../../../../base/common/observable.js';
-import { basename } from '../../../../../../../base/common/resources.js';
-import { ILanguageService } from '../../../../../../../editor/common/languages/language.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../../../editor/common/languages/modesRegistry.js';
-import { IModelService } from '../../../../../../../editor/common/services/model.js';
-import { localize } from '../../../../../../../nls.js';
-import { ByteSize, IFileService } from '../../../../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../../../platform/log/common/log.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { ProgressBar } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { getDurationString } from '@vswork/core/common/date.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { getExtensionForMimeType, Mimes, normalizeMimeType } from '@vswork/core/common/mime.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { localize } from '@vswork/core/nls.js';
+import { ByteSize, IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ChatResponseResource } from '../../../../common/model/chatModel.js';
 import { IChatToolInvocation, IChatToolInvocationSerialized } from '../../../../common/chatService/chatService.js';
 import { getToolResultImageResources } from '../../../../common/chatImageExtraction.js';

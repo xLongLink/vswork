@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { Query } from '../../common/extensionQuery.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Extension query', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

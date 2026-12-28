@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHTMLElement } from '../../../../base/browser/dom.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { ActionRunner, IAction } from '../../../../base/common/actions.js';
-import { asArray } from '../../../../base/common/arrays.js';
-import { dispose, IDisposable } from '../../../../base/common/lifecycle.js';
-import { MarshalledId } from '../../../../base/common/marshallingIds.js';
-import { SingleOrMany } from '../../../../base/common/types.js';
-import { getFlatContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IMenu } from '../../../../platform/actions/common/actions.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
+import { isHTMLElement } from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { SingleOrMany } from '@vswork/core/common/types.js';
+import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenu } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { ITerminalInstance } from './terminal.js';
 import { ISerializedTerminalInstanceContext, TerminalCommandId } from '../common/terminal.js';
 

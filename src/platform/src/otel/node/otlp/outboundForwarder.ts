@@ -5,10 +5,10 @@
 
 import type * as http from 'http';
 import type * as https from 'https';
-import { Queue } from '../../../../base/common/async.js';
-import { getErrorCode } from '../../../../base/common/errors.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { dirname } from '../../../../base/common/path.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { getErrorCode } from '@vswork/core/common/errors.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { dirname } from '@vswork/core/common/path.js';
 import { URL } from 'url';
 import { promises as fs } from 'fs';
 import { ILogService } from '../../../log/common/log.js';

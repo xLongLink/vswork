@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IAutomationSchedule } from '../../../common/automations/automation.js';
 import { automationScheduleToLocal, automationScheduleToUTC, getAutomationCronValidationError } from '../../../common/automations/schedule.js';
 

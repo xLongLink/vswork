@@ -16,13 +16,13 @@ import {
 } from '../../browser/controller/cellOperations.js';
 import { CellEditType, CellKind, SelectionStateType } from '../../common/notebookCommon.js';
 import { withTestNotebook } from './testNotebookEditor.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { ResourceTextEdit } from '../../../../../editor/browser/services/bulkEditService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
 import { ResourceNotebookCellEdit } from '../../../bulkEdit/browser/bulkCellEdits.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { ITextBuffer, ValidAnnotatedEditOperation } from '../../../../../editor/common/model.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextBuffer, ValidAnnotatedEditOperation } from '@vswork/editor/common/model.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 
 suite('CellOperations', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

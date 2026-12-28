@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { resolveRemoteAgentHostEntryAuthority, sshAuthorityString } from '../../../../platform/agentHost/common/remoteAgentHostAuthority.js';
+import { resolveRemoteAgentHostEntryAuthority, sshAuthorityString } from '@vswork/agents/common/remoteAgentHostAuthority.js';
 import { isAgentHostProvider, LOCAL_AGENT_HOST_PROVIDER_ID, REMOTE_AGENT_HOST_PROVIDER_PREFIX } from '../common/agentHostSessionsProvider.js';
-import { URI } from '../../../../base/common/uri.js';
-import { AGENT_HOST_SCHEME, LOCAL_AGENT_HOST_AUTHORITY } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { AGENT_HOST_SCHEME, LOCAL_AGENT_HOST_AUTHORITY } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { ISessionsProvider } from '../common/sessionsProvider.js';
-import { findDevContainerSample } from '../../../../platform/agentHost/common/devContainerSamples.js';
-import { localize } from '../../../../nls.js';
+import { findDevContainerSample } from '@vswork/agents/common/devContainerSamples.js';
+import { localize } from '@vswork/core/nls.js';
 
 export { resolveRemoteAgentHostEntryAuthority, sshAuthorityString };
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { connectionTokenQueryName } from '../../../base/common/network.js';
+import { connectionTokenQueryName } from '@vswork/core/common/network.js';
 
 export const enum RemoteAgentHostInputValidationError {
 	Empty = 'empty',

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { distinct, coalesce } from '../../../../base/common/arrays.js';
-import * as strings from '../../../../base/common/strings.js';
-import { OperatingSystem, Language } from '../../../../base/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
+import { distinct, coalesce } from '@vswork/core/common/arrays.js';
+import * as strings from '@vswork/core/common/strings.js';
+import { OperatingSystem, Language } from '@vswork/core/common/platform.js';
 import {
 	IMatch,
 	IFilter,
@@ -15,20 +15,20 @@ import {
 	matchesWords,
 	matchesBaseContiguousSubString,
 	matchesContiguousSubString
-} from '../../../../base/common/filters.js';
-import { ResolvedKeybinding, ResolvedChord } from '../../../../base/common/keybindings.js';
-import { AriaLabelProvider, UserSettingsLabelProvider, UILabelProvider, ModifierLabels as ModLabels } from '../../../../base/common/keybindingLabels.js';
-import { MenuRegistry } from '../../../../platform/actions/common/actions.js';
+} from '@vswork/core/common/filters.js';
+import { ResolvedKeybinding, ResolvedChord } from '@vswork/core/common/keybindings.js';
+import { AriaLabelProvider, UserSettingsLabelProvider, UILabelProvider, ModifierLabels as ModLabels } from '@vswork/core/common/keybindingLabels.js';
+import { MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import { EditorModel } from '../../../common/editor/editorModel.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { ResolvedKeybindingItem } from '../../../../platform/keybinding/common/resolvedKeybindingItem.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
 import { getAllUnboundCommands } from '../../keybinding/browser/unboundCommands.js';
 import { IKeybindingItemEntry, KeybindingMatches, KeybindingMatch, IKeybindingItem } from '../common/preferences.js';
-import { ICommandAction, ILocalizedString } from '../../../../platform/action/common/action.js';
-import { isEmptyObject, isString } from '../../../../base/common/types.js';
+import { ICommandAction, ILocalizedString } from '@vswork/platform/action/common/action.js';
+import { isEmptyObject, isString } from '@vswork/core/common/types.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
-import { ExtensionIdentifier, ExtensionIdentifierMap, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
+import { ExtensionIdentifier, ExtensionIdentifierMap, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 
 export const KEYBINDING_ENTRY_TEMPLATE_ID = 'keybinding.entry.template';
 

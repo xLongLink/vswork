@@ -5,29 +5,29 @@
 
 import { ISaveOptions, UntitledTextEditorOrigin } from '../../../common/editor.js';
 import { BaseTextEditorModel } from '../../../common/editor/textEditorModel.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import { IWorkingCopyBackupService } from '../../workingCopy/common/workingCopyBackup.js';
-import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { createTextBufferFactory, createTextBufferFactoryFromStream } from '../../../../editor/common/model/textModel.js';
-import { ITextEditorModel } from '../../../../editor/common/services/resolverService.js';
+import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { createTextBufferFactory, createTextBufferFactoryFromStream } from '@vswork/editor/common/model/textModel.js';
+import { ITextEditorModel } from '@vswork/editor/common/services/resolverService.js';
 import { IWorkingCopyService } from '../../workingCopy/common/workingCopyService.js';
 import { IWorkingCopy, WorkingCopyCapabilities, IWorkingCopyBackup, NO_TYPE_ID, IWorkingCopySaveEvent } from '../../workingCopy/common/workingCopy.js';
 import { IEncodingSupport, ILanguageSupport, ITextFileService } from '../../textfile/common/textfiles.js';
-import { IModelContentChangedEvent } from '../../../../editor/common/textModelEvents.js';
-import { assertReturnsDefined } from '../../../../base/common/types.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ensureValidWordDefinition } from '../../../../editor/common/core/wordHelper.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ensureValidWordDefinition } from '@vswork/editor/common/core/wordHelper.js';
 import { IEditorService } from '../../editor/common/editorService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { getCharContainingOffset } from '../../../../base/common/strings.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { getCharContainingOffset } from '@vswork/core/common/strings.js';
 import { UTF8 } from '../../textfile/common/encoding.js';
-import { bufferToReadable, bufferToStream, VSBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../../base/common/buffer.js';
+import { bufferToReadable, bufferToStream, VSBuffer, VSBufferReadable, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
 import { ILanguageDetectionService } from '../../languageDetection/common/languageDetectionWorkerService.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 
 export interface IUntitledTextEditorModel extends ITextEditorModel, ILanguageSupport, IEncodingSupport, IWorkingCopy {
 	/**

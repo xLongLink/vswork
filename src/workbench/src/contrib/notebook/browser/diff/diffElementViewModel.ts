@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../base/common/event.js';
-import { hash } from '../../../../../base/common/hash.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { DiffEditorWidget } from '../../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
-import { FontInfo } from '../../../../../editor/common/config/fontInfo.js';
-import * as editorCommon from '../../../../../editor/common/editorCommon.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { DiffEditorWidget } from '@vswork/editor/browser/widget/diffEditor/diffEditorWidget.js';
+import { FontInfo } from '@vswork/editor/common/config/fontInfo.js';
+import * as editorCommon from '@vswork/editor/common/editorCommon.js';
 import { getEditorPadding } from './diffCellEditorOptions.js';
 import { DiffNestedCellViewModel } from './diffNestedCellViewModel.js';
 import { NotebookDiffEditorEventDispatcher, NotebookDiffViewEventType } from './eventDispatcher.js';
@@ -20,8 +20,8 @@ import { getFormattedMetadataJSON, NotebookCellTextModel } from '../../common/mo
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
 import { CellUri, ICellOutput, INotebookTextModel, IOutputDto, IOutputItemDto } from '../../common/notebookCommon.js';
 import { INotebookService } from '../../common/notebookService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IDiffEditorHeightCalculatorService } from './editorHeightCalculator.js';
 import { NotebookDocumentMetadataTextModel } from '../../common/model/notebookMetadataTextModel.js';
 

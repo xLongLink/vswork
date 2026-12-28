@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, IReference } from '../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, IReference } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { StandaloneCodeEditorService } from '../../browser/standaloneCodeEditorService.js';
 import {
 	StandaloneCommandService,
@@ -16,14 +16,14 @@ import {
 } from '../../browser/standaloneServices.js';
 import { InMemoryTextModelService } from '../../../common/services/inMemoryTextModelService.js';
 import { IResolvedTextEditorModel } from '../../../common/services/resolverService.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { StandaloneThemeService } from '../../browser/standaloneThemeService.js';
-import { ContextKeyService } from '../../../../platform/contextkey/browser/contextKeyService.js';
-import { InstantiationService } from '../../../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IKeyboardEvent } from '../../../../platform/keybinding/common/keybinding.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
-import { NullTelemetryService } from '../../../../platform/telemetry/common/telemetryUtils.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeyboardEvent } from '@vswork/platform/keybinding/common/keybinding.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { createModelServices } from '../../../test/common/testTextModel.js';
 import { IModelService } from '../../../common/services/model.js';
 

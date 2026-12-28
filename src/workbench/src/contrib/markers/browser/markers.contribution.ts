@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './markersFileDecorations.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { localize, localize2 } from '../../../../nls.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import { Marker, RelatedInformation, ResourceMarkers } from './markersModel.js';
 import { MarkersView } from './markersView.js';
-import { MenuId, registerAction2, Action2 } from '../../../../platform/actions/common/actions.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import { MenuId, registerAction2, Action2 } from '@vswork/platform/actions/common/actions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { MarkersViewMode, Markers, MarkersContextKeys } from '../common/markers.js';
 import Messages from './messages.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IMarkersView } from './markers.js';
-import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { Disposable, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { Disposable, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
 import { IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment, IStatusbarEntry } from '../../../services/statusbar/browser/statusbar.js';
-import { IMarkerService, MarkerStatistics } from '../../../../platform/markers/common/markers.js';
+import { IMarkerService, MarkerStatistics } from '@vswork/platform/markers/common/markers.js';
 import {
 	ViewContainer,
 	IViewContainersRegistry,
@@ -33,17 +33,17 @@ import {
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { getVisbileViewContextKey, FocusedViewContext } from '../../../common/contextkeys.js';
 import { ViewPaneContainer } from '../../../browser/parts/views/viewPaneContainer.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { ViewAction } from '../../../browser/parts/views/viewPane.js';
 import { IActivityService, NumberBadge } from '../../../services/activity/common/activity.js';
 import { viewFilterSubmenu } from '../../../browser/parts/views/viewFilter.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { problemsConfigurationNodeBase } from '../../../common/configuration.js';
 import { MarkerChatContextContribution } from './markersChatContext.js';
-import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import { ProblemsAccessibilityHelp } from './markersAccessibilityHelp.js';
 
 KeybindingsRegistry.registerCommandAndKeybindingRule({

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { localize2 } from '../../../../../nls.js';
-import { Action2 } from '../../../../../platform/actions/common/actions.js';
-import { userModelRouterFolder } from '../../../../../platform/agentHost/common/modelRouter.js';
-import { ModelRouterEnabledSettingId } from '../../../../../platform/agentHost/common/modelRouterConfig.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { INativeHostService } from '../../../../../platform/native/common/native.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
+import { userModelRouterFolder } from '@vswork/agents/common/modelRouter.js';
+import { ModelRouterEnabledSettingId } from '@vswork/agents/common/modelRouterConfig.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { RemoteNameContext } from '../../../../common/contextkeys.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { CHAT_CATEGORY } from '../../browser/actions/chatActions.js';

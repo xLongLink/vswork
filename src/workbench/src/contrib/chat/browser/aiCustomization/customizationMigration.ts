@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { splitLinesIncludeSeparators } from '../../../../../base/common/strings.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { basename, dirname } from '../../../../../base/common/resources.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../../platform/files/common/files.js';
+import { splitLinesIncludeSeparators } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { basename, dirname } from '@vswork/core/common/resources.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { FileOperationResult, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
 import { getCleanPromptName, getPromptFileExtension, SKILL_FILENAME, VALID_SKILL_NAME_REGEX } from '../../common/promptSyntax/config/promptFileLocations.js';
 import { IHeaderAttribute, ParsedPromptFile, PromptFileParser, PromptHeaderAttributes } from '../../common/promptSyntax/promptFileParser.js';
 import {

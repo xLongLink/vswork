@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IChat, ISession } from '../../../../workbench/services/sessions/common/session.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { ITaskEntry } from './sessionsTasksService.js';
 
 /**

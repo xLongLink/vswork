@@ -5,13 +5,13 @@
 
 import { ICodeEditor } from '../editorBrowser.js';
 import { TextEdit, WorkspaceEdit, WorkspaceEditMetadata, IWorkspaceFileEdit, WorkspaceFileEditOptions, IWorkspaceTextEdit } from '../../common/languages.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { IProgress, IProgressStep } from '../../../platform/progress/common/progress.js';
-import { IDisposable } from '../../../base/common/lifecycle.js';
-import { URI } from '../../../base/common/uri.js';
-import { isObject } from '../../../base/common/types.js';
-import { UndoRedoSource } from '../../../platform/undoRedo/common/undoRedo.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IProgress, IProgressStep } from '@vswork/platform/progress/common/progress.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { UndoRedoSource } from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { TextModelEditSource } from '../../common/textModelEditSource.js';
 
 export const IBulkEditService = createDecorator<IBulkEditService>('IWorkspaceEditService');

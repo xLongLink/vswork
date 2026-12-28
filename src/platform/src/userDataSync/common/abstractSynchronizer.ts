@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '../../../base/common/arrays.js';
-import { CancelablePromise, createCancelablePromise, ThrottledDelayer } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { Emitter, Event } from '../../../base/common/event.js';
-import { parse, ParseError } from '../../../base/common/json.js';
-import { FormattingOptions } from '../../../base/common/jsonFormatter.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { IExtUri } from '../../../base/common/resources.js';
-import { uppercaseFirstLetter } from '../../../base/common/strings.js';
-import { isString, isUndefined } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { IHeaders } from '../../../base/parts/request/common/request.js';
-import { localize } from '../../../nls.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { CancelablePromise, createCancelablePromise, ThrottledDelayer } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { parse, ParseError } from '@vswork/core/common/json.js';
+import { FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IExtUri } from '@vswork/core/common/resources.js';
+import { uppercaseFirstLetter } from '@vswork/core/common/strings.js';
+import { isString, isUndefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IHeaders } from '@vswork/core/parts/request/common/request.js';
+import { localize } from '@vswork/core/nls.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { FileChangesEvent, FileOperationError, FileOperationResult, IFileContent, IFileService, toFileOperationResult } from '../../files/common/files.js';

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Selection } from '../../../common/core/selection.js';
 import { TextChange } from '../../../common/core/textChange.js';
 import { EndOfLineSequence } from '../../../common/model.js';

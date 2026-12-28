@@ -86,7 +86,7 @@ export class MonacoGenerator {
 		}
 
 		fs.writeFileSync(result.filePath, result.content);
-		fs.writeFileSync(path.join(REPO_SRC_FOLDER, 'vs/editor/common/standalone/standaloneEnums.ts'), result.enums);
+		fs.writeFileSync(path.join(REPO_SRC_FOLDER, 'editor/src/common/standalone/standaloneEnums.ts'), result.enums);
 		this._log(`monaco.d.ts is changed - total time took ${Date.now() - startTime} ms`);
 		if (!this._isWatch) {
 			throw new Error('monaco.d.ts is no longer up to date. Please run bun run watch and commit the new file.');

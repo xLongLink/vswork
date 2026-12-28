@@ -6,7 +6,7 @@
 import {
 	IExtensionRecommendationNotificationService,
 	RecommendationsNotificationResult
-} from '../../../../platform/extensionRecommendations/common/extensionRecommendations.js';
+} from '@vswork/platform/extensionRecommendations/common/extensionRecommendations.js';
 
 export class NullExtensionRecommendationNotificationService implements IExtensionRecommendationNotificationService {
 	readonly _serviceBrand: undefined;

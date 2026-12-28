@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stringHash } from '../../../../../../base/common/hash.js';
+import { stringHash } from '@vswork/core/common/hash.js';
 
 /**
  * Returns the delay between two polls of one model. The key adds a stable offset of up to half the

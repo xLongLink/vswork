@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { Event } from '../../../../base/common/event.js';
-import { ExtensionIdentifier, IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
-import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import Severity from '../../../../base/common/severity.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
-import { Color } from '../../../../base/common/color.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ExtensionIdentifier, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import Severity from '@vswork/core/common/severity.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { Color } from '@vswork/core/common/color.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 
 export namespace Extensions {
 	export const ExtensionFeaturesRegistry = 'workbench.registry.extensionFeatures';

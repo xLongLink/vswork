@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isLinuxSnap, platform, Platform, PlatformToString } from '../../../base/common/platform.js';
-import { env, platform as nodePlatform } from '../../../base/common/process.js';
-import { generateUuid } from '../../../base/common/uuid.js';
+import { isLinuxSnap, platform, Platform, PlatformToString } from '@vswork/core/common/platform.js';
+import { env, platform as nodePlatform } from '@vswork/core/common/process.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import { ICommonProperties } from './telemetry.js';
 
 function getPlatformDetail(hostname: string): string | undefined {

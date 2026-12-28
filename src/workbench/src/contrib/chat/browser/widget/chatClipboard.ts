@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, getWindow, isHTMLElement } from '../../../../../base/browser/dom.js';
-import { appendEscapedMarkdownInlineCode, isPortableLinkTarget, isPortableMarkdownTarget } from '../../../../../base/common/htmlContent.js';
-import * as marked from '../../../../../base/common/marked/marked.js';
-import { IMarkdownEdit, markdownTokensToPlainText, rewriteMarkdownLinks } from '../../../../../base/common/markdownLinks.js';
+import { $, getWindow, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { appendEscapedMarkdownInlineCode, isPortableLinkTarget, isPortableMarkdownTarget } from '@vswork/core/common/htmlContent.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { IMarkdownEdit, markdownTokensToPlainText, rewriteMarkdownLinks } from '@vswork/core/common/markdownLinks.js';
 
 /**
  * Reads the target a rendered chat anchor points at. Clicks route through `data-href`, so that

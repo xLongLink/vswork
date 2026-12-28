@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isEmptyPattern, parse, splitGlobAware } from '../../../../../../base/common/glob.js';
-import { Iterable } from '../../../../../../base/common/iterator.js';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { localize } from '../../../../../../nls.js';
-import { IMarkerData, MarkerSeverity, MarkerTag } from '../../../../../../platform/markers/common/markers.js';
+import { isEmptyPattern, parse, splitGlobAware } from '@vswork/core/common/glob.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { localize } from '@vswork/core/nls.js';
+import { IMarkerData, MarkerSeverity, MarkerTag } from '@vswork/platform/markers/common/markers.js';
 import { ChatMode, IChatMode, IChatModeService } from '../../chatModes.js';
 import { ChatModeKind } from '../../constants.js';
 import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../languageModels.js';
@@ -25,10 +25,10 @@ import {
 	IValue,
 	PromptHeaderAttributes
 } from '../promptFileParser.js';
-import { IFileService } from '../../../../../../platform/files/common/files.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IPromptsService } from '../service/promptsService.js';
-import { ILabelService } from '../../../../../../platform/label/common/label.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import {
 	AGENTS_SOURCE_FOLDER,
 	CLAUDE_AGENTS_SOURCE_FOLDER,
@@ -37,10 +37,10 @@ import {
 	LEGACY_MODE_FILE_EXTENSION,
 	VALID_SKILL_NAME_REGEX
 } from '../config/promptFileLocations.js';
-import { Lazy } from '../../../../../../base/common/lazy.js';
-import { CancellationToken } from '../../../../../../base/common/cancellation.js';
-import { dirname } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { dirname } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getCanonicalAgentHookName, getValidAgentHookNames } from '../hookTypes.js';
 import {
 	claudeAgentAttributes as promptClaudeAgentAttributes,
@@ -49,7 +49,7 @@ import {
 	githubCopilotAgentAttributes,
 	githubCopilotBodyPlaceholders
 } from './promptFileAttributes.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IPathService } from '../../../../../services/path/common/pathService.js';
 import { ICustomizationHarnessService } from '../../customizationHarnessService.js';
 import {

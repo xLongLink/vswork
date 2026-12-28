@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../../../base/common/uri.js';
-import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
-import type { IAgentCreateSessionConfig } from '../../../../../../platform/agentHost/common/agent.js';
-import type { Turn } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import type { IAgentCreateSessionConfig } from '@vswork/platform/agentHost/common/agent.js';
+import type { Turn } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const IAgentHostImportConversationStore = createDecorator<IAgentHostImportConversationStore>('agentHostImportConversationStore');
 

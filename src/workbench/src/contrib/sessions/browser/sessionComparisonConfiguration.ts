@@ -11,7 +11,7 @@ import {
 } from '../../chat/browser/widget/input/modelPicker/modelPickerModelConfig.js';
 import { isModelComparisonSupported } from '../../chat/browser/widget/input/modelPicker/modelPickerPresentation.js';
 import { ILanguageModelChatMetadataAndIdentifier } from '../../chat/common/languageModels.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { ISessionType } from '../../../services/sessions/common/session.js';
 import { ISessionComparisonHarness } from '../common/sessionComparison.js';
 import { ISessionPermissionOption } from '../common/sessionsProvider.js';

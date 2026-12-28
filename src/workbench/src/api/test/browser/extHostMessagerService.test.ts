@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { MainThreadMessageService } from '../../browser/mainThreadMessageService.js';
-import { IDialogService, IPrompt, IPromptButton } from '../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService, IPrompt, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
 import {
 	INotificationService,
 	INotification,
@@ -19,18 +19,18 @@ import {
 	INotificationSourceFilter,
 	NotificationsFilter,
 	IStatusHandle
-} from '../../../../platform/notification/common/notification.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { Event } from '../../../../base/common/event.js';
-import { TestDialogService } from '../../../../platform/dialogs/test/common/testDialogService.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+} from '@vswork/platform/notification/common/notification.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestExtensionService } from '../../../test/common/workbenchTestServices.js';
 import { NotificationViewItem } from '../../../common/notifications.js';
-import { LinkedTextNode } from '../../../../base/common/linkedText.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { InMemoryStorageService } from '../../../../platform/storage/common/storage.js';
+import { LinkedTextNode } from '@vswork/core/common/linkedText.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import { NotificationService } from '../../../services/notification/common/notificationService.js';
 import { NotificationActionRunner } from '../../../browser/parts/notifications/notificationsCommands.js';
 import { logNotificationShown } from '../../../common/notificationTelemetry.js';
@@ -38,7 +38,7 @@ import { TestNotificationTelemetryService } from '../../../test/common/testNotif
 import { ExtHostMessageService } from '../../common/extHostMessageService.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { MainThreadMessageServiceShape } from '../../common/extHost.protocol.js';
 
 const emptyCommandService: ICommandService = {

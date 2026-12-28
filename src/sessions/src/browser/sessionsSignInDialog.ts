@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionsSetUp.css';
-import { Button } from '../../base/browser/ui/button/button.js';
-import { Dialog, DialogContentsAlignment } from '../../base/browser/ui/dialog/dialog.js';
-import { Codicon } from '../../base/common/codicons.js';
-import { onUnexpectedError } from '../../base/common/errors.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../base/common/lifecycle.js';
-import { localize } from '../../nls.js';
-import { ICommandService } from '../../platform/commands/common/commands.js';
-import { IKeybindingService } from '../../platform/keybinding/common/keybinding.js';
-import { createWorkbenchDialogOptions } from '../../workbench/browser/parts/dialogs/dialog.js';
-import { IHostService } from '../../workbench/services/host/browser/host.js';
-import { IWorkbenchLayoutService } from '../../workbench/services/layout/browser/layoutService.js';
-import { RETURN_TO_VSCODE_EDITOR_COMMAND_ID } from '../../workbench/contrib/sessions/common/sessionCommands.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { Dialog, DialogContentsAlignment } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { createWorkbenchDialogOptions } from '@vswork/workbench/browser/parts/dialogs/dialog.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { RETURN_TO_VSCODE_EDITOR_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 
 export function createSessionsSignInDialogOptions(
 	commandService: ICommandService,

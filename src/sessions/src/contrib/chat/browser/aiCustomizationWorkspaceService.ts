@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { derived, IObservable, observableSignalFromEvent, observableValue, ISettableObservable } from '../../../../base/common/observable.js';
-import { relativePath, basename } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { derived, IObservable, observableSignalFromEvent, observableValue, ISettableObservable } from '@vswork/core/common/observable.js';
+import { relativePath, basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import {
 	IAICustomizationWorkspaceService,
 	AICustomizationManagementSection,
 	IAICustomizationTargetLabels
-} from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { IChatPromptSlashCommand, IPromptsService } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
-import { IChatSessionContext, IActiveChatSessionService } from '../../../../workbench/contrib/chat/common/activeChatSessionService.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { CustomizationCreatorService } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationCreatorService.js';
-import { PromptsType } from '../../../../workbench/contrib/chat/common/promptSyntax/promptTypes.js';
-import { IGitService } from '../../../../workbench/contrib/git/common/gitService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
-import { localize } from '../../../../nls.js';
-import { AGENT_HOST_SCHEME } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { ISessionFolder } from '../../../../workbench/services/sessions/common/session.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
+} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { IChatPromptSlashCommand, IPromptsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
+import { IChatSessionContext, IActiveChatSessionService } from '@vswork/workbench/contrib/chat/common/activeChatSessionService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { CustomizationCreatorService } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationCreatorService.js';
+import { PromptsType } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptTypes.js';
+import { IGitService } from '@vswork/workbench/contrib/git/common/gitService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { localize } from '@vswork/core/nls.js';
+import { AGENT_HOST_SCHEME } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { ISessionFolder } from '@vswork/workbench/services/sessions/common/session.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 
 /**
  * Agent Sessions override of IAICustomizationWorkspaceService.

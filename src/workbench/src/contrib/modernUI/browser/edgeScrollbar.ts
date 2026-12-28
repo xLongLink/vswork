@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, EventType, getWindow, isHTMLElement } from '../../../../base/browser/dom.js';
-import { findOverlayAnchorOf } from '../../../../base/browser/overlayLayoutElement.js';
-import { getVerticalScrollbar } from '../../../../base/browser/ui/scrollbar/verticalScrollbar.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { addDisposableListener, EventType, getWindow, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { findOverlayAnchorOf } from '@vswork/core/browser/overlayLayoutElement.js';
+import { getVerticalScrollbar } from '@vswork/core/browser/ui/scrollbar/verticalScrollbar.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 interface IEdgeScrollbar {
 	readonly element: HTMLElement;

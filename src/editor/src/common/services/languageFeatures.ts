@@ -38,7 +38,7 @@ import {
 	StructuralDiffProvider,
 	TypeDefinitionProvider
 } from '../languages.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export const ILanguageFeaturesService = createDecorator<ILanguageFeaturesService>('ILanguageFeaturesService');
 

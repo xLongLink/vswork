@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../base/browser/dom.js';
-import { Color } from '../../../../base/common/color.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { IDisposable, DisposableStore } from '../../../../base/common/lifecycle.js';
-import { ICodeEditor, IEditorMouseEvent, isCodeEditor, MouseTargetType } from '../../../../editor/browser/editorBrowser.js';
-import { IPosition } from '../../../../editor/common/core/position.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import * as languages from '../../../../editor/common/languages.js';
-import { ZoneWidget } from '../../../../editor/contrib/zoneWidget/browser/zoneWidget.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Color } from '@vswork/core/common/color.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor, IEditorMouseEvent, isCodeEditor, MouseTargetType } from '@vswork/editor/browser/editorBrowser.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { ZoneWidget } from '@vswork/editor/contrib/zoneWidget/browser/zoneWidget.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { CommentGlyphWidget } from './commentGlyphWidget.js';
 import { ICommentService } from './commentService.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { CommentThreadWidget } from './commentThreadWidget.js';
 import { commentThreadStateBackgroundColorVar, commentThreadStateColorVar } from './commentColors.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { StableEditorScrollState } from '../../../../editor/browser/stableEditorScroll.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { StableEditorScrollState } from '@vswork/editor/browser/stableEditorScroll.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import {
 	commentThreadHasDraft,
 	CommentWidgetFocus,

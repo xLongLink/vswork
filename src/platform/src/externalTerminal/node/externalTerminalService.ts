@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as cp from 'child_process';
-import { memoize } from '../../../base/common/decorators.js';
-import { FileAccess } from '../../../base/common/network.js';
-import * as path from '../../../base/common/path.js';
-import * as env from '../../../base/common/platform.js';
-import { sanitizeProcessEnvironment } from '../../../base/common/processes.js';
-import * as pfs from '../../../base/node/pfs.js';
-import * as processes from '../../../base/node/processes.js';
-import * as nls from '../../../nls.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import * as path from '@vswork/core/common/path.js';
+import * as env from '@vswork/core/common/platform.js';
+import { sanitizeProcessEnvironment } from '@vswork/core/common/processes.js';
+import * as pfs from '@vswork/core/node/pfs.js';
+import * as processes from '@vswork/core/node/processes.js';
+import * as nls from '@vswork/core/nls.js';
 import { DEFAULT_TERMINAL_OSX, IExternalTerminalService, IExternalTerminalSettings, ITerminalForPlatform } from '../common/externalTerminal.js';
 import { ITerminalEnvironment } from '../../terminal/common/terminal.js';
 

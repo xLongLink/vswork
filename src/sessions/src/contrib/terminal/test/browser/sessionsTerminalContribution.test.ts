@@ -4,33 +4,33 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { constObservable, IReader, ISettableObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { constObservable, IReader, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
 import {
 	IAgentHostTerminalCreateOptions,
 	IAgentHostTerminalProfileInfo,
 	IAgentHostTerminalService
-} from '../../../../../workbench/contrib/terminal/browser/agentHostTerminalService.js';
-import { ITerminalProfileService, TERMINAL_VIEW_ID, TerminalCommandId } from '../../../../../workbench/contrib/terminal/common/terminal.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { buildAgentHostSessionWorkspace } from '../../../../../workbench/contrib/sessions/common/agentHostSessionWorkspace.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { NullLogService, ILogService } from '../../../../../platform/log/common/log.js';
-import { ITerminalGroup, ITerminalGroupService, ITerminalInstance, ITerminalService } from '../../../../../workbench/contrib/terminal/browser/terminal.js';
+} from '@vswork/workbench/contrib/terminal/browser/agentHostTerminalService.js';
+import { ITerminalProfileService, TERMINAL_VIEW_ID, TerminalCommandId } from '@vswork/workbench/contrib/terminal/common/terminal.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
+import { buildAgentHostSessionWorkspace } from '@vswork/workbench/contrib/sessions/common/agentHostSessionWorkspace.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { NullLogService, ILogService } from '@vswork/platform/log/common/log.js';
+import { ITerminalGroup, ITerminalGroupService, ITerminalInstance, ITerminalService } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
 import {
 	ITerminalCapabilityStore,
 	ICommandDetectionCapability,
 	TerminalCapability
-} from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalLocation } from '../../../../../platform/terminal/common/terminal.js';
-import { toAgentHostUri } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { AgentSessionProviders } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentSessions.js';
+} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
+import { toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { AgentSessionProviders } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessions.js';
 import {
 	ChatInteractivity,
 	IChat,
@@ -38,32 +38,32 @@ import {
 	ISessionWorkspace,
 	SessionRemoteConnectionFailureReason,
 	SessionRemoteConnectionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { SessionsTerminalContribution } from '../../browser/sessionsTerminalContribution.js';
-import { TestPathService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { IPathService } from '../../../../../workbench/services/path/common/pathService.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { ContextKeyExpression, ContextKeyValue, IContext, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
-import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionsProvider } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { TestPathService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { IPathService } from '@vswork/workbench/services/path/common/pathService.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ContextKeyExpression, ContextKeyValue, IContext, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
+import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { SESSIONS_LAYOUT_SCOPE_SETTING } from '../../../../common/chatLayout.js';
-import { isIMenuItem, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { ActivePanelContext, IsAuxiliaryWindowContext, LayoutModeContext, PanelVisibleContext } from '../../../../../workbench/common/contextkeys.js';
-import { TerminalContextKeys } from '../../../../../workbench/contrib/terminal/common/terminalContextKey.js';
-import { Menus, SessionActivityBarGroup } from '../../../../../workbench/contrib/sessions/browser/menus.js';
+import { isIMenuItem, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
+import { ActivePanelContext, IsAuxiliaryWindowContext, LayoutModeContext, PanelVisibleContext } from '@vswork/workbench/common/contextkeys.js';
+import { TerminalContextKeys } from '@vswork/workbench/contrib/terminal/common/terminalContextKey.js';
+import { Menus, SessionActivityBarGroup } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import '../../../../browser/layoutActions.js';
 import { CustomViewVisibleContext } from '../../../../common/agentsWindowContextKeys.js';
-import { SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ITestSessionWithChat, sessionHostServiceOf } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ICustomViewDescriptor, ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
+import { SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { ISessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { ITestSessionWithChat, sessionHostServiceOf } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ICustomViewDescriptor, ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
 
 const HOME_DIR = URI.file('/home/user');
 

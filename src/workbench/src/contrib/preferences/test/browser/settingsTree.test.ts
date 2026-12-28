@@ -4,18 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ITreeNode } from '../../../../../base/browser/ui/tree/tree.js';
-import { ToolBar } from '../../../../../base/browser/ui/toolbar/toolbar.js';
-import { IAction } from '../../../../../base/common/actions.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { Event } from '../../../../../base/common/event.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationTarget, IConfigurationOverrides, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
+import { ITreeNode } from '@vswork/core/browser/ui/tree/tree.js';
+import { ToolBar } from '@vswork/core/browser/ui/toolbar/toolbar.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ConfigurationTarget, IConfigurationOverrides, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationScope, Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	COPILOT_SANDBOX_ALLOWED_HOSTS_KEY,
 	COPILOT_SANDBOX_ALLOW_BYPASS_KEY,
@@ -27,9 +27,9 @@ import {
 	COPILOT_SANDBOX_MCP_SERVERS_KEY,
 	IManagedSettingsService,
 	NullManagedSettingsService
-} from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { AgentSandboxSettingId } from '../../../../../platform/sandbox/common/settings.js';
-import { IUserDataSyncEnablementService } from '../../../../../platform/userDataSync/common/userDataSync.js';
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
+import { IUserDataSyncEnablementService } from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { ISetting } from '../../../../services/preferences/common/preferences.js';
 import { SettingsTarget } from '../../browser/preferencesWidgets.js';
 import { AbstractSettingRenderer, ISettingChangeEvent, SettingTreeRenderers } from '../../browser/settingsTree.js';
@@ -37,14 +37,14 @@ import { SettingsTreeElement, SettingsTreeGroupElement, SettingsTreeModel, Setti
 import { ExperimentalSettingsService, IExperimentalSettingsService } from '../../../../services/configuration/common/experimentalSettings.js';
 import { APPLY_ALL_PROFILES_SETTING } from '../../../../services/configuration/common/configuration.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { TestContextMenuService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import {
 	IManagedSettingsPresentationService,
 	ManagedSettingsPresentationService
 } from '../../../../services/configuration/common/managedSettingsPresentation.js';
 import { terminalChatAgentToolsConfiguration } from '../../../terminal/terminalContribExports.js';
-import { AgentNetworkDomainSettingId } from '../../../../../platform/networkFilter/common/settings.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
 import { chatNetworkDomainConfigurationProperties } from '../../../chat/browser/chatNetworkConfiguration.js';
 
 class TestSettingRenderer extends AbstractSettingRenderer {

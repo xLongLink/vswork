@@ -4,22 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { DeferredPromise } from '../../../../../base/common/async.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { Range } from '../../../../common/core/range.js';
 import { DocumentSymbol, SymbolKind } from '../../../../common/languages.js';
 import { LanguageFeatureDebounceService } from '../../../../common/services/languageFeatureDebounce.js';
 import { LanguageFeaturesService } from '../../../../common/services/languageFeaturesService.js';
 import { IModelService } from '../../../../common/services/model.js';
 import { createModelServices, createTextModel } from '../../../../test/common/testTextModel.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IMarker, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IMarker, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { OutlineElement, OutlineGroup, OutlineModel, OutlineModelService } from '../../browser/outlineModel.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('OutlineModel', function () {
 	const disposables = new DisposableStore();

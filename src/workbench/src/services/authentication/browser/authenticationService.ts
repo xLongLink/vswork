@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, isDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { equalsIgnoreCase, isFalsyOrWhitespace } from '../../../../base/common/strings.js';
-import { isString } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, isDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { equalsIgnoreCase, isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import { isString } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 import { IAuthenticationAccessService } from './authenticationAccessService.js';
 import {
 	AuthenticationProviderInformation,
@@ -27,14 +27,14 @@ import {
 } from '../common/authentication.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { ActivationKind, IExtensionService } from '../../extensions/common/extensions.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { ExtensionsRegistry } from '../../extensions/common/extensionsRegistry.js';
-import { match } from '../../../../base/common/glob.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IAuthorizationProtectedResourceMetadata, IAuthorizationServerMetadata, parseWWWAuthenticateHeader } from '../../../../base/common/oauth.js';
-import { raceCancellation, raceTimeout } from '../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
+import { match } from '@vswork/core/common/glob.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IAuthorizationProtectedResourceMetadata, IAuthorizationServerMetadata, parseWWWAuthenticateHeader } from '@vswork/core/common/oauth.js';
+import { raceCancellation, raceTimeout } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 
 export function getAuthenticationProviderActivationEvent(id: string): string {
 	return `onAuthenticationRequest:${id}`;

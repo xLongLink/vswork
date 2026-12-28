@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Range } from '../../../../../../editor/common/core/range.js';
-import { FindMatch, ITextBuffer, ValidAnnotatedEditOperation } from '../../../../../../editor/common/model.js';
-import { USUAL_WORD_SEPARATORS } from '../../../../../../editor/common/core/wordHelper.js';
-import { ILanguageService } from '../../../../../../editor/common/languages/language.js';
-import { FindReplaceState } from '../../../../../../editor/contrib/find/browser/findState.js';
-import { IConfigurationService, IConfigurationValue } from '../../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { FindMatch, ITextBuffer, ValidAnnotatedEditOperation } from '@vswork/editor/common/model.js';
+import { USUAL_WORD_SEPARATORS } from '@vswork/editor/common/core/wordHelper.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { FindReplaceState } from '@vswork/editor/contrib/find/browser/findState.js';
+import { IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { NotebookFindFilters } from '../../../browser/contrib/find/findFilters.js';
 import { CellFindMatchModel, FindModel } from '../../../browser/contrib/find/findModel.js';
 import { IActiveNotebookEditor, ICellModelDecorations, ICellModelDeltaDecorations } from '../../../browser/notebookBrowser.js';
 import { NotebookViewModel } from '../../../browser/viewModel/notebookViewModelImpl.js';
 import { CellEditType, CellKind } from '../../../common/notebookCommon.js';
 import { TestCell, withTestNotebook } from '../testNotebookEditor.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Notebook Find', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

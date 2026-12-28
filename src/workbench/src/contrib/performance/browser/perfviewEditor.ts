@@ -3,31 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { TextResourceEditorInput } from '../../../common/editor/textResourceEditorInput.js';
-import { ITextModelService, ITextModelContentProvider } from '../../../../editor/common/services/resolverService.js';
-import { ITextModel } from '../../../../editor/common/model.js';
+import { ITextModelService, ITextModelContentProvider } from '@vswork/editor/common/services/resolverService.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 import { ILifecycleService, LifecyclePhase, StartupKindToString } from '../../../services/lifecycle/common/lifecycle.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ITimerService } from '../../../services/timer/browser/timerService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { IDisposable, dispose } from '../../../../base/common/lifecycle.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
+import { IDisposable, dispose } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { writeTransientState } from '../../codeEditor/browser/toggleWordWrap.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { ByteSize, IFileService } from '../../../../platform/files/common/files.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { isWeb } from '../../../../base/common/platform.js';
+import { ByteSize, IFileService } from '@vswork/platform/files/common/files.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { isWeb } from '@vswork/core/common/platform.js';
 import { IFilesConfigurationService } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { ITerminalService } from '../../terminal/browser/terminal.js';
-import * as perf from '../../../../base/common/performance.js';
-import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
+import * as perf from '@vswork/core/common/performance.js';
+import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContributionsRegistry, Extensions as WorkbenchExtensions, getWorkbenchContribution } from '../../../common/contributions.js';
 import { ICustomEditorLabelService } from '../../../services/editor/common/customEditorLabelService.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';

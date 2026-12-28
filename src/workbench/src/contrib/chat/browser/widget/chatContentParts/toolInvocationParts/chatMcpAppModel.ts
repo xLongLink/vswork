@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { IMouseWheelEvent } from '../../../../../../../base/browser/mouseEvent.js';
-import { softAssertNever } from '../../../../../../../base/common/assert.js';
-import { DeferredPromise, disposableTimeout } from '../../../../../../../base/common/async.js';
-import { decodeBase64 } from '../../../../../../../base/common/buffer.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../../../../base/common/errors.js';
-import { Emitter, Event } from '../../../../../../../base/common/event.js';
-import { hash } from '../../../../../../../base/common/hash.js';
-import { MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../../base/common/lifecycle.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IMouseWheelEvent } from '@vswork/core/browser/mouseEvent.js';
+import { softAssertNever } from '@vswork/core/common/assert.js';
+import { DeferredPromise, disposableTimeout } from '@vswork/core/common/async.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { hash } from '@vswork/core/common/hash.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	autorunSelfDisposable,
@@ -22,20 +22,20 @@ import {
 	observableFromEvent,
 	observableValue,
 	transaction
-} from '../../../../../../../base/common/observable.js';
-import { basename } from '../../../../../../../base/common/resources.js';
-import { isFalsyOrWhitespace } from '../../../../../../../base/common/strings.js';
-import { hasKey, isDefined } from '../../../../../../../base/common/types.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { generateUuid } from '../../../../../../../base/common/uuid.js';
-import { localize } from '../../../../../../../nls.js';
-import { toAgentHostUri } from '../../../../../../../platform/agentHost/common/agentHostUri.js';
-import { McpServerStatus } from '../../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../../../../platform/log/common/log.js';
-import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { IProductService } from '../../../../../../../platform/product/common/productService.js';
-import { IStorageService } from '../../../../../../../platform/storage/common/storage.js';
+} from '@vswork/core/common/observable.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { isFalsyOrWhitespace } from '@vswork/core/common/strings.js';
+import { hasKey, isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { localize } from '@vswork/core/nls.js';
+import { toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { McpServerStatus } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 
 import { IEditorService } from '../../../../../../services/editor/common/editorService.js';
 import { IMcpAppResourceContent, McpToolCallUI } from '../../../../../mcp/browser/mcpToolCallUI.js';

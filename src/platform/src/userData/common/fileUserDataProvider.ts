@@ -2,8 +2,8 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { Emitter, Event } from '../../../base/common/event.js';
-import { Disposable, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	IFileSystemProviderWithFileReadWriteCapability,
 	IFileChange,
@@ -30,13 +30,13 @@ import {
 	hasFileAtomicRenameCapability,
 	IFileSystemProviderWithFileAtomicRenameCapability
 } from '../../files/common/files.js';
-import { URI } from '../../../base/common/uri.js';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { ReadableStreamEvents } from '../../../base/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { ReadableStreamEvents } from '@vswork/core/common/stream.js';
 import { ILogService } from '../../log/common/log.js';
-import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
 import { IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
-import { ResourceSet } from '../../../base/common/map.js';
+import { ResourceSet } from '@vswork/core/common/map.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 
 /**

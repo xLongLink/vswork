@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../base/common/async.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 interface IHeldChanges {
 	readonly changes: (() => void)[];

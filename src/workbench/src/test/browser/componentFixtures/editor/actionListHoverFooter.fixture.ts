@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../base/browser/dom.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { ActionListItemKind, ActionListWidget, IActionListDelegate, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { HoverWidget } from '../../../../../platform/hover/browser/hoverWidget.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { ActionListItemKind, ActionListWidget, IActionListDelegate, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { HoverWidget } from '@vswork/platform/hover/browser/hoverWidget.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../fixtureUtils.js';
 
-import '../../../../../base/browser/ui/hover/hoverWidget.css';
-import '../../../../../platform/actionWidget/browser/actionWidget.css';
-import '../../../../../platform/hover/browser/hover.css';
+import '@vswork/core/browser/ui/hover/hoverWidget.css';
+import '@vswork/platform/actionWidget/browser/actionWidget.css';
+import '@vswork/platform/hover/browser/hover.css';
 
 function renderHoverFooterComparison({ container, disposableStore, theme }: ComponentFixtureContext): void {
 	container.style.width = '960px';

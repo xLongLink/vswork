@@ -6,9 +6,9 @@
 import { timingSafeEqual } from 'crypto';
 import type { IncomingMessage, Server } from 'http';
 import { Socket } from 'net';
-import { generateUuid } from '../../../base/common/uuid.js';
-import { ISocket } from '../../../base/parts/ipc/common/ipc.net.js';
-import { upgradeToISocket } from '../../../base/parts/ipc/node/ipc.net.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ISocket } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { upgradeToISocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
 
 /** Accepts only a literal loopback host, optionally with the bound port. */
 export function isAllowedRendererDebugHost(hostHeader: string | string[] | undefined, port: number): boolean {

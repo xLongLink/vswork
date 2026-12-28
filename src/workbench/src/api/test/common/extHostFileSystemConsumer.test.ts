@@ -5,10 +5,10 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { FileType } from '../../../../platform/files/common/files.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { FileType } from '@vswork/platform/files/common/files.js';
 import { MainThreadFileSystemShape } from '../../common/extHost.protocol.js';
 import { ExtHostConsumerFileSystem } from '../../common/extHostFileSystemConsumer.js';
 import { ExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';

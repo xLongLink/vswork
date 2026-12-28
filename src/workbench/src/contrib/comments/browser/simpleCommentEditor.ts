@@ -3,48 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EditorOption, IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
+import { EditorOption, IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 import {
 	EditorAction,
 	EditorContributionInstantiation,
 	EditorExtensionsRegistry,
 	IEditorContributionDescription
-} from '../../../../editor/browser/editorExtensions.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { IContextKeyService, RawContextKey, IContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+} from '@vswork/editor/browser/editorExtensions.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { IContextKeyService, RawContextKey, IContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 
 // Allowed Editor Contributions:
 import { MenuPreventer } from '../../codeEditor/browser/menuPreventer.js';
 import { EditorDictation } from '../../codeEditor/browser/dictation/editorDictation.js';
-import { ContextMenuController } from '../../../../editor/contrib/contextmenu/browser/contextmenu.js';
-import { SuggestController } from '../../../../editor/contrib/suggest/browser/suggestController.js';
-import { SnippetController2 } from '../../../../editor/contrib/snippet/browser/snippetController2.js';
+import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
+import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
+import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { TabCompletionController } from '../../snippets/browser/tabCompletion.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { ICommentThreadWidget } from '../common/commentThreadWidget.js';
 import { CommentContextKeys } from '../common/commentContextKeys.js';
-import { ILanguageConfigurationService } from '../../../../editor/common/languages/languageConfigurationRegistry.js';
-import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { clamp } from '../../../../base/common/numbers.js';
-import { CopyPasteController } from '../../../../editor/contrib/dropOrPasteInto/browser/copyPasteController.js';
-import { CodeActionController } from '../../../../editor/contrib/codeAction/browser/codeActionController.js';
-import { DropIntoEditorController } from '../../../../editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.js';
-import { InlineCompletionsController } from '../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
-import { LinkDetector } from '../../../../editor/contrib/links/browser/links.js';
-import { MessageController } from '../../../../editor/contrib/message/browser/messageController.js';
+import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { CopyPasteController } from '@vswork/editor/contrib/dropOrPasteInto/browser/copyPasteController.js';
+import { CodeActionController } from '@vswork/editor/contrib/codeAction/browser/codeActionController.js';
+import { DropIntoEditorController } from '@vswork/editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.js';
+import { InlineCompletionsController } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
+import { LinkDetector } from '@vswork/editor/contrib/links/browser/links.js';
+import { MessageController } from '@vswork/editor/contrib/message/browser/messageController.js';
 import { SelectionClipboardContributionID } from '../../codeEditor/browser/selectionClipboard.js';
-import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { ContentHoverController } from '../../../../editor/contrib/hover/browser/contentHoverController.js';
-import { GlyphHoverController } from '../../../../editor/contrib/hover/browser/glyphHoverController.js';
-import { PlaceholderTextContribution } from '../../../../editor/contrib/placeholderText/browser/placeholderTextContribution.js';
-import { IUserInteractionService } from '../../../../platform/userInteraction/browser/userInteractionService.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ContentHoverController } from '@vswork/editor/contrib/hover/browser/contentHoverController.js';
+import { GlyphHoverController } from '@vswork/editor/contrib/hover/browser/glyphHoverController.js';
+import { PlaceholderTextContribution } from '@vswork/editor/contrib/placeholderText/browser/placeholderTextContribution.js';
+import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 
 export const ctxCommentEditorFocused = new RawContextKey<boolean>('commentEditorFocused', false);
 export const MIN_EDITOR_HEIGHT = 5 * 18;

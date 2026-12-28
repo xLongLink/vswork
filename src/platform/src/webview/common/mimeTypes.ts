@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getMediaMime, Mimes } from '../../../base/common/mime.js';
-import { extname } from '../../../base/common/path.js';
-import { URI } from '../../../base/common/uri.js';
+import { getMediaMime, Mimes } from '@vswork/core/common/mime.js';
+import { extname } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 const webviewMimeTypes = new Map([
 	['.svg', 'image/svg+xml'],

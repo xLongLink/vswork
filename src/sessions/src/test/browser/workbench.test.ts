@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append, scheduleAtNextAnimationFrame } from '../../../base/browser/dom.js';
+import { $, append, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
 import {
 	Direction,
 	Grid,
@@ -14,17 +14,17 @@ import {
 	LayoutPriority,
 	SerializableGrid,
 	Sizing
-} from '../../../base/browser/ui/grid/grid.js';
-import { toAction } from '../../../base/common/actions.js';
-import { Emitter, Event as BaseEvent } from '../../../base/common/event.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { autorun, constObservable, IObservable, observableValue } from '../../../base/common/observable.js';
-import { SashState } from '../../../base/browser/ui/sash/sash.js';
-import { mainWindow } from '../../../base/browser/window.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { TestView } from '../../../base/test/browser/ui/grid/util.js';
-import { StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
-import { Part } from '../../../workbench/browser/part.js';
+} from '@vswork/core/browser/ui/grid/grid.js';
+import { toAction } from '@vswork/core/common/actions.js';
+import { Emitter, Event as BaseEvent } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { SashState } from '@vswork/core/browser/ui/sash/sash.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestView } from '@vswork/core/test/browser/ui/grid/util.js';
+import { StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { Part } from '@vswork/workbench/browser/part.js';
 import {
 	IPartVisibilityChangeEvent,
 	IWorkbenchLayoutService,
@@ -32,48 +32,48 @@ import {
 	ModernUIDensity,
 	PanelAlignment,
 	Parts
-} from '../../../workbench/services/layout/browser/layoutService.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { TestExperimentTriggerTelemetryService } from '../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING } from '../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { DesktopChangesEditorTransitionContext } from '../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ActiveEditorContext } from '../../../workbench/common/contextkeys.js';
-import { ViewContainerLocation } from '../../../workbench/common/views.js';
-import { MockContextKeyService } from '../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { EmptyFileEditorInput } from '../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
+} from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { DesktopChangesEditorTransitionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { ActiveEditorContext } from '@vswork/workbench/common/contextkeys.js';
+import { ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { EmptyFileEditorInput } from '@vswork/workbench/contrib/sessions/browser/emptyFileEditorInput.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { DockedAuxiliaryBarController, IDockedAuxiliaryBarHost } from '../../browser/dockedAuxiliaryBarController.js';
-import { upcastPartial } from '../../../base/test/common/mock.js';
-import { IAuxiliaryWindow, IAuxiliaryWindowOpenEvent } from '../../../workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
-import { ContentPart } from '../../../workbench/browser/parts/editor/contentPart.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { IAuxiliaryWindow, IAuxiliaryWindowOpenEvent } from '@vswork/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
+import { ContentPart } from '@vswork/workbench/browser/parts/editor/contentPart.js';
 import { addAuxiliaryWindowContainers, ISidePaneState, ISidePaneToggleEvent, Workbench } from '../../browser/workbench.js';
-import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { DesktopWorkbench, DockedEditorSizeMemento } from '../../browser/desktopWorkbench.js';
-import { AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS } from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
-import { SessionActivityBarColumn } from '../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
-import { MenuActivityBar, MenuActivityBarSize } from '../../../workbench/browser/parts/activitybar/menuActivityBar.js';
+import { AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { SessionActivityBarColumn } from '@vswork/workbench/browser/parts/sessions/sessionActivityBarHost.js';
+import { MenuActivityBar, MenuActivityBarSize } from '@vswork/workbench/browser/parts/activitybar/menuActivityBar.js';
 import { DesktopMainEditorPart } from '../../browser/parts/desktopEditorPart.js';
 import { MainEditorPart } from '../../browser/parts/editorPart.js';
 import { EditorParts } from '../../browser/parts/editorParts.js';
-import { DockedEditorInput } from '../../../workbench/browser/parts/editor/dockedEditorInput.js';
-import { EditorInputCapabilities, IEditorPartOptions, IEditorPartOptionsChangeEvent } from '../../../workbench/common/editor.js';
-import { GroupDirection, GroupOrientation, IEditorGroupsService } from '../../../workbench/services/editor/common/editorGroupsService.js';
+import { DockedEditorInput } from '@vswork/workbench/browser/parts/editor/dockedEditorInput.js';
+import { EditorInputCapabilities, IEditorPartOptions, IEditorPartOptionsChangeEvent } from '@vswork/workbench/common/editor.js';
+import { GroupDirection, GroupOrientation, IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
 import { SESSIONS_LIST_MINIMUM_WIDTH } from '../../browser/parts/sidebarPart.js';
-import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
-import { NotificationsFilter, Severity } from '../../../platform/notification/common/notification.js';
-import { NotificationsList } from '../../../workbench/browser/parts/notifications/notificationsList.js';
+import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
+import { NotificationsFilter, Severity } from '@vswork/platform/notification/common/notification.js';
+import { NotificationsList } from '@vswork/workbench/browser/parts/notifications/notificationsList.js';
 import {
 	DEFAULT_NOTIFICATION_ROW_HEIGHT,
 	onDidChangeNotificationRowHeight,
 	setNotificationRowHeight
-} from '../../../workbench/browser/parts/notifications/notificationsViewer.js';
-import { NotificationViewItem } from '../../../workbench/common/notifications.js';
-import { workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
-import { DEFAULT_EDITOR_PART_OPTIONS, IEditorGroupViewOptions } from '../../../workbench/browser/parts/editor/editor.js';
-import { EditorInput } from '../../../workbench/common/editor/editorInput.js';
-import '../../../workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
+} from '@vswork/workbench/browser/parts/notifications/notificationsViewer.js';
+import { NotificationViewItem } from '@vswork/workbench/common/notifications.js';
+import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { DEFAULT_EDITOR_PART_OPTIONS, IEditorGroupViewOptions } from '@vswork/workbench/browser/parts/editor/editor.js';
+import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
+import '@vswork/workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
 import '../../browser/mobile/media/mobileWorkbench.css';
-import { TestDataTelemetryService } from '../../../platform/telemetry/test/common/testTelemetryService.js';
+import { TestDataTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
 
 interface IViewSize {
 	width: number;

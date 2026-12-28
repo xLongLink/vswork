@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/agentGlobalConfigurationSettings.css';
-import * as DOM from '../../../../../base/browser/dom.js';
-import { Button } from '../../../../../base/browser/ui/button/button.js';
-import { SelectBox } from '../../../../../base/browser/ui/selectBox/selectBox.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, type IObservable } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { localize } from '../../../../../nls.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, type IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	readAgentCustomizationSettings,
 	type IAgentCustomizationSettingsDescriptor
-} from '../../../../../platform/agentHost/common/agentCustomizationSettings.js';
-import type { ConfigPropertySchema, RootState } from '../../../../../platform/agentHost/common/state/protocol/state.js';
-import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { Link } from '../../../../../platform/opener/browser/link.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { defaultButtonStyles, defaultSelectBoxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
+} from '@vswork/agents/common/agentCustomizationSettings.js';
+import type { ConfigPropertySchema, RootState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { defaultButtonStyles, defaultSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 
 export interface IAgentGlobalConfigurationSettingsTarget {

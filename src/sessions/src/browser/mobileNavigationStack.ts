@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, dispose, IDisposable, toDisposable } from '../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../base/common/event.js';
-import { mainWindow } from '../../base/browser/window.js';
+import { Disposable, dispose, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
 
 export type MobileNavigationLayer = 'sidebar' | 'editor' | 'panel' | 'auxbar' | 'customView';
 

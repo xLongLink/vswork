@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { ConfigurationScope, IConfigurationPropertySchema } from '../../configuration/common/configurationRegistry.js';
+import { localize } from '@vswork/core/nls.js';
+import { ConfigurationScope, IConfigurationPropertySchema } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { createSchema, migrateLegacyAutopilotConfig, schemaProperty } from './agentHostSchema.js';
 import { KNOWN_MODE_VALUES, SessionConfigKey } from './sessionConfigKeys.js';
 

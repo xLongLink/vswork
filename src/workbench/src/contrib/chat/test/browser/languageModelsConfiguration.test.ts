@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
 import { parseLanguageModelsProviderGroups } from '../../browser/languageModelsConfigurationService.js';
 
 suite('LanguageModelsConfiguration', () => {

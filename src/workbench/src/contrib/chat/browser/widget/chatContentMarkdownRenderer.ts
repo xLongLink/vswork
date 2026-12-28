@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, reset } from '../../../../../base/browser/dom.js';
-import { IRenderedMarkdown, MarkdownRenderOptions } from '../../../../../base/browser/markdownRenderer.js';
-import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { type MarkedExtension, type Token, type Tokens } from '../../../../../base/common/marked/marked.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
+import { $, reset } from '@vswork/core/browser/dom.js';
+import { IRenderedMarkdown, MarkdownRenderOptions } from '@vswork/core/browser/markdownRenderer.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { type MarkedExtension, type Token, type Tokens } from '@vswork/core/common/marked/marked.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
 import {
 	getMarkdownLinkOpenOptions,
 	IMarkdownRenderer,
 	IMarkdownRendererService,
 	openLinkFromMarkdown
-} from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import product from '../../../../../platform/product/common/product.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { AGENT_HOST_SCHEME, getLocalAgentHostWindowSchemes } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { AGENT_HOST_SESSION_LINK_SCHEME } from '../../../../../platform/agentHost/common/openSessionLink.js';
-import { AHP_CHAT_SCHEME } from '../../../../../platform/agentHost/common/state/sessionState.js';
+} from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import product from '@vswork/platform/product/common/product.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { AGENT_HOST_SCHEME, getLocalAgentHostWindowSchemes } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { AGENT_HOST_SESSION_LINK_SCHEME } from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { AHP_CHAT_SCHEME } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 const trustedChatImageSources = new Map([
 	['raw.githubusercontent.com', '/'],

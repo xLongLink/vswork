@@ -11,7 +11,7 @@
  * spelling of {@link IChatInputNotification}, which it builds directly.
  */
 
-import { stableStringify } from '../../../../../base/common/objects.js';
+import { stableStringify } from '@vswork/core/common/objects.js';
 import {
 	expandModelMatchCandidates,
 	ID_PATTERN,

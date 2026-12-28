@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { IObservable, observableFromEvent } from '../../../../../base/common/observable.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
 const showSharedByOthersStorageKey = 'sessions.automations.showSharedByOthers';
 const showDisabledStorageKey = 'sessions.automations.showDisabled';

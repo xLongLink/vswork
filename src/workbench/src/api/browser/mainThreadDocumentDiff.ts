@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IRange } from '../../../editor/common/core/range.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { IEditorWorkerService } from '../../../editor/common/services/editorWorker.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
 import { IDocumentDiffLineChangeDto, IDocumentDiffResultDto, MainContext, MainThreadDocumentDiffShape } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 

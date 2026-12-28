@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { ILogService } from '../../../../../platform/log/common/log.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
 import { IOutputItemDto } from '../../common/notebookCommon.js';
-import { isTextStreamMime } from '../../../../../base/common/mime.js';
+import { isTextStreamMime } from '@vswork/core/common/mime.js';
 import { ICellOutputViewModel, ICellViewModel } from '../notebookBrowser.js';
 
 interface Error {

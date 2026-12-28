@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mainWindow } from '../../../../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
-import { IResourceEditorInput } from '../../../../../../../../platform/editor/common/editor.js';
-import { IAgentModelRouterRoute } from '../../../../../../../../platform/agentHost/common/meta/agentModelMeta.js';
-import { ModelRouterSwitching } from '../../../../../../../../platform/agentHost/common/modelRouter.js';
-import { IHoverService } from '../../../../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../../../../platform/hover/test/browser/nullHoverService.js';
-import { TestInstantiationService } from '../../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { ILabelService } from '../../../../../../../../platform/label/common/label.js';
-import { IOpenerService } from '../../../../../../../../platform/opener/common/opener.js';
-import { NullOpenerService } from '../../../../../../../../platform/opener/test/common/nullOpenerService.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
+import { IAgentModelRouterRoute } from '@vswork/agents/common/meta/agentModelMeta.js';
+import { ModelRouterSwitching } from '@vswork/agents/common/modelRouter.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { NullOpenerService } from '@vswork/platform/opener/test/common/nullOpenerService.js';
 import { IEditorService } from '../../../../../../../services/editor/common/editorService.js';
 import { ModelRouterDetails } from '../../../../../browser/widget/input/modelPicker/modelPickerRouterDetails.js';
 

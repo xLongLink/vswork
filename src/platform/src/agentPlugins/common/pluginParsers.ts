@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse as parseJSONC } from '../../../base/common/json.js';
-import { cloneAndChange, equals as objectEquals } from '../../../base/common/objects.js';
-import { isAbsolute } from '../../../base/common/path.js';
-import { isWindows, OperatingSystem } from '../../../base/common/platform.js';
+import { parse as parseJSONC } from '@vswork/core/common/json.js';
+import { cloneAndChange, equals as objectEquals } from '@vswork/core/common/objects.js';
+import { isAbsolute } from '@vswork/core/common/path.js';
+import { isWindows, OperatingSystem } from '@vswork/core/common/platform.js';
 import {
 	basename,
 	extname,
@@ -16,12 +16,12 @@ import {
 	isEqual as isURLEquals,
 	dirname,
 	getComparisonKey
-} from '../../../base/common/resources.js';
-import { escapeRegExpCharacters } from '../../../base/common/strings.js';
-import { hasKey, Mutable } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
+} from '@vswork/core/common/resources.js';
+import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
+import { hasKey, Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IFileService } from '../../files/common/files.js';
-import { parseFrontMatter } from '../../../base/common/yaml.js';
+import { parseFrontMatter } from '@vswork/core/common/yaml.js';
 import { IMcpRemoteServerConfiguration, IMcpServerConfiguration, IMcpStdioServerConfiguration, McpServerType } from '../../mcp/common/mcpPlatformTypes.js';
 import {
 	CustomizationType,

@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mixin, deepClone } from '../../../base/common/objects.js';
-import { Event, Emitter } from '../../../base/common/event.js';
+import { mixin, deepClone } from '@vswork/core/common/objects.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import type * as vscode from 'vscode';
 import { ExtHostWorkspace, IExtHostWorkspace } from './extHostWorkspace.js';
 import { ExtHostConfigurationShape, MainThreadConfigurationShape, IConfigurationInitData, MainContext } from './extHost.protocol.js';
@@ -14,17 +14,17 @@ import {
 	IConfigurationChange,
 	IConfigurationData,
 	IConfigurationOverrides
-} from '../../../platform/configuration/common/configuration.js';
-import { Configuration, ConfigurationChangeEvent } from '../../../platform/configuration/common/configurationModels.js';
-import { ConfigurationScope, OVERRIDE_PROPERTY_REGEX } from '../../../platform/configuration/common/configurationRegistry.js';
-import { isObject } from '../../../base/common/types.js';
-import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { Barrier } from '../../../base/common/async.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+} from '@vswork/platform/configuration/common/configuration.js';
+import { Configuration, ConfigurationChangeEvent } from '@vswork/platform/configuration/common/configurationModels.js';
+import { ConfigurationScope, OVERRIDE_PROPERTY_REGEX } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { Barrier } from '@vswork/core/common/async.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { Workspace } from '../../../platform/workspace/common/workspace.js';
-import { URI } from '../../../base/common/uri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { Workspace } from '@vswork/platform/workspace/common/workspace.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 function lookUp(tree: unknown, key: string) {
 	if (key) {

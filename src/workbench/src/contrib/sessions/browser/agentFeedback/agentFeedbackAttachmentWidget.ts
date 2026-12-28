@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/agentFeedbackAttachment.css';
-import * as dom from '../../../../../base/browser/dom.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import * as event from '../../../../../base/common/event.js';
-import { truncate } from '../../../../../base/common/strings.js';
-import { localize } from '../../../../../nls.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import * as event from '@vswork/core/common/event.js';
+import { truncate } from '@vswork/core/common/strings.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { IChatAttachmentWidgetRegistry } from '../../../chat/browser/attachments/chatAttachmentWidgetRegistry.js';
 import { IAgentFeedbackVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';

@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { URI } from '../../../../base/common/uri.js';
-import { distinct, deepClone } from '../../../../base/common/objects.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { isObject, assertReturnsDefined } from '../../../../base/common/types.js';
-import { MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
+import { localize } from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { distinct, deepClone } from '@vswork/core/common/objects.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { isObject, assertReturnsDefined } from '@vswork/core/common/types.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import {
 	IEditorOpenContext,
 	IEditorPaneSelection,
@@ -23,21 +23,21 @@ import {
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { computeEditorAriaLabel } from '../../editor.js';
 import { AbstractEditorWithViewState } from './editorWithViewState.js';
-import { IEditorViewState } from '../../../../editor/common/editorCommon.js';
-import { Selection } from '../../../../editor/common/core/selection.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { IEditorOptions as ICodeEditorOptions } from '../../../../editor/common/config/editorOptions.js';
+import { IEditorViewState } from '@vswork/editor/common/editorCommon.js';
+import { Selection } from '@vswork/editor/common/core/selection.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
+import { IEditorOptions as ICodeEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IEditorOptions, ITextEditorOptions, TextEditorSelectionRevealType, TextEditorSelectionSource } from '../../../../platform/editor/common/editor.js';
-import { ICursorPositionChangedEvent } from '../../../../editor/common/cursorEvents.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IMarkdownString } from '../../../../base/common/htmlContent.js';
+import { IEditorOptions, ITextEditorOptions, TextEditorSelectionRevealType, TextEditorSelectionSource } from '@vswork/platform/editor/common/editor.js';
+import { ICursorPositionChangedEvent } from '@vswork/editor/common/cursorEvents.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 
 export interface IEditorConfiguration {
 	editor: object;

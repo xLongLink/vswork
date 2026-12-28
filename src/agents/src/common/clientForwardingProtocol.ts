@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { VSBuffer } from '../../../base/common/buffer.js';
-import type { Event } from '../../../base/common/event.js';
-import type { IDisposable } from '../../../base/common/lifecycle.js';
-import { vArray, vBoolean, vEnum, vNumber, vObj, vOptionalProp, vString, type ValidatorType } from '../../../base/common/validation.js';
+import type { VSBuffer } from '@vswork/core/common/buffer.js';
+import type { Event } from '@vswork/core/common/event.js';
+import type { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { vArray, vBoolean, vEnum, vNumber, vObj, vOptionalProp, vString, type ValidatorType } from '@vswork/core/common/validation.js';
 
 /*
  * Forwarding of a client's Git configuration and identity, Git credentials, and SSH and GPG agents to the processes an

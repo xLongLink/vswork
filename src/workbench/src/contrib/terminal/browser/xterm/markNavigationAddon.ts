@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { coalesce } from '../../../../../base/common/arrays.js';
-import { Disposable, DisposableStore, MutableDisposable, dispose } from '../../../../../base/common/lifecycle.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { Disposable, DisposableStore, MutableDisposable, dispose } from '@vswork/core/common/lifecycle.js';
 import { IMarkTracker } from '../terminal.js';
-import { ITerminalCapabilityStore, ITerminalCommand, TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalCapabilityStore, ITerminalCommand, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import type { Terminal, IMarker, ITerminalAddon, IDecoration, IBufferRange } from '@xterm/xterm';
-import { timeout } from '../../../../../base/common/async.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { TERMINAL_OVERVIEW_RULER_CURSOR_FOREGROUND_COLOR } from '../../common/terminalColorRegistry.js';
-import { ICurrentPartialCommand, isFullTerminalCommand } from '../../../../../platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { ICurrentPartialCommand, isFullTerminalCommand } from '@vswork/platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { TerminalContribSettingId } from '../../terminalContribExports.js';
 
 enum Boundary {

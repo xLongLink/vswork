@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore } from '../../../base/common/lifecycle.js';
-import { FileAccess, Schemas } from '../../../base/common/network.js';
-import { Client, IIPCOptions } from '../../../base/parts/ipc/node/ipc.cp.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { Client, IIPCOptions } from '@vswork/core/parts/ipc/node/ipc.cp.js';
 import { IEnvironmentService, INativeEnvironmentService } from '../../environment/common/environment.js';
 import { parsePtyHostDebugPort } from '../../environment/node/environmentService.js';
 import { IReconnectConstants } from '../common/terminal.js';

@@ -5,9 +5,9 @@
 
 import * as assert from 'assert';
 import { stub } from 'sinon';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AgentNetworkDomainSettingId } from '../../../../../platform/networkFilter/common/settings.js';
-import { AgentSandboxSettingId } from '../../../../../platform/sandbox/common/settings.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
 import { terminalChatAgentToolsConfiguration } from '../../../terminal/terminalContribExports.js';
 import { chatNetworkDomainConfigurationMigrations, chatNetworkDomainConfigurationProperties } from '../../browser/chatNetworkConfiguration.js';
 

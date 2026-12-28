@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '../../../../base/common/network.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ExtensionKind, IEnvironmentService, IExtensionHostDebugParams } from '../../../../platform/environment/common/environment.js';
-import { IPath } from '../../../../platform/window/common/window.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ExtensionKind, IEnvironmentService, IExtensionHostDebugParams } from '@vswork/platform/environment/common/environment.js';
+import { IPath } from '@vswork/platform/window/common/window.js';
 import { IWorkbenchEnvironmentService } from '../common/environmentService.js';
 import { IWorkbenchConstructionOptions } from '../../../browser/web.api.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { memoize } from '../../../../base/common/decorators.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { parseLineAndColumnAware } from '../../../../base/common/extpath.js';
-import { LogLevelToString } from '../../../../platform/log/common/log.js';
-import { isUndefined } from '../../../../base/common/types.js';
-import { refineServiceDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { EXTENSION_IDENTIFIER_WITH_LOG_REGEX } from '../../../../platform/environment/common/environmentService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { memoize } from '@vswork/core/common/decorators.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { parseLineAndColumnAware } from '@vswork/core/common/extpath.js';
+import { LogLevelToString } from '@vswork/platform/log/common/log.js';
+import { isUndefined } from '@vswork/core/common/types.js';
+import { refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { EXTENSION_IDENTIFIER_WITH_LOG_REGEX } from '@vswork/platform/environment/common/environmentService.js';
 
 export const IBrowserWorkbenchEnvironmentService = refineServiceDecorator<IEnvironmentService, IBrowserWorkbenchEnvironmentService>(IEnvironmentService);
 

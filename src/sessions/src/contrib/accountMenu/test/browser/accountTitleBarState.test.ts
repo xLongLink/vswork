@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IDefaultAccount } from '../../../../../base/common/defaultAccount.js';
-import { FileAccess } from '../../../../../base/common/network.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import { AuthenticationSession, IAuthenticationService } from '../../../../../workbench/services/authentication/common/authentication.js';
-import { ChatEntitlement } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
+import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { AuthenticationSession, IAuthenticationService } from '@vswork/workbench/services/authentication/common/authentication.js';
+import { ChatEntitlement } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 import {
 	getAccountProfileImageUrl,
 	getAccountTitleBarBadgeKey,

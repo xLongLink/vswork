@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../../base/browser/dom.js';
+import * as DOM from '@vswork/core/browser/dom.js';
 import { INotebookEditor } from '../../notebookBrowser.js';
 import { CellContentPart } from '../cellPart.js';
 

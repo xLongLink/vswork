@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { removeAnsiEscapeCodes } from '../../../../base/common/strings.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { removeAnsiEscapeCodes } from '@vswork/core/common/strings.js';
 import type { IMarker } from '@xterm/xterm';
-import { TerminalCapability, type ITerminalCommand, type IMarkProperties } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import type { ITerminalOutputMatch, ITerminalOutputMatcher } from '../../../../platform/terminal/common/terminal.js';
+import { TerminalCapability, type ITerminalCommand, type IMarkProperties } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import type { ITerminalOutputMatch, ITerminalOutputMatcher } from '@vswork/platform/terminal/common/terminal.js';
 import type { IAhpTerminalCommandSource, ITerminalInstance } from './terminal.js';
 import {
 	AhpCommandMarkKind,

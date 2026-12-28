@@ -5,7 +5,7 @@
 
 //#region Types
 
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export interface AXValue {
 	type: AXValueType;

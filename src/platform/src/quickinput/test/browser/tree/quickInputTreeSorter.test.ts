@@ -5,7 +5,7 @@
 
 import * as assert from 'assert';
 import { QuickInputTreeSorter } from '../../../browser/tree/quickInputTreeSorter.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IQuickTreeItem } from '../../../common/quickInput.js';
 
 suite('QuickInputTreeSorter', () => {

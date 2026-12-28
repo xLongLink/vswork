@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../base/common/lifecycle.js';
-import { observableValue, derived, IObservable } from '../../base/common/observable.js';
-import { isIOS, isMobile } from '../../base/common/platform.js';
-import { isAndroid } from '../../base/browser/browser.js';
-import { Gesture } from '../../base/browser/touch.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { observableValue, derived, IObservable } from '@vswork/core/common/observable.js';
+import { isIOS, isMobile } from '@vswork/core/common/platform.js';
+import { isAndroid } from '@vswork/core/browser/browser.js';
+import { Gesture } from '@vswork/core/browser/touch.js';
 
 /** Viewport classification based on container width. */
 export type ViewportClass = 'phone' | 'tablet' | 'desktop';

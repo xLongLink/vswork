@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeybindingsRegistry } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import * as platform from '../../../../base/common/platform.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { getActiveWindow } from '../../../../base/browser/dom.js';
+import { KeybindingsRegistry } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import * as platform from '@vswork/core/common/platform.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
 
 if (platform.isMacintosh) {
 	// On the mac, cmd+x, cmd+c and cmd+v do not result in cut / copy / paste

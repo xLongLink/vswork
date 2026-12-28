@@ -5,16 +5,16 @@
 
 import '../../../../modernUI/browser/media/frostedGlass.css';
 
-import { Event } from '../../../../../../base/common/event.js';
-import { Color } from '../../../../../../base/common/color.js';
-import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
-import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { IRange } from '../../../../../../editor/common/core/range.js';
-import { TokenizationRegistry } from '../../../../../../editor/common/languages.js';
-import { IDefaultAccountService } from '../../../../../../platform/defaultAccount/common/defaultAccount.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Color } from '@vswork/core/common/color.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IMarkdownRendererService, MarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { CodeEditorWidget, ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';
 import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../../../browser/agentFeedbackModel.js';
 import { AgentFeedbackEditorWidget } from '../../../browser/agentFeedback/agentFeedbackEditorWidget.js';

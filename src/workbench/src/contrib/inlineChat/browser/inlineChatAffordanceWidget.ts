@@ -4,32 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/inlineChatEditorAffordance.css';
-import { IDimension } from '../../../../base/browser/dom.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition } from '../../../../editor/browser/editorBrowser.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
-import { Selection, SelectionDirection } from '../../../../editor/common/core/selection.js';
-import { computeIndentLevel } from '../../../../editor/common/model/utils.js';
-import { autorun, IObservable } from '../../../../base/common/observable.js';
-import { MenuId, MenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { quickFixCommandId } from '../../../../editor/contrib/codeAction/browser/codeAction.js';
-import { CodeActionController } from '../../../../editor/contrib/codeAction/browser/codeActionController.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { MenuEntryActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { IDimension } from '@vswork/core/browser/dom.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition } from '@vswork/editor/browser/editorBrowser.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { Selection, SelectionDirection } from '@vswork/editor/common/core/selection.js';
+import { computeIndentLevel } from '@vswork/editor/common/model/utils.js';
+import { autorun, IObservable } from '@vswork/core/common/observable.js';
+import { MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { quickFixCommandId } from '@vswork/editor/contrib/codeAction/browser/codeAction.js';
+import { CodeActionController } from '@vswork/editor/contrib/codeAction/browser/codeActionController.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { MenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { ACTION_START, ACTION_ASK_IN_CHAT } from '../common/inlineChat.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 
 class QuickFixActionViewItem extends MenuEntryActionViewItem {
 	readonly #lightBulbStore = this._store.add(new MutableDisposable<DisposableStore>());

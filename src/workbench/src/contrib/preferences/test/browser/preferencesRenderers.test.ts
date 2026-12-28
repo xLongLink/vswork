@@ -4,19 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { PolicyCategory } from '../../../../../base/common/policy.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ITextEditorModel } from '../../../../../editor/common/services/resolverService.js';
-import { createTestCodeEditor } from '../../../../../editor/test/browser/testCodeEditor.js';
-import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { ConfigurationTarget, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IMarkerService, MarkerSeverity, MarkerTag } from '../../../../../platform/markers/common/markers.js';
-import { MarkerService } from '../../../../../platform/markers/common/markerService.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ITextEditorModel } from '@vswork/editor/common/services/resolverService.js';
+import { createTestCodeEditor } from '@vswork/editor/test/browser/testCodeEditor.js';
+import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
+import { ConfigurationTarget, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { Extensions, IConfigurationNode, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IMarkerService, MarkerSeverity, MarkerTag } from '@vswork/platform/markers/common/markers.js';
+import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { SettingsEditorModel } from '../../../../services/preferences/common/preferencesModels.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { getDefaultModelPolicyDescription } from '../../../chat/common/modelSelection.js';

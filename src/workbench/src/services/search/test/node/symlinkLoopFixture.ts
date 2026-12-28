@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
-import { join } from '../../../../../base/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 
 /**
  * Creates folders that each contain a `file.txt` and a symbolic link to every folder. ripgrep needs

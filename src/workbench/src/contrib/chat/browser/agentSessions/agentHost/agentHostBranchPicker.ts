@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '../../../../../../base/common/codicons.js';
-import { AnchorPosition } from '../../../../../../base/common/layout.js';
-import { localize } from '../../../../../../nls.js';
-import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../../../../../platform/actionWidget/browser/actionList.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { AnchorPosition } from '@vswork/core/common/layout.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem, IActionListOptions } from '@vswork/platform/actionWidget/browser/actionList.js';
 
 /**
  * Maximum number of branch rows a branch picker dropdown shows before it scrolls.

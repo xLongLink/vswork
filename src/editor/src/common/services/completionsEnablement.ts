@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import product from '../../../platform/product/common/product.js';
-import { isObject } from '../../../base/common/types.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
+import product from '@vswork/platform/product/common/product.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ITextResourceConfigurationService } from './textResourceConfiguration.js';
-import { URI } from '../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 /**
  * Get the completions enablement setting name from product configuration.

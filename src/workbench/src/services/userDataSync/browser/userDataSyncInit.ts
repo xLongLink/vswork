@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
-import { AbstractExtensionsInitializer, IExtensionsInitializerPreviewResult } from '../../../../platform/userDataSync/common/extensionsSync.js';
-import { GlobalStateInitializer, UserDataSyncStoreTypeSynchronizer } from '../../../../platform/userDataSync/common/globalStateSync.js';
-import { KeybindingsInitializer } from '../../../../platform/userDataSync/common/keybindingsSync.js';
-import { SettingsInitializer } from '../../../../platform/userDataSync/common/settingsSync.js';
-import { SnippetsInitializer } from '../../../../platform/userDataSync/common/snippetsSync.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { UserDataSyncStoreClient } from '../../../../platform/userDataSync/common/userDataSyncStoreService.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IRequestService } from '../../../../platform/request/common/request.js';
+import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { AbstractExtensionsInitializer, IExtensionsInitializerPreviewResult } from '@vswork/platform/userDataSync/common/extensionsSync.js';
+import { GlobalStateInitializer, UserDataSyncStoreTypeSynchronizer } from '@vswork/platform/userDataSync/common/globalStateSync.js';
+import { KeybindingsInitializer } from '@vswork/platform/userDataSync/common/keybindingsSync.js';
+import { SettingsInitializer } from '@vswork/platform/userDataSync/common/settingsSync.js';
+import { SnippetsInitializer } from '@vswork/platform/userDataSync/common/snippetsSync.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { UserDataSyncStoreClient } from '@vswork/platform/userDataSync/common/userDataSyncStoreService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IRequestService } from '@vswork/platform/request/common/request.js';
 import {
 	IRemoteUserData,
 	IUserData,
@@ -22,32 +22,32 @@ import {
 	IUserDataSyncLogService,
 	IUserDataSyncStoreManagementService,
 	SyncResource
-} from '../../../../platform/userDataSync/common/userDataSync.js';
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { AuthenticationSessionInfo, getCurrentAuthenticationSessionInfo } from '../../authentication/browser/authenticationService.js';
 import { getSyncAreaLabel } from '../common/userDataSync.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { Barrier, Promises } from '../../../../base/common/async.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { Barrier, Promises } from '@vswork/core/common/async.js';
 import {
 	EXTENSION_INSTALL_SKIP_PUBLISHER_TRUST_CONTEXT,
 	IExtensionGalleryService,
 	IExtensionManagementService,
 	IGlobalExtensionEnablementService,
 	ILocalExtension
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { IExtensionService, toExtensionDescription } from '../../extensions/common/extensions.js';
-import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { IIgnoredExtensionsManagementService } from '../../../../platform/userDataSync/common/ignoredExtensions.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { isEqual } from '../../../../base/common/resources.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IExtensionStorageService } from '../../../../platform/extensionManagement/common/extensionStorage.js';
-import { TasksInitializer } from '../../../../platform/userDataSync/common/tasksSync.js';
-import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { IIgnoredExtensionsManagementService } from '@vswork/platform/userDataSync/common/ignoredExtensions.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IExtensionStorageService } from '@vswork/platform/extensionManagement/common/extensionStorage.js';
+import { TasksInitializer } from '@vswork/platform/userDataSync/common/tasksSync.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { IUserDataInitializer } from '../../userData/browser/userDataInit.js';
-import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 
 export class UserDataSyncInitializer implements IUserDataInitializer {
 	_serviceBrand: undefined;

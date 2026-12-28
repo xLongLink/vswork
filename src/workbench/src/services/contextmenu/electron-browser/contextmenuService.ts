@@ -10,33 +10,33 @@ import {
 	WorkbenchActionExecutedClassification,
 	Separator,
 	SubmenuAction
-} from '../../../../base/common/actions.js';
-import * as dom from '../../../../base/browser/dom.js';
-import { IContextMenuMenuDelegate, IContextMenuService, IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { getZoomFactor } from '../../../../base/browser/browser.js';
-import { unmnemonicLabel } from '../../../../base/common/labels.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { getContextMenuAutoSelectItem, IContextMenuDelegate, IContextMenuEvent } from '../../../../base/browser/contextmenu.js';
-import { createSingleCallFunction } from '../../../../base/common/functional.js';
-import { IContextMenuItem } from '../../../../base/parts/contextmenu/common/contextmenu.js';
-import { popup } from '../../../../base/parts/contextmenu/electron-browser/contextmenu.js';
-import { hasNativeContextMenu, MenuSettings } from '../../../../platform/window/common/window.js';
-import { isMacintosh, isWindows } from '../../../../base/common/platform.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextMenuMenuDelegate, ContextMenuService as HTMLContextMenuService } from '../../../../platform/contextview/browser/contextMenuService.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { stripIcons } from '../../../../base/common/iconLabels.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { AnchorAlignment, AnchorAxisAlignment, isAnchor } from '../../../../base/browser/ui/contextview/contextview.js';
-import { getMenuActionGroupTitle, IMenuService } from '../../../../platform/actions/common/actions.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/core/common/actions.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IContextMenuMenuDelegate, IContextMenuService, IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { getZoomFactor } from '@vswork/core/browser/browser.js';
+import { unmnemonicLabel } from '@vswork/core/common/labels.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { getContextMenuAutoSelectItem, IContextMenuDelegate, IContextMenuEvent } from '@vswork/core/browser/contextmenu.js';
+import { createSingleCallFunction } from '@vswork/core/common/functional.js';
+import { IContextMenuItem } from '@vswork/core/parts/contextmenu/common/contextmenu.js';
+import { popup } from '@vswork/core/parts/contextmenu/electron-browser/contextmenu.js';
+import { hasNativeContextMenu, MenuSettings } from '@vswork/platform/window/common/window.js';
+import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextMenuMenuDelegate, ContextMenuService as HTMLContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { stripIcons } from '@vswork/core/common/iconLabels.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { AnchorAlignment, AnchorAxisAlignment, isAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { getMenuActionGroupTitle, IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IHostService } from '../../host/browser/host.js';
-import { FocusMode } from '../../../../platform/native/common/native.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { MenuContentAction } from '../../../../base/browser/ui/menu/menu.js';
+import { FocusMode } from '@vswork/platform/native/common/native.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { MenuContentAction } from '@vswork/core/browser/ui/menu/menu.js';
 
 export class ContextMenuService implements IContextMenuService {
 	declare readonly _serviceBrand: undefined;

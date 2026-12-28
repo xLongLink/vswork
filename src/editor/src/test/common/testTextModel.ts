@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore, IDisposable } from '../../../base/common/lifecycle.js';
-import { URI } from '../../../base/common/uri.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { BracketPairColorizationOptions, DefaultEndOfLine, ITextBufferFactory, ITextModelCreationOptions } from '../../common/model.js';
 import { TextModel } from '../../common/model/textModel.js';
 import { ILanguageConfigurationService } from '../../common/languages/languageConfigurationRegistry.js';
@@ -12,28 +12,28 @@ import { ILanguageService } from '../../common/languages/language.js';
 import { LanguageService } from '../../common/services/languageService.js';
 import { ITextResourcePropertiesService } from '../../common/services/textResourceConfiguration.js';
 import { TestLanguageConfigurationService } from './modes/testLanguageConfigurationService.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import { TestDialogService } from '../../../platform/dialogs/test/common/testDialogService.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ILogService, NullLogService } from '../../../platform/log/common/log.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { TestNotificationService } from '../../../platform/notification/test/common/testNotificationService.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { TestThemeService } from '../../../platform/theme/test/common/testThemeService.js';
-import { IUndoRedoService } from '../../../platform/undoRedo/common/undoRedo.js';
-import { UndoRedoService } from '../../../platform/undoRedo/common/undoRedoService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
+import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { UndoRedoService } from '@vswork/platform/undoRedo/common/undoRedoService.js';
 import { TestTextResourcePropertiesService } from './services/testTextResourcePropertiesService.js';
 import { IModelService } from '../../common/services/model.js';
 import { ModelService } from '../../common/services/modelService.js';
-import { createServices, ServiceIdCtorPair, TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { createServices, ServiceIdCtorPair, TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { PLAINTEXT_LANGUAGE_ID } from '../../common/languages/modesRegistry.js';
 import { ILanguageFeatureDebounceService, LanguageFeatureDebounceService } from '../../common/services/languageFeatureDebounce.js';
 import { ILanguageFeaturesService } from '../../common/services/languageFeatures.js';
 import { LanguageFeaturesService } from '../../common/services/languageFeaturesService.js';
-import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { mock } from '../../../base/test/common/mock.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { mock } from '@vswork/core/test/common/mock.js';
 import { ITreeSitterLibraryService } from '../../common/services/treeSitter/treeSitterLibraryService.js';
 import { TestTreeSitterLibraryService } from './services/testTreeSitterLibraryService.js';
 

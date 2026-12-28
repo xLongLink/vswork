@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IDecoration, ITerminalAddon, Terminal } from '@xterm/xterm';
-import * as dom from '../../../../../base/browser/dom.js';
-import { IAction, Separator } from '../../../../../base/common/actions.js';
-import { Emitter } from '../../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, dispose, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { localize } from '../../../../../nls.js';
-import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
-import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { IAction, Separator } from '@vswork/core/common/actions.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, dispose, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	CommandInvalidationReason,
 	ICommandDetectionCapability,
@@ -25,9 +25,9 @@ import {
 	ITerminalCapabilityStore,
 	ITerminalCommand,
 	TerminalCapability
-} from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalSettingId, type IDecorationAddon } from '../../../../../platform/terminal/common/terminal.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalSettingId, type IDecorationAddon } from '@vswork/platform/terminal/common/terminal.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { terminalDecorationMark } from '../terminalIcons.js';
 import { DecorationSelector, getTerminalCommandDecorationState, getTerminalDecorationHoverContent, updateLayout } from './decorationStyles.js';
 import {
@@ -35,16 +35,16 @@ import {
 	TERMINAL_COMMAND_DECORATION_ERROR_BACKGROUND_COLOR,
 	TERMINAL_COMMAND_DECORATION_SUCCESS_BACKGROUND_COLOR
 } from '../../common/terminalColorRegistry.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { MarkdownString } from '../../../../../base/common/htmlContent.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IChatContextPickService } from '../../../chat/browser/attachments/chatContextPickService.js';
 import { IChatWidgetService } from '../../../chat/browser/chat.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TerminalContext } from '../../../chat/browser/actions/chatContext.js';
 import { getTerminalUri, parseTerminalUri } from '../terminalUri.js';
-import { URI } from '../../../../../base/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ChatAgentLocation } from '../../../chat/common/constants.js';
-import { isString } from '../../../../../base/common/types.js';
+import { isString } from '@vswork/core/common/types.js';
 
 interface IDisposableDecoration {
 	decoration: IDecoration;

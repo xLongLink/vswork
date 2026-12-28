@@ -4,26 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { getWindow } from '../../../../../base/browser/dom.js';
-import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { Color, RGBA } from '../../../../../base/common/color.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { HoverWidget } from '../../../../../platform/hover/browser/hoverWidget.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import { append, createFrostedGlassOverlays, readColor, supportsGlass } from '../../../../../workbench/contrib/modernUI/test/browser/frostedGlassTestUtils.js';
-import '../../../../../workbench/contrib/sessions/browser/media/sessionsList.css';
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { Color, RGBA } from '@vswork/core/common/color.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { HoverWidget } from '@vswork/platform/hover/browser/hoverWidget.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { append, createFrostedGlassOverlays, readColor, supportsGlass } from '@vswork/workbench/contrib/modernUI/test/browser/frostedGlassTestUtils.js';
+import '@vswork/workbench/contrib/sessions/browser/media/sessionsList.css';
 import '../../../../browser/media/style.css';
 import '../../../automations/browser/media/automationDialog.css';
 import '../../../automations/browser/media/defaultAutomationDialog.css';
-import '../../../../../workbench/contrib/sessions/browser/agentFeedback/media/agentFeedbackEditorWidget.css';
+import '@vswork/workbench/contrib/sessions/browser/agentFeedback/media/agentFeedbackEditorWidget.css';
 import '../../../../browser/media/workbench.css';
 import '../../../../browser/media/floatingAuxiliaryBar.css';
 

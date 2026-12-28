@@ -5,17 +5,17 @@
 
 import assert from 'assert';
 import { spy } from 'sinon';
-import { DynamicListEventMultiplexer, Emitter, Event } from '../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { DynamicListEventMultiplexer, Emitter, Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import {
 	ICommandDetectionCapability,
 	ITerminalCapabilityImplMap,
 	ITerminalCommand,
 	TerminalCapability
-} from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { TerminalCapabilityStore } from '../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
+} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { TerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 import { ITerminalInstance, ITerminalService } from '../../../contrib/terminal/browser/terminal.js';
 import { createInstanceCapabilityEventMultiplexer } from '../../../contrib/terminal/browser/terminalEvents.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';

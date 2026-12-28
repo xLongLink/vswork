@@ -5,16 +5,16 @@
 
 import './media/githubResourceHover.css';
 
-import { $, append } from '../../../../base/browser/dom.js';
-import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { safeIntl } from '../../../../base/common/date.js';
-import { MarkdownString } from '../../../../base/common/htmlContent.js';
-import { language } from '../../../../base/common/platform.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
-import { localize } from '../../../../nls.js';
-import { asCssVariable } from '../../../../platform/theme/common/colorUtils.js';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { renderIcon } from '@vswork/core/browser/ui/iconLabel/iconLabels.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { language } from '@vswork/core/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
+import { localize } from '@vswork/core/nls.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
 import { computePullRequestIcon } from '../../../common/chatPullRequest.js';
 import { computeIssueIcon } from '../../../common/chatIssue.js';
 import { createChatPillHoverElement, type IChatPillHoverContent } from '../../../browser/chatPillHover.js';

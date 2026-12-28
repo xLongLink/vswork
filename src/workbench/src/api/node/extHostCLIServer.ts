@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createRandomIPCHandle } from '../../../base/parts/ipc/node/ipc.net.js';
+import { createRandomIPCHandle } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import type * as http from 'http';
 import * as fs from 'fs';
 import { IExtHostCommands } from '../common/extHostCommands.js';
-import { IWindowOpenable, IOpenWindowOptions } from '../../../platform/window/common/window.js';
-import { URI } from '../../../base/common/uri.js';
-import { ILogService } from '../../../platform/log/common/log.js';
-import { hasWorkspaceFileExtension } from '../../../platform/workspace/common/workspace.js';
+import { IWindowOpenable, IOpenWindowOptions } from '@vswork/platform/window/common/window.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { hasWorkspaceFileExtension } from '@vswork/platform/workspace/common/workspace.js';
 
 export interface OpenCommandPipeArgs {
 	type: 'open';

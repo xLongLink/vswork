@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createMarkdownCommandLink, IMarkdownString, MarkdownString } from '../../../../../../../base/common/htmlContent.js';
-import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { IReader } from '../../../../../../../base/common/observable.js';
-import { localize } from '../../../../../../../nls.js';
+import { createMarkdownCommandLink, IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ConfirmedReason,
 	IChatToolInvocation,

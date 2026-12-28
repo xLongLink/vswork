@@ -18,8 +18,8 @@
  * in isolation.
  */
 
-import { safeIntl } from '../../../../../base/common/date.js';
-import { localize } from '../../../../../nls.js';
+import { safeIntl } from '@vswork/core/common/date.js';
+import { localize } from '@vswork/core/nls.js';
 import { CacheDiffKind, ICacheDiffResult, INormalizedMessage } from './chatDebugCacheDiff.js';
 
 const numberFormatter = safeIntl.NumberFormat();

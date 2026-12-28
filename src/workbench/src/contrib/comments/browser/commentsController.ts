@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { Action, IAction } from '../../../../base/common/actions.js';
-import { coalesce } from '../../../../base/common/arrays.js';
-import { findFirstIdxMonotonousOrArrLen } from '../../../../base/common/arraysFind.js';
-import { CancelablePromise, createCancelablePromise, Delayer } from '../../../../base/common/async.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { combinedDisposable, Disposable, DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { LRUCache } from '../../../../base/common/map.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
+import { IMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { Action, IAction } from '@vswork/core/common/actions.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { findFirstIdxMonotonousOrArrLen } from '@vswork/core/common/arraysFind.js';
+import { CancelablePromise, createCancelablePromise, Delayer } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { combinedDisposable, Disposable, DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LRUCache } from '@vswork/core/common/map.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
 import './media/review.css';
-import { ICodeEditor, IEditorMouseEvent, isCodeEditor, isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
-import { IRange, Range } from '../../../../editor/common/core/range.js';
-import { EditorType, IDiffEditor, IEditor, IEditorContribution, IModelChangedEvent } from '../../../../editor/common/editorCommon.js';
-import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
-import { IModelDecorationOptions, IModelDeltaDecoration } from '../../../../editor/common/model.js';
-import { ModelDecorationOptions, TextModel } from '../../../../editor/common/model/textModel.js';
-import * as languages from '../../../../editor/common/languages.js';
-import * as nls from '../../../../nls.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
+import { ICodeEditor, IEditorMouseEvent, isCodeEditor, isDiffEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import { EditorType, IDiffEditor, IEditor, IEditorContribution, IModelChangedEvent } from '@vswork/editor/common/editorCommon.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { IModelDecorationOptions, IModelDeltaDecoration } from '@vswork/editor/common/model.js';
+import { ModelDecorationOptions, TextModel } from '@vswork/editor/common/model/textModel.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import * as nls from '@vswork/core/nls.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
 import { CommentGlyphWidget } from './commentGlyphWidget.js';
 import { ICommentInfo, ICommentService } from './commentService.js';
 import { isMouseUpEventDragFromMouseDown, parseMouseDownInfoFromEvent, ReviewZoneWidget } from './commentThreadZoneWidget.js';
@@ -34,11 +34,11 @@ import { ICommentThreadFloatingWidgetHost, ReviewFloatingWidget } from './commen
 import { FloatingWidgetRoom } from './commentThreadFloatingWidgetRoom.js';
 import { ICommentThreadFloatingWidgetLayout, IFloatingWidgetChosenSize } from './commentThreadFloatingWidgetLayout.js';
 import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { EmbeddedCodeEditorWidget } from '../../../../editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js';
-import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
+import { EmbeddedCodeEditorWidget } from '@vswork/editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js';
+import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { COMMENTS_VIEW_ID } from './commentsTreeViewer.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
 	AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
 	COMMENTS_SECTION,
@@ -47,25 +47,25 @@ import {
 	ICommentsConfiguration
 } from '../common/commentsConfiguration.js';
 import { COMMENTEDITOR_DECORATION_KEY } from './commentReply.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { Position } from '../../../../editor/common/core/position.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Position } from '@vswork/editor/common/core/position.js';
 import { CommentThreadRangeDecorator } from './commentThreadRangeDecorator.js';
-import { ICursorSelectionChangedEvent } from '../../../../editor/common/cursorEvents.js';
+import { ICursorSelectionChangedEvent } from '@vswork/editor/common/cursorEvents.js';
 import { CommentsPanel } from './commentsView.js';
-import { status } from '../../../../base/browser/ui/aria/aria.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
 import { CommentContextKeys } from '../common/commentContextKeys.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
-import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { threadHasMeaningfulComments } from './commentsModel.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { logUnconfiguredSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { logUnconfiguredSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
 
 export const ID = 'editor.contrib.review';
 

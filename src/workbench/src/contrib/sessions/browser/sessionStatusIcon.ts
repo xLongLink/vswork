@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../base/browser/dom.js';
-import { disposableTimeout } from '../../../../base/common/async.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { URI } from '../../../../base/common/uri.js';
-import { createPixelSpinner } from '../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
-import { asCssVariable } from '../../../../platform/theme/common/colorUtils.js';
-import { getCompactCodicon } from '../../../../platform/theme/common/iconRegistry.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';
+import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
+import { getCompactCodicon } from '@vswork/platform/theme/common/iconRegistry.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { SessionStatus } from '../../../services/sessions/common/session.js';
 import { ISessionsListModelService } from './sessionsListModelService.js';
 

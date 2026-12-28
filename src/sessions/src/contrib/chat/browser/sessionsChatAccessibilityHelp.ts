@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
-import { getActiveElement, isHTMLElement } from '../../../../base/browser/dom.js';
-import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
-import { AccessibleViewProviderId, AccessibleViewType, AccessibleContentProvider } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { getBackgroundShellsPillAccessibilityHelp } from '../../../../workbench/contrib/chat/browser/sessionBackgroundShellsControl.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { getActiveElement, isHTMLElement } from '@vswork/core/browser/dom.js';
+import { isMacintosh, isWeb } from '@vswork/core/common/platform.js';
+import { AccessibleViewProviderId, AccessibleViewType, AccessibleContentProvider } from '@vswork/platform/accessibility/browser/accessibleView.js';
+import { getBackgroundShellsPillAccessibilityHelp } from '@vswork/workbench/contrib/chat/browser/sessionBackgroundShellsControl.js';
 import {
 	getAppWindowScreenshotAccessibilityHelp,
 	getChatInputSessionLinkAccessibilityHelp,
@@ -17,27 +17,27 @@ import {
 	getModelPickerConfigurationAccessibilityHelp,
 	getSessionFoldersAccessibilityHelp,
 	getSideChatsInSidePaneAccessibilityHelp
-} from '../../../../workbench/contrib/chat/browser/actions/chatAccessibilityHelp.js';
-import { isResponseSelectionSupported } from '../../../../workbench/contrib/chat/browser/chat.js';
-import { IAccessibleViewImplementation } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { AccessibilityVerbositySettingId } from '../../../../workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
-import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
+} from '@vswork/workbench/contrib/chat/browser/actions/chatAccessibilityHelp.js';
+import { isResponseSelectionSupported } from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IAccessibleViewImplementation } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { AccessibilityVerbositySettingId } from '@vswork/workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
+import { IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {
 	SESSIONS_LIST_PROMOTE_NEW_CHAT_ACTION_DEFAULT,
 	SessionsListPromoteNewChatActionContext,
 	SessionWorkspaceEditorFocusedContext,
 	SessionWorkspacesEnabledContext,
 	SessionWorktreeCleanupEditorFocusedContext
-} from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { SESSION_WORKSPACE_EDITOR_WHEN } from '../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
+} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { SESSION_WORKSPACE_EDITOR_WHEN } from '@vswork/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
 import { CustomViewVisibleContext } from '../../../common/agentsWindowContextKeys.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { FOCUS_AI_CUSTOMIZATION_VIEW_ID } from '../../aiCustomizationTreeView/browser/aiCustomizationTreeView.js';
-import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { REPLACE_PROMPT_TEMPLATE_PLACEHOLDER_COMMAND_ID } from '../../../../workbench/contrib/sessions/browser/chat/promptTemplatePlaceholder.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { REPLACE_PROMPT_TEMPLATE_PLACEHOLDER_COMMAND_ID } from '@vswork/workbench/contrib/sessions/browser/chat/promptTemplatePlaceholder.js';
 import {
 	ARCHIVE_SESSION_COMMAND_ID,
 	EVEN_SESSION_SIZES_COMMAND_ID,
@@ -57,23 +57,23 @@ import {
 	SPLIT_CHAT_GROUP_DOWN_COMMAND_ID,
 	SPLIT_CHAT_GROUP_RIGHT_COMMAND_ID,
 	TOGGLE_MAXIMIZE_SESSION_COMMAND_ID
-} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ArtifactIntegrationsSettingId } from '../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { ChatSessionArchiveActionWording, getChatSessionArchiveActionWording } from '../../../../platform/chat/common/sessionArchiveActions.js';
-import { SESSION_ARCHIVE_NUDGE_SETTING } from '../../../../workbench/contrib/sessions/browser/chat/sessionArchiveNudge.js';
-import { IChatViewFactory } from '../../../../workbench/contrib/sessions/browser/chatViewFactory.js';
-import { AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING } from '../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js';
-import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
-import { NAVIGATE_VIEW_COMMANDS } from '../../../../workbench/browser/actions/navigationActions.js';
-import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobileLayout.js';
-import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { ISessionComparisonService } from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ArtifactIntegrationsSettingId } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
+import { ChatSessionArchiveActionWording, getChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { SESSION_ARCHIVE_NUDGE_SETTING } from '@vswork/workbench/contrib/sessions/browser/chat/sessionArchiveNudge.js';
+import { IChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chatViewFactory.js';
+import { AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING } from '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { NAVIGATE_VIEW_COMMANDS } from '@vswork/workbench/browser/actions/navigationActions.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
+import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import { ISessionComparisonService } from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
 import {
 	buildSessionComparisonAccessibleContent,
 	isJudgeSession,
 	SessionComparisonResultFocused
-} from '../../../../workbench/contrib/sessions/browser/chat/sessionComparisonResult.js';
+} from '@vswork/workbench/contrib/sessions/browser/chat/sessionComparisonResult.js';
 import {
 	SESSION_ACTIVITY_BAR_SETTING,
 	SESSIONS_CHAT_TABS_DEFAULT,
@@ -88,8 +88,8 @@ import {
 	SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING,
 	SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING,
 	SessionsChatTabsMode
-} from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
 import {
 	AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING,
 	AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING,
@@ -99,19 +99,19 @@ import {
 	NEW_SESSION_CONNECTOR_RECOMMENDATIONS_SETTING,
 	NEW_SESSION_WELCOME_PHRASES_SETTING,
 	WORKSPACE_OPT_OUT_SETTING
-} from '../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { logSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IAgentHostFilterService } from '../../../../workbench/contrib/sessions/common/agentHostFilter.js';
-import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { areDevContainerSamplesEnabled } from '../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
-import { CustomizationMarketplaceConfiguration } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { KEYBINDING_CONTEXT_WEBVIEW_FIND_WIDGET_FOCUSED } from '../../../../workbench/contrib/webview/browser/webview.js';
-import { ChatConfiguration } from '../../../../workbench/contrib/chat/common/constants.js';
-import { getChatNativeComponentsRenderer } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponents.js';
-import { getChatWorkPresentationRenderer } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatWorkPresentation.js';
-import { readPaneSessions } from '../../../../workbench/services/sessions/browser/sessionGridPane.js';
+} from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { areDevContainerSamplesEnabled } from '@vswork/workbench/contrib/sessions/common/devContainerAgentHostService.js';
+import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import { KEYBINDING_CONTEXT_WEBVIEW_FIND_WIDGET_FOCUSED } from '@vswork/workbench/contrib/webview/browser/webview.js';
+import { ChatConfiguration } from '@vswork/workbench/contrib/chat/common/constants.js';
+import { getChatNativeComponentsRenderer } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatNativeComponents.js';
+import { getChatWorkPresentationRenderer } from '@vswork/workbench/contrib/chat/browser/widget/chatContentParts/chatWorkPresentation.js';
+import { readPaneSessions } from '@vswork/workbench/services/sessions/browser/sessionGridPane.js';
 import { canShowApplicationMenu, SESSIONS_SHOW_APPLICATION_MENU_SETTING } from '../../../browser/parts/applicationMenu.js';
 export class SessionsChatAccessibilityHelp implements IAccessibleViewImplementation {
 	readonly priority = 120;

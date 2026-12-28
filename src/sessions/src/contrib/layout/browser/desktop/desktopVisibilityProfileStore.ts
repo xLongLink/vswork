@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { StorageScope, StorageTarget, IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { StorageScope, StorageTarget, IStorageService } from '@vswork/platform/storage/common/storage.js';
 
 export interface ISidePaneVisibilityState {
 	readonly editorVisible: boolean;

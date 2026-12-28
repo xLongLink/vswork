@@ -5,16 +5,16 @@
 
 import * as assert from 'assert';
 import type * as vscode from 'vscode';
-import { Emitter } from '../../../../base/common/event.js';
-import { autorun, observableValue } from '../../../../base/common/observable.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ILinkPresentation, ILinkPresentationProviderRegistration } from '../../../../platform/dataChannel/common/dataChannel.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { autorun, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ILinkPresentation, ILinkPresentationProviderRegistration } from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { DataChannelService, LinkPresentationService } from '../../../services/dataChannel/browser/dataChannelService.js';
 import { NullExtensionService, nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { TestStorageService } from '../../../test/common/workbenchTestServices.js';

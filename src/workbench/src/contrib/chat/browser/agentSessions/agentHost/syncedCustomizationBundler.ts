@@ -3,40 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Limiter, SequencerByKey } from '../../../../../../base/common/async.js';
-import { VSBuffer } from '../../../../../../base/common/buffer.js';
-import { CancellationError, isCancellationError } from '../../../../../../base/common/errors.js';
-import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle.js';
-import { equals } from '../../../../../../base/common/objects.js';
-import { ResourceMap } from '../../../../../../base/common/map.js';
-import { basename, dirname, extUri } from '../../../../../../base/common/resources.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { hash, hashAsync, StringSHA1 } from '../../../../../../base/common/hash.js';
-import { FileSystemProviderCapabilities, IFileService, IFileStat, IFileStatWithPartialMetadata } from '../../../../../../platform/files/common/files.js';
-import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { IMcpServerConfiguration } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
+import { Limiter, SequencerByKey } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { basename, dirname, extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { hash, hashAsync, StringSHA1 } from '@vswork/core/common/hash.js';
+import { FileSystemProviderCapabilities, IFileService, IFileStat, IFileStatWithPartialMetadata } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { AICustomizationSource } from '../../../common/aiCustomizationWorkspaceService.js';
 import {
 	toClientPluginMcpDefaultCwdsMeta,
 	toClientPluginStandaloneMeta,
 	type ClientPluginMcpDefaultCwds
-} from '../../../../../../platform/agentHost/common/meta/clientPluginCustomizationMeta.js';
-import { withCustomizationEnablement } from '../../../../../../platform/agentHost/common/customizationEnablement.js';
-import { SYNCED_CUSTOMIZATION_EXECUTABLES } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { customizationId, type ClientPluginCustomization } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+} from '@vswork/agents/common/meta/clientPluginCustomizationMeta.js';
+import { withCustomizationEnablement } from '@vswork/agents/common/customizationEnablement.js';
+import { SYNCED_CUSTOMIZATION_EXECUTABLES } from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { customizationId, type ClientPluginCustomization } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import {
 	CustomizationEnablementKind,
 	CustomizationType,
 	type CustomizationEnablement,
 	type URI as ProtocolURI
-} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import {
 	IAgentHostFileSystemService,
 	SYNCED_CUSTOMIZATION_DISPLAY_NAME,
 	SYNCED_CUSTOMIZATION_SCHEME
-} from '../../../../../../workbench/services/agentHost/common/agentHostFileSystemService.js';
-import { IgnoreFile } from '../../../../../../workbench/services/search/common/ignoreFile.js';
+} from '../../../../../services/agentHost/common/agentHostFileSystemService.js';
+import { IgnoreFile } from '../../../../../services/search/common/ignoreFile.js';
 
 // Re-export so existing consumers don't need to change their import source.
 export { SYNCED_CUSTOMIZATION_SCHEME };

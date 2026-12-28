@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ResourceMap } from '../../../../base/common/map.js';
-import { equals } from '../../../../base/common/arrays.js';
-import { ErrorNoTelemetry } from '../../../../base/common/errors.js';
-import type { IObservable } from '../../../../base/common/observable.js';
-import { dirname, extUriBiasedIgnorePathCase, IExtUri, joinPath } from '../../../../base/common/resources.js';
-import type { URI } from '../../../../base/common/uri.js';
-import type { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { isSavedWorkspace } from '../../../../platform/workspace/common/workspace.js';
-import { localize } from '../../../../nls.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
+import type { IObservable } from '@vswork/core/common/observable.js';
+import { dirname, extUriBiasedIgnorePathCase, IExtUri, joinPath } from '@vswork/core/common/resources.js';
+import type { URI } from '@vswork/core/common/uri.js';
+import type { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { isSavedWorkspace } from '@vswork/platform/workspace/common/workspace.js';
+import { localize } from '@vswork/core/nls.js';
 import type { ISessionWorkspace } from './session.js';
 
 /** The folder of the workspace files that the Agents window owns, next to the folder of VS Code's untitled workspaces. */

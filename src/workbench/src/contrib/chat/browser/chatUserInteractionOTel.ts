@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '../../../../base/common/uri.js';
-import { timeout } from '../../../../base/common/async.js';
-import { generateUuid } from '../../../../base/common/uuid.js';
-import { ICommandService, CommandsRegistry } from '../../../../platform/commands/common/commands.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { ICommandService, CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	chatUserInteractionAttributes,
 	IChatUserInteractionTiming,
 	ReportChatUserInteractionCommand
-} from '../../../../platform/otel/common/chatUserInteraction.js';
+} from '@vswork/platform/otel/common/chatUserInteraction.js';
 import { isAgentHostSessionResource, isLocalAgentHostTarget, isRemoteAgentHostTarget } from '../common/chatSessionsService.js';
 
 export const IChatUserInteractionOTelService = createDecorator<IChatUserInteractionOTelService>('chatUserInteractionOTelService');

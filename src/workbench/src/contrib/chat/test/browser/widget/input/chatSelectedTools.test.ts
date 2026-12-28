@@ -4,25 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../../../platform/contextkey/browser/contextKeyService.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { LanguageModelToolsService } from '../../../../browser/tools/languageModelToolsService.js';
 import { IChatService } from '../../../../common/chatService/chatService.js';
 import { ILanguageModelToolsService, IToolData, ToolAndToolSetEnablementMap, ToolDataSource } from '../../../../common/tools/languageModelToolsService.js';
 import { MockChatService } from '../../../common/chatService/mockChatService.js';
 import { ChatSelectedTools, ToolsScope } from '../../../../browser/widget/input/chatSelectedTools.js';
-import { constObservable, observableValue } from '../../../../../../../base/common/observable.js';
-import { Iterable } from '../../../../../../../base/common/iterator.js';
-import { DisposableStore } from '../../../../../../../base/common/lifecycle.js';
-import { runWithFakedTimers } from '../../../../../../../base/test/common/timeTravelScheduler.js';
-import { timeout } from '../../../../../../../base/common/async.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { URI } from '../../../../../../../base/common/uri.js';
+import { constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ChatMode, CustomChatMode, IChatMode } from '../../../../common/chatModes.js';
 import { IAgentSource, PromptsStorage } from '../../../../common/promptSyntax/service/promptsService.js';
 import { Target } from '../../../../common/promptSyntax/promptTypes.js';
-import { ExtensionIdentifier } from '../../../../../../../platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 
 suite('ChatSelectedTools', () => {
 	let store: DisposableStore;

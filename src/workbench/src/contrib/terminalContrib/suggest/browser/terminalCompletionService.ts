@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { basename } from '../../../../../base/common/path.js';
-import { URI, UriComponents } from '../../../../../base/common/uri.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { FileSystemProviderCapabilities, IFileService } from '../../../../../platform/files/common/files.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TerminalCapability, type ITerminalCapabilityStore } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { GeneralShellType, ITerminalLogService, TerminalShellType, WindowsShellType } from '../../../../../platform/terminal/common/terminal.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename } from '@vswork/core/common/path.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FileSystemProviderCapabilities, IFileService } from '@vswork/platform/files/common/files.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TerminalCapability, type ITerminalCapabilityStore } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { GeneralShellType, ITerminalLogService, TerminalShellType, WindowsShellType } from '@vswork/platform/terminal/common/terminal.js';
 import { TerminalSuggestSettingId } from '../common/terminalSuggestConfiguration.js';
 import { TerminalCompletionItemKind, type ITerminalCompletion } from './terminalCompletionItem.js';
-import { env as processEnv } from '../../../../../base/common/process.js';
-import type { IProcessEnvironment } from '../../../../../base/common/platform.js';
-import { timeout } from '../../../../../base/common/async.js';
+import { env as processEnv } from '@vswork/core/common/process.js';
+import type { IProcessEnvironment } from '@vswork/core/common/platform.js';
+import { timeout } from '@vswork/core/common/async.js';
 import { gitBashToWindowsPath, windowsToGitBashPath } from './terminalGitBashHelpers.js';
-import { isEqual } from '../../../../../base/common/resources.js';
-import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { IRelativePattern, match } from '../../../../../base/common/glob.js';
-import { isString } from '../../../../../base/common/types.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IRelativePattern, match } from '@vswork/core/common/glob.js';
+import { isString } from '@vswork/core/common/types.js';
 
 export const ITerminalCompletionService = createDecorator<ITerminalCompletionService>('terminalCompletionService');
 

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as dom from '../../../../../base/browser/dom.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ISessionsListPresentation, SessionNameKind } from '../../browser/sessionsListPresentation.js';
 import { DefaultSessionsListPresentation } from '../../browser/defaultSessionsListPresentation.js';
 import { IPinnedCanvasService } from '../../browser/pinnedCanvases.js';

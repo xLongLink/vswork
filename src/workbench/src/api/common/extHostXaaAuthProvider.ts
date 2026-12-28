@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as vscode from 'vscode';
-import { stringHash } from '../../../base/common/hash.js';
+import { stringHash } from '@vswork/core/common/hash.js';
 import {
 	buildIdJagExchangeBody,
 	buildResourceRedemptionBody,
@@ -13,7 +13,7 @@ import {
 	IAuthorizationJWTClaims,
 	IAuthorizationTokenResponse,
 	isAuthorizationTokenResponse
-} from '../../../base/common/oauth.js';
+} from '@vswork/core/common/oauth.js';
 import { DynamicAuthProvider } from './extHostAuthentication.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { revive } from '../../../../../base/common/marshalling.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { IOffsetRange, OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { IRange, Range } from '../../../../../editor/common/core/range.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { IOffsetRange, OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
 import { IChatAgentCommand, IChatAgentData, IChatAgentService, reviveSerializedAgent } from '../participants/chatAgents.js';
 import { IChatSlashData } from '../participants/chatSlashCommands.js';
 import { IChatRequestProblemsVariable, IChatRequestVariableValue } from '../attachments/chatVariables.js';
@@ -22,7 +22,7 @@ import {
 	chatReferenceVariableEntryFromDynamicValue,
 	isChatReferenceDynamicVariableValue
 } from '../attachments/chatVariableEntries.js';
-import { arrayEquals } from '../../../../../base/common/equals.js';
+import { arrayEquals } from '@vswork/core/common/equals.js';
 
 // These are in a separate file to avoid circular dependencies with the dependencies of the parser
 

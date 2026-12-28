@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IApiRequestProvider } from '../client/request.js';
 import { ContentClient } from '../content/contentClient.js';
 import { CoreClient } from '../core/coreClient.js';

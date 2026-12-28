@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, append } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import '../../../../../base/browser/ui/hover/hoverWidget.css';
-import '../../../../../platform/hover/browser/hover.css';
+import { $, append } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import '@vswork/core/browser/ui/hover/hoverWidget.css';
+import '@vswork/platform/hover/browser/hover.css';
 import '../../../message/browser/messageController.css';
 import '../../../parameterHints/browser/parameterHints.css';
 import '../../browser/hover.css';

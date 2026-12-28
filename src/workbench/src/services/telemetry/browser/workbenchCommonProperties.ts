@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import * as Platform from '../../../../base/common/platform.js';
-import * as uuid from '../../../../base/common/uuid.js';
-import { cleanRemoteAuthority } from '../../../../platform/telemetry/common/telemetryUtils.js';
-import { mixin } from '../../../../base/common/objects.js';
-import { ICommonProperties, firstSessionDateStorageKey, lastSessionDateStorageKey, machineIdKey } from '../../../../platform/telemetry/common/telemetry.js';
-import { Gesture } from '../../../../base/browser/touch.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import * as Platform from '@vswork/core/common/platform.js';
+import * as uuid from '@vswork/core/common/uuid.js';
+import { cleanRemoteAuthority } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { mixin } from '@vswork/core/common/objects.js';
+import { ICommonProperties, firstSessionDateStorageKey, lastSessionDateStorageKey, machineIdKey } from '@vswork/platform/telemetry/common/telemetry.js';
+import { Gesture } from '@vswork/core/browser/touch.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 
 /**

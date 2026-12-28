@@ -3,38 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { RunOnceScheduler } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { autorun } from '../../../../base/common/observable.js';
-import { isAbsolute as localPathIsAbsolute, normalize as localPathNormalize } from '../../../../base/common/path.js';
-import { isWeb } from '../../../../base/common/platform.js';
-import { basename, dirname, isEqual, joinPath } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize, localize2 } from '../../../../nls.js';
-import { ICommandAction } from '../../../../platform/action/common/action.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { getAutomationAfterDate, isAutomationAfterDateExpired } from '../../../../platform/agentHost/common/automationDisableConditions.js';
-import { AutomationDisableConditionKind } from '../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
-import { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import type { IAutomationDescriptor } from '../../../../workbench/contrib/chat/common/automations/automation.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { isAbsolute as localPathIsAbsolute, normalize as localPathNormalize } from '@vswork/core/common/path.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { basename, dirname, isEqual, joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { ICommandAction } from '@vswork/platform/action/common/action.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { getAutomationAfterDate, isAutomationAfterDateExpired } from '@vswork/agents/common/automationDisableConditions.js';
+import { AutomationDisableConditionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import type { IAutomationDescriptor } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	AUTOMATION_BLUEPRINT_FILE_SUFFIX,
 	AutomationBlueprintParseError,
@@ -42,35 +42,35 @@ import {
 	createAutomationBlueprintFileName,
 	parseAutomationBlueprint,
 	serializeAutomationBlueprint
-} from '../../../../workbench/contrib/chat/common/automations/automationBlueprint.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationBlueprint.js';
 import {
 	AutomationDialogCreateInitialValues,
 	IAutomationDialogResult,
 	IAutomationDialogService
-} from '../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
-import { IAutomationRunDispatch, IAutomationRunner } from '../../../../workbench/contrib/chat/common/automations/automationRunner.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationDialogService.js';
+import { IAutomationRunDispatch, IAutomationRunner } from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
 import {
 	type IAutomationRefreshOptions,
 	IAutomationService,
 	type IUpdateAutomationOptions
-} from '../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { hasAutomationEventTrigger } from '../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { hasAutomationEventTrigger } from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
 import {
 	getShowSharedAutomationsByOthers,
 	setShowSharedAutomationsByOthers
-} from '../../../../workbench/contrib/chat/common/automations/automationViewState.js';
-import { CHAT_AUTOMATIONS_ENABLED_SETTING, ChatAutomationsEnabledContext } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
-import { INewSessionInAgentsWindowOptions } from '../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { onboardingScenarioRegistry } from '../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { OnboardingOutcome } from '../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { IOnboardingScenarioService } from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { INewSessionComposerService } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { ISessionDraftsService } from '../../../../workbench/contrib/sessions/browser/sessionDraftsService.js';
-import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { NEW_SESSION_ACTION_ID } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { readNewChatDraftState } from '../../../../workbench/contrib/sessions/common/newChatDraftState.js';
-import { IHistoryService } from '../../../../workbench/services/history/common/history.js';
-import { IPathService } from '../../../../workbench/services/path/common/pathService.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationViewState.js';
+import { CHAT_AUTOMATIONS_ENABLED_SETTING, ChatAutomationsEnabledContext } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { INewSessionInAgentsWindowOptions } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { OnboardingOutcome } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
+import { IOnboardingScenarioService } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { INewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { ISessionDraftsService } from '@vswork/workbench/contrib/sessions/browser/sessionDraftsService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { NEW_SESSION_ACTION_ID } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
+import { readNewChatDraftState } from '@vswork/workbench/contrib/sessions/common/newChatDraftState.js';
+import { IHistoryService } from '@vswork/workbench/services/history/common/history.js';
+import { IPathService } from '@vswork/workbench/services/path/common/pathService.js';
 import { ShowSharedAutomationsByOthersContext } from '../../../common/agentsWindowContextKeys.js';
 import { withAutomationDialogPersistenceTelemetry } from './automationTelemetry.js';
 import { AUTOMATIONS_MODAL_SETTING } from './automationsEditorInput.js';

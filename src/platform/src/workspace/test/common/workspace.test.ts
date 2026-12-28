@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { join } from '../../../../base/common/path.js';
-import { isLinux, isWindows } from '../../../../base/common/platform.js';
-import { extUriBiasedIgnorePathCase } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
+import { join } from '@vswork/core/common/path.js';
+import { isLinux, isWindows } from '@vswork/core/common/platform.js';
+import { extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { getWorkspaceScope, IRawFileWorkspaceFolder, toWorkspaceIdentifier, Workspace, WorkspaceFolder } from '../../common/workspace.js';
 import { toWorkspaceFolders } from '../../../workspaces/common/workspaces.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 suite('Workspace', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

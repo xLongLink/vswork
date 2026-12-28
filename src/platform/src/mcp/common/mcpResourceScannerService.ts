@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '../../../base/common/assert.js';
-import { Queue } from '../../../base/common/async.js';
-import { VSBuffer } from '../../../base/common/buffer.js';
-import { IStringDictionary } from '../../../base/common/collections.js';
-import { parse, ParseError } from '../../../base/common/json.js';
-import { getParseErrorMessage } from '../../../base/common/jsonErrorMessages.js';
-import { applyEdits, setProperty } from '../../../base/common/jsonEdit.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { ResourceMap } from '../../../base/common/map.js';
-import { equals } from '../../../base/common/objects.js';
-import { isObject, Mutable } from '../../../base/common/types.js';
-import { URI } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
+import { assertNever } from '@vswork/core/common/assert.js';
+import { Queue } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { parse, ParseError } from '@vswork/core/common/json.js';
+import { getParseErrorMessage } from '@vswork/core/common/jsonErrorMessages.js';
+import { applyEdits, setProperty } from '@vswork/core/common/jsonEdit.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { isObject, Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { ConfigurationTarget, ConfigurationTargetToString } from '../../configuration/common/configuration.js';
 import { parseConfigurationVariable } from '../../configuration/common/configurationVariables.js';
 import { FileOperationError, FileOperationResult, IFileContent, IFileService, toFileOperationResult } from '../../files/common/files.js';

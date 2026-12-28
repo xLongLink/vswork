@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { createDecorator } from '../../../instantiation/common/instantiation.js';
 import { IGitHubAccountClient } from '../account/account.js';
 import { IGitHubAnonymousClient } from '../anonymous/anonymous.js';

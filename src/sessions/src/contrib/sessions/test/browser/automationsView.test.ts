@@ -4,54 +4,54 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { AutomationDisableConditionKind } from '../../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
+import { AutomationDisableConditionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
 import { stub, useFakeTimers } from 'sinon';
-import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { Menu, unthemedMenuStyles } from '../../../../../base/browser/ui/menu/menu.js';
-import { Action } from '../../../../../base/common/actions.js';
-import '../../../../../base/browser/ui/codicons/codicon/codicon-modifiers.css';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Menu, unthemedMenuStyles } from '@vswork/core/browser/ui/menu/menu.js';
+import { Action } from '@vswork/core/common/actions.js';
+import '@vswork/core/browser/ui/codicons/codicon/codicon-modifiers.css';
 import '../../../../browser/media/style.css';
-import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IProgressService, ProgressLocation } from '../../../../../platform/progress/common/progress.js';
-import { IContextMenuDelegate } from '../../../../../base/browser/contextmenu.js';
-import { DataTransfers } from '../../../../../base/browser/dnd.js';
-import { $, EventType, getWindow, ModifierKeyEmitter } from '../../../../../base/browser/dom.js';
-import { GestureEvent, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
-import { setARIAContainer } from '../../../../../base/browser/ui/aria/aria.js';
-import type { IDelayedHoverOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { VSBuffer } from '../../../../../base/common/buffer.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { ResolvedKeybinding } from '../../../../../base/common/keybindings.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { getErrorMessage } from '../../../../../base/common/errors.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { constObservable, IObservable, ITransaction, observableValue } from '../../../../../base/common/observable.js';
-import { isWeb } from '../../../../../base/common/platform.js';
-import { ExtUri } from '../../../../../base/common/resources.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { AccessibleViewRegistry } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
-import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
+import { IContextMenuDelegate } from '@vswork/core/browser/contextmenu.js';
+import { DataTransfers } from '@vswork/core/browser/dnd.js';
+import { $, EventType, getWindow, ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
+import { GestureEvent, EventType as TouchEventType } from '@vswork/core/browser/touch.js';
+import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
+import type { IDelayedHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ResolvedKeybinding } from '@vswork/core/common/keybindings.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { constObservable, IObservable, ITransaction, observableValue } from '@vswork/core/common/observable.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { ExtUri } from '@vswork/core/common/resources.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
 import {
 	getEntryAddress,
 	IRemoteAgentHostEntry,
 	RemoteAgentHostEntryType,
 	RemoteAgentHostsEnabledSettingId
-} from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { agentHostAuthority } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { IMissionControlEnvironmentService, IMissionControlHost } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
-import { ConfigurationTarget, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IContextMenuMenuDelegate, IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
+} from '@vswork/agents/common/remoteAgentHostService.js';
+import { agentHostAuthority } from '@vswork/platform/agentHost/common/agentHostUri.js';
+import { IMissionControlEnvironmentService, IMissionControlHost } from '@vswork/agents/common/missionControlEnvironment.js';
+import { ConfigurationTarget, IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextMenuMenuDelegate, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import {
 	IConfirmation,
 	IConfirmationResult,
@@ -59,42 +59,42 @@ import {
 	IFileDialogService,
 	IPrompt,
 	ISaveDialogOptions
-} from '../../../../../platform/dialogs/common/dialogs.js';
-import { IFileContent, IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { MockContextKeyService, MockKeybindingService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { InMemoryStorageService, IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
+} from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileContent, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { MockContextKeyService, MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { InMemoryStorageService, IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	IAutomationDescriptor,
 	IAutomationRun,
 	IAutomationSchedule,
 	AutomationTarget
-} from '../../../../../workbench/contrib/chat/common/automations/automation.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	IAutomationDialogResult,
 	IAutomationDialogService,
 	IShowAutomationDialogOptions
-} from '../../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
-import { automationScheduleToLocal, DAYS_OF_WEEK } from '../../../../../workbench/contrib/chat/common/automations/schedule.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationDialogService.js';
+import { automationScheduleToLocal, DAYS_OF_WEEK } from '@vswork/workbench/contrib/chat/common/automations/schedule.js';
 import {
 	CHAT_AUTOMATIONS_ENABLED_SETTING,
 	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
 	ChatAutomationsEnabledContext
-} from '../../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
 import {
 	IAutomationRunDispatch,
 	IAutomationRunner,
 	IAutomationRunOperation
-} from '../../../../../workbench/contrib/chat/common/automations/automationRunner.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
 import {
 	AutomationCatalogueState,
 	AutomationMutationGuard,
@@ -106,36 +106,36 @@ import {
 	IDeleteAutomationOptions,
 	IGuardedAutomationUpdateResult,
 	IUpdateAutomationOptions
-} from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { ContributionEnablementState } from '../../../../../workbench/contrib/chat/common/enablement.js';
-import { IAgentPlugin, IAgentPluginService } from '../../../../../workbench/contrib/chat/common/plugins/agentPluginService.js';
-import { resolveOnboardingTarget } from '../../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
-import { onboardingScenarioRegistry } from '../../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { OnboardingOutcome } from '../../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { IOnboardingScenarioService } from '../../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
-import { ICustomViewDescriptor, ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
-import { AUTOMATIONS_CUSTOM_VIEW_ID } from '../../../../../workbench/contrib/sessions/browser/automationsConstants.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
+import { ContributionEnablementState } from '@vswork/workbench/contrib/chat/common/enablement.js';
+import { IAgentPlugin, IAgentPluginService } from '@vswork/workbench/contrib/chat/common/plugins/agentPluginService.js';
+import { resolveOnboardingTarget } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
+import { OnboardingOutcome } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
+import { IOnboardingScenarioService } from '@vswork/workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import { ICustomViewDescriptor, ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { AUTOMATIONS_CUSTOM_VIEW_ID } from '@vswork/workbench/contrib/sessions/browser/automationsConstants.js';
 import { registerAutomationCatalogueRefresh } from '../../../automations/browser/automationCommands.js';
-import { ChatAIDisabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IChat, ISession, SessionStatus, SessionTypeAuthRequirement } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { IActionViewItemFactory, IActionViewItemService, NullActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
-import { IHostService } from '../../../../../workbench/services/host/browser/host.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IChat, ISession, SessionStatus, SessionTypeAuthRequirement } from '@vswork/workbench/services/sessions/common/session.js';
+import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { IActionViewItemFactory, IActionViewItemService, NullActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
+import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
 import { AutomationsHasItemsContext, CustomViewAllowsPanelContext } from '../../../../common/agentsWindowContextKeys.js';
-import { getSessionApplication } from '../../../../../workbench/services/sessions/common/sessionApplication.js';
+import { getSessionApplication } from '@vswork/workbench/services/sessions/common/sessionApplication.js';
 import {
 	ExternalSessionApplicationBadgeMode,
 	SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING,
 	SESSIONS_SEND_LATER_ENABLED_SETTING
-} from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import {
 	getShowDisabledAutomations,
 	getShowSharedAutomationsByOthers,
 	setShowDisabledAutomations,
 	setShowSharedAutomationsByOthers
-} from '../../../../../workbench/contrib/chat/common/automations/automationViewState.js';
+} from '@vswork/workbench/contrib/chat/common/automations/automationViewState.js';
 import { buildAutomationsAccessibleContent } from '../../browser/views/automationsAccessibility.js';
 import { automationRunWithLocalProgress } from '../../browser/views/automationRunProgress.js';
 import { AutomationHistoryActionsContribution } from '../../../automations/browser/automationRunHistory.js';
@@ -147,42 +147,42 @@ import {
 	SEEN_PLUGIN_AUTOMATION_TEMPLATES_STORAGE_KEY
 } from '../../browser/views/automationsView.js';
 import { MobileAutomationsView } from '../../../mobile/browser/mobileAutomationsView.js';
-import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { AUTOMATIONS_TOUR_ID, createAutomationsTour } from '../../../onboardingTours/browser/tours/automationsTour.js';
 import { AUTOMATIONS_MODAL_SETTING, AutomationsEditorInput } from '../../../automations/browser/automationsEditorInput.js';
-import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { EditorInputCapabilities } from '../../../../../workbench/common/editor.js';
-import { workbenchInstantiationService, TestPathService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { IPathService } from '../../../../../workbench/services/path/common/pathService.js';
-import { ISessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
-import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { IVoicePlaybackService } from '../../../../../workbench/contrib/chat/common/voicePlaybackService.js';
-import { IChatSessionAttentionService } from '../../../../../workbench/contrib/chat/common/sessionObserver/chatSessionObserver.js';
-import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatModel, IChatRequestModel, IChatResponseModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
-import { toPasteVariableEntry } from '../../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
-import { INewSessionComposerService, NewSessionComposerService } from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { ISessionDraftsService } from '../../../../../workbench/contrib/sessions/browser/sessionDraftsService.js';
-import { readNewChatDraftState, writeNewChatDraftState } from '../../../../../workbench/contrib/sessions/common/newChatDraftState.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { ChatEntitlementContextKeys } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { IMenuService, MenuId, registerAction2, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { MenuService } from '../../../../../platform/actions/common/menuService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { EditorInputCapabilities } from '@vswork/workbench/common/editor.js';
+import { workbenchInstantiationService, TestPathService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
+import { IPathService } from '@vswork/workbench/services/path/common/pathService.js';
+import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
+import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { IVoicePlaybackService } from '@vswork/workbench/contrib/chat/common/voicePlaybackService.js';
+import { IChatSessionAttentionService } from '@vswork/workbench/contrib/chat/common/sessionObserver/chatSessionObserver.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatModel, IChatRequestModel, IChatResponseModel } from '@vswork/workbench/contrib/chat/common/model/chatModel.js';
+import { toPasteVariableEntry } from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import { INewSessionComposerService, NewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
+import { ISessionDraftsService } from '@vswork/workbench/contrib/sessions/browser/sessionDraftsService.js';
+import { readNewChatDraftState, writeNewChatDraftState } from '@vswork/workbench/contrib/sessions/common/newChatDraftState.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { ChatEntitlementContextKeys } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
+import { IMenuService, MenuId, registerAction2, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { MenuService } from '@vswork/platform/actions/common/menuService.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
-import { ArchiveSessionAction } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
+import { ArchiveSessionAction } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListActions.js';
 import {
 	HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID,
 	MARK_SESSION_READ_COMMAND_ID,
 	MARK_SESSION_UNREAD_COMMAND_ID,
 	SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID,
 	UNARCHIVE_SESSION_COMMAND_ID
-} from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { ENVIRONMENT_PICKER_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { ENVIRONMENT_PICKER_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import { TestCommandService } from './sessionsListTestUtils.js';
-import { TestDataTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
+import { TestDataTelemetryService } from '@vswork/platform/telemetry/test/common/testTelemetryService.js';
 import { stubSessionsHostLayout } from '../../../../test/browser/sessionsHostLayoutTestUtils.js';
-import { ITestSessionWithChat, testGridPanes, stubSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionWithChat, testGridPanes, stubSessionsService } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import '../../browser/views/sessionsViewActions.js';
 import '../../../automations/browser/automations.desktop.contribution.js';
 

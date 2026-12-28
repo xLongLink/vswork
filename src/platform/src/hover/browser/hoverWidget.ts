@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './hover.css';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { Event, Emitter } from '../../../base/common/event.js';
-import * as dom from '../../../base/browser/dom.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import * as dom from '@vswork/core/browser/dom.js';
 import { IKeybindingService } from '../../keybinding/common/keybinding.js';
-import { KeyCode } from '../../../base/common/keyCodes.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
-import { HoverAction, HoverPosition, HoverWidget as BaseHoverWidget, getHoverAccessibleViewHint } from '../../../base/browser/ui/hover/hoverWidget.js';
-import { Widget } from '../../../base/browser/ui/widget.js';
-import { AnchorAlignment, AnchorPosition } from '../../../base/browser/ui/contextview/contextview.js';
+import { HoverAction, HoverPosition, HoverWidget as BaseHoverWidget, getHoverAccessibleViewHint } from '@vswork/core/browser/ui/hover/hoverWidget.js';
+import { Widget } from '@vswork/core/browser/ui/widget.js';
+import { AnchorAlignment, AnchorPosition } from '@vswork/core/browser/ui/contextview/contextview.js';
 import { IMarkdownRendererService } from '../../markdown/browser/markdownRenderer.js';
-import { isMarkdownString } from '../../../base/common/htmlContent.js';
-import { localize } from '../../../nls.js';
-import { isMacintosh } from '../../../base/common/platform.js';
+import { isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { localize } from '@vswork/core/nls.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
 import { IAccessibilityService } from '../../accessibility/common/accessibility.js';
-import { status } from '../../../base/browser/ui/aria/aria.js';
-import { HoverStyle, type IHoverOptions, type IHoverTarget, type IHoverWidget } from '../../../base/browser/ui/hover/hover.js';
-import { TimeoutTimer } from '../../../base/common/async.js';
-import { hasKey, isNumber } from '../../../base/common/types.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { HoverStyle, type IHoverOptions, type IHoverTarget, type IHoverWidget } from '@vswork/core/browser/ui/hover/hover.js';
+import { TimeoutTimer } from '@vswork/core/common/async.js';
+import { hasKey, isNumber } from '@vswork/core/common/types.js';
 
 const $ = dom.$;
 type TargetRect = {

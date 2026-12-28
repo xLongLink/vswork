@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { IPath, posix, win32 } from '../../../../../../base/common/path.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { mock } from '../../../../../../base/test/common/mock.js';
-import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { IPath, posix, win32 } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import {
 	IFileService,
 	IFileStat,
 	IFileStatWithMetadata,
 	IResolveFileOptions,
 	IResolveMetadataFileOptions
-} from '../../../../../../platform/files/common/files.js';
-import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { testWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
+} from '@vswork/platform/files/common/files.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { TestContextService } from '../../../../../test/common/workbenchTestServices.js';
 import { IPathService } from '../../../../../services/path/common/pathService.js';
 import { ChatConfiguration } from '../../../common/constants.js';

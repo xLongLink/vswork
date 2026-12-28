@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isIOS, isLinux, isMacintosh, isMobile, isWeb, isWindows, isChromeOS } from '../../../base/common/platform.js';
-import { localize } from '../../../nls.js';
+import { isIOS, isLinux, isMacintosh, isMobile, isWeb, isWindows, isChromeOS } from '@vswork/core/common/platform.js';
+import { localize } from '@vswork/core/nls.js';
 import { RawContextKey } from './contextkey.js';
 
 export const IsMacContext = new RawContextKey<boolean>('isMac', isMacintosh, localize('isMac', 'Whether the operating system is macOS'));

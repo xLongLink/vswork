@@ -9,19 +9,19 @@ import {
 	FastAndSlowPicks,
 	Picks,
 	TriggerAction
-} from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
-import { matchesFuzzy } from '../../../../base/common/filters.js';
-import { IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+} from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
+import { matchesFuzzy } from '@vswork/core/common/filters.js';
+import { IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import { Codicon } from '../../../../base/common/codicons.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
 import { IssueSource } from '../common/issue.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 export class IssueQuickAccess extends PickerQuickAccessProvider<IPickerQuickAccessItem> {
 	static PREFIX = 'issue ';

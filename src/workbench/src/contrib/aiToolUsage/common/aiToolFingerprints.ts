@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { GeneralShellType } from '../../../../platform/terminal/common/terminal.js';
+import { GeneralShellType } from '@vswork/platform/terminal/common/terminal.js';
 import { AiTool, AiToolSignal } from './aiToolUsage.js';
 
 // Fingerprints that AI coding tools leave behind. They are matched locally:

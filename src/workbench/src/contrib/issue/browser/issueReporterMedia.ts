@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener } from '../../../../base/browser/dom.js';
-import { raceCancellationError, TimeoutTimer } from '../../../../base/common/async.js';
-import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
-import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { getExtensionForMimeType, getMediaMime, Mimes } from '../../../../base/common/mime.js';
-import { extname } from '../../../../base/common/path.js';
-import { localize } from '../../../../nls.js';
+import { $, addDisposableListener } from '@vswork/core/browser/dom.js';
+import { raceCancellationError, TimeoutTimer } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { getExtensionForMimeType, getMediaMime, Mimes } from '@vswork/core/common/mime.js';
+import { extname } from '@vswork/core/common/path.js';
+import { localize } from '@vswork/core/nls.js';
 import { IIssueReporterScreenshot } from '../common/issue.js';
 
 export const MAX_ISSUE_ATTACHMENTS = 5;

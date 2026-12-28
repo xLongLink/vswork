@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
-import { isCancellationError, onUnexpectedError } from '../../../base/common/errors.js';
-import { Disposable, DisposableMap, IDisposable } from '../../../base/common/lifecycle.js';
-import { isNative } from '../../../base/common/platform.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
-import { localize } from '../../../nls.js';
-import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
-import { IFileService } from '../../../platform/files/common/files.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../platform/label/common/label.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { AuthInfo, Credentials, IRequestService } from '../../../platform/request/common/request.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { isNative } from '@vswork/core/common/platform.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { AuthInfo, Credentials, IRequestService } from '@vswork/platform/request/common/request.js';
 import {
 	WorkspaceTrustRequestOptions,
 	IWorkspaceTrustManagementService,
 	IWorkspaceTrustRequestService,
 	ResourceTrustRequestOptions
-} from '../../../platform/workspace/common/workspaceTrust.js';
-import { IWorkspace, IWorkspaceContextService, isUntitledWorkspace, WorkbenchMode, WorkspaceFolder } from '../../../platform/workspace/common/workspace.js';
+} from '@vswork/platform/workspace/common/workspaceTrust.js';
+import { IWorkspace, IWorkspaceContextService, isUntitledWorkspace, WorkbenchMode, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { checkGlobFileExists } from '../../services/extensions/common/workspaceContains.js';
 import { IFileQueryBuilderOptions, ITextQueryBuilderOptions, QueryBuilder } from '../../services/search/common/queryBuilder.js';
@@ -37,13 +37,13 @@ import {
 	MainThreadWorkspaceShape,
 	ResourceTrustRequestOptionsDto
 } from '../common/extHost.protocol.js';
-import { IEditSessionIdentityService } from '../../../platform/workspace/common/editSessions.js';
+import { IEditSessionIdentityService } from '@vswork/platform/workspace/common/editSessions.js';
 import { EditorResourceAccessor, SaveReason, SideBySideEditor } from '../../common/editor.js';
-import { coalesce } from '../../../base/common/arrays.js';
-import { ICanonicalUriService } from '../../../platform/workspace/common/canonicalUri.js';
-import { revive } from '../../../base/common/marshalling.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { ICanonicalUriService } from '@vswork/platform/workspace/common/canonicalUri.js';
+import { revive } from '@vswork/core/common/marshalling.js';
 import { ITextFileService } from '../../services/textfile/common/textfiles.js';
-import { IWorkspaceFolderLocationService } from '../../../platform/workspace/common/folderLocations.js';
+import { IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
 
 @extHostNamedCustomer(MainContext.MainThreadWorkspace)
 export class MainThreadWorkspace extends Disposable implements MainThreadWorkspaceShape {

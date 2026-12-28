@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as cp from 'child_process';
-import * as path from '../../../../base/common/path.js';
-import * as glob from '../../../../base/common/glob.js';
-import { normalizeNFD } from '../../../../base/common/normalization.js';
-import * as extpath from '../../../../base/common/extpath.js';
-import { isMacintosh as isMac } from '../../../../base/common/platform.js';
-import * as strings from '../../../../base/common/strings.js';
+import * as path from '@vswork/core/common/path.js';
+import * as glob from '@vswork/core/common/glob.js';
+import { normalizeNFD } from '@vswork/core/common/normalization.js';
+import * as extpath from '@vswork/core/common/extpath.js';
+import { isMacintosh as isMac } from '@vswork/core/common/platform.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { IFileQuery, IFolderQuery } from '../common/search.js';
 import { anchorGlob } from './ripgrepSearchUtils.js';
 import { getExcludeExceptionGlobs } from './ripgrepTextSearchEngine.js';
-import { rgDiskPath } from '../../../../base/node/ripgrep.js';
+import { rgDiskPath } from '@vswork/core/node/ripgrep.js';
 
 export async function spawnRipgrepCmd(
 	config: IFileQuery,

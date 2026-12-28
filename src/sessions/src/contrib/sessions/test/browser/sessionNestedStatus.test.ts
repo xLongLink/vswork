@@ -5,48 +5,48 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { addDisposableListener } from '../../../../../base/browser/dom.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { IHoverOptions } from '../../../../../base/browser/ui/hover/hover.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { IReference, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ChatMoveSettingId } from '../../../../../platform/agentHost/common/agentHostChatMove.js';
-import { defaultAgentMergeConfiguration } from '../../../../../platform/agentHost/common/agentMerge.js';
-import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { TestConfigurationService, TestExperimentConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { NullHoverService } from '../../../../../platform/hover/test/browser/nullHoverService.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
-import { IListService, ListService } from '../../../../../platform/list/browser/listService.js';
-import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
-import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { BlockedSessions } from '../../../../../workbench/contrib/sessions/browser/blockedSessions.js';
-import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { GitHubPullRequestModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
-import { ISessionAgentMergeConfiguration, ISessionAgentMergeService } from '../../../../../workbench/contrib/sessions/browser/sessionAgentMerge.js';
-import { IsPhoneLayoutContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { SESSIONS_LIST_NESTED_STATUS_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { GitHubCIOverallStatus, GitHubPullRequestState, IGitHubPullRequest } from '../../../../../workbench/contrib/sessions/common/github/types.js';
-import { ISessionGroup } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { addDisposableListener } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { IHoverOptions } from '@vswork/core/browser/ui/hover/hover.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { ChatMoveSettingId } from '@vswork/agents/common/agentHostChatMove.js';
+import { defaultAgentMergeConfiguration } from '@vswork/agents/common/agentMerge.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationChangeEvent, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { TestConfigurationService, TestExperimentConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverService.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResultKind } from '@vswork/platform/keybinding/common/keybindingResolver.js';
+import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
+import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
+import { BlockedSessions } from '@vswork/workbench/contrib/sessions/browser/blockedSessions.js';
+import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
+import { GitHubPullRequestCIModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
+import { GitHubPullRequestModel } from '@vswork/workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
+import { ISessionAgentMergeConfiguration, ISessionAgentMergeService } from '@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js';
+import { IsPhoneLayoutContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { SESSIONS_LIST_NESTED_STATUS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { GitHubCIOverallStatus, GitHubPullRequestState, IGitHubPullRequest } from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { ISessionGroup } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
 import {
 	isSessionChatItem,
 	SESSIONS_LIST_SHOW_UNREAD_IN_COLLAPSED_SECTIONS_SETTING,
 	SessionsGrouping,
 	SessionsSorting
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { SessionsListItemReference } from '../../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { SessionsListItemReference } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
 import {
 	couldShowSessionHeaderStatus,
 	getChatStatusCategory,
@@ -56,8 +56,8 @@ import {
 	getSessionsAggregateStatus,
 	NestedStatusCategory,
 	SessionsListNestedStatusEnabledContext
-} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
-import { getSessionListItemId } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListModel.js';
+} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
+import { getSessionListItemId } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListModel.js';
 import {
 	ChatInteractivity,
 	ChatOriginKind,
@@ -66,12 +66,12 @@ import {
 	ISessionArtifact,
 	SessionArtifactKind,
 	SessionStatus
-} from '../../../../../workbench/services/sessions/common/session.js';
-import { TestSessionsList } from '../../../../../workbench/contrib/sessions/test/browser/views/testSessionsList.js';
-import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { buildTestSession } from '../../../../../workbench/contrib/sessions/test/common/testSessionBuilder.js';
+} from '@vswork/workbench/services/sessions/common/session.js';
+import { TestSessionsList } from '@vswork/workbench/contrib/sessions/test/browser/views/testSessionsList.js';
+import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { buildTestSession } from '@vswork/workbench/contrib/sessions/test/common/testSessionBuilder.js';
 import { createListHarness, IListHarnessOptions } from './sessionsListTestUtils.js';
-import '../../../../../workbench/browser/actions/listCommands.js';
+import '@vswork/workbench/browser/actions/listCommands.js';
 
 class NestedStatusTestList extends TestSessionsList {
 	get statusConfig() {

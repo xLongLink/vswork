@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { Color } from '../../../../../base/common/color.js';
-import { DisposableTracker, setDisposableTracker } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { Color } from '@vswork/core/common/color.js';
+import { DisposableTracker, setDisposableTracker } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ColorPickerModel } from '../../browser/colorPickerModel.js';
 import { ColorPickerWidgetType } from '../../browser/colorPickerParticipantUtils.js';
 import { SaturationBox } from '../../browser/colorPickerParts/colorPickerSaturationBox.js';

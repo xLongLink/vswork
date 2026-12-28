@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertFn, checkAdjacentItems } from '../../../../../base/common/assert.js';
-import { IReader } from '../../../../../base/common/observable.js';
-import { RangeMapping as DiffRangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { assertFn, checkAdjacentItems } from '@vswork/core/common/assert.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { RangeMapping as DiffRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { MergeEditorLineRange } from './lineRange.js';
 import { DetailedLineRangeMapping, RangeMapping } from './mapping.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
-import { LineRange } from '../../../../../editor/common/core/ranges/lineRange.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+import { LineRange } from '@vswork/editor/common/core/ranges/lineRange.js';
 
 export interface IMergeDiffComputer {
 	computeDiff(textModel1: ITextModel, textModel2: ITextModel, reader: IReader): Promise<IMergeDiffComputerResult>;

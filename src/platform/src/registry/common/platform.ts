@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as Assert from '../../../base/common/assert.js';
-import * as Types from '../../../base/common/types.js';
+import * as Assert from '@vswork/core/common/assert.js';
+import * as Types from '@vswork/core/common/types.js';
 
 export interface IRegistry {
 	/**

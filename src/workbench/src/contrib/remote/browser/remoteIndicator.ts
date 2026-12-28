@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { IRemoteAgentService, remoteConnectionLatencyMeasurer } from '../../../services/remote/common/remoteAgentService.js';
-import { RunOnceScheduler, retry } from '../../../../base/common/async.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
+import { RunOnceScheduler, retry } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
 	MenuId,
 	IMenuService,
@@ -17,56 +17,56 @@ import {
 	Action2,
 	SubmenuItemAction,
 	IMenu
-} from '../../../../platform/actions/common/actions.js';
+} from '@vswork/platform/actions/common/actions.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { StatusbarAlignment, IStatusbarService, IStatusbarEntryAccessor, IStatusbarEntry } from '../../../services/statusbar/browser/statusbar.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { QuickPickItem, IQuickInputService, IQuickInputButton } from '../../../../platform/quickinput/common/quickInput.js';
+import { QuickPickItem, IQuickInputService, IQuickInputButton } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
-import { PersistentConnectionEventType } from '../../../../platform/remote/common/remoteAgentConnection.js';
-import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
+import { PersistentConnectionEventType } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { PlatformName, PlatformToString, isWeb, platform } from '../../../../base/common/platform.js';
-import { truncate } from '../../../../base/common/strings.js';
-import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { getRemoteName } from '../../../../platform/remote/common/remoteHosts.js';
-import { getVirtualWorkspaceLocation } from '../../../../platform/workspace/common/virtualWorkspace.js';
-import { getCodiconAriaLabel } from '../../../../base/common/iconLabels.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { PlatformName, PlatformToString, isWeb, platform } from '@vswork/core/common/platform.js';
+import { truncate } from '@vswork/core/common/strings.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
+import { getRemoteName } from '@vswork/platform/remote/common/remoteHosts.js';
+import { getVirtualWorkspaceLocation } from '@vswork/platform/workspace/common/virtualWorkspace.js';
+import { getCodiconAriaLabel } from '@vswork/core/common/iconLabels.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ReloadWindowAction } from '../../../browser/actions/windowActions.js';
 import {
 	EXTENSION_INSTALL_SKIP_WALKTHROUGH_CONTEXT,
 	IExtensionGalleryService,
 	IExtensionManagementService
-} from '../../../../platform/extensionManagement/common/extensionManagement.js';
+} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { IExtensionsWorkbenchService, LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID } from '../../extensions/common/extensions.js';
-import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { IsSessionsWindowContext, RemoteNameContext, VirtualWorkspaceContext } from '../../../common/contextkeys.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../../base/common/actions.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
-import { DomEmitter } from '../../../../base/browser/event.js';
-import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { DomEmitter } from '@vswork/core/browser/event.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { infoIcon } from '../../extensions/browser/extensionsIcons.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { URI } from '../../../../base/common/uri.js';
-import { mainWindow } from '../../../../base/browser/window.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import Severity from '../../../../base/common/severity.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import Severity from '@vswork/core/common/severity.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
 
 type ActionGroup = [string, Array<MenuItemAction | SubmenuItemAction>];

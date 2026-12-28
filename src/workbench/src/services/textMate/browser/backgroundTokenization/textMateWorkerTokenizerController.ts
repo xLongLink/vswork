@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { importAMDNodeModule } from '../../../../../amdX.js';
-import { Disposable } from '../../../../../base/common/lifecycle.js';
-import { IObservable, autorun, keepObserved } from '../../../../../base/common/observable.js';
-import { Proxied } from '../../../../../base/common/worker/webWorker.js';
-import { LineRange } from '../../../../../editor/common/core/ranges/lineRange.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { IBackgroundTokenizationStore, ILanguageIdCodec } from '../../../../../editor/common/languages.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { TokenizationStateStore } from '../../../../../editor/common/model/textModelTokens.js';
-import { deserializeFontTokenOptions, IFontTokenOption, IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
-import { IModelContentChange } from '../../../../../editor/common/model/mirrorTextModel.js';
-import { ContiguousMultilineTokensBuilder } from '../../../../../editor/common/tokens/contiguousMultilineTokensBuilder.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable, autorun, keepObserved } from '@vswork/core/common/observable.js';
+import { Proxied } from '@vswork/core/common/worker/webWorker.js';
+import { LineRange } from '@vswork/editor/common/core/ranges/lineRange.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { IBackgroundTokenizationStore, ILanguageIdCodec } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { TokenizationStateStore } from '@vswork/editor/common/model/textModelTokens.js';
+import { deserializeFontTokenOptions, IFontTokenOption, IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { IModelContentChange } from '@vswork/editor/common/model/mirrorTextModel.js';
+import { ContiguousMultilineTokensBuilder } from '@vswork/editor/common/tokens/contiguousMultilineTokensBuilder.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { MonotonousIndexTransformer } from '../indexTransformer.js';
 import type { StateDeltas, TextMateTokenizationWorker } from './worker/textMateTokenizationWorker.worker.js';
 import type { applyStateStackDiff, StateStack } from 'vscode-textmate';
-import { linesLengthEditFromModelContentChange } from '../../../../../editor/common/model/textModelStringEdit.js';
-import { StringEdit } from '../../../../../editor/common/core/edits/stringEdit.js';
-import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
-import { AnnotationsUpdate, ISerializedAnnotation } from '../../../../../editor/common/model/tokens/annotations.js';
+import { linesLengthEditFromModelContentChange } from '@vswork/editor/common/model/textModelStringEdit.js';
+import { StringEdit } from '@vswork/editor/common/core/edits/stringEdit.js';
+import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { AnnotationsUpdate, ISerializedAnnotation } from '@vswork/editor/common/model/tokens/annotations.js';
 
 export class TextMateWorkerTokenizerController extends Disposable {
 	private static _id = 0;

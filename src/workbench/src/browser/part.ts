@@ -6,8 +6,8 @@
 import './media/part.css';
 import './media/floatingPanels.css';
 import { Component } from '../common/component.js';
-import { IThemeService, IColorTheme } from '../../platform/theme/common/themeService.js';
-import { ISizeService } from '../../platform/theme/common/sizeService.js';
+import { IThemeService, IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
 import {
 	Dimension,
 	size,
@@ -18,13 +18,13 @@ import {
 	isHTMLElement,
 	getWindow,
 	scheduleAtNextAnimationFrame
-} from '../../base/browser/dom.js';
-import { IStorageService } from '../../platform/storage/common/storage.js';
-import { Grid, GridNode, ISerializableView, IViewSize, isGridBranchNode } from '../../base/browser/ui/grid/grid.js';
-import { Event, Emitter } from '../../base/common/event.js';
+} from '@vswork/core/browser/dom.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { Grid, GridNode, ISerializableView, IViewSize, isGridBranchNode } from '@vswork/core/browser/ui/grid/grid.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
 import { IWorkbenchLayoutService } from '../services/layout/browser/layoutService.js';
-import { assertReturnsDefined } from '../../base/common/types.js';
-import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { Disposable, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 export interface IPartOptions {
 	readonly hasTitle?: boolean;

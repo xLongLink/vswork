@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { SettingsSearchProvider, SettingsSearchResult } from 'vscode';
-import { CancellationToken } from '../../../base/common/cancellation.js';
-import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { AiSettingsSearchProviderOptions } from '../../services/aiSettingsSearch/common/aiSettingsSearch.js';
 import { ExtHostAiSettingsSearchShape, IMainContext, MainContext, MainThreadAiSettingsSearchShape } from './extHost.protocol.js';
 import { Disposable } from './extHostTypes.js';
-import { Progress } from '../../../platform/progress/common/progress.js';
+import { Progress } from '@vswork/platform/progress/common/progress.js';
 import { AiSettingsSearch } from './extHostTypeConverters.js';
 
 export class ExtHostAiSettingsSearch implements ExtHostAiSettingsSearchShape {

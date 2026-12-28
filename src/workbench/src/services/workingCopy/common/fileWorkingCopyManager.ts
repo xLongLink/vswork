@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { Promises } from '../../../../base/common/async.js';
-import { VSBufferReadableStream } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { toLocalResource, joinPath, isEqual, basename, dirname } from '../../../../base/common/resources.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IFileDialogService, IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { localize } from '@vswork/core/nls.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Promises } from '@vswork/core/common/async.js';
+import { VSBufferReadableStream } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { toLocalResource, joinPath, isEqual, basename, dirname } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IFileDialogService, IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 import { ISaveOptions, SaveSourceRegistry } from '../../../common/editor.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IPathService } from '../../path/common/pathService.js';
-import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import {
 	IStoredFileWorkingCopy,
 	IStoredFileWorkingCopyModel,
@@ -41,9 +41,9 @@ import {
 import { IWorkingCopyFileService } from './workingCopyFileService.js';
 import { IBaseFileWorkingCopyManager } from './abstractFileWorkingCopyManager.js';
 import { IFileWorkingCopy, SnapshotContext } from './fileWorkingCopy.js';
-import { ILabelService } from '../../../../platform/label/common/label.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IElevatedFileService } from '../../files/common/elevatedFileService.js';
 import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
@@ -51,11 +51,11 @@ import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
 import { IWorkingCopyBackupService } from './workingCopyBackup.js';
 import { IWorkingCopyEditorService } from './workingCopyEditorService.js';
 import { IWorkingCopyService } from './workingCopyService.js';
-import { Schemas } from '../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { IDecorationData, IDecorationsProvider, IDecorationsService } from '../../decorations/common/decorations.js';
-import { Codicon } from '../../../../base/common/codicons.js';
-import { listErrorForeground } from '../../../../platform/theme/common/colorRegistry.js';
-import { IProgressService } from '../../../../platform/progress/common/progress.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { listErrorForeground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IProgressService } from '@vswork/platform/progress/common/progress.js';
 
 export interface IFileWorkingCopyManager<S extends IStoredFileWorkingCopyModel, U extends IUntitledFileWorkingCopyModel> extends IBaseFileWorkingCopyManager<
 	S | U,

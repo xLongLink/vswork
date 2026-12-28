@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, EventType, getWindow } from '../../../../base/browser/dom.js';
-import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { clamp } from '../../../../base/common/numbers.js';
-import { localize } from '../../../../nls.js';
+import { $, addDisposableListener, append, EventType, getWindow } from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { clamp } from '@vswork/core/common/numbers.js';
+import { localize } from '@vswork/core/nls.js';
 import './media/screenshotTool.css';
 
 export interface IScreenshotRect {

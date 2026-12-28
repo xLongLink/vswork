@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IPcmCapturePort, IPcmCaptureTimers, PCM_FLUSH_ACK, PCM_FLUSH_REQUEST, wirePcmCapturePort } from '../../browser/pcmCaptureWorklet.js';
 
 suite('PcmCaptureWorklet', () => {

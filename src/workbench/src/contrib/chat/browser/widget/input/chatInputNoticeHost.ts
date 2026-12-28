@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getActiveWindow, isAncestorOfActiveElement, trackFocus } from '../../../../../../base/browser/dom.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import { getActiveWindow, isAncestorOfActiveElement, trackFocus } from '@vswork/core/browser/dom.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 
 /**
  * The kinds of content competing for the space directly above a chat input, in

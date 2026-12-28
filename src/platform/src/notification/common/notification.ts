@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import { IAction } from '../../../base/common/actions.js';
-import { Event } from '../../../base/common/event.js';
-import BaseSeverity from '../../../base/common/severity.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { Event } from '@vswork/core/common/event.js';
+import BaseSeverity from '@vswork/core/common/severity.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import type { LegacyExtensionLinkParsing } from './notificationLegacy.js';
 import { NotificationText } from './notificationMessage.js';

@@ -2,8 +2,8 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { IButtonStyles } from '../../../base/browser/ui/button/button.js';
-import { IKeybindingLabelStyles } from '../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
+import { IButtonStyles } from '@vswork/core/browser/ui/button/button.js';
+import { IKeybindingLabelStyles } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
 import {
 	ColorIdentifier,
 	keybindingLabelBackground,
@@ -109,18 +109,18 @@ import {
 	widgetBorder,
 	buttonSecondaryBorder
 } from '../common/colorRegistry.js';
-import { IProgressBarStyles } from '../../../base/browser/ui/progressbar/progressbar.js';
-import { ICheckboxStyles, IToggleStyles } from '../../../base/browser/ui/toggle/toggle.js';
-import { IDialogStyles } from '../../../base/browser/ui/dialog/dialog.js';
-import { IInputBoxStyles } from '../../../base/browser/ui/inputbox/inputBox.js';
-import { IFindWidgetStyles } from '../../../base/browser/ui/tree/abstractTree.js';
-import { ICountBadgeStyles } from '../../../base/browser/ui/countBadge/countBadge.js';
-import { IBreadcrumbsWidgetStyles } from '../../../base/browser/ui/breadcrumbs/breadcrumbsWidget.js';
-import { IListStyles } from '../../../base/browser/ui/list/listWidget.js';
-import { ISelectBoxStyles } from '../../../base/browser/ui/selectBox/selectBox.js';
-import { Color } from '../../../base/common/color.js';
-import { IMenuStyles } from '../../../base/browser/ui/menu/menu.js';
-import { IRadioStyles } from '../../../base/browser/ui/radio/radio.js';
+import { IProgressBarStyles } from '@vswork/core/browser/ui/progressbar/progressbar.js';
+import { ICheckboxStyles, IToggleStyles } from '@vswork/core/browser/ui/toggle/toggle.js';
+import { IDialogStyles } from '@vswork/core/browser/ui/dialog/dialog.js';
+import { IInputBoxStyles } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { IFindWidgetStyles } from '@vswork/core/browser/ui/tree/abstractTree.js';
+import { ICountBadgeStyles } from '@vswork/core/browser/ui/countBadge/countBadge.js';
+import { IBreadcrumbsWidgetStyles } from '@vswork/core/browser/ui/breadcrumbs/breadcrumbsWidget.js';
+import { IListStyles } from '@vswork/core/browser/ui/list/listWidget.js';
+import { ISelectBoxStyles } from '@vswork/core/browser/ui/selectBox/selectBox.js';
+import { Color } from '@vswork/core/common/color.js';
+import { IMenuStyles } from '@vswork/core/browser/ui/menu/menu.js';
+import { IRadioStyles } from '@vswork/core/browser/ui/radio/radio.js';
 
 export type IStyleOverride<T> = {
 	[P in keyof T]?: ColorIdentifier | undefined;

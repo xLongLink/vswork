@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../base/common/uri.js';
-import { originalFSPath } from '../../../../base/common/resources.js';
-import { isWindows } from '../../../../base/common/platform.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { originalFSPath } from '@vswork/core/common/resources.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { getTerminalInternalOptions } from '../../common/extHost.api.impl.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 

@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ChatExternalSessionsMode,
 	DEFAULT_EDIT_AUTO_APPROVE_PATTERNS,
 	type ChatEditAutoApprovePatterns,
 	type IChatSensitiveEditLocation
-} from '../../chat/common/chatSettings.js';
-import type { IMcpServerConfiguration } from '../../mcp/common/mcpPlatformTypes.js';
-import { TelemetryConfiguration, TelemetryLevel } from '../../telemetry/common/telemetry.js';
+} from '@vswork/platform/chat/common/chatSettings.js';
+import type { IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
+import { TelemetryConfiguration, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 import { telemetryLevelToAgentHostValue } from './agentHostTelemetry.js';
 import { SessionConfigKey, type SessionSandboxEnabled } from './sessionConfigKeys.js';
 import { MissionControlUseLocalCredentialsConfigKey } from './missionControlEnvironment.js';
 import type { IShellInitScript } from './shellInitScript.js';
-import type { SessionConfigPropertySchema, SessionConfigSchema } from './state/protocol/commands.js';
-import { JsonRpcErrorCodes, ProtocolError } from './state/sessionProtocol.js';
+import type { SessionConfigPropertySchema, SessionConfigSchema } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { JsonRpcErrorCodes, ProtocolError } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
 import { MODEL_ROUTER_DEFAULT_DECISION_MODEL, ModelRouterDecisionModelConfigKey, ModelRouterEnabledConfigKey } from './modelRouterConfig.js';
 
 // ---- Schema builder --------------------------------------------------------

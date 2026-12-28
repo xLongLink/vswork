@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Color } from '../../../../base/common/color.js';
-import * as languages from '../../../../editor/common/languages.js';
-import { peekViewTitleBackground } from '../../../../editor/contrib/peekView/browser/peekView.js';
-import * as nls from '../../../../nls.js';
-import { contrastBorder, disabledForeground, listFocusOutline, registerColor, transparent } from '../../../../platform/theme/common/colorRegistry.js';
-import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
+import { Color } from '@vswork/core/common/color.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { peekViewTitleBackground } from '@vswork/editor/contrib/peekView/browser/peekView.js';
+import * as nls from '@vswork/core/nls.js';
+import { contrastBorder, disabledForeground, listFocusOutline, registerColor, transparent } from '@vswork/platform/theme/common/colorRegistry.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
 
 const resolvedCommentViewIcon = registerColor(
 	'commentsView.resolvedIcon',

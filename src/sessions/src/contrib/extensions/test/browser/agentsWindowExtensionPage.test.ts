@@ -4,20 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isCancellationError } from '../../../../../base/common/errors.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IExtensionInfo } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IExtensionInfo } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import {
 	ExtensionEditorTab,
 	ExtensionState,
 	IExtension,
 	IExtensionsWorkbenchService,
 	InstallExtensionOptions
-} from '../../../../../workbench/contrib/extensions/common/extensions.js';
-import { IExtensionEditorOptions } from '../../../../../workbench/contrib/extensions/common/extensionsInput.js';
-import { EnablementState } from '../../../../../workbench/services/extensionManagement/common/extensionManagement.js';
+} from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { IExtensionEditorOptions } from '@vswork/workbench/contrib/extensions/common/extensionsInput.js';
+import { EnablementState } from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
 import { AgentsWindowExtensionPageWorkbenchService } from '../../browser/agentsWindowExtensionPage.js';
 
 function anExtension(id: string, state: ExtensionState): IExtension {

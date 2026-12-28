@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Iterable } from '../../../../../base/common/iterator.js';
-import { dirname, joinPath } from '../../../../../base/common/resources.js';
-import { splitLinesIncludeSeparators } from '../../../../../base/common/strings.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { parse, YamlNode, YamlParseError } from '../../../../../base/common/yaml.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { PositionOffsetTransformer } from '../../../../../editor/common/core/text/positionToOffsetImpl.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { dirname, joinPath } from '@vswork/core/common/resources.js';
+import { splitLinesIncludeSeparators } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { parse, YamlNode, YamlParseError } from '@vswork/core/common/yaml.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { PositionOffsetTransformer } from '@vswork/editor/common/core/text/positionToOffsetImpl.js';
 
 export class PromptFileParser {
 	constructor() {}

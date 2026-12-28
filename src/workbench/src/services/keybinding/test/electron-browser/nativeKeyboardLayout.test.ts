@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
-import { Event } from '../../../../../base/common/event.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { IChannel } from '../../../../../base/parts/ipc/common/ipc.js';
-import { mock } from '../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IMainProcessService } from '../../../../../platform/ipc/common/mainProcessService.js';
-import { ILinuxKeyboardLayoutInfo, ILinuxKeyboardMapping } from '../../../../../platform/keyboardLayout/common/keyboardLayout.js';
-import { IKeyboardLayoutData } from '../../../../../platform/keyboardLayout/common/keyboardLayoutService.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { Event } from '@vswork/core/common/event.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { ILinuxKeyboardLayoutInfo, ILinuxKeyboardMapping } from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
+import { IKeyboardLayoutData } from '@vswork/platform/keyboardLayout/common/keyboardLayoutService.js';
 import { KeyboardLayoutService } from '../../electron-browser/nativeKeyboardLayout.js';
 import { NativeKeyboardLayoutService } from '../../electron-browser/nativeKeyboardLayoutService.js';
 

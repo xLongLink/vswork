@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWindows } from '../../../../../base/common/platform.js';
-import { isObject, isString } from '../../../../../base/common/types.js';
-import { localize, localize2 } from '../../../../../nls.js';
-import { IQuickInputService, type QuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { isObject, isString } from '@vswork/core/common/types.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { IQuickInputService, type QuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import { registerTerminalAction } from '../../../terminal/browser/terminalActions.js';
 
 export const enum TerminalSendSignalCommandId {

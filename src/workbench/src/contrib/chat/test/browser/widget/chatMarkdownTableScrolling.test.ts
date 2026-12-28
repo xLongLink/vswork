@@ -5,12 +5,12 @@
 
 import * as assert from 'assert';
 import * as sinon from 'sinon';
-import { registerWindow, scheduleAtNextAnimationFrame } from '../../../../../../base/browser/dom.js';
-import { DomScrollableElement } from '../../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { ensureCodeWindow, mainWindow } from '../../../../../../base/browser/window.js';
-import { Lazy } from '../../../../../../base/common/lazy.js';
-import { toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { registerWindow, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
+import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
+import { ensureCodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { Lazy } from '@vswork/core/common/lazy.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { wrapTablesWithScrollable } from '../../../browser/widget/chatContentParts/chatMarkdownTableScrolling.js';
 
 /** Builds an HTMLElement containing one or more tables from markdown-style 2-D arrays. */

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStorageService, IStorageValueChangeEvent, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
-import { isEmptyObject } from '../../base/common/types.js';
-import { onUnexpectedError } from '../../base/common/errors.js';
-import { DisposableStore } from '../../base/common/lifecycle.js';
-import { Event } from '../../base/common/event.js';
+import { IStorageService, IStorageValueChangeEvent, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { isEmptyObject } from '@vswork/core/common/types.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Event } from '@vswork/core/common/event.js';
 
 export class Memento<T extends object> {
 	private static readonly applicationMementos = new Map<string, ScopedMemento<unknown>>();

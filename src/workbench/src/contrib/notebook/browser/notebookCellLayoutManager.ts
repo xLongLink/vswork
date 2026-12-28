@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../../base/common/async.js';
-import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ICellViewModel } from './notebookBrowser.js';
 import { NotebookEditorWidget } from './notebookEditorWidget.js';
 import { INotebookCellList } from './view/notebookRenderingCommon.js';
-import * as DOM from '../../../../base/browser/dom.js';
+import * as DOM from '@vswork/core/browser/dom.js';
 import { INotebookLoggingService } from '../common/notebookLoggingService.js';
 
 export class NotebookCellLayoutManager extends Disposable {

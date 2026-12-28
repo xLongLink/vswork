@@ -5,9 +5,9 @@
 
 import assert from 'assert';
 import type * as vscode from 'vscode';
-import { Emitter, Event } from '../../../../base/common/event.js';
-import { mock, upcastPartial } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ExtensionDescriptionRegistry } from '../../../services/extensions/common/extensionDescriptionRegistry.js';
 import { MainThreadDebugServiceShape } from '../../common/extHost.protocol.js';
 import { IExtHostCommands } from '../../common/extHostCommands.js';

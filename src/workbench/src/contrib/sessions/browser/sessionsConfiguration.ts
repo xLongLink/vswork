@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	Extensions as ConfigurationExtensions,
 	ConfigurationScope,
 	IConfigurationNode,
 	IConfigurationPropertySchema,
 	IConfigurationRegistry
-} from '../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	SESSIONS_LIST_CANVASES_SECTION_SETTING,
 	SESSIONS_LIST_INDENT_ITEMS_SETTING,
@@ -20,7 +20,7 @@ import {
 	SESSIONS_LIST_SHOW_EMPTY_DEFAULT_GROUPS_SETTING,
 	SESSIONS_LIST_SHOW_UNREAD_IN_COLLAPSED_SECTIONS_SETTING
 } from './views/sessionsListCommon.js';
-import { SESSIONS_MARK_AS_DONE_CONFETTI_SETTING } from '../../../../platform/chat/common/sessionArchiveActions.js';
+import { SESSIONS_MARK_AS_DONE_CONFETTI_SETTING } from '@vswork/platform/chat/common/sessionArchiveActions.js';
 import {
 	AutomationSessionsListMode,
 	ExternalSessionApplicationBadgeMode,
@@ -38,8 +38,8 @@ import {
 	SESSIONS_WORKSPACES_ENABLED_SETTING,
 	USE_WORKTREE_SETTING
 } from '../common/sessionConfig.js';
-import { IStringDictionary } from '../../../../base/common/collections.js';
-import product from '../../../../platform/product/common/product.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import product from '@vswork/platform/product/common/product.js';
 import {
 	COLLAPSED_SESSION_OPTIONS_SHOW_ICONS_SETTING,
 	ENVIRONMENT_PICKER_SETTING,

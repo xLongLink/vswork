@@ -6,13 +6,13 @@
 import assert from 'assert';
 import * as sinon from 'sinon';
 import { EventEmitter } from 'events';
-import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
+import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { StorageScope, StorageTarget } from '../../../storage/common/storage.js';
 import { IApplicationStorageMainService } from '../../../storage/electron-main/storageMainService.js';
 import { BrowserViewStorageScope } from '../../common/browserView.js';
 import { BrowserSessionTrust } from '../../electron-main/browserSessionTrust.js';
 import type { BrowserSession } from '../../electron-main/browserSession.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 const STORAGE_KEY = 'browserView.sessionTrustData';
 const TRUST_DURATION_MS = 7 * 24 * 60 * 60 * 1000;

@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { binarySearch } from '../../../base/common/arrays.js';
-import { errorHandler, ErrorNoTelemetry, PendingMigrationError } from '../../../base/common/errors.js';
-import { ListenerLeakError } from '../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { safeStringify } from '../../../base/common/objects.js';
+import { binarySearch } from '@vswork/core/common/arrays.js';
+import { errorHandler, ErrorNoTelemetry, PendingMigrationError } from '@vswork/core/common/errors.js';
+import { ListenerLeakError } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { safeStringify } from '@vswork/core/common/objects.js';
 import { FileOperationError } from '../../files/common/files.js';
 import { ITelemetryService } from './telemetry.js';
 

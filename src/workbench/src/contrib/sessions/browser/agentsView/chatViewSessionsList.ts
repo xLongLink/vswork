@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IActionViewItem } from '../../../../../base/browser/ui/actionbar/actionbar.js';
-import { IDropdownMenuActionViewItemOptions } from '../../../../../base/browser/ui/dropdown/dropdownActionViewItem.js';
-import { IAction } from '../../../../../base/common/actions.js';
-import { IListStyles } from '../../../../../base/browser/ui/list/listWidget.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { derived, IObservable, observableFromEvent } from '../../../../../base/common/observable.js';
-import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { observableContextKey } from '../../../../../platform/observable/common/platformObservableUtils.js';
+import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { IDropdownMenuActionViewItemOptions } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { IListStyles } from '@vswork/core/browser/ui/list/listWidget.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { derived, IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { observableContextKey } from '@vswork/platform/observable/common/platformObservableUtils.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { SessionWorkspacesEnabledContext } from '../../common/contextkeys.js';
-import { IStyleOverride } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { IWorkspaceContextService, WorkbenchMode } from '../../../../../platform/workspace/common/workspace.js';
+import { IStyleOverride } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { IWorkspaceContextService, WorkbenchMode } from '@vswork/platform/workspace/common/workspace.js';
 import { IAgentSession } from '../../../chat/browser/agentSessions/agentSessionsModel.js';
 import {
 	IChatViewSessionsList,
@@ -33,11 +33,11 @@ import {
 import { ChatViewId } from '../../../chat/browser/chat.js';
 import { ACTION_ID_NEW_CHAT } from '../../../chat/browser/actions/chatActions.js';
 import { NEW_CHAT_ICON_VARIANTS } from '../../../chat/browser/actions/chatNewActions.js';
-import { localize } from '../../../../../nls.js';
-import { IDisposable } from '../../../../../base/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ChatViewSessionsListHelpHint } from '../chatView/chatViewSessionsListAccessibilityHelp.js';
-import { MenuId, MenuItemAction, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
+import { MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { NewSplitButtonActionViewItem } from '../newSplitButton/newSplitButtonActionViewItem.js';
 import { Menus } from '../menus.js';
 

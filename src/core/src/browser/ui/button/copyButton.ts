@@ -6,7 +6,7 @@
 import { EventHelper } from '../../dom.js';
 import { Codicon } from '../../../common/codicons.js';
 import { onUnexpectedError } from '../../../common/errors.js';
-import { localize } from '../../../../nls.js';
+import { localize } from '../../../nls.js';
 import { Button, IButtonOptions } from './button.js';
 import { CopyFeedback } from './copyFeedback.js';
 

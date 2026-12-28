@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { renderMarkdown } from '../../../../base/browser/markdownRenderer.js';
-import { alert } from '../../../../base/browser/ui/aria/aria.js';
-import { Event } from '../../../../base/common/event.js';
-import { IMarkdownString, isMarkdownString } from '../../../../base/common/htmlContent.js';
-import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
+import { alert } from '@vswork/core/browser/ui/aria/aria.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IMarkdownString, isMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import './messageController.css';
 import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition } from '../../../browser/editorBrowser.js';
 import { getEditorMarkdownSanitizerConfig } from '../../../browser/editorMarkdownSanitizer.js';
@@ -17,12 +17,12 @@ import { IPosition } from '../../../common/core/position.js';
 import { Range } from '../../../common/core/range.js';
 import { IEditorContribution, ScrollType } from '../../../common/editorCommon.js';
 import { PositionAffinity } from '../../../common/model.js';
-import { openLinkFromMarkdown } from '../../../../platform/markdown/browser/markdownRenderer.js';
-import * as nls from '../../../../nls.js';
-import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import * as dom from '../../../../base/browser/dom.js';
+import { openLinkFromMarkdown } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import * as nls from '@vswork/core/nls.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import * as dom from '@vswork/core/browser/dom.js';
 
 export class MessageController implements IEditorContribution {
 	public static readonly ID = 'editor.contrib.messageController';

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { SimpleCompletionItem } from './simpleCompletionItem.js';
-import { quickSelect } from '../../../../base/common/arrays.js';
-import { CharCode } from '../../../../base/common/charCode.js';
-import { FuzzyScore, fuzzyScore, fuzzyScoreGracefulAggressive, FuzzyScoreOptions, FuzzyScorer } from '../../../../base/common/filters.js';
+import { quickSelect } from '@vswork/core/common/arrays.js';
+import { CharCode } from '@vswork/core/common/charCode.js';
+import { FuzzyScore, fuzzyScore, fuzzyScoreGracefulAggressive, FuzzyScoreOptions, FuzzyScorer } from '@vswork/core/common/filters.js';
 
 export interface ISimpleCompletionStats {
 	pLabelLen: number;

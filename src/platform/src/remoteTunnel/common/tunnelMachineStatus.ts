@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { removeAnsiEscapeCodes } from '../../../base/common/strings.js';
+import { removeAnsiEscapeCodes } from '@vswork/core/common/strings.js';
 
 export const TUNNEL_MACHINE_STATUS_PREFIX = '__VSCODE_CLI_STATUS__';
 

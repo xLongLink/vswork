@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64 } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
-import { Event } from '../../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { decodeBase64 } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { getErrorMessage, isCancellationError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ByteSize,
 	FileSystemProviderCapabilities,
@@ -23,13 +23,13 @@ import {
 	IFileWriteOptions,
 	IStat,
 	createFileSystemProviderError
-} from '../../../../platform/files/common/files.js';
-import { RepositoryRef } from '../../../../platform/github/common/client/types.js';
-import { GitTree, IContentClient } from '../../../../platform/github/common/content/content.js';
-import { GitHubRequestError } from '../../../../platform/github/common/githubTypes.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
-import { GitHubApiClient } from '../../../../workbench/services/github/browser/githubApiClient.js';
+} from '@vswork/platform/files/common/files.js';
+import { RepositoryRef } from '@vswork/platform/github/common/client/types.js';
+import { GitTree, IContentClient } from '@vswork/platform/github/common/content/content.js';
+import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { GitHubApiClient } from '@vswork/workbench/services/github/browser/githubApiClient.js';
 
 interface ITreeCacheEntry {
 	/** Map from path → entry metadata */

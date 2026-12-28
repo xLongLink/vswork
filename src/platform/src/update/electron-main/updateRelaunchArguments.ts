@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { win32 } from '../../../base/common/path.js';
-import { cwd } from '../../../base/common/process.js';
+import { win32 } from '@vswork/core/common/path.js';
+import { cwd } from '@vswork/core/common/process.js';
 import { NativeParsedArgs } from '../../environment/common/argv.js';
 
 /**

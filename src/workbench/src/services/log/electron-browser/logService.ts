@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ConsoleLogger, ILogger, isDevConsoleLogForwardingEnabled, registerDevConsoleLogForwarder } from '../../../../platform/log/common/log.js';
+import { ConsoleLogger, ILogger, isDevConsoleLogForwardingEnabled, registerDevConsoleLogForwarder } from '@vswork/platform/log/common/log.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
-import { LoggerChannelClient } from '../../../../platform/log/common/logIpc.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { LoggerChannelClient } from '@vswork/platform/log/common/logIpc.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { windowLogGroup, windowLogId } from '../common/logConstants.js';
-import { LogService } from '../../../../platform/log/common/logService.js';
+import { LogService } from '@vswork/platform/log/common/logService.js';
 
 export class NativeLogService extends LogService {
 	constructor(loggerService: LoggerChannelClient, environmentService: INativeWorkbenchEnvironmentService) {

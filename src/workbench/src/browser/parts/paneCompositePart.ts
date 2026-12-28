@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/paneCompositePart.css';
-import { Event } from '../../../base/common/event.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { IProgressIndicator } from '../../../platform/progress/common/progress.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IProgressIndicator } from '@vswork/platform/progress/common/progress.js';
 import { PaneComposite, PaneCompositeDescriptor, PaneCompositeRegistry } from '../panecomposite.js';
 import { ViewTitleBadgeWidget } from './views/viewTitleBadge.js';
 import { IPaneComposite } from '../../common/panecomposite.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../common/views.js';
-import { DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { IView } from '../../../base/browser/ui/grid/grid.js';
+import { DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IView } from '@vswork/core/browser/ui/grid/grid.js';
 import {
 	IWorkbenchLayoutService,
 	Parts,
@@ -42,31 +42,31 @@ import {
 	getWindow,
 	scheduleAtNextAnimationFrame,
 	computeScreenAwareSize
-} from '../../../base/browser/dom.js';
-import { Registry } from '../../../platform/registry/common/platform.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { IStorageService } from '../../../platform/storage/common/storage.js';
-import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
-import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
-import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { IContextKey, IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
+} from '@vswork/core/browser/dom.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IExtensionService } from '../../services/extensions/common/extensions.js';
 import { IComposite } from '../../common/composite.js';
-import { localize } from '../../../nls.js';
+import { localize } from '@vswork/core/nls.js';
 import { CompositeDragAndDropObserver, toggleDropEffect } from '../dnd.js';
 import { EDITOR_DRAG_AND_DROP_BACKGROUND } from '../../common/theme.js';
-import { IMenuService, MenuId } from '../../../platform/actions/common/actions.js';
-import { ActionsOrientation } from '../../../base/browser/ui/actionbar/actionbar.js';
-import { Gesture, EventType as GestureEventType } from '../../../base/browser/touch.js';
-import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-import { IAction, SubmenuAction } from '../../../base/common/actions.js';
+import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Gesture, EventType as GestureEventType } from '@vswork/core/browser/touch.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IAction, SubmenuAction } from '@vswork/core/common/actions.js';
 import { Composite } from '../composite.js';
 import { ViewsSubMenu } from './views/viewPaneContainer.js';
-import { getActionBarActions } from '../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { IHoverService } from '../../../platform/hover/browser/hover.js';
-import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../platform/actions/browser/toolbar.js';
-import { DeferredPromise } from '../../../base/common/async.js';
+import { getActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
+import { DeferredPromise } from '@vswork/core/common/async.js';
 
 export enum CompositeBarPosition {
 	TOP,

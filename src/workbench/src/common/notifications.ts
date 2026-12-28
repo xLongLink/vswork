@@ -20,23 +20,23 @@ import {
 	INotificationSource,
 	isNotificationSource,
 	IStatusHandle
-} from '../../platform/notification/common/notification.js';
-import { toErrorMessage, isErrorWithActions } from '../../base/common/errorMessage.js';
-import { Event, Emitter } from '../../base/common/event.js';
-import { Disposable } from '../../base/common/lifecycle.js';
-import { isCancellationError } from '../../base/common/errors.js';
-import { Action } from '../../base/common/actions.js';
-import { equals } from '../../base/common/arrays.js';
-import { parseLinkedText, LinkedText, LinkedTextNode } from '../../base/common/linkedText.js';
-import { mapsStrictEqualIgnoreOrder } from '../../base/common/map.js';
-import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
-import { isLegacyExtensionLinkParsing } from '../../platform/notification/common/notificationLegacy.js';
-import { NotificationText } from '../../platform/notification/common/notificationMessage.js';
+} from '@vswork/platform/notification/common/notification.js';
+import { toErrorMessage, isErrorWithActions } from '@vswork/core/common/errorMessage.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { equals } from '@vswork/core/common/arrays.js';
+import { parseLinkedText, LinkedText, LinkedTextNode } from '@vswork/core/common/linkedText.js';
+import { mapsStrictEqualIgnoreOrder } from '@vswork/core/common/map.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { isLegacyExtensionLinkParsing } from '@vswork/platform/notification/common/notificationLegacy.js';
+import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
 import {
 	getNotificationTelemetrySource,
 	INotificationTelemetrySource,
 	withNotificationActionTelemetry
-} from '../../platform/notification/common/notificationTelemetry.js';
+} from '@vswork/platform/notification/common/notificationTelemetry.js';
 import { inheritNotificationTelemetry } from './notificationTelemetry.js';
 
 export interface INotificationsModel {

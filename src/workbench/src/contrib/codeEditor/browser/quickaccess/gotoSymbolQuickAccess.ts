@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { localize, localize2 } from '../../../../../nls.js';
+import { Event } from '@vswork/core/common/event.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
 import {
 	IKeyMods,
 	IQuickPickSeparator,
@@ -12,40 +12,40 @@ import {
 	IQuickPick,
 	IQuickPickItem,
 	ItemActivation
-} from '../../../../../platform/quickinput/common/quickInput.js';
+} from '@vswork/platform/quickinput/common/quickInput.js';
 import { IEditorService, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
-import { IRange } from '../../../../../editor/common/core/range.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
 	IQuickAccessRegistry,
 	Extensions as QuickaccessExtensions,
 	IQuickAccessProviderRunOptions
-} from '../../../../../platform/quickinput/common/quickAccess.js';
-import { AbstractGotoSymbolQuickAccessProvider, IGotoSymbolQuickPickItem } from '../../../../../editor/contrib/quickAccess/browser/gotoSymbolQuickAccess.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+} from '@vswork/platform/quickinput/common/quickAccess.js';
+import { AbstractGotoSymbolQuickAccessProvider, IGotoSymbolQuickPickItem } from '@vswork/editor/contrib/quickAccess/browser/gotoSymbolQuickAccess.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchEditorConfiguration } from '../../../../common/editor.js';
-import { ITextModel } from '../../../../../editor/common/model.js';
-import { DisposableStore, IDisposable, toDisposable, Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { timeout } from '../../../../../base/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { registerAction2, Action2, MenuId } from '../../../../../platform/actions/common/actions.js';
-import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
-import { prepareQuery, IPreparedQuery } from '../../../../../base/common/fuzzyScorer.js';
-import { DocumentSymbol, SymbolKind } from '../../../../../editor/common/languages.js';
-import { fuzzyScore } from '../../../../../base/common/filters.js';
-import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IQuickAccessTextEditorContext } from '../../../../../editor/contrib/quickAccess/browser/editorNavigationQuickAccess.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { DisposableStore, IDisposable, toDisposable, Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { registerAction2, Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { KeyMod, KeyCode } from '@vswork/core/common/keyCodes.js';
+import { prepareQuery, IPreparedQuery } from '@vswork/core/common/fuzzyScorer.js';
+import { DocumentSymbol, SymbolKind } from '@vswork/editor/common/languages.js';
+import { fuzzyScore } from '@vswork/core/common/filters.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IQuickAccessTextEditorContext } from '@vswork/editor/contrib/quickAccess/browser/editorNavigationQuickAccess.js';
 import { IOutline, IOutlineService, OutlineTarget } from '../../../../services/outline/browser/outline.js';
-import { isCompositeEditor } from '../../../../../editor/browser/editorBrowser.js';
-import { ITextEditorOptions } from '../../../../../platform/editor/common/editor.js';
-import { IOutlineModelService } from '../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
-import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
-import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
+import { isCompositeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IOutlineModelService } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { accessibilityHelpIsShown, accessibleViewIsShown } from '../../../accessibility/browser/accessibilityConfiguration.js';
-import { matchesFuzzyIconAware, parseLabelWithIcons } from '../../../../../base/common/iconLabels.js';
-import { isAncestorOfActiveElement } from '../../../../../base/browser/dom.js';
+import { matchesFuzzyIconAware, parseLabelWithIcons } from '@vswork/core/common/iconLabels.js';
+import { isAncestorOfActiveElement } from '@vswork/core/browser/dom.js';
 import { ChatOutline, IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { ISymbolVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';
 import { isRequestVM } from '../../../chat/common/model/chatViewModel.js';

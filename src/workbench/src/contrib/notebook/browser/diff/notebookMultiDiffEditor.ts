@@ -3,47 +3,47 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from '../../../../../base/browser/dom.js';
+import * as DOM from '@vswork/core/browser/dom.js';
 import {
 	IWorkbenchUIElementFactory,
 	MultiDiffEditorItemLabelKind,
 	type IResourceLabel
-} from '../../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
+} from '@vswork/editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IEditorOpenContext } from '../../../../common/editor.js';
 import { IEditorGroup } from '../../../../services/editor/common/editorGroupsService.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { INotebookEditorWorkerService } from '../../common/services/notebookWorkerService.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IEditorOptions as ICodeEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
-import { FontInfo } from '../../../../../editor/common/config/fontInfo.js';
-import { createBareFontInfoFromRawSettings } from '../../../../../editor/common/config/fontInfoFromSettings.js';
-import { PixelRatio } from '../../../../../base/browser/pixelRatio.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEditorOptions as ICodeEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
+import { FontInfo } from '@vswork/editor/common/config/fontInfo.js';
+import { createBareFontInfoFromRawSettings } from '@vswork/editor/common/config/fontInfoFromSettings.js';
+import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { EditorPane } from '../../../../browser/parts/editor/editorPane.js';
 import { CellUri, INotebookDiffEditorModel, NOTEBOOK_MULTI_DIFF_EDITOR_ID } from '../../common/notebookCommon.js';
-import { FontMeasurements } from '../../../../../editor/browser/config/fontMeasurements.js';
-import { IMultiDiffEditorOptions } from '../../../../../editor/common/multiDiffEditor.js';
+import { FontMeasurements } from '@vswork/editor/browser/config/fontMeasurements.js';
+import { IMultiDiffEditorOptions } from '@vswork/editor/common/multiDiffEditor.js';
 import { NotebookOptions } from '../notebookOptions.js';
 import { INotebookService } from '../../common/notebookService.js';
 import { NotebookMultiDiffEditorInput, NotebookMultiDiffEditorWidgetInput } from './notebookMultiDiffEditorInput.js';
-import { MultiDiffEditorWidget } from '../../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
+import { MultiDiffEditorWidget } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
 import { ResourceLabel } from '../../../../browser/labels.js';
 import { INotebookDocumentService } from '../../../../services/notebook/common/notebookDocumentService.js';
-import { localize } from '../../../../../nls.js';
-import { Schemas } from '../../../../../base/common/network.js';
-import { getIconClassesForLanguageId } from '../../../../../editor/common/services/getIconClasses.js';
+import { localize } from '@vswork/core/nls.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { getIconClassesForLanguageId } from '@vswork/editor/common/services/getIconClasses.js';
 import { NotebookDiffViewModel } from './notebookDiffViewModel.js';
 import { NotebookDiffEditorEventDispatcher } from './eventDispatcher.js';
 import { NOTEBOOK_DIFF_CELLS_COLLAPSED, NOTEBOOK_DIFF_HAS_UNCHANGED_CELLS, NOTEBOOK_DIFF_UNCHANGED_CELLS_HIDDEN } from './notebookDiffEditorBrowser.js';
-import type { DocumentDiffItemViewModel, MultiDiffEditorViewModel } from '../../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
-import type { URI } from '../../../../../base/common/uri.js';
+import type { DocumentDiffItemViewModel, MultiDiffEditorViewModel } from '@vswork/editor/browser/widget/multiDiffEditor/multiDiffEditorViewModel.js';
+import type { URI } from '@vswork/core/common/uri.js';
 import { type IDiffElementViewModelBase } from './diffElementViewModel.js';
-import { autorun, transaction } from '../../../../../base/common/observable.js';
+import { autorun, transaction } from '@vswork/core/common/observable.js';
 import { DiffEditorHeightCalculatorService } from './editorHeightCalculator.js';
 
 export class NotebookMultiTextDiffEditor extends EditorPane {

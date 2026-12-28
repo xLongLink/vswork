@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAnchor } from '../../../../base/browser/ui/contextview/contextview.js';
-import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
-import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
-import { IAction } from '../../../../base/common/actions.js';
-import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { Emitter } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { localize } from '../../../../nls.js';
+import { IAnchor } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { IAction } from '@vswork/core/common/actions.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	ActionListItemKind,
 	IActionListDelegate,
 	IActionListItem,
 	IActionListOptions,
 	IActionListUpdateOptions
-} from '../../../../platform/actionWidget/browser/actionList.js';
-import { IActionWidgetService } from '../../../../platform/actionWidget/browser/actionWidget.js';
-import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
+} from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import {
 	IMobilePickerSheetItem,
 	IMobilePickerSheetItemsChangeEvent,
 	showMobilePickerSheet
-} from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+} from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 
 /** What the phone needs to know about a shown widget until it closes. */
 interface IShownWidget {

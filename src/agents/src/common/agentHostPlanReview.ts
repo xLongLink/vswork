@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../nls.js';
-import type { ChatInputRequest } from './state/sessionState.js';
+import { localize } from '@vswork/core/nls.js';
+import type { ChatInputRequest } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export interface IAgentHostPlanReviewAction {
 	readonly id: string;

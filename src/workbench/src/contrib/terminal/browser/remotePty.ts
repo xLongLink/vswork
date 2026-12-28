@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Barrier } from '../../../../base/common/async.js';
+import { Barrier } from '@vswork/core/common/async.js';
 import {
 	ITerminalLaunchResult,
 	IProcessPropertyMap,
@@ -11,11 +11,11 @@ import {
 	ITerminalLaunchError,
 	ITerminalLogService,
 	ProcessPropertyType
-} from '../../../../platform/terminal/common/terminal.js';
+} from '@vswork/platform/terminal/common/terminal.js';
 import { BasePty } from '../common/basePty.js';
 import { RemoteTerminalChannelClient } from '../common/remote/remoteTerminalChannel.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import { hasKey } from '../../../../base/common/types.js';
+import { hasKey } from '@vswork/core/common/types.js';
 
 export class RemotePty extends BasePty implements ITerminalChildProcess {
 	private readonly _startBarrier: Barrier;

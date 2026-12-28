@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { MinimapLayout } from '../../../browser/viewParts/minimap/minimap.js';
 import { CustomLineHeightData } from '../../../common/viewLayout/lineHeights.js';
 import { LinesLayout } from '../../../common/viewLayout/linesLayout.js';

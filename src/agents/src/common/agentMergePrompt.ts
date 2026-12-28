@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { AgentMergeFeedbackComment, AgentMergePromptContext, AgentMergeRepairAction, AgentMergeReviewThreadContext } from './agentMerge.js';
-import { SessionServerToolName } from './serverToolNames.js';
+import { SessionServerToolName } from '@vswork/platform/agentHost/common/serverToolNames.js';
 
 const stateOpenTag = '<agent_merge_state>';
 const stateCloseTag = '</agent_merge_state>';

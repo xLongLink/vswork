@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/worktreeSuggestion.css';
-import * as dom from '../../../../../base/browser/dom.js';
-import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, IObservable, IReader } from '../../../../../base/common/observable.js';
-import { localize } from '../../../../../nls.js';
-import { ActionListItemKind, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
-import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, IReader } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { ISession, ISessionFileChange } from '../../../../services/sessions/common/session.js';
 import { FOCUS_NEW_SESSION_WORKTREE_PICKER_COMMAND_ID } from '../../common/sessionCommands.js';
 import { WorktreeSuggestionVariant } from '../../common/worktreeSuggestion.js';

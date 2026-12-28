@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { arrayEqualsC } from '../../../../../base/common/equals.js';
-import { IObservable, derived, derivedOpts, observableSignalFromEvent } from '../../../../../base/common/observable.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { arrayEqualsC } from '@vswork/core/common/equals.js';
+import { IObservable, derived, derivedOpts, observableSignalFromEvent } from '@vswork/core/common/observable.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { AICustomizationManagementSection, IAICustomizationWorkspaceService } from '../../common/aiCustomizationWorkspaceService.js';
 import { ICustomizationHarnessService } from '../../common/customizationHarnessService.js';
 import { aiCustomizationManagementSectionRegistry } from './aiCustomizationManagementSectionRegistry.js';

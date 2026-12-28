@@ -6,8 +6,8 @@
 import { IResourceDiffEditorInput, IResourceSideBySideEditorInput, isResourceDiffEditorInput, IUntypedEditorInput } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { EditorModel } from '../../../common/editor/editorModel.js';
-import { URI } from '../../../../base/common/uri.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { INotebookDiffEditorModel, IResolvedNotebookEditorModel } from './notebookCommon.js';
 import { DiffEditorInput } from '../../../common/editor/diffEditorInput.js';
 import { NotebookEditorInput } from './notebookEditorInput.js';

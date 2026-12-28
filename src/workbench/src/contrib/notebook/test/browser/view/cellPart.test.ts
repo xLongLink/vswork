@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { CodeCellRenderTemplate } from '../../../browser/view/notebookRenderingCommon.js';
 import { CodeCellViewModel } from '../../../browser/viewModel/codeCellViewModel.js';
 import { CodeCellLayout } from '../../../browser/view/cellParts/codeCell.js';
-import { ICodeEditor } from '../../../../../../editor/browser/editorBrowser.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { CodeCellLayoutInfo, IActiveNotebookEditorDelegate } from '../../../browser/notebookBrowser.js';
 
 suite('CellPart', () => {

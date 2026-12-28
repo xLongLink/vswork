@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ITextModelContentProvider, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { URI } from '../../../../../base/common/uri.js';
-import { ILanguageService } from '../../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../../editor/common/services/model.js';
-import { createTextBufferFactoryFromSnapshot } from '../../../../../editor/common/model/textModel.js';
-import { WorkspaceEditMetadata } from '../../../../../editor/common/languages.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { coalesceInPlace } from '../../../../../base/common/arrays.js';
-import { Range } from '../../../../../editor/common/core/range.js';
-import { EditOperation, ISingleEditOperation } from '../../../../../editor/common/core/editOperation.js';
-import { ServicesAccessor, IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IFileService } from '../../../../../platform/files/common/files.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
+import { ITextModelContentProvider, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { createTextBufferFactoryFromSnapshot } from '@vswork/editor/common/model/textModel.js';
+import { WorkspaceEditMetadata } from '@vswork/editor/common/languages.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { coalesceInPlace } from '@vswork/core/common/arrays.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { EditOperation, ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { ServicesAccessor, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
 import { ConflictDetector } from '../conflicts.js';
-import { ResourceMap } from '../../../../../base/common/map.js';
-import { localize } from '../../../../../nls.js';
-import { extUri } from '../../../../../base/common/resources.js';
-import { ResourceEdit, ResourceFileEdit, ResourceTextEdit } from '../../../../../editor/browser/services/bulkEditService.js';
-import { Codicon } from '../../../../../base/common/codicons.js';
-import { generateUuid } from '../../../../../base/common/uuid.js';
-import { SnippetParser } from '../../../../../editor/contrib/snippet/browser/snippetParser.js';
-import { MicrotaskDelay } from '../../../../../base/common/symbols.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { localize } from '@vswork/core/nls.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { ResourceEdit, ResourceFileEdit, ResourceTextEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
+import { MicrotaskDelay } from '@vswork/core/common/symbols.js';
+import { Schemas } from '@vswork/core/common/network.js';
 
 export class CheckedStates<T extends object> {
 	private readonly _states = new WeakMap<T, boolean>();

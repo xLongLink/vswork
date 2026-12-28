@@ -3,20 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
-import { Event, Emitter } from '../../../../base/common/event.js';
-import { IInstantiationService, createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ITunnelService, RemoteTunnel, TunnelProtocol } from '../../../../platform/tunnel/common/tunnel.js';
-import { IDisposable } from '../../../../base/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { Event, Emitter } from '@vswork/core/common/event.js';
+import { IInstantiationService, createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import { ITunnelService, RemoteTunnel, TunnelProtocol } from '@vswork/platform/tunnel/common/tunnel.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IEditableData } from '../../../common/views.js';
-import { TunnelInformation, TunnelPrivacy } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { URI } from '../../../../base/common/uri.js';
+import { TunnelInformation, TunnelPrivacy } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { Attributes, CandidatePort, TunnelCloseReason, TunnelModel, TunnelProperties, TunnelSource } from './tunnelModel.js';
 import { ExtensionsRegistry, IExtensionPointUser } from '../../extensions/common/extensionsRegistry.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 
 export const IRemoteExplorerService = createDecorator<IRemoteExplorerService>('remoteExplorerService');
 export const REMOTE_EXPLORER_TYPE_KEY: string = 'remote.explorerType';

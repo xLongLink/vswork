@@ -10,8 +10,8 @@ import { createRequire } from 'module';
 import { tmpdir } from 'os';
 import { promisify } from 'util';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { dirname, join } from '../../../base/common/path.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 
 const execFileAsync = promisify(execFile);
 const nodeRequire = createRequire(import.meta.url);

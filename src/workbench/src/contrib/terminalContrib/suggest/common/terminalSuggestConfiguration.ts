@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IStringDictionary } from '../../../../../base/common/collections.js';
-import { localize } from '../../../../../nls.js';
+import type { IStringDictionary } from '@vswork/core/common/collections.js';
+import { localize } from '@vswork/core/nls.js';
 import {
 	IConfigurationPropertySchema,
 	IConfigurationNode,
 	Extensions as ConfigurationExtensions,
 	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 
 export const enum TerminalSuggestSettingId {
 	Enabled = 'terminal.integrated.suggest.enabled',

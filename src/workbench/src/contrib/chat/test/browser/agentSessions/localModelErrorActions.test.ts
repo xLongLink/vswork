@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { URI } from '../../../../../../base/common/uri.js';
-import { upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
-import { localModelErrorActions } from '../../../../../../platform/agentHost/common/localModel.js';
-import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IOpenerService, OpenOptions } from '../../../../../../platform/opener/common/opener.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { localModelErrorActions } from '@vswork/platform/agentHost/common/localModel.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
 import { ILocalModelService } from '../../../../../services/agentHost/common/localModelService.js';
 import { getLocalModelErrorActionLabel, runLocalModelErrorAction } from '../../../browser/agentSessions/agentHost/localModelErrorActions.js';
 

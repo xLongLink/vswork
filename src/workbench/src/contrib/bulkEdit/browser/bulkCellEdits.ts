@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { groupBy } from '../../../../base/common/arrays.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { compare } from '../../../../base/common/strings.js';
-import { isObject } from '../../../../base/common/types.js';
-import { URI } from '../../../../base/common/uri.js';
-import { ResourceEdit } from '../../../../editor/browser/services/bulkEditService.js';
-import { WorkspaceEditMetadata } from '../../../../editor/common/languages.js';
-import { IProgress } from '../../../../platform/progress/common/progress.js';
-import { UndoRedoGroup, UndoRedoSource } from '../../../../platform/undoRedo/common/undoRedo.js';
+import { groupBy } from '@vswork/core/common/arrays.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { compare } from '@vswork/core/common/strings.js';
+import { isObject } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ResourceEdit } from '@vswork/editor/browser/services/bulkEditService.js';
+import { WorkspaceEditMetadata } from '@vswork/editor/common/languages.js';
+import { IProgress } from '@vswork/platform/progress/common/progress.js';
+import { UndoRedoGroup, UndoRedoSource } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { getNotebookEditorFromEditorPane } from '../../notebook/browser/notebookBrowser.js';
 import {
 	CellUri,

@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../../base/common/event.js';
-import { patternsEquals } from '../../../../../base/common/glob.js';
+import { Event } from '@vswork/core/common/event.js';
+import { patternsEquals } from '@vswork/core/common/glob.js';
 import { BaseWatcher } from '../baseWatcher.js';
-import { isLinux } from '../../../../../base/common/platform.js';
+import { isLinux } from '@vswork/core/common/platform.js';
 import { INonRecursiveWatchRequest, INonRecursiveWatcher, IRecursiveWatcherWithSubscribe } from '../../../common/watcher.js';
 import { NodeJSFileWatcherLibrary } from './nodejsWatcherLib.js';
-import { ThrottledWorker } from '../../../../../base/common/async.js';
-import { MutableDisposable } from '../../../../../base/common/lifecycle.js';
+import { ThrottledWorker } from '@vswork/core/common/async.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
 
 export interface INodeJSWatcherInstance {
 	/**

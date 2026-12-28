@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { IAgentHostEnablementService } from '../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { ILogService } from '../../../../platform/log/common/log.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IAgentHostEnablementService } from '@vswork/agents/common/agentHostEnablementService.js';
+import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
 	INativeMcpDiscoveryData,
 	INativeMcpDiscoveryHelperService,
 	NativeMcpDiscoveryHelperChannelName
-} from '../../../../platform/mcp/common/nativeMcpDiscoveryHelper.js';
+} from '@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { McpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
 

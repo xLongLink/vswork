@@ -5,28 +5,28 @@
 
 import assert from 'assert';
 import sinon from 'sinon';
-import { URI } from '../../../../../base/common/uri.js';
-import { join } from '../../../../../base/common/path.js';
-import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { join } from '@vswork/core/common/path.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IUntitledTextEditorService, UntitledTextEditorService } from '../../common/untitledTextEditorService.js';
 import { workbenchInstantiationService, TestServiceAccessor, TestEditorInput } from '../../../../test/browser/workbenchTestServices.js';
 import { snapshotToString } from '../../../textfile/common/textfiles.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../editor/common/languages/modesRegistry.js';
-import { ISingleEditOperation } from '../../../../../editor/common/core/editOperation.js';
-import { Range } from '../../../../../editor/common/core/range.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { Range } from '@vswork/editor/common/core/range.js';
 import { UntitledTextEditorInput } from '../../common/untitledTextEditorInput.js';
 import { IUntitledTextEditorModel, UntitledTextEditorModel } from '../../common/untitledTextEditorModel.js';
-import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { EditorInputCapabilities } from '../../../../common/editor.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { isReadable, isReadableStream } from '../../../../../base/common/stream.js';
-import { readableToBuffer, streamToBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../../../base/common/buffer.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isReadable, isReadableStream } from '@vswork/core/common/stream.js';
+import { readableToBuffer, streamToBuffer, VSBufferReadable, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
 import { LanguageDetectionLanguageEventSource } from '../../../languageDetection/common/languageDetectionWorkerService.js';
-import { Schemas } from '../../../../../base/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import { UntitledTextEditorWorkingCopyEditorHandler } from '../../common/untitledTextEditorHandler.js';
 import { NO_TYPE_ID } from '../../../workingCopy/common/workingCopy.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
 
 suite('Untitled text editors', () => {
 	class TestUntitledTextEditorInput extends UntitledTextEditorInput {

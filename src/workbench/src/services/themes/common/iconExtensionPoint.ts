@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '../../../../nls.js';
+import * as nls from '@vswork/core/nls.js';
 import { ExtensionsRegistry } from '../../extensions/common/extensionsRegistry.js';
-import { IIconRegistry, Extensions as IconRegistryExtensions } from '../../../../platform/theme/common/iconRegistry.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
-import { ThemeIcon } from '../../../../base/common/themables.js';
-import * as resources from '../../../../base/common/resources.js';
-import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { extname, posix } from '../../../../base/common/path.js';
+import { IIconRegistry, Extensions as IconRegistryExtensions } from '@vswork/platform/theme/common/iconRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import * as resources from '@vswork/core/common/resources.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { extname, posix } from '@vswork/core/common/path.js';
 
 interface IIconExtensionPoint {
 	[id: string]: {

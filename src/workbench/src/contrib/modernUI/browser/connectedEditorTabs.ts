@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
-import { registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
+import { editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
+import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 import { CONNECTED_EDITOR_TABS_SELECTOR } from '../../../browser/parts/editor/editor.js';
 import {
 	EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND,

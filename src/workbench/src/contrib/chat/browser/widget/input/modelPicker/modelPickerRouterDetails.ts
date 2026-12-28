@@ -3,22 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from '../../../../../../../base/browser/dom.js';
-import { getBaseLayerHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { getDefaultHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
-import { onUnexpectedError } from '../../../../../../../base/common/errors.js';
-import { Disposable } from '../../../../../../../base/common/lifecycle.js';
-import { formatTokenCount } from '../../../../../../../base/common/numbers.js';
-import { basename } from '../../../../../../../base/common/resources.js';
-import { isDefined } from '../../../../../../../base/common/types.js';
-import { URI } from '../../../../../../../base/common/uri.js';
-import { localize } from '../../../../../../../nls.js';
-import { IAgentModelRouterRoute } from '../../../../../../../platform/agentHost/common/meta/agentModelMeta.js';
-import { ModelRouterSwitching } from '../../../../../../../platform/agentHost/common/modelRouter.js';
-import { getReasoningEffortLabel } from '../../../../../../../platform/agentHost/common/reasoningEffort.js';
-import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
-import { ILabelService } from '../../../../../../../platform/label/common/label.js';
-import { Link } from '../../../../../../../platform/opener/browser/link.js';
+import * as dom from '@vswork/core/browser/dom.js';
+import { getBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { formatTokenCount } from '@vswork/core/common/numbers.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentModelRouterRoute } from '@vswork/agents/common/meta/agentModelMeta.js';
+import { ModelRouterSwitching } from '@vswork/agents/common/modelRouter.js';
+import { getReasoningEffortLabel } from '@vswork/agents/common/reasoningEffort.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { Link } from '@vswork/platform/opener/browser/link.js';
 import { IEditorService } from '../../../../../../services/editor/common/editorService.js';
 import { renderModelCardSection } from './modelPickerCard.js';
 

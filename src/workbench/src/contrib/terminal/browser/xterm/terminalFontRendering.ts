@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Terminal } from '@xterm/xterm';
-import { isMacintosh } from '../../../../../base/common/platform.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
 import type { ITerminalConfiguration } from '../../common/terminal.js';
 import './terminalFontRendering.css';
 

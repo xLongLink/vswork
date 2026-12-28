@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISerializedGrid, ISerializedLeafNode, ISerializedNode, Direction } from '../../../../base/browser/ui/grid/grid.js';
-import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
-import { URI } from '../../../../base/common/uri.js';
+import { ISerializedGrid, ISerializedLeafNode, ISerializedNode, Direction } from '@vswork/core/browser/ui/grid/grid.js';
+import { Orientation } from '@vswork/core/browser/ui/sash/sash.js';
+import { URI } from '@vswork/core/common/uri.js';
 
 export interface ISessionGridState {
 	readonly version: 1;

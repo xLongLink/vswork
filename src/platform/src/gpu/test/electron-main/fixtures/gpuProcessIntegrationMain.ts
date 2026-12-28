@@ -5,12 +5,12 @@
 
 import assert from 'assert';
 import { app, BrowserWindow, Details, GPUFeatureStatus, ipcMain } from 'electron';
-import { Event } from '../../../../../base/common/event.js';
-import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { equals } from '../../../../../base/common/objects.js';
-import { join } from '../../../../../base/common/path.js';
-import { ProxyChannel } from '../../../../../base/parts/ipc/common/ipc.js';
-import { Server } from '../../../../../base/parts/ipc/electron-main/ipc.electron.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { equals } from '@vswork/core/common/objects.js';
+import { join } from '@vswork/core/common/path.js';
+import { ProxyChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { Server } from '@vswork/core/parts/ipc/electron-main/ipc.electron.js';
 import { GPUCompositingState } from '../../../../native/electron-main/gpuCompositingState.js';
 import { GPUProcessMainService } from '../../../electron-main/gpuProcessMainService.js';
 

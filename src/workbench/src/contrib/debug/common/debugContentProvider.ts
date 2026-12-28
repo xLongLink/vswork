@@ -3,23 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI as uri } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
-import { getMimeTypes } from '../../../../editor/common/services/languagesAssociations.js';
-import { ITextModel } from '../../../../editor/common/model.js';
-import { IModelService } from '../../../../editor/common/services/model.js';
-import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { ITextModelService, ITextModelContentProvider } from '../../../../editor/common/services/resolverService.js';
+import { URI as uri } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { getMimeTypes } from '@vswork/editor/common/services/languagesAssociations.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextModelService, ITextModelContentProvider } from '@vswork/editor/common/services/resolverService.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { DEBUG_SCHEME, IDebugService, IDebugSession } from './debug.js';
 import { Source } from './debugSource.js';
-import { IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
-import { EditOperation } from '../../../../editor/common/core/editOperation.js';
-import { Range } from '../../../../editor/common/core/range.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../editor/common/languages/modesRegistry.js';
-import { ErrorNoTelemetry } from '../../../../base/common/errors.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { EditOperation } from '@vswork/editor/common/core/editOperation.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegistry.js';
+import { ErrorNoTelemetry } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 /**
  * Debug URI format

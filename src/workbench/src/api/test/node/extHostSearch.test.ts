@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { mapArrayOrNot } from '../../../../base/common/arrays.js';
-import { timeout } from '../../../../base/common/async.js';
-import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { revive } from '../../../../base/common/marshalling.js';
-import { joinPath } from '../../../../base/common/resources.js';
-import { URI, UriComponents } from '../../../../base/common/uri.js';
-import * as pfs from '../../../../base/node/pfs.js';
-import { mock } from '../../../../base/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { NullLogService } from '../../../../platform/log/common/log.js';
+import { mapArrayOrNot } from '@vswork/core/common/arrays.js';
+import { timeout } from '@vswork/core/common/async.js';
+import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { isCancellationError } from '@vswork/core/common/errors.js';
+import { revive } from '@vswork/core/common/marshalling.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import * as pfs from '@vswork/core/node/pfs.js';
+import { mock } from '@vswork/core/test/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { MainContext, MainThreadSearchShape } from '../../common/extHost.protocol.js';
 import { ExtHostConfigProvider, IExtHostConfiguration } from '../../common/extHostConfiguration.js';
 import { IExtHostInitDataService } from '../../common/extHostInitDataService.js';

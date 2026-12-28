@@ -11,11 +11,11 @@
  * and their styles are contributed by the entries that render them. Do not import them here.
  */
 
-import { IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { URI } from '../../../../../../base/common/uri.js';
-import { ChatAIDisabledSettingId } from '../../../../../../platform/chat/common/chatSettings.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import { NATIVE_COMPONENTS_LANGUAGE_ID } from '../../../common/nativeComponents/nativeComponents.js';
 import { getClosedCodeFenceInfo } from '../../../common/widget/codeFence.js';

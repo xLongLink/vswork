@@ -5,16 +5,16 @@
 
 import assert from 'assert';
 import * as sinon from 'sinon';
-import { $ } from '../../../../../base/browser/dom.js';
-import { Direction, IViewSize } from '../../../../../base/browser/ui/grid/grid.js';
-import { Emitter, Event } from '../../../../../base/common/event.js';
-import { autorun, constObservable, derived, IObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { mainWindow } from '../../../../../base/browser/window.js';
-import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { toDisposable } from '../../../../../base/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import { $ } from '@vswork/core/browser/dom.js';
+import { Direction, IViewSize } from '@vswork/core/browser/ui/grid/grid.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { autorun, constObservable, derived, IObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { IPartGridPartFactory, PartGrid, PartGridLocation } from '../../../../browser/parts/partGrid/partGrid.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IContentPart, IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../services/editor/common/editorGroupsService.js';

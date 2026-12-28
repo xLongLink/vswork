@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+import { localize } from '@vswork/core/nls.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IWorkbenchLayoutService } from '../../layout/browser/layoutService.js';
 import {
 	AuxiliaryWindow,
@@ -14,26 +14,26 @@ import {
 	IAuxiliaryWindowOpenOptions,
 	IAuxiliaryWindowService
 } from '../browser/auxiliaryWindowService.js';
-import { ISandboxGlobals } from '../../../../base/parts/sandbox/electron-browser/globals.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { INativeHostService } from '../../../../platform/native/common/native.js';
-import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { CodeWindow } from '../../../../base/browser/window.js';
-import { mark } from '../../../../base/common/performance.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { ISandboxGlobals } from '@vswork/core/parts/sandbox/electron-browser/globals.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { CodeWindow } from '@vswork/core/browser/window.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ShutdownReason } from '../../lifecycle/common/lifecycle.js';
-import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { Barrier } from '../../../../base/common/async.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { Barrier } from '@vswork/core/common/async.js';
 import { IHostService } from '../../host/browser/host.js';
-import { applyZoom } from '../../../../platform/window/electron-browser/window.js';
-import { getZoomLevel, isFullscreen, setFullscreen } from '../../../../base/browser/browser.js';
-import { getActiveWindow } from '../../../../base/browser/dom.js';
+import { applyZoom } from '@vswork/platform/window/electron-browser/window.js';
+import { getZoomLevel, isFullscreen, setFullscreen } from '@vswork/core/browser/browser.js';
+import { getActiveWindow } from '@vswork/core/browser/dom.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
-import { assert } from '../../../../base/common/assert.js';
-import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { IRectangle } from '../../../../platform/window/common/window.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { assert } from '@vswork/core/common/assert.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IRectangle } from '@vswork/platform/window/common/window.js';
 
 type NativeCodeWindow = CodeWindow & {
 	readonly vscode: ISandboxGlobals;

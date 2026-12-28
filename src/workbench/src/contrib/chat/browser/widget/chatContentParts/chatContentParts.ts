@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, IDisposable, ReferenceCollection } from '../../../../../../base/common/lifecycle.js';
+import { Disposable, IDisposable, ReferenceCollection } from '@vswork/core/common/lifecycle.js';
 import { ChatTreeItem, IChatCodeBlockInfo, IChatListItemRendererOptions, IChatWidgetService } from '../../chat.js';
 import { IChatRendererContent, IChatRequestViewModel, IChatResponseViewModel } from '../../../common/model/chatViewModel.js';
 import { DiffEditorPool, EditorPool } from './chatContentCodePools.js';
-import { IObservable } from '../../../../../../base/common/observable.js';
-import { Event } from '../../../../../../base/common/event.js';
-import { ITextModel } from '../../../../../../editor/common/model.js';
-import { ILanguageSelection } from '../../../../../../editor/common/languages/language.js';
-import { IModelService } from '../../../../../../editor/common/services/model.js';
-import { URI } from '../../../../../../base/common/uri.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { Event } from '@vswork/core/common/event.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { ILanguageSelection } from '@vswork/editor/common/languages/language.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { IChatThinkingTitleRequest } from '../../../common/chatThinkingTitleService.js';
 
 export interface IChatContentPart extends IDisposable {
