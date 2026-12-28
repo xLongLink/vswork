@@ -26,6 +26,12 @@ restriction = "error"
 nursery = "off"
 
 [lint.rules]
+"import/no-named-export" = "off"
+"import/prefer-default-export" = "off"
+"oxc/no-async-await" = "off"
+"oxc/no-optional-chaining" = "off"
+"one-var" = ["error", "never"]
+"sort-keys" = "off"
 "bun/axios-no-unbounded-requests" = "error"
 "bun/consistent-directive-prefix" = "error"
 "bun/fast-check-no-unseeded-random" = "error"
