@@ -3,9 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/* eslint-disable no-restricted-globals */
-/* eslint-disable eslint-js/no-restricted-syntax */
-
 // Only `import type` is allowed in preload scripts — Electron preloads cannot resolve module imports at runtime.
 import type {
   BrowserElementSelectionMode,

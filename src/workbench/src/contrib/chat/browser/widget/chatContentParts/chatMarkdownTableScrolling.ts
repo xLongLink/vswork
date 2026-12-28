@@ -115,7 +115,6 @@ export function wrapTablesWithScrollable(
   accessibleLabel?: string,
 ): DisposableStore {
   const store = new DisposableStore();
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   for (const table of domNode.querySelectorAll("table")) {
     // A table inside one of this Markdown's code blocks belongs to the part that rendered the block.
     // That part lays the table out itself and can be reused by the next render, which must not wrap it again.

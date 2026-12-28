@@ -4118,7 +4118,7 @@ export function renderForm(
     focusSaveError: focusDialogMessage,
     refreshDisableConditionsWarning,
     getFocusableElements: () => {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax -- the dialog owns this form subtree and supplies its dynamic focus order.
+      // The dialog owns this form subtree and supplies its dynamic focus order.
       return Array.from(
         form.querySelectorAll<HTMLElement>(
           "input, select, textarea, button, a[href], [tabindex]",

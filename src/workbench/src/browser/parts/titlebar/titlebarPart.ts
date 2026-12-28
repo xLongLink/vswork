@@ -1534,7 +1534,6 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
     if (this.customMenubar.value) {
       this.customMenubar.value.toggleFocus();
     } else {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       (
         this.element.querySelector(
           '[tabindex]:not([tabindex="-1"])',

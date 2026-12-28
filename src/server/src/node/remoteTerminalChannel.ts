@@ -148,7 +148,6 @@ export class RemoteTerminalChannel
     super();
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async call(
     ctx: RemoteAgentConnectionContext,
     command: RemoteTerminalChannelRequest,

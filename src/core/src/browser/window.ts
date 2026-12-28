@@ -21,7 +21,6 @@ export function ensureCodeWindow(
   }
 }
 
-// eslint-disable-next-line no-restricted-globals
 export const mainWindow = window as CodeWindow;
 
 export function isAuxiliaryWindow(obj: Window): obj is CodeWindow {

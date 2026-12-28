@@ -5539,11 +5539,9 @@ export class ChatInputPart
 
   private updateChatSessionPickerContainer(): void {
     this.chatSessionPickerContainer =
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       this.inputActionsToolbar
         ?.getElement()
         .querySelector<HTMLElement>(".chat-sessionPicker-container") ??
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       this.secondaryToolbar
         ?.getElement()
         .querySelector<HTMLElement>(".chat-sessionPicker-container") ??
@@ -8077,7 +8075,6 @@ export class ChatInputPart
       return;
     }
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const attachments = Array.from(
       this.attachedContextContainer.querySelectorAll(
         ".chat-attached-context-attachment",
@@ -8920,7 +8917,6 @@ export class ChatInputPart
   ) {
     // Summary of number of files changed
     const innerContainer =
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       (this.chatEditingSessionWidgetContainer.querySelector(
         ".chat-editing-session-container.show-file-icons",
       ) as HTMLElement) ??
@@ -8930,12 +8926,10 @@ export class ChatInputPart
       );
 
     const overviewRegion =
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       (innerContainer.querySelector(
         ".chat-editing-session-overview",
       ) as HTMLElement) ??
       dom.append(innerContainer, $(".chat-editing-session-overview"));
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const overviewTitle =
       (overviewRegion.querySelector(".working-set-title") as HTMLElement) ??
       dom.append(overviewRegion, $(".working-set-title"));
@@ -8945,7 +8939,6 @@ export class ChatInputPart
 
     // Chat editing session actions
     const actionsContainer =
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       (overviewRegion.querySelector(
         ".chat-editing-session-actions",
       ) as HTMLElement) ??
@@ -8998,7 +8991,6 @@ export class ChatInputPart
 
     // Working set
     const workingSetContainer =
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       (innerContainer.querySelector(
         ".chat-editing-session-list",
       ) as HTMLElement) ??

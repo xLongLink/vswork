@@ -120,7 +120,6 @@ export function renderFileWidgets(
   disposables: DisposableStore,
   options?: IRenderFileWidgetsOptions,
 ) {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   const links = element.querySelectorAll("a");
   links.forEach((a) => {
     renderFileAnchor(

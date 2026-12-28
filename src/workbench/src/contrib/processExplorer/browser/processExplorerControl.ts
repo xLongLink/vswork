@@ -553,7 +553,6 @@ export abstract class ProcessExplorerControl extends Disposable {
             selectionPids.push(pid);
           }
 
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           const rows = selectionPids
             ?.map((e) => getDocument(container).getElementById(`pid-${e}`))
             .filter((e) => !!e);
@@ -570,7 +569,6 @@ export abstract class ProcessExplorerControl extends Disposable {
         id: "copyAll",
         label: localize("copyAll", "Copy All"),
         run: () => {
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           const processList =
             getDocument(container).getElementById("process-explorer");
           if (processList) {

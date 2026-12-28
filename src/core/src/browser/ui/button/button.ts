@@ -346,7 +346,6 @@ export class Button extends Disposable implements IButton {
       rendered.dispose();
 
       // Don't include outer `<p>`
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const root = rendered.element.querySelector("p")?.innerHTML;
       if (root) {
         safeSetInnerHtml(labelElement, root, buttonSanitizerConfig);
@@ -858,7 +857,6 @@ export class ButtonWithIcon extends Button {
       );
       rendered.dispose();
 
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const root = rendered.element.querySelector("p")?.innerHTML;
       if (root) {
         safeSetInnerHtml(this._mdlabelElement, root, buttonSanitizerConfig);

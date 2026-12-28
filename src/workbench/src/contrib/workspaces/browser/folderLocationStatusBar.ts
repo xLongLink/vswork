@@ -235,7 +235,6 @@ export class FolderLocationStatusBarContribution
         FOLDER_LOCATION_INTRODUCTION_TARGET_ID,
         (scope) => {
           // The status bar names each item element after its entry id, but does not expose the element otherwise.
-          // eslint-disable-next-line eslint-js/no-restricted-syntax -- see above
           const element =
             scope === undefined
               ? mainWindow.document.getElementById(
@@ -494,7 +493,6 @@ registerAction2(
       const uriIdentityService = accessor.get(IUriIdentityService);
 
       // The status bar names each item element after its entry id, but does not expose the element otherwise.
-      // eslint-disable-next-line eslint-js/no-restricted-syntax -- see above
       const anchor = anchorElementId
         ? mainWindow.document.getElementById(anchorElementId)
         : null;

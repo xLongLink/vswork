@@ -872,7 +872,6 @@ export class AgentSessionsControl
           let sectionLabel: string | undefined;
 
           // Section header — querySelector is needed to identify elements within virtualized list rows
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           const sectionHeaderEl = row.querySelector(
             ".agent-session-section-label",
           );
@@ -882,7 +881,6 @@ export class AgentSessionsControl
 
           // Show-more element
           if (!sectionLabel) {
-            // eslint-disable-next-line eslint-js/no-restricted-syntax
             const showMoreEl = row.querySelector(".agent-session-show-more");
             if (showMoreEl) {
               sectionLabel =
@@ -892,7 +890,6 @@ export class AgentSessionsControl
 
           // Session item — use data-section-label attribute
           if (!sectionLabel) {
-            // eslint-disable-next-line eslint-js/no-restricted-syntax
             const sessionItem = row.querySelector(
               ".agent-session-item[data-section-label]",
             );
@@ -906,7 +903,6 @@ export class AgentSessionsControl
           // inside a row with a session item, keep the current state
           // (prevents collapse when hovering toolbar icons, diff stats, etc.)
           if (!sectionLabel) {
-            // eslint-disable-next-line eslint-js/no-restricted-syntax
             if (row.querySelector(".agent-session-item")) {
               return;
             }

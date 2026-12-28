@@ -3367,7 +3367,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
     const intrinsicWidth = hasPersistentAction
       ? width + Math.max(0, actionPadding - currentActionPadding)
       : width;
-    /* eslint-disable eslint-js/no-restricted-syntax -- IconLabel exposes its root, but not its text-layout elements. */
+    // IconLabel exposes its root, but not its text-layout elements.
     const label = tab.querySelector<HTMLElement>(".tab-label");
     const name = label?.querySelector<HTMLElement>(
       ".monaco-icon-name-container",
@@ -3375,7 +3375,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
     const labelContainer = label?.querySelector<HTMLElement>(
       ".monaco-icon-label-container",
     );
-    /* eslint-enable eslint-js/no-restricted-syntax */
     const nameWidth = name
       ? Number.parseFloat(targetWindow.getComputedStyle(name).width)
       : 0;

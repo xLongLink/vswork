@@ -141,7 +141,6 @@ abstract class ChatCodeBlockAction extends Action2 {
     return this.runWithContext(accessor, context);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   abstract runWithContext(
     accessor: ServicesAccessor,
     context: ICodeBlockActionContext,
@@ -957,7 +956,6 @@ export function registerChatCodeCompareBlockActions() {
       return this.runWithContext(accessor, context);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     abstract runWithContext(
       accessor: ServicesAccessor,
       context: ICodeCompareBlockActionContext,
@@ -987,7 +985,6 @@ export function registerChatCodeCompareBlockActions() {
         });
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async runWithContext(
         accessor: ServicesAccessor,
         context: ICodeCompareBlockActionContext,
@@ -1060,7 +1057,6 @@ export function registerChatCodeCompareBlockActions() {
         });
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async runWithContext(
         accessor: ServicesAccessor,
         context: ICodeCompareBlockActionContext,

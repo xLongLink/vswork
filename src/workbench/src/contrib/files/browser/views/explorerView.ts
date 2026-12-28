@@ -489,7 +489,6 @@ export class ExplorerView extends ViewPane implements IExplorerView {
       this.setExpanded(true),
     );
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const titleElement = container.querySelector(".title") as HTMLElement;
     const setHeader = () => {
       titleElement.textContent = this.name;
@@ -1214,7 +1213,6 @@ export class ExplorerView extends ViewPane implements IExplorerView {
 
   override getOptimalWidth(): number {
     const parentNode = this.tree.getHTMLElement();
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const childNodes = ([] as HTMLElement[]).slice.call(
       parentNode.querySelectorAll(".explorer-item .label-name"),
     ); // select all file labels

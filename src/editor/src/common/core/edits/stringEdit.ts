@@ -233,7 +233,6 @@ export abstract class BaseStringEdit<
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export abstract class BaseStringReplacement<
   T extends BaseStringReplacement<T> = BaseStringReplacement<any>,
 > extends BaseReplacement<T> {

@@ -249,7 +249,7 @@ export class SandboxProfilesEditor extends EditorPane {
     return this.input instanceof SandboxProfilesInput ? this.input : undefined;
   }
 
-  // eslint-disable-next-line ts-eslint-js/naming-convention -- EditorPane contract
+  // EditorPane contract
   protected override createEditor(parent: HTMLElement): void {
     this._root = dom.append(parent, $(".sandbox-profiles-editor"));
     const sidebarView = dom.append(this._root, $(".sidebar-view"));

@@ -615,7 +615,6 @@ class TerminalTabsRenderer implements IListRenderer<
     template.label.element.classList.toggle("editable-tab", !!editableData);
     if (editableData) {
       template.elementDisposables.add(
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         this._renderInputBox(
           template.label.element.querySelector(".monaco-icon-label-container")!,
           instance,

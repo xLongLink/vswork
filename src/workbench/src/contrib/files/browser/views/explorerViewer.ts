@@ -1095,7 +1095,6 @@ export class CompressedNavigationController
   }
 
   private updateLabels(templateData: IFileTemplateData): void {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     this._labels = Array.from(
       templateData.container.querySelectorAll(".label-name"),
     );
@@ -1456,7 +1455,6 @@ export class FilesRenderer
     const theme = this.themeService.getFileIconTheme();
 
     // Hack to always render chevrons for file nests, or else may not be able to identify them.
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const twistieContainer =
       templateData.container.parentElement?.parentElement?.querySelector(
         ".monaco-tl-twistie",
@@ -1562,7 +1560,6 @@ export class FilesRenderer
 
     label.setFile(joinPath(parent, value || " "), labelOptions); // Use icon for ' ' if name is empty.
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     label.element.querySelector<HTMLElement>(
       ".monaco-icon-label-container",
     )!.style.display = "none";

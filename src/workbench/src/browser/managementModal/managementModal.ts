@@ -483,7 +483,7 @@ export function getManagementModalAccessibilityHelp(): string[] {
 
 /** Whether an action's element, or the part of it its view item made focusable, is in the tab order. */
 function hasTabStop(element: HTMLElement): boolean {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax -- Action view items keep their tab stop on the parts they render, and the toolbar exposes no API for it.
+  // Action view items keep their tab stop on the parts they render, and the toolbar exposes no API for it.
   return (
     element.tabIndex >= 0 || element.querySelector('[tabindex="0"]') !== null
   );
@@ -1949,7 +1949,7 @@ export class ManagementModalWidget<T>
 
   /** Turns the base table's column headers into buttons that sort by that column. */
   private createSortHeaders(): void {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax -- The base table renders its header cells and exposes no API for them.
+    // The base table renders its header cells and exposes no API for them.
     const headers = this.table
       .getHTMLElement()
       .querySelectorAll<HTMLElement>(".monaco-table-th");

@@ -238,7 +238,6 @@ export class TerminalEditor extends EditorPane {
     this._editorInput?.terminalInstance?.focus(true);
   }
 
-  // eslint-disable-next-line ts-eslint-js/naming-convention
   protected createEditor(parent: HTMLElement): void {
     this._editorInstanceElement = parent;
     this._overflowGuardElement = dom.$(

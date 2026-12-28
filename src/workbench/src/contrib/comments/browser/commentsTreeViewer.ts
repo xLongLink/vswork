@@ -332,7 +332,6 @@ export class CommentNodeRenderer implements IListRenderer<
       {},
       document.createElement("span"),
     );
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const images = renderedComment.element.getElementsByTagName("img");
     for (let i = 0; i < images.length; i++) {
       const image = images[i];
@@ -343,17 +342,11 @@ export class CommentNodeRenderer implements IListRenderer<
       image.replaceWith(textDescription);
     }
     const headings = [
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       ...renderedComment.element.getElementsByTagName("h1"),
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       ...renderedComment.element.getElementsByTagName("h2"),
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       ...renderedComment.element.getElementsByTagName("h3"),
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       ...renderedComment.element.getElementsByTagName("h4"),
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       ...renderedComment.element.getElementsByTagName("h5"),
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       ...renderedComment.element.getElementsByTagName("h6"),
     ];
     for (const heading of headings) {

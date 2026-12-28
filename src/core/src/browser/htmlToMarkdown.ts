@@ -73,7 +73,7 @@ function convertNode(node: Node): string {
       return `\n###### ${convertChildren(el).trim()}\n`;
 
     case "pre": {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax -- querying a detached DOMParser document, not the live DOM
+      // The parsed document is detached from the live DOM.
       const codeEl = el.querySelector("code");
       const text = (codeEl ?? el).textContent ?? "";
       return `\n\`\`\`\n${text.replace(/^\n+|\n+$/g, "")}\n\`\`\`\n`;

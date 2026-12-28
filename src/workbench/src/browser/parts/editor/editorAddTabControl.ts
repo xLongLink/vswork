@@ -216,7 +216,6 @@ export class EditorAddTabControl extends Disposable {
    */
   private _isOverButton(e: MouseEvent): boolean {
     // The label is rendered by the toolbar
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const label = this.element.querySelector<HTMLElement>(".action-label");
     return [this.element, label].some((element) => {
       const bounds = element?.getBoundingClientRect();
@@ -329,17 +328,14 @@ export class EditorAddTabControl extends Disposable {
             return;
           }
           // The menu is rendered by the context menu service, which gives no access to its elements
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           menuElement = targetWindow.document.querySelector<HTMLElement>(
             `.context-view.${addTabMenuClassName} .monaco-menu`,
           );
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           mouseBlock = targetWindow.document.querySelector<HTMLElement>(
             `.context-view.${addTabMenuClassName} > .context-view-block`,
           );
           items = menuElement
-            ? // eslint-disable-next-line eslint-js/no-restricted-syntax
-              [
+            ? [
                 ...menuElement.querySelectorAll<HTMLElement>(".action-item"),
               ].filter((item) =>
                 item.firstElementChild?.classList.contains("action-menu-item"),

@@ -622,7 +622,6 @@ export abstract class Workbench
     if (targetDocument === this.mainContainer.ownerDocument) {
       return this.mainContainer;
     } else {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       return targetDocument.body.getElementsByClassName(
         "monaco-workbench",
       )[0] as HTMLElement;
@@ -800,7 +799,6 @@ export abstract class Workbench
     // The viewport `<meta>` tag is injected by the shared workbench.html,
     // so we cannot use dom.ts `h()` to create it. Look it up by tag name
     // and filter by the `name` attribute to avoid a selector query.
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const metaElements = mainWindow.document.head.getElementsByTagName("meta");
     let viewportMeta: HTMLMetaElement | undefined;
     for (let i = 0; i < metaElements.length; i++) {

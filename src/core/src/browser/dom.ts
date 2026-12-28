@@ -1415,7 +1415,6 @@ export function setParentFlowTo(
 function getParentFlowToElement(node: HTMLElement): HTMLElement | null {
   const flowToParentId = node.dataset[parentFlowToDataKey];
   if (typeof flowToParentId === "string") {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     return node.ownerDocument.getElementById(flowToParentId);
   }
   return null;
@@ -1674,14 +1673,12 @@ function createHeadElement<K extends keyof HTMLElementTagNameMap>(
 }
 
 export function isHTMLElement(e: unknown): e is HTMLElement {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof HTMLElement || e instanceof getWindow(e as Node).HTMLElement
   );
 }
 
 export function isHTMLAnchorElement(e: unknown): e is HTMLAnchorElement {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof HTMLAnchorElement ||
     e instanceof getWindow(e as Node).HTMLAnchorElement
@@ -1689,7 +1686,6 @@ export function isHTMLAnchorElement(e: unknown): e is HTMLAnchorElement {
 }
 
 export function isHTMLSpanElement(e: unknown): e is HTMLSpanElement {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof HTMLSpanElement ||
     e instanceof getWindow(e as Node).HTMLSpanElement
@@ -1697,7 +1693,6 @@ export function isHTMLSpanElement(e: unknown): e is HTMLSpanElement {
 }
 
 export function isHTMLTextAreaElement(e: unknown): e is HTMLTextAreaElement {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof HTMLTextAreaElement ||
     e instanceof getWindow(e as Node).HTMLTextAreaElement
@@ -1705,7 +1700,6 @@ export function isHTMLTextAreaElement(e: unknown): e is HTMLTextAreaElement {
 }
 
 export function isHTMLInputElement(e: unknown): e is HTMLInputElement {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof HTMLInputElement ||
     e instanceof getWindow(e as Node).HTMLInputElement
@@ -1713,7 +1707,6 @@ export function isHTMLInputElement(e: unknown): e is HTMLInputElement {
 }
 
 export function isHTMLButtonElement(e: unknown): e is HTMLButtonElement {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof HTMLButtonElement ||
     e instanceof getWindow(e as Node).HTMLButtonElement
@@ -1721,7 +1714,6 @@ export function isHTMLButtonElement(e: unknown): e is HTMLButtonElement {
 }
 
 export function isHTMLDivElement(e: unknown): e is HTMLDivElement {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof HTMLDivElement ||
     e instanceof getWindow(e as Node).HTMLDivElement
@@ -1729,21 +1721,18 @@ export function isHTMLDivElement(e: unknown): e is HTMLDivElement {
 }
 
 export function isSVGElement(e: unknown): e is SVGElement {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof SVGElement || e instanceof getWindow(e as Node).SVGElement
   );
 }
 
 export function isMouseEvent(e: unknown): e is MouseEvent {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof MouseEvent || e instanceof getWindow(e as UIEvent).MouseEvent
   );
 }
 
 export function isKeyboardEvent(e: unknown): e is KeyboardEvent {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof KeyboardEvent ||
     e instanceof getWindow(e as UIEvent).KeyboardEvent
@@ -1751,7 +1740,6 @@ export function isKeyboardEvent(e: unknown): e is KeyboardEvent {
 }
 
 export function isPointerEvent(e: unknown): e is PointerEvent {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof PointerEvent ||
     e instanceof getWindow(e as UIEvent).PointerEvent
@@ -1759,7 +1747,6 @@ export function isPointerEvent(e: unknown): e is PointerEvent {
 }
 
 export function isDragEvent(e: unknown): e is DragEvent {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   return (
     e instanceof DragEvent || e instanceof getWindow(e as UIEvent).DragEvent
   );

@@ -592,7 +592,6 @@ export class EmptyTextEditorHintContentWidget
     });
     hintElement.style.fontStyle = "italic";
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     for (const anchor of hintElement.querySelectorAll("a")) {
       anchor.style.cursor = "pointer";
     }

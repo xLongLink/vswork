@@ -645,7 +645,6 @@ class CollapsibleListRenderer implements IListRenderer<
       ".monaco-icon-suffix-container",
       ".monaco-icon-name-container",
     ]) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const element = templateData.label.element.querySelector(selector);
       if (element) {
         if (
@@ -684,7 +683,6 @@ class CollapsibleListRenderer implements IListRenderer<
             ),
           );
         }
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         templateData.label.element
           .querySelector(".monaco-icon-name-container")
           ?.classList.add("modified");

@@ -92,7 +92,7 @@ export class DefaultAutomationDialogService extends AutomationDialogService {
       ),
     );
     const dialogElement = assertReturnsDefined(element);
-    // eslint-disable-next-line eslint-js/no-restricted-syntax -- Dialog owns its close toolbar and exposes no enablement API.
+    // Dialog owns its close toolbar and exposes no enablement API.
     const closeToolbar =
       dialogElement.querySelector<HTMLElement>(".dialog-toolbar") ?? undefined;
     // Dialog stops resolving once its close button is used, so ignore that button while a save is committing.

@@ -327,7 +327,6 @@ export interface IToolInvocationContext {
   readonly workingDirectory?: URI;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function isToolInvocationContext(
   obj: any,
 ): obj is IToolInvocationContext {
@@ -395,7 +394,6 @@ export interface IToolResultOutputDetails {
   readonly output: { type: "data"; mimeType: string; value: VSBuffer };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function isToolResultInputOutputDetails(
   obj: any,
 ): obj is IToolResultInputOutputDetails {
@@ -406,7 +404,6 @@ export function isToolResultInputOutputDetails(
   );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function isToolResultOutputDetails(
   obj: any,
 ): obj is IToolResultOutputDetails {

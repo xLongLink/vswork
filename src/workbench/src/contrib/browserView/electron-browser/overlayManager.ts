@@ -150,7 +150,6 @@ export class BrowserOverlayManager
       this._overlayCollections.set(overlayDefinition.className, {
         type: overlayDefinition.type,
         // We need dynamic collections for overlay detection, using getElementsByClassName is intentional here
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         collection: this.targetWindow.document.getElementsByClassName(
           overlayDefinition.className,
         ),
@@ -159,7 +158,6 @@ export class BrowserOverlayManager
 
     // Initialize live collection for shadow root hosts
     // We need dynamic collections for overlay detection, using getElementsByClassName is intentional here
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     this._shadowRootHostCollection =
       this.targetWindow.document.getElementsByClassName("shadow-root-host");
 
@@ -221,7 +219,6 @@ export class BrowserOverlayManager
           cache = [];
           for (const overlayDefinition of OVERLAY_DEFINITIONS) {
             // We need to query shadow roots for overlay detection, using querySelectorAll is intentional here
-            // eslint-disable-next-line eslint-js/no-restricted-syntax
             const elements = shadowRoot.querySelectorAll(
               `.${overlayDefinition.className}`,
             );

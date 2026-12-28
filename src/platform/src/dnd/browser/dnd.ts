@@ -240,7 +240,6 @@ async function extractFileTransferData(
   const fileSystemProvider = accessor
     .get(IFileService)
     .getProvider(Schemas.file);
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   if (!(fileSystemProvider instanceof HTMLFileSystemProvider)) {
     return []; // only supported when running in web
   }

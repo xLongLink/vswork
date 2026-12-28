@@ -65,7 +65,6 @@ export function registerEdgeScrollbar(container: HTMLElement): IDisposable {
       return undefined;
     }
     // Scrollbars belong to many independently owned widgets, so find the outer card and its tracks in the rendered tree.
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     for (const part of container.querySelectorAll<HTMLElement>(
       ".part.floating-editor-outer-right, .part.floating-part-outer-right, .part.chat",
     )) {
@@ -114,7 +113,6 @@ export function registerEdgeScrollbar(container: HTMLElement): IDisposable {
         return contentRight;
       }
 
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       for (const element of container.querySelectorAll<HTMLElement>(
         ".monaco-scrollable-element > .scrollbar.vertical",
       )) {
@@ -152,9 +150,7 @@ export function registerEdgeScrollbar(container: HTMLElement): IDisposable {
           ? element.closest(".notebook-text-diff-editor")
           : undefined;
         const overview =
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           diffEditor?.querySelector<HTMLElement>(":scope > .diffOverview") ??
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           notebookDiff?.querySelector<HTMLElement>(
             ":scope > .notebook-overview-ruler-container",
           );
@@ -196,12 +192,10 @@ export function registerEdgeScrollbar(container: HTMLElement): IDisposable {
       }
 
       // Forward to xterm's own scrollbar rather than adding a terminal-specific workbench API.
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       for (const element of part.querySelectorAll<HTMLElement>(
         ".xterm .xterm-scrollable-element > .xterm-scrollbar.xterm-vertical",
       )) {
         const track = element.getBoundingClientRect();
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         const slider = element.querySelector<HTMLElement>(".xterm-slider");
         const sliderBounds = slider?.getBoundingClientRect();
         const scrollableElement = element.parentElement;

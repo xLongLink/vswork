@@ -139,7 +139,7 @@ export class ReleaseNotesTryouts extends Disposable {
   }
 
   render(container: HTMLElement): void {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax -- Fetched HTML does not have workbench element references.
+    // Fetched HTML does not have workbench element references.
     for (const element of container.querySelectorAll(
       "[data-release-notes-tryout-id], [data-release-notes-tryout-index]",
     )) {
@@ -147,7 +147,6 @@ export class ReleaseNotesTryouts extends Disposable {
       element.removeAttribute("data-release-notes-tryout-index");
     }
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     for (const link of container.querySelectorAll<HTMLAnchorElement>(
       "a[href]",
     )) {
@@ -534,7 +533,7 @@ export class ReleaseNotesTryouts extends Disposable {
   }
 }
 
-/* eslint-disable eslint-js/no-restricted-syntax -- These functions inspect an isolated, serialized webview document. */
+// These functions inspect an isolated, serialized webview document.
 function applyReleaseNotesTryoutState(
   element: HTMLElement,
   state: IReleaseNotesTryoutState,
@@ -664,4 +663,3 @@ export function initializeReleaseNotesTryouts(
   vscode.postMessage({ type: "releaseNotesTryoutsReady", documentId });
   return () => controller.abort();
 }
-/* eslint-enable eslint-js/no-restricted-syntax */

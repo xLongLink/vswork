@@ -4277,7 +4277,6 @@ export class ChatThinkingContentPart
     this._titleDetailRendered.value = result;
 
     const previousTitleDetail = this.titleDetailContainer;
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const hasTitleLinks = result.element.querySelector("a") !== null;
     // Titles with links sit beside the button so the links stay interactive.
     this._collapseButton.element.parentElement?.classList.toggle(

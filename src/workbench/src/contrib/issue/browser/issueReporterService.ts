@@ -55,7 +55,6 @@ export class IssueWebReporter extends BaseIssueReporterService {
       logService,
     );
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const target = this.window.document.querySelector<HTMLElement>(
       ".block-system .block-info",
     );
@@ -78,7 +77,6 @@ export class IssueWebReporter extends BaseIssueReporterService {
       this.issueReporterModel.update({ issueType: issueType });
 
       // Resets placeholder
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const descriptionTextArea = <HTMLInputElement>(
         this.getElementById("issue-title")
       );

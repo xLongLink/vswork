@@ -1476,7 +1476,6 @@ export class QuickInputList extends Disposable {
     if (this.accessibilityService.isScreenReaderOptimized()) {
       disposableTimeout(
         () => {
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           const focusedElement = this._tree
             .getHTMLElement()
             .querySelector(`.monaco-list-row.focused`);

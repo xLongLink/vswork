@@ -1290,7 +1290,7 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
       ),
     );
     if (selectAll) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax -- Table does not expose a header renderer.
+      // Table does not expose a header renderer.
       const selectionHeader = table
         .getHTMLElement()
         .querySelector<HTMLElement>('.monaco-table-th[data-col-index="0"]')!;
@@ -2447,7 +2447,7 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
     const focusedAction = dom.isHTMLElement(activeElement)
       ? toolbar.getItemAction(activeElement)
       : undefined;
-    // eslint-disable-next-line eslint-js/no-restricted-syntax -- ToolBar does not expose its current tab stop.
+    // ToolBar does not expose its current tab stop.
     const tabStop = this.controls?.querySelector<HTMLElement>('[tabindex="0"]');
     const tabStopAction =
       focusedAction ?? (tabStop ? toolbar.getItemAction(tabStop) : undefined);

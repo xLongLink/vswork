@@ -677,7 +677,6 @@ export class BrowserAuxiliaryWindowService
       'meta[name="viewport"]',
       'meta[name="theme-color"]',
     ]) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const metaElement = mainWindow.document.querySelector(metaTag);
       if (metaElement) {
         const clonedMetaElement = createMetaElement(
@@ -697,7 +696,6 @@ export class BrowserAuxiliaryWindowService
       }
     }
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const originalIconLinkTag =
       mainWindow.document.querySelector('link[rel="icon"]');
     if (originalIconLinkTag) {
@@ -754,7 +752,6 @@ export class BrowserAuxiliaryWindowService
     // all style related nodes have been cloned.
     pendingLinksToSettle++;
     try {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       for (const originalNode of mainWindow.document.head.querySelectorAll(
         'link[rel="stylesheet"], style',
       )) {

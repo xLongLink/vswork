@@ -232,7 +232,6 @@ export class DecorationAddon
   }
 
   private _updateGutterDecorationVisibility(): void {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const commandDecorationElements = this._terminal?.element?.querySelectorAll(
       DecorationSelector.CommandDecoration,
     );

@@ -100,7 +100,6 @@ export abstract class EditingSessionAction extends Action2 {
     );
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   abstract runEditingSessionAction(
     accessor: ServicesAccessor,
     editingSession: IChatEditingSession,
@@ -117,7 +116,6 @@ export type EditingSessionActionContext = {
 /**
  * Resolve view title toolbar context. If none, return context from the lastFocusedWidget.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function getEditingSessionContext(
   accessor: ServicesAccessor,
   args: any[],
@@ -200,7 +198,6 @@ abstract class WorkingSetAction extends EditingSessionAction {
     );
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   abstract runWorkingSetAction(
     accessor: ServicesAccessor,
     editingSession: IChatEditingSession,

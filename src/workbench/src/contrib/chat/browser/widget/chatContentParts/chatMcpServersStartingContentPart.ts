@@ -188,7 +188,7 @@ export class ChatMcpServersStartingContentPart
     messageContainer.appendChild(rendered.element);
     container.appendChild(messageContainer);
     this.domNode.appendChild(container);
-    // eslint-disable-next-line eslint-js/no-restricted-syntax -- The markdown renderer owns the Skip anchor.
+    // The markdown renderer owns the Skip anchor.
     return (
       rendered.element.querySelector<HTMLAnchorElement>(
         'a[data-href="#skip"]',

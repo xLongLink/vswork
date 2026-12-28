@@ -75,7 +75,6 @@ export class MockPromptsService implements IPromptsService {
   hasPromptSlashCommand(_name: string): boolean {
     return false;
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   resolvePromptSlashCommand(
     command: string,
     _sessionType: string | undefined,

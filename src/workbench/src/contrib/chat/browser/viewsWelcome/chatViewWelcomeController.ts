@@ -287,7 +287,6 @@ export class ChatViewWelcomePart extends Disposable {
     const messageResult = this._register(
       this.markdownRendererService.render(content),
     );
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const firstLink = options?.firstLinkToButton
       ? messageResult.element.querySelector("a")
       : undefined;

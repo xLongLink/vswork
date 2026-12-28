@@ -273,7 +273,6 @@ import {
 // DO NOT add further usages of this import in the sessions workbench, and DO NOT
 // copy this suppression elsewhere.
 // =============================================================================
-// eslint-disable-next-line no-restricted-imports
 import { IAgentSessionsService } from "../../../chat/browser/agentSessions/agentSessionsService.js";
 import { INotificationService } from "@vswork/platform/notification/common/notification.js";
 import { ISessionsProvidersService } from "../sessionsProvidersService.js";

@@ -1011,7 +1011,6 @@ export class SettingsEditor2 extends EditorPane {
     ) {
       const element = this.focusedSettingDOMElement;
       if (element) {
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         const control = element.querySelector(
           AbstractSettingRenderer.CONTROL_SELECTOR,
         );
@@ -1049,7 +1048,6 @@ export class SettingsEditor2 extends EditorPane {
     this.settingsTree.domFocus();
 
     if (focusSettingInput) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const controlInFocusedRow = this.settingsTree
         .getHTMLElement()
         .querySelector(`.focused ${AbstractSettingRenderer.CONTROL_SELECTOR}`);
@@ -1458,7 +1456,6 @@ export class SettingsEditor2 extends EditorPane {
     evt: ISettingLinkClickEvent,
     recursed?: boolean,
   ): void {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const targetElement = this.currentSettingsModel?.getElementsByName(
       evt.targetKey,
     )?.[0];
@@ -1507,7 +1504,6 @@ export class SettingsEditor2 extends EditorPane {
           evt.targetKey,
         );
         if (domElements && domElements[0]) {
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           const control = domElements[0].querySelector(
             AbstractSettingRenderer.CONTROL_SELECTOR,
           );
@@ -2517,7 +2513,6 @@ export class SettingsEditor2 extends EditorPane {
         const newModel = this.settingsTreeModel.value;
         let newElement: SettingsTreeElement | undefined;
 
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         const settings = newModel.getElementsByName(anchorId);
         if (settings && settings.length > 0) {
           newElement = settings[0];
@@ -2670,7 +2665,6 @@ export class SettingsEditor2 extends EditorPane {
     this.renderResultCountMessages(false);
 
     if (key) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const elements = this.currentSettingsModel?.getElementsByName(key);
       if (elements?.length) {
         if (elements.length >= 2) {
@@ -2763,7 +2757,6 @@ export class SettingsEditor2 extends EditorPane {
     if (!this.currentSettingsModel) {
       return;
     }
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const dataElements = this.currentSettingsModel.getElementsByName(key);
     const isModified =
       dataElements && dataElements[0] && dataElements[0].isConfigured; // all elements are either configured or not
