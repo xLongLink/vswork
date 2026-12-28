@@ -13,7 +13,8 @@
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
 		"clean": "bun build/index.ts clean",
-		"package": "bun build/index.ts package"
+		"package": "bun build/index.ts package",
+		"check:monaco": "bun check --no-script -p ../../build/config/tsconfig.monaco.json"
 	},
 	"dependencies": {
 		"@vscode/diff": "0.0.2-176",

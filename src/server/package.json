@@ -17,7 +17,8 @@
 		"bundle": "bun build/index.ts bundle",
 		"bundle:web": "bun build/index.ts bundle:web",
 		"package": "bun build/index.ts package",
-		"package:web": "bun build/index.ts package:web"
+		"package:web": "bun build/index.ts package:web",
+		"node": "bun build/index.ts node"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",

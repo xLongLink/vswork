@@ -7,12 +7,11 @@ import assert from "assert";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { before, suite, test, type TestContext } from "node:test";
+import { suite, test, type TestContext } from "node:test";
 import {
   checkApiProposalNames,
   generateApiProposalNames,
 } from "../apiProposalNames.ts";
-import * as task from "../task.ts";
 import { buildProduct } from "../../bundle/product.ts";
 
 const expectedRegistry = `/*---------------------------------------------------------------------------------------------
@@ -167,7 +166,7 @@ suite("API proposal registry", () => {
       }
       assertReadOnly(fixture.root, () =>
         assert.throws(() => checkApiProposalNames(fixture.root), {
-          message: `API proposal registry ${fixture.registryPath} is out of date. Run "bun run task compile-api-proposal-names" from the repository root and include the updated registry with your change.`,
+          message: `API proposal registry ${fixture.registryPath} is out of date. Run "bun run update-api-proposals" from the repository root and include the updated registry with your change.`,
         }),
       );
     });
@@ -191,7 +190,7 @@ suite("API proposal registry", () => {
       const fixture = createFixture(context, registry);
       assertReadOnly(fixture.root, () =>
         assert.throws(() => checkApiProposalNames(fixture.root), {
-          message: /is out of date.*bun run task compile-api-proposal-names/,
+          message: /is out of date.*bun run update-api-proposals/,
         }),
       );
     });
@@ -211,7 +210,7 @@ suite("API proposal registry", () => {
             return (
               error instanceof Error &&
               error.message ===
-                `Cannot read API proposal registry ${fixture.registryPath}. Run "bun run task compile-api-proposal-names" from the repository root and include the updated registry with your change.` &&
+                `Cannot read API proposal registry ${fixture.registryPath}. Run "bun run update-api-proposals" from the repository root and include the updated registry with your change.` &&
               error.cause instanceof Error
             );
           },
@@ -274,11 +273,12 @@ async function inDirectory(
   }
 }
 
-suite("API proposal registry tasks", () => {
-  before(async () => {
-    await import("../../tasks.ts");
-  });
+async function regenerate(root: string) {
+  const script = path.resolve(import.meta.dirname, "../prepareClient.ts");
+  await Bun.$`bun ${script} compile-api-proposal-names`.cwd(root);
+}
 
+suite("API proposal registry tasks", () => {
   for (const pr of [true, false]) {
     test(`core-ci${pr ? "-pr" : ""} preserves the registry and bundles only product builds`, async (context) => {
       const fixture = createFixture(context);
@@ -324,7 +324,7 @@ suite("API proposal registry tasks", () => {
             bundle: unexpected,
           }),
           {
-            message: /is out of date.*bun run task compile-api-proposal-names/,
+            message: /is out of date.*bun run update-api-proposals/,
           },
         ),
       );
@@ -335,17 +335,13 @@ suite("API proposal registry tasks", () => {
   for (const eol of ["\n", "\r\n"]) {
     test(`developer regeneration preserves ${eol === "\n" ? "LF" : "CRLF"} and skips unchanged output`, async (context) => {
       const fixture = createFixture(context, `stale registry${eol}`);
-      await inDirectory(fixture.root, () =>
-        task.run(["compile-api-proposal-names"]),
-      );
+      await regenerate(fixture.root);
       assert.strictEqual(
         fs.readFileSync(fixture.registryPath, "utf8"),
         expectedRegistry.replace(/\n/g, eol),
       );
       const before = snapshot(fixture.root);
-      await inDirectory(fixture.root, () =>
-        task.run(["compile-api-proposal-names"]),
-      );
+      await regenerate(fixture.root);
       assert.deepStrictEqual(snapshot(fixture.root), before);
       checkApiProposalNames(fixture.root);
     });
@@ -354,9 +350,7 @@ suite("API proposal registry tasks", () => {
   test("developer regeneration recreates missing output with the platform newline", async (context) => {
     const fixture = createFixture(context);
     fs.unlinkSync(fixture.registryPath);
-    await inDirectory(fixture.root, () =>
-      task.run(["compile-api-proposal-names"]),
-    );
+    await regenerate(fixture.root);
     assert.strictEqual(
       fs.readFileSync(fixture.registryPath, "utf8"),
       expectedRegistry.replace(/\n/g, os.EOL),
@@ -374,9 +368,7 @@ suite("API proposal registry tasks", () => {
       "",
     );
     const before = snapshot(fixture.root);
-    await inDirectory(fixture.root, () =>
-      task.run(["compile-api-proposal-names"]),
-    );
+    await regenerate(fixture.root);
     checkApiProposalNames(fixture.root);
     assert.deepStrictEqual(snapshot(fixture.root), before);
   });

@@ -34,13 +34,11 @@ import { getElectronVersion } from "../../../build/lib/electronVersion.ts";
 import { createAsar } from "../../../build/lib/asar.ts";
 import { parseArgs } from "node:util";
 import {
-  compileNonNativeExtensionsBuildTask,
-  compileNativeExtensionsBuildTask,
-  compileAllExtensionsBuildTask,
-  compileExtensionMediaBuildTask,
-  cleanExtensionsBuildTask,
-} from "../../extensions/build/tasks.mts";
-import { copyCodiconsTask } from "../../../build/lib/compilation.ts";
+  prepareExtensions,
+  packageNativeExtensions,
+  packageDesktopExtensions,
+} from "../../extensions/build/package.mts";
+import { copyCodicons } from "../../../build/lib/prepareClient.ts";
 import { getRipgrepExcludeFilter } from "../../../build/lib/ripgrep.ts";
 import {
   ensureOSProxyResolverPlatformPackage,
@@ -68,13 +66,6 @@ const isCI =
   !!process.env["GITHUB_WORKSPACE"];
 const useCdnSourceMapsForPackagingTasks = isCI;
 const stripSourceMapsInPackagingTasks = isCI;
-
-task.task("core-ci-pr", async () =>
-  (await import("../../../build/bundle/product.ts")).buildProduct(true),
-);
-task.task("core-ci", async () =>
-  (await import("../../../build/bundle/product.ts")).buildProduct(false),
-);
 
 /**
  * Compute checksums for some files.
@@ -600,7 +591,7 @@ BUILD_TARGETS.forEach((buildTarget) => {
     const destinationFolderName = `VSCode${dashed(platform)}${dashed(arch)}`;
 
     const packageTasks: task.Task[] = [
-      compileNativeExtensionsBuildTask,
+      packageNativeExtensions,
       util.rimraf(path.join(buildRoot, destinationFolderName)),
       packageTask(
         platform,
@@ -649,10 +640,8 @@ BUILD_TARGETS.forEach((buildTarget) => {
     const vscodeTask = task.define(
       `vscode${dashed(platform)}${dashed(arch)}${dashed(minified)}`,
       task.series(
-        copyCodiconsTask,
-        cleanExtensionsBuildTask,
-        compileNonNativeExtensionsBuildTask,
-        compileExtensionMediaBuildTask,
+        copyCodicons,
+        prepareExtensions,
         writeISODate("out-build"),
         esbuildBundleTask,
         vscodeTaskCI,
@@ -675,8 +664,9 @@ task.task(
   task.define(
     "vscode-translations-export",
     task.series(
-      task.get("core-ci"),
-      compileAllExtensionsBuildTask,
+      async () =>
+        (await import("../../../build/bundle/product.ts")).buildProduct(false),
+      packageDesktopExtensions,
       function () {
         const pathToMetadata = "./out-build/nls.metadata.json";
         const extensions = fs.globSync(".build/extensions/*");

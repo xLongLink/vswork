@@ -65,13 +65,13 @@ jobs:
       - run: bun run test:electron --workers 4
       - if: env.PACKAGE == 'true'
         run: |
-          VSCODE_NO_SOURCEMAP=1 bun run task vscode-min
+          VSCODE_NO_SOURCEMAP=1 bun run package
           mkdir dist
       - if: env.PACKAGE == 'true' && runner.os == 'Windows'
         run: |
           bash src/artcraft/build/install.sh ../VSCode-win32-x64/resources/app
-          bun run task vscode-win32-x64-inno-updater
-          bun run task vscode-win32-x64-user-setup
+          bun run --cwd src/desktop package vscode-win32-x64-inno-updater
+          bun run --cwd src/desktop package vscode-win32-x64-user-setup
           cp .build/win32-x64/user-setup/*.exe dist/VSWork-win-x64.exe
       - if: env.PACKAGE == 'true' && runner.os == 'macOS'
         run: |

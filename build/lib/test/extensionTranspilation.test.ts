@@ -13,8 +13,7 @@ import { createRequire } from "module";
 import { pathToFileURL } from "url";
 import { suite, test } from "node:test";
 import { setTimeout as delay } from "timers/promises";
-import { createExtensionTasks } from "../../../src/extensions/build/tasks.mts";
-import * as task from "../task.ts";
+import { buildExtension } from "../../../src/extensions/build/compile.mts";
 
 suite("extension transpilation pipeline", () => {
   test("watcher recompiles source edits and recovers from compiler errors", async () => {
@@ -52,9 +51,8 @@ suite("extension transpilation pipeline", () => {
           "-e",
           `
 				process.once('message', () => process.exit(0));
-				const { createExtensionTasks } = await import(${JSON.stringify(new URL("../../../src/extensions/build/tasks.mts", import.meta.url).href)});
-				const task = await import(${JSON.stringify(new URL("../task.ts", import.meta.url).href)});
-				await task.series(createExtensionTasks('src/extensions/watch-fixture/tsconfig.json', process.cwd()).watchTask)();
+				const { buildExtension } = await import(${JSON.stringify(new URL("../../../src/extensions/build/compile.mts", import.meta.url).href)});
+				await buildExtension(${JSON.stringify(path.join(extension, "tsconfig.json"))}, "watch");
 			`,
         ],
         {
@@ -150,11 +148,7 @@ suite("extension transpilation pipeline", () => {
         path.join(extension, "src/feature.ts"),
         "export const value: number = 42;",
       );
-      const tasks = createExtensionTasks(
-        "src/extensions/lazy/tsconfig.json",
-        root,
-      );
-      await task.series(tasks.transpileTask)();
+      await buildExtension(path.join(extension, "tsconfig.json"), "transpile");
       const code = await fs.readFile(
         path.join(extension, "out/entry.js"),
         "utf8",
@@ -210,11 +204,8 @@ suite("extension transpilation pipeline", () => {
         path.join(source, ".resource.json"),
         '{"resource":true}',
       );
-      const tasks = createExtensionTasks(
-        path.join("src/extensions", "pipeline-fixture", "tsconfig.json"),
-        root,
-      );
-      await task.series(tasks.transpileTask)();
+      const project = path.join(extension, "tsconfig.json");
+      await buildExtension(project, "transpile");
       const require = createRequire(path.join(extension, "package.json"));
       const esm = await import(pathToFileURL(path.join(out, "entry.mjs")).href);
       const code = await fs.readFile(path.join(out, "entry.mjs"), "utf8");
@@ -249,7 +240,7 @@ suite("extension transpilation pipeline", () => {
         path.join(source, "entry.ts"),
         "export const value = ;",
       );
-      await assert.rejects(task.series(tasks.transpileTask)(), /entry\.ts/);
+      await assert.rejects(buildExtension(project, "transpile"), /entry\.ts/);
     } finally {
       await fs.rm(root, { recursive: true, force: true });
     }

@@ -11,18 +11,18 @@ import { copyCodicons } from "../lib/prepareClient.ts";
 import { runTypeScript } from "../lib/typescript.ts";
 import { watchBuild } from "../lib/watchBuild.ts";
 
-export const watchProposals = () =>
+const watchProposals = () =>
   watchBuild("src/vscode-dts", async () => writeApiProposalNames());
-export const watchExtensionPoints = () =>
+const watchExtensionPoints = () =>
   watchBuild(
     "src/workbench/src",
     async () => writeExtensionPointNames(),
     (file) => file.endsWith(".ts"),
   );
-export const watchCodicons = () =>
+const watchCodicons = () =>
   watchBuild("node_modules/@vscode/codicons/dist", async () => copyCodicons());
 
-export async function watchClient() {
+async function watchClient() {
   new MonacoGenerator(true).execute();
   await watchBuild("src", async () => {
     const start = Date.now();

@@ -3,16 +3,31 @@
 import { rm } from "node:fs/promises";
 import {
   buildExtensionMedia,
+  packageNonNativeExtensions,
   packageLocalExtensions,
   packageMarketplaceExtensions,
 } from "../../../build/lib/extensions.ts";
 
-export async function packageDesktopExtensions() {
+async function cleanExtensions() {
   await rm(new URL("../../../.build/extensions", import.meta.url), {
     recursive: true,
     force: true,
     maxRetries: 5,
   });
+}
+
+export async function prepareExtensions() {
+  await cleanExtensions();
+  await packageNonNativeExtensions();
+  await buildExtensionMedia(false, ".build/extensions");
+}
+
+export function packageNativeExtensions() {
+  return packageLocalExtensions(false, "native");
+}
+
+export async function packageDesktopExtensions() {
+  await cleanExtensions();
   await packageMarketplaceExtensions(false);
   await packageLocalExtensions(false);
 }

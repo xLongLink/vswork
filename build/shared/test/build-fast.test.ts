@@ -203,7 +203,7 @@ suite("build-fast planning", () => {
         createBuildPlan(
           savedState(),
           environment,
-          changes(["build/tasks.ts"]),
+          changes(["build/index.ts"]),
           outputsPresent,
           false,
         ),
@@ -223,7 +223,7 @@ suite("build-fast planning", () => {
         },
         {
           reason: "build configuration or dependencies changed",
-          changedPaths: ["build/tasks.ts"],
+          changedPaths: ["build/index.ts"],
           client: "full",
           extensions: "full",
         },

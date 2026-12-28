@@ -28,16 +28,12 @@ import { readFiles, writeFiles } from "../../../build/lib/buildFiles.ts";
 import packageJson from "../../../package.json" with { type: "json" };
 import * as fs from "fs";
 import { patchWin32Dependencies } from "../../../build/lib/win32Resources.ts";
+import { writeApiProposalNames } from "../../../build/lib/apiProposalNames.ts";
+import { copyCodicons } from "../../../build/lib/prepareClient.ts";
 import {
-  compileApiProposalNamesTask,
-  copyCodiconsTask,
-} from "../../../build/lib/compilation.ts";
-import {
-  cleanExtensionsBuildTask,
-  compileNonNativeExtensionsBuildTask,
-  compileNativeExtensionsBuildTask,
-  compileExtensionMediaBuildTask,
-} from "../../extensions/build/tasks.mts";
+  prepareExtensions,
+  packageNativeExtensions,
+} from "../../extensions/build/package.mts";
 import { runBundle } from "../../../build/bundle/run.ts";
 import {
   bundleDirectory,
@@ -487,7 +483,7 @@ function packageTask(
       const destinationFolderName = `vscode-${type}${dashed(platform)}${dashed(arch)}`;
 
       const packageTasks: task.Task[] = [
-        compileNativeExtensionsBuildTask,
+        packageNativeExtensions,
         task.get(`node-${platform}-${arch}`),
         util.rimraf(path.join(BUILD_ROOT, destinationFolderName)),
         packageTask(
@@ -514,11 +510,9 @@ function packageTask(
       const serverTask = task.define(
         `vscode-${type}${dashed(platform)}${dashed(arch)}${dashed(minified)}`,
         task.series(
-          copyCodiconsTask,
-          compileApiProposalNamesTask,
-          cleanExtensionsBuildTask,
-          compileNonNativeExtensionsBuildTask,
-          compileExtensionMediaBuildTask,
+          copyCodicons,
+          writeApiProposalNames,
+          prepareExtensions,
           writeISODate("out-build"),
           minified ? esbuildBundleMinTask : esbuildBundleTask,
           serverTaskCI,
