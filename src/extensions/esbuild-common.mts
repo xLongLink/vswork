@@ -17,7 +17,7 @@ export interface RunConfig {
     "plugins" | "tsconfig" | "loader" | "external"
   >;
   readonly additionalWatchPaths?: readonly string[];
-  readonly beforeBuild?: () => Promise<unknown> | unknown;
+  readonly beforeBuild?: () => unknown;
 }
 
 /**
@@ -79,8 +79,20 @@ export function runBuild(
           const destination = path.join(outdir, output.path);
           if (output.kind === "sourcemap") {
             // In-memory builds resolve sources from the working directory.
-            const map = await output.json();
-            map.sources = map.sources.map((source: string) =>
+            const map: unknown = await output.json();
+            if (
+              !map ||
+              typeof map !== "object" ||
+              !("sources" in map) ||
+              !Array.isArray(map.sources) ||
+              !map.sources.every(
+                (source: unknown): source is string =>
+                  typeof source === "string",
+              )
+            ) {
+              throw new Error(`Invalid source map: ${output.path}`);
+            }
+            map.sources = map.sources.map((source) =>
               !path.isAbsolute(source) && URL.canParse(source)
                 ? source
                 : path

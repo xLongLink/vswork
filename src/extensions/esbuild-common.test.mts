@@ -38,7 +38,11 @@ test("packaged extensions can parse JSONC without loading relative dependencies 
       { platform, srcDir: root, outdir, entryPoints: { extension: entry } },
       [],
     );
-    assert.deepStrictEqual(require(join(outdir, "extension.js")).result, {
+    const extension: unknown = require(join(outdir, "extension.js"));
+    assert.ok(
+      extension && typeof extension === "object" && "result" in extension,
+    );
+    assert.deepStrictEqual(extension.result, {
       value: 42,
     });
   }
@@ -66,7 +70,9 @@ test("a rejected extension build preserves the previous bundles and linked maps"
   const read = () =>
     Promise.all(files.map((file) => readFile(join(outdir, file), "utf8")));
   const previous = await read();
-  assert.deepEqual(JSON.parse(previous[1]).sources, ["../first.ts"]);
+  const map: unknown = JSON.parse(previous[1]);
+  assert.ok(map && typeof map === "object" && "sources" in map);
+  assert.deepEqual(map.sources, ["../first.ts"]);
   await writeFile(entries[0], "export const other = 2;");
   await assert.rejects(build(), /no matching export/);
   assert.deepEqual(await read(), previous);
