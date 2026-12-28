@@ -3409,6 +3409,20 @@ suite("Sessions - SessionsList", () => {
   });
 
   suite("catalogue refresh scheduling", () => {
+    // Let row toolbars settle in one task before measuring DOM changes.
+    class TestMenuService extends MenuService {
+      override createMenu(
+        id: MenuId,
+        contextKeyService: IContextKeyService,
+        options?: IMenuCreateOptions,
+      ): IMenu {
+        return super.createMenu(id, contextKeyService, {
+          ...options,
+          eventDebounceDelay: 0,
+        });
+      }
+    }
+
     async function nextFrame(): Promise<void> {
       await new Promise<void>((resolve) => {
         disposables.add(
@@ -3847,7 +3861,9 @@ suite("Sessions - SessionsList", () => {
             );
             instantiationService.stub(
               IMenuService,
-              disposables.add(instantiationService.createInstance(MenuService)),
+              disposables.add(
+                instantiationService.createInstance(TestMenuService),
+              ),
             );
             instantiationService.stub(
               ICustomViewService,
@@ -3886,6 +3902,7 @@ suite("Sessions - SessionsList", () => {
         changes.fire({ added: [], removed: [], changed: [sessions[0]] });
         await nextFrame();
         await nextFrame();
+        await timeout(0);
         const records: MutationRecord[] = [];
         const observer = new MutationObserver((mutations) =>
           records.push(...mutations),
@@ -3899,6 +3916,7 @@ suite("Sessions - SessionsList", () => {
         title.set("Renamed", undefined);
         changes.fire({ added: [], removed: [], changed: [sessions[0]] });
         await nextFrame();
+        await timeout(0);
         records.push(...observer.takeRecords());
         observer.disconnect();
         // A write outside every row, such as to the tree itself, shows up as `undefined`
@@ -4130,7 +4148,16 @@ suite("Sessions - SessionsList", () => {
       ]);
     });
 
-    test("rows that a change of session data keeps look as they would after rendering every row again, in both sidebar layouts", async () => {
+    for (const grouping of [
+      SessionsGrouping.Workspace,
+      SessionsGrouping.Date,
+      SessionsGrouping.Inbox,
+    ]) {
+      test(`retained rows match a full render after session changes in both sidebar layouts (${grouping})`, () =>
+        compareRetainedRows(grouping));
+    }
+
+    async function compareRetainedRows(grouping: SessionsGrouping) {
       const pin = upcastPartial<IPinnedCanvas>({
         id: "plan",
         title: constObservable("Canvas plan"),
@@ -4189,18 +4216,12 @@ suite("Sessions - SessionsList", () => {
         };
       };
       // The Agents window shows nested status, which keeps session row heights in sync itself; other windows don't
-      const configurations = [
-        SessionsGrouping.Workspace,
-        SessionsGrouping.Date,
-        SessionsGrouping.Inbox,
-      ].flatMap((grouping) =>
-        [false, true].flatMap((separateNavigation) =>
-          [false, true].map((nestedStatus) => ({
-            grouping,
-            separateNavigation,
-            nestedStatus,
-          })),
-        ),
+      const configurations = [false, true].flatMap((separateNavigation) =>
+        [false, true].map((nestedStatus) => ({
+          grouping,
+          separateNavigation,
+          nestedStatus,
+        })),
       );
       // The configurations run side by side, as each waits for the menus of its rows to update after every step
       const results = await Promise.all(
@@ -4277,26 +4298,10 @@ suite("Sessions - SessionsList", () => {
                   SESSIONS_LIST_CANVASES_SECTION_SETTING,
                   true,
                 );
-                // A toolbar shows the actions of its menu only once the menu's debounced change event fires, so a row that renders into a
-                // template that showed another row shows that row's actions until then. Without the debounce, the rows of both lists
-                // settle within a task, whenever each renders.
                 instantiationService.stub(
                   IMenuService,
                   disposables.add(
-                    instantiationService.createInstance(
-                      class extends MenuService {
-                        override createMenu(
-                          id: MenuId,
-                          contextKeyService: IContextKeyService,
-                          options?: IMenuCreateOptions,
-                        ): IMenu {
-                          return super.createMenu(id, contextKeyService, {
-                            ...options,
-                            eventDebounceDelay: 0,
-                          });
-                        }
-                      },
-                    ),
+                    instantiationService.createInstance(TestMenuService),
                   ),
                 );
                 instantiationService.stub(
@@ -4478,7 +4483,7 @@ suite("Sessions - SessionsList", () => {
           mismatches: [],
         })),
       );
-    });
+    }
   });
 
   test("uses the large radius token for list hovers even when pointer styles load later", () => {
