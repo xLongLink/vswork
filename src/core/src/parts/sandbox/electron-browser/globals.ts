@@ -51,7 +51,7 @@ export interface ISandboxNodeProcess extends INodeProcess {
   /**
    * A listener on the process. Only a small subset of listener types are allowed.
    */
-  on: (type: string, callback: Function) => void;
+  on: (type: string, callback: (...args: unknown[]) => void) => void;
 
   /**
    * The current working directory of the process.

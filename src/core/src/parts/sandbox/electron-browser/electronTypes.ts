@@ -10,10 +10,10 @@
 // ###                                                                 ###
 // #######################################################################
 
-type Event<Params extends object = {}> = {
+type Event = {
   preventDefault: () => void;
   readonly defaultPrevented: boolean;
-} & Params;
+};
 
 export interface IpcRendererEvent extends Event {
   // Docs: https://electronjs.org/docs/api/structures/ipc-renderer-event
