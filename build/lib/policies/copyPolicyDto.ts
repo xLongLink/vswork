@@ -5,5 +5,5 @@
 
 import { file, write } from 'bun';
 
-const source = file(new URL('../../../src/vs/workbench/contrib/policyExport/common/policyDto.ts', import.meta.url));
+const source = file(new URL('../../../src/workbench/src/contrib/policyExport/common/policyDto.ts', import.meta.url));
 await write(new URL('./policyDto.ts', import.meta.url), source);

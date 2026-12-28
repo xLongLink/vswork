@@ -7,7 +7,7 @@ import type { Context, CreateRule, ESTree, RuleMeta, Scope, Variable, Visitor } 
 import * as path from 'path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const legacyModule = path.join(root, 'src/vs/platform/notification/common/notificationLegacy');
+const legacyModule = path.join(root, 'src/platform/src/notification/common/notificationLegacy');
 const capabilityName = 'legacyExtensionLinkParsing';
 
 export default new class implements CreateRule {
@@ -35,11 +35,12 @@ export default new class implements CreateRule {
 		const returnedValues = new Map<ESTree.Node, ESTree.Node[]>();
 
 		function isLegacyModule(source: ESTree.Node): boolean {
-			const value = source.type === 'Literal' ? source.value
+			let value = source.type === 'Literal' ? source.value
 				: source.type === 'TemplateLiteral' && source.expressions.length === 0 ? source.quasis[0].value.cooked : undefined;
 			if (typeof value !== 'string') {
 				return false;
 			}
+			value = value.replace(/^(@vswork|vs)\/platform\//, root + '/src/platform/src/');
 			const resolved = value.startsWith('.') ? path.resolve(path.dirname(context.filename), value)
 				: value.startsWith('vs/') ? path.resolve(root, 'src', value) : path.resolve(value);
 			return resolved.replace(/\.(?:js|ts)$/, '') === legacyModule;

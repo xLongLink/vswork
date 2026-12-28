@@ -3,11 +3,11 @@
 import { appendFileSync, rmSync } from 'node:fs';
 
 const mandatory = [
-	'src/vs/base/test/common/arrays.test.ts',
-	'src/vs/editor/test/common/core/range.test.ts',
-	'src/vs/platform/files/test/browser/fileService.test.ts',
-	'src/vs/workbench/test/browser/parts/editor/editorInput.test.ts',
-	'src/vs/workbench/services/workingCopy/test/browser/storedFileWorkingCopy.test.ts'
+	'src/core/src/test/common/arrays.test.ts',
+	'src/editor/src/test/common/core/range.test.ts',
+	'src/platform/src/files/test/browser/fileService.test.ts',
+	'src/workbench/src/test/browser/parts/editor/editorInput.test.ts',
+	'src/workbench/src/services/workingCopy/test/browser/storedFileWorkingCopy.test.ts'
 ];
 
 interface Plan {

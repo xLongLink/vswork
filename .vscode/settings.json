@@ -55,19 +55,19 @@
 		"src/extensions/**/{dist,out}/**": true,
 		"test/**/out/**": true,
 		"src/extensions/terminal-suggest/src/completions/upstream/**": true,
-		"src/vs/platform/agentHost/common/state/protocol/**": true,
-		"src/vs/platform/agentHost/common/meta/copilotd/generated/**": true
+		"src/platform/src/agentHost/common/state/protocol/**": true,
+		"src/platform/src/agentHost/common/meta/copilotd/generated/**": true
 	},
 	"search.exclude": {
 		"out/**": true,
 		"out-*/**": true,
 		"src/extensions/**/{dist,out}/**": true,
 		"test/**/out/**": true,
-		"src/vs/base/test/common/filters.perf.data.js": true,
-		"src/vs/base/test/node/uri.perf.data.txt": true,
-		"src/vs/workbench/api/test/browser/extHostDocumentData.test.perf-data.ts": true,
-		"src/vs/base/test/node/uri.test.data.txt": true,
-		"src/vs/editor/test/node/diffing/fixtures/**": true,
+		"src/core/src/test/common/filters.perf.data.js": true,
+		"src/core/src/test/node/uri.perf.data.txt": true,
+		"src/workbench/src/api/test/browser/extHostDocumentData.test.perf-data.ts": true,
+		"src/core/src/test/node/uri.test.data.txt": true,
+		"src/editor/src/test/node/diffing/fixtures/**": true,
 		"build/loader.min": true,
 		"**/*.snap": true
 	},
@@ -83,7 +83,7 @@
 		"@xterm/headless",
 		"node-pty",
 		"vscode-notebook-renderer",
-		"src/vs/workbench/workbench.web.main.internal.ts"
+		"src/workbench/src/workbench.web.main.internal.ts"
 	],
 	"eslint.enable": false,
 	"oxc.enable.oxfmt": false,

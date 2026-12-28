@@ -209,7 +209,7 @@ function scanDirectory(dir: string): string[] {
 }
 
 export function writeExtensionPointNames(rootDir = process.cwd()): void {
-	const workbench = path.join(rootDir, 'src/vs/workbench');
+	const workbench = path.join(rootDir, 'src/workbench/src');
 	const outputPath = path.join(workbench, 'services/extensions/common/extensionPoints.json');
 	const names = scanDirectory(workbench);
 	names.sort();

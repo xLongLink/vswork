@@ -7,13 +7,13 @@ import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plu
 import { posix } from 'path';
 import { createImportRuleListener } from './utils.ts';
 
-const metadataDirectory = 'src/vs/platform/agentHost/common/meta';
+const metadataDirectory = 'src/platform/src/agentHost/common/meta';
 const metadataPathPattern = new RegExp(`(?:^|/)${metadataDirectory}/(.*)$`);
 const privateDirectories = new Set(['copilotd', 'vscode']);
 const repositoryRoot = normalizePath(`${import.meta.dirname}/../..`);
 
 function normalizePath(value: string): string {
-	return posix.normalize(value.replace(/\\/g, '/'));
+	return posix.normalize(value.replace(/\\/g, '/')).replace('src/vs/platform/', 'src/platform/src/').replace('@vswork/platform/', 'src/platform/src/').replace(/(?:src\/agents\/src|@vswork\/agents)\//, 'src/platform/src/agentHost/');
 }
 
 function getMetadataPath(value: string): string | undefined {
@@ -26,7 +26,7 @@ export default new class NoPrivateAgentHostMetaImport implements CreateRule {
 
 	readonly meta: RuleMeta = {
 		messages: {
-			privateMetadata: 'Host-specific metadata in `{{directory}}` is private. Import domain helpers and portable types from top-level `src/vs/platform/agentHost/common/meta/*.ts` modules instead.',
+			privateMetadata: 'Host-specific metadata in `{{directory}}` is private. Import domain helpers and portable types from top-level `src/platform/src/agentHost/common/meta/*.ts` modules instead.',
 		},
 		docs: {
 			description: 'Keep host-specific metadata implementations behind top-level domain helpers.',

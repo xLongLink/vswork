@@ -1,0 +1,18 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"skipLibCheck": true,
+		"plugins": [
+			{
+				"name": "tsec",
+				"exemptionConfig": "./tsec.exemptions.json"
+			}
+		]
+	},
+	"exclude": [
+		"../../src/workbench/src/contrib/webview/browser/pre/service-worker.js",
+		"../../src/*/src/**/test/**",
+		"../../src/**/*.test.ts"
+	]
+}

@@ -24,7 +24,7 @@ test('Bun server resolves declared packages from the server install and leaves u
 	writeFileSync(join(pkg, 'server.mjs'), `export default 'server copy';`);
 	writeFileSync(join(pkg, 'server.cjs'), `module.exports = 'commonjs';`);
 	const output = execFileSync('bun', ['-e', `
-		import { devInjectNodeModuleLookupPath } from './src/bootstrap-node.ts';
+		import { devInjectNodeModuleLookupPath } from './src/core/src/bootstrap-node.ts';
 		devInjectNodeModuleLookupPath(${JSON.stringify(modules)});
 		console.log((await import('minimist')).default, require('minimist'), typeof (await import('semver')).valid);
 	`], options);
@@ -32,6 +32,6 @@ test('Bun server resolves declared packages from the server install and leaves u
 });
 
 test('Bun server CLI prints the product version and exits without an active window message listener', () => {
-	const result = execFileSync('bun', ['--tsconfig-override=src/tsconfig.json', 'src/server-main.ts', '--version'], options);
+	const result = execFileSync('bun', ['--tsconfig-override=build/config/tsconfig.json', 'src/server/src/server-main.ts', '--version'], options);
 	assert.equal(result.split(/\r?\n/)[0], JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')).version);
 });

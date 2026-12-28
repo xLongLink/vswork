@@ -6,7 +6,7 @@
 import { testRule } from './testRule.ts';
 import { resolve } from 'path';
 
-const filename = resolve(import.meta.dirname, '../../../src/vs/workbench/test/browser/example.test.ts');
+const filename = resolve(import.meta.dirname, '../../../src/workbench/src/test/browser/example.test.ts');
 const errors = [{ messageId: 'polling' }];
 
 testRule('code-no-timeout-polling-loop', {

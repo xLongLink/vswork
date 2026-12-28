@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { join } from 'path';
+import { join, posix } from 'path';
 import * as vscode from 'vscode';
 import { bulkhead } from 'cockatiel';
 import { promises as fs } from 'fs';
@@ -189,7 +189,10 @@ export class ImportGraph implements vscode.TestRelatedCodeProvider {
 			}
 			node.imports.clear();
 
-			for (const [, importPath] of text.matchAll(IMPORT_RE)) {
+			for (const [, specifier] of text.matchAll(IMPORT_RE)) {
+				const importPath = specifier.startsWith('.')
+					? posix.join(posix.dirname(node.path), specifier)
+					: specifier.replace(/^@vswork\/([^/]+)\//, '$1/src/');
 				let imp = this.graph.get(importPath);
 				if (!imp) {
 					imp = new FileNode(this.importPathToUri(importPath), importPath);
@@ -212,7 +215,7 @@ export class ImportGraph implements vscode.TestRelatedCodeProvider {
 		}
 
 		const relativePath = vscode.workspace.asRelativePath(uri).replaceAll('\\', '/');
-		if (!relativePath.startsWith('src/vs/') || !relativePath.endsWith('.ts')) {
+		if (!/^src\/[^/]+\/src\/.*\.ts$/.test(relativePath)) {
 			return undefined;
 		}
 
@@ -224,14 +227,14 @@ export class ImportGraph implements vscode.TestRelatedCodeProvider {
 	}
 }
 
-const IMPORT_RE = /import .*? from ["'](vs\/[^"']+)/g;
+const IMPORT_RE = /import .*? from ["']((?:@vswork\/|\.)[^"']+)\.js["']/g;
 
 class FileNode {
 	public imports = new Set<FileNode>();
 	public importedBy = new Set<FileNode>();
 	public isSynced: boolean | Promise<void> = false;
 
-	// Path is the *import path* starting with `vs/`
+	// Path is relative to src/ without the TypeScript extension.
 	constructor(
 		public readonly uri: vscode.Uri,
 		public readonly path: string,

@@ -22,11 +22,11 @@ import {
 import { BrowserTestRunner, PlatformTestRunner, VSCodeTestRunner } from './vscodeTestRunner';
 import { ImportGraph } from './importGraph';
 
-const TEST_FILE_PATTERN = 'src/vs/**/*.{test,integrationTest}.ts';
+const TEST_FILE_PATTERN = 'src/*/src/**/*.{test,integrationTest}.ts';
 
 const getWorkspaceFolderForTestFile = (uri: vscode.Uri) =>
 	(uri.path.endsWith('.test.ts') || uri.path.endsWith('.integrationTest.ts')) &&
-		uri.path.includes('/src/vs/')
+		/\/src\/[^/]+\/src\//.test(uri.path)
 		? vscode.workspace.getWorkspaceFolder(uri)
 		: undefined;
 

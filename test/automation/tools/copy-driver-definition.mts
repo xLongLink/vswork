@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import driver from '../../../src/vs/workbench/services/driver/common/driver.ts' with { type: 'text' };
+import driver from '../../../src/workbench/src/services/driver/common/driver.ts' with { type: 'text' };
 
 const definition = /\/\/\*START([\s\S]*?)\/\/\*END/.exec(driver)?.[1].trim();
 if (!definition) {

@@ -6,8 +6,8 @@
 import { testRule } from './testRule.ts';
 import { resolve } from 'path';
 
-const filename = resolve(import.meta.dirname, '../../../src/vs/workbench/test/browser/example.test.ts');
-const imports = `import { runWithFakedTimers } from '../../../base/test/common/timeTravelScheduler.js';\n`;
+const filename = resolve(import.meta.dirname, '../../../src/workbench/src/test/browser/example.test.ts');
+const imports = `import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';\n`;
 const code = (body: string) => imports + body;
 const errors = (...messageIds: string[]) => messageIds.map(messageId => ({ messageId }));
 
@@ -23,7 +23,7 @@ testRule('code-run-with-faked-timers-whole-test', {
 		{ filename, code: code(`(isMacintosh ? test.skip : test)('x', () => runWithFakedTimers({}, async () => { }));`) },
 		{ filename, code: code(`for (const a of [1, 2]) { test('x' + a, () => runWithFakedTimers({}, async () => { })); }`) },
 		// the virtualScheduling import path
-		{ filename, code: `import { runWithFakedTimers } from '../../../base/test/common/virtualScheduling/index.js';\ntest('x', () => runWithFakedTimers({}, async () => { }));` },
+		{ filename, code: `import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/index.js';\ntest('x', () => runWithFakedTimers({}, async () => { }));` },
 		// wrapper helpers
 		{ filename, code: code(`function withController(fn) { return runWithFakedTimers({}, async () => fn(create())); }\ntest('x', () => withController(async c => { }));`) },
 		{ filename, code: code(`suite('s', () => { const withX = (fn) => runWithFakedTimers({}, fn); test('x', () => withX(async () => { })); });`) },
@@ -65,7 +65,7 @@ testRule('code-run-with-faked-timers-whole-test', {
 		// top level
 		{ filename, code: code(`await runWithFakedTimers({}, async () => { });`), errors: errors('partial') },
 		// aliased import and relative import of the module itself
-		{ filename, code: `import { runWithFakedTimers as rwft } from '../../../base/test/common/timeTravelScheduler.js';\ntest('x', async () => { setup(); await rwft({}, async () => { }); });`, errors: errors('partial') },
-		{ filename: resolve(import.meta.dirname, '../../../src/vs/base/test/common/virtualScheduling/example.test.ts'), code: `import { runWithFakedTimers } from './index.js';\ntest('x', async () => { setup(); await runWithFakedTimers({}, async () => { }); });`, errors: errors('partial') },
+		{ filename, code: `import { runWithFakedTimers as rwft } from '@vswork/core/test/common/timeTravelScheduler.js';\ntest('x', async () => { setup(); await rwft({}, async () => { }); });`, errors: errors('partial') },
+		{ filename: resolve(import.meta.dirname, '../../../src/core/src/test/common/virtualScheduling/example.test.ts'), code: `import { runWithFakedTimers } from './index.js';\ntest('x', async () => { setup(); await runWithFakedTimers({}, async () => { }); });`, errors: errors('partial') },
 	],
 }, 'js');

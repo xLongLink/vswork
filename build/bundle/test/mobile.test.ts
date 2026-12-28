@@ -320,8 +320,8 @@ suite('isolated mobile package', () => {
 		const missing: string[] = [];
 		let found = 0;
 		for (const file of [
-			'src/vs/workbench/contrib/terminal/browser/terminalInstance.ts',
-			'src/vs/workbench/contrib/terminal/browser/xterm/xtermAddonImporter.ts',
+			'src/workbench/src/contrib/terminal/browser/terminalInstance.ts',
+			'src/workbench/src/contrib/terminal/browser/xterm/xtermAddonImporter.ts',
 		]) {
 			const source = ts.createSourceFile(file, await fs.readFile(path.join(repositoryRoot, file), 'utf8'), ts.ScriptTarget.Latest, true);
 			const visit = (node: ts.Node) => {

@@ -1,0 +1,22 @@
+{
+	"name": "@vswork/web",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*.js": "./src/*.ts",
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"build": "bun ../../build/client/component.ts build",
+		"check": "bun check --no-script -p tsconfig.json",
+		"test": "bun run --cwd ../.. check-mobile-boundary",
+		"dev": "bun run build && bun ../../build/scripts/code-web.mts"
+	},
+	"dependencies": {
+		"@vswork/core": "workspace:*",
+		"@vswork/platform": "workspace:*",
+		"@vswork/workbench": "workspace:*",
+		"@vswork/sessions": "workspace:*"
+	},
+	"devDependencies": {}
+}

@@ -7,6 +7,15 @@ import * as vscode from 'vscode';
 import * as ts from 'typescript';
 import * as path from 'path';
 
+function moduleSpecifier(from: vscode.Uri, to: vscode.Uri): string {
+	const target = vscode.workspace.asRelativePath(to).replaceAll('\\', '/').match(/^src\/([^/]+)\/src\/(.+)\.ts$/);
+	if (target && !from.path.includes(`/src/${target[1]}/src/`)) {
+		return `@vswork/${target[1]}/${target[2]}.js`;
+	}
+	const relative = path.posix.relative(path.posix.dirname(from.path), to.path).replace(/\.ts$/, '.js');
+	return relative.startsWith('.') ? relative : `./${relative}`;
+}
+
 export async function activate(context: vscode.ExtensionContext) {
 
 	const fileIndex = new class {
@@ -47,7 +56,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 		private _refresh(clear: boolean) {
 			// TODO@jrieken LATEST API! findFiles2New
-			this._currentRun = vscode.workspace.findFiles('src/vs/**/*.ts', '{**/node_modules/**,**/extensions/**}').then(all => {
+			this._currentRun = vscode.workspace.findFiles('src/*/src/**/*.ts', '{**/node_modules/**,**/extensions/**}').then(all => {
 				if (clear) {
 					this._index.clear();
 				}
@@ -107,11 +116,8 @@ export async function activate(context: vscode.ExtensionContext) {
 					continue;
 				}
 
-				let relativePath = path.relative(path.dirname(document.uri.path), item.path);
-				relativePath = relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
-
 				const label = path.basename(item.path, path.extname(item.path));
-				const insertText = ` '${relativePath.replace(/\.ts$/, '.js')}'`;
+				const insertText = ` '${moduleSpecifier(document.uri, item)}'`;
 				const filterText = ` '${label}'`;
 
 				const completion = new vscode.CompletionItem({
@@ -213,8 +219,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 			for (const item of uris) {
 				if (path.basename(item.path, path.extname(item.path)) === name) {
-					let relativePath = path.relative(path.dirname(document.uri.path), item.path).replace(/\.ts$/, '.js');
-					relativePath = relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
+					const relativePath = moduleSpecifier(document.uri, item);
 
 					const action = new vscode.CodeAction(`Fix to '${relativePath}'`, ImportCodeActions.FixKind);
 					action.edit = new vscode.WorkspaceEdit();

@@ -1,0 +1,24 @@
+{
+	"name": "@vswork/sessions",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*.js": "./src/*.ts",
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"build": "bun ../../build/client/component.ts build",
+		"check": "bun check --no-script -p tsconfig.json",
+		"test": "bun ../../build/client/component.ts test"
+	},
+	"dependencies": {
+		"@vswork/agents": "workspace:*",
+		"@vswork/core": "workspace:*",
+		"@vswork/editor": "workspace:*",
+		"@vswork/platform": "workspace:*",
+		"@vswork/workbench": "workspace:*"
+	},
+	"devDependencies": {
+		"sinon": "^12.0.1"
+	}
+}

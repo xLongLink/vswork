@@ -10,14 +10,14 @@ import { test } from 'node:test';
 import { posix } from 'path';
 
 const repositoryRoot = posix.normalize(`${import.meta.dirname.replace(/\\/g, '/')}/../../..`);
-const metadataDirectory = 'src/vs/platform/agentHost/common/meta';
+const metadataDirectory = 'src/platform/src/agentHost/common/meta';
 const metadataAlias = 'vs/platform/agentHost/common/meta';
 const featureFiles = [
-	'src/vs/platform/agentHost/node/copilot/copilotAgentSession.ts',
-	'src/vs/platform/agentHost/common/state/sessionState.ts',
-	'src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.ts',
-	'src/vs/workbench/contrib/sessions/providers/agentHost/browser/baseAgentHostSessionsProvider.ts',
-	'src/vs/base/common/feature.ts',
+	'src/platform/src/agentHost/node/copilot/copilotAgentSession.ts',
+	'src/platform/src/agentHost/common/state/sessionState.ts',
+	'src/workbench/src/contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.ts',
+	'src/workbench/src/contrib/sessions/providers/agentHost/browser/baseAgentHostSessionsProvider.ts',
+	'src/core/src/common/feature.ts',
 ];
 const privateDirectories = ['copilotd', 'vscode'];
 const importForms = [
@@ -62,7 +62,7 @@ testRule('code-no-private-agent-host-meta-import', {
 			},
 			{
 				name: `${directory} parsing test`,
-				filename: `${repositoryRoot}/src/vs/platform/agentHost/test/common/metadata.test.ts`,
+				filename: `${repositoryRoot}/src/platform/src/agentHost/test/common/metadata.test.ts`,
 				code: `import { metadata } from '${metadataAlias}/${directory}/copilotdMetadata.js';`,
 			},
 			{
@@ -197,13 +197,13 @@ testRule('code-no-private-agent-host-meta-import', {
 		},
 		{
 			name: 'test-like directory is not a test exemption',
-			filename: `${repositoryRoot}/src/vs/platform/agentHost/contest/reader.ts`,
+			filename: `${repositoryRoot}/src/platform/src/agentHost/contest/reader.ts`,
 			code: `import '${metadataAlias}/vscode/reader.js';`,
 			errors: errors('vscode'),
 		},
 		{
 			name: 'feature test suffix outside test directory is not an exemption',
-			filename: `${repositoryRoot}/src/vs/platform/agentHost/node/feature.test.ts`,
+			filename: `${repositoryRoot}/src/platform/src/agentHost/node/feature.test.ts`,
 			code: `import '${metadataAlias}/copilotd/copilotdMetadata.js';`,
 			errors: errors('copilotd'),
 		},

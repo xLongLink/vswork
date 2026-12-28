@@ -17,10 +17,9 @@ import { type BuildFile, readFiles, writeFiles } from '../../lib/buildFiles.ts';
 import { filter } from '../../lib/fileTransforms.ts';
 import { compileEarlyBootstraps, compileLocalizedScripts, compileStandaloneFiles } from '../standalone.ts';
 import { createNLSCollector, nlsPlugin } from '../nls-plugin.ts';
-import { transpileFiles } from '../../client/transpile.ts';
+import { stageSources, transpileFiles } from '../../client/transpile.ts';
 
-const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
-const srcDir = path.join(repoRoot, 'src');
+const srcDir = stageSources('standalone-test');
 const sourceMapRoot = 'https://example.test/sourcemaps/commit';
 const sourceMapBaseUrl = `${sourceMapRoot}/core`;
 const preloads = [

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { stageSources } from '../client/transpile.ts';
 import { BuildFile as File, readFiles, writeFiles } from '../lib/buildFiles.ts';
 import { filter } from '../lib/fileTransforms.ts';
 import { licenseSection } from '../lib/licenses.ts';
@@ -23,7 +24,7 @@ import monacoPackage from '../monaco/package.json' with { type: 'json' };
 import rootPackage from '../../package.json' with { type: 'json' };
 
 const root = path.resolve(import.meta.dirname, '../..');
-const standaloneEnumsPath = path.join(root, 'src/vs/editor/common/standalone/standaloneEnums.ts');
+const standaloneEnumsPath = path.join(root, 'src/editor/src/common/standalone/standaloneEnums.ts');
 const sha1 = getVersion(root);
 const semver = monacoPackage.version;
 const headerVersion = semver + '(' + sha1 + ')';
@@ -41,7 +42,7 @@ const BUNDLED_FILE_HEADER = [
 const extractEditorSrcTask = task.define('extract-editor-src', () => {
 	// Ensure codicon.ttf is copied from node_modules (needed when node_modules is cached and postinstall doesn't run)
 	const codiconSource = path.join(root, 'node_modules', '@vscode', 'codicons', 'dist', 'codicon.ttf');
-	const codiconDest = path.join(root, 'src', 'vs', 'base', 'browser', 'ui', 'codicons', 'codicon', 'codicon.ttf');
+	const codiconDest = path.join(root, 'src', 'core', 'src', 'browser', 'ui', 'codicons', 'codicon', 'codicon.ttf');
 	if (fs.existsSync(codiconSource)) {
 		fs.mkdirSync(path.dirname(codiconDest), { recursive: true });
 		fs.copyFileSync(codiconSource, codiconDest);
@@ -50,7 +51,7 @@ const extractEditorSrcTask = task.define('extract-editor-src', () => {
 	const apiusages = monacoapi.execute().usageContent;
 	const extrausages = fs.readFileSync(path.join(root, 'build', 'monaco', 'monaco.usage.recipe')).toString();
 	standalone.extractEditor({
-		sourcesRoot: path.join(root, 'src'),
+		sourcesRoot: stageSources('monaco'),
 		entryPoints: [
 			'vs/editor/editor.main.ts',
 			'vs/editor/editor.worker.start.ts',
@@ -145,11 +146,11 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				path: path.join(root, name),
 				contents: Buffer.from(licenseSection(`build/monaco/${name}`))
 			}))),
-			readFiles('src/vs/monaco.d.ts')
+			readFiles('src/editor/src/monaco.d.ts')
 		).pipe(writeFiles('out-monaco-editor-core')),
 
 		// place the .d.ts in the esm folder
-		readFiles('src/vs/monaco.d.ts')
+		readFiles('src/editor/src/monaco.d.ts')
 			.pipe(through(function (data: File) {
 				this.push(new File({
 					path: data.path.replace(/monaco\.d\.ts/, 'editor.api.d.ts'),

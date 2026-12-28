@@ -1,0 +1,24 @@
+{
+	"name": "@vswork/server",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*.js": "./src/*.ts",
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"build": "bun ../../build/client/component.ts build",
+		"check": "bun check --no-script -p tsconfig.json",
+		"test": "bun ../../build/client/component.ts test",
+		"dev": "bun run build && bun ../../build/scripts/code-server.mts"
+	},
+	"dependencies": {
+		"@vswork/core": "workspace:*",
+		"@vswork/platform": "workspace:*",
+		"@vswork/workbench": "workspace:*",
+		"minimist": "^1.2.8"
+	},
+	"devDependencies": {
+		"cookie": "^0.7.2"
+	}
+}

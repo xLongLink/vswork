@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { stageSources } from '../../client/transpile.ts';
 import assert from 'assert';
 import { suite, test } from 'node:test';
 import * as path from 'path';
@@ -17,7 +18,7 @@ async function bundle(source: string, minify: boolean, target: 'browser' | 'node
 	const entry = path.join(repoRoot, `fixture.${loader}`);
 	const files = await compileLocalizedScripts(path.join(repoRoot, 'out-test'), true, {
 		root: repoRoot, target, minify, entrypoints: [entry], files: { [entry]: source },
-		tsconfig: path.join(repoRoot, 'src/tsconfig.json'),
+		tsconfig: path.join(repoRoot, 'build/config/tsconfig.json'),
 	});
 	const javascript = files.find(file => file.path.endsWith('.js'));
 	const sourceMap = files.find(file => file.path.endsWith('.js.map'));
@@ -40,7 +41,7 @@ function positionOf(text: string, token: string): { line: number; column: number
 suite('desktop workbench startup encoding', () => {
 	test('the minified desktop JavaScript import graph stays within Latin-1', async () => {
 		const file = path.join(repoRoot, 'out-test', `${desktopWorkbenchEntryPoint}.js`);
-		const files = await compileWorkbench(desktopWorkbenchEntryPoint, path.join(repoRoot, 'src'), path.join(repoRoot, 'out-test'), true, true, []);
+		const files = await compileWorkbench(desktopWorkbenchEntryPoint, stageSources('bundle-test'), path.join(repoRoot, 'out-test'), true, true, []);
 		const js = files.find(output => output.path === file);
 		const map = files.find(output => output.path === `${file}.map`);
 		assert.ok(js && map);
@@ -81,7 +82,7 @@ suite('production bundle helpers', () => {
 
 				test('emits scoped helpers for service parameter decorators and field initialization', async () => {
 					const source = `
-						import { createDecorator, _util } from './src/vs/platform/instantiation/common/instantiation.js';
+						import { createDecorator, _util } from './src/platform/src/instantiation/common/instantiation.js';
 						const IService = createDecorator<{ value: number }>('fixtureService');
 						class Consumer {
 							doubled = this.service.value * 2;

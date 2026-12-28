@@ -87,12 +87,12 @@ suite('code-no-sync-fs production configuration', () => {
 	const severities = (files: string[]) => Promise.all(files.map(async file => (await getRepositoryFileRules(file))?.['local/code-no-sync-fs']));
 
 	test('enforces core and built-in extension production code', async () => {
-		const files = ['src/vs/workbench/node/example.ts', 'src/vs/platform/agentHost/node/example.ts', 'src/vs/base/node/example.ts', 'src/extensions/git/src/example.ts', 'src/extensions/copilot/src/platform/example.ts'];
+		const files = ['src/workbench/src/node/example.ts', 'src/platform/src/agentHost/node/example.ts', 'src/core/src/node/example.ts', 'src/extensions/git/src/example.ts', 'src/extensions/copilot/src/platform/example.ts'];
 		assert.deepStrictEqual(await severities(files), files.map(() => ['error']));
 	});
 
 	test('allows tests and development scripts', async () => {
-		const files = ['src/vs/base/test/node/example.test.ts', 'src/extensions/git/src/test/example.ts', 'src/extensions/copilot/src/platform/example.spec.ts', 'src/extensions/copilot/src/platform/example.spec.tsx', 'src/extensions/copilot/script/example.ts', 'build/scripts/example.ts', 'build/example.ts', 'src/vs/code/node/cli.ts', 'src/vs/server/node/server.cli.ts'];
+		const files = ['src/core/src/test/node/example.test.ts', 'src/extensions/git/src/test/example.ts', 'src/extensions/copilot/src/platform/example.spec.ts', 'src/extensions/copilot/src/platform/example.spec.tsx', 'src/extensions/copilot/script/example.ts', 'build/scripts/example.ts', 'build/example.ts', 'src/desktop/src/node/cli.ts', 'src/server/src/node/server.cli.ts'];
 		assert.deepStrictEqual(await severities(files), files.map(() => undefined));
 	});
 
@@ -102,23 +102,23 @@ suite('code-no-sync-fs production configuration', () => {
 	});
 
 	test('allows bootstrap entry points and the AMD loader without exempting nested production files', async () => {
-		const files = ['src/bootstrap-esm.ts', 'src/bootstrap-node.ts', 'src/mainImpl.ts', 'src/server-main.ts', 'src/future-bootstrap.ts', 'src/vs/amdX.ts', 'src/vs/code/electron-main/main.ts', 'src/vs/platform/agentHost/node/example.ts'];
+		const files = ['src/core/src/bootstrap-esm.ts', 'src/core/src/bootstrap-node.ts', 'src/desktop/src/mainImpl.ts', 'src/server/src/server-main.ts', 'src/future-bootstrap.ts', 'src/core/src/amdX.ts', 'src/desktop/src/electron-main/main.ts', 'src/platform/src/agentHost/node/example.ts'];
 		assert.deepStrictEqual(await severities(files), [undefined, undefined, undefined, undefined, undefined, undefined, undefined, ['error']]);
 	});
 
 	test('allows designated core startup/shutdown files without exempting their directories or helper callers', async () => {
 		const files = [
-			'src/vs/base/node/pfs.ts',
-			'src/vs/platform/environment/node/wait.ts',
-			'src/vs/server/node/remoteExtensionHostAgentServer.ts',
-			'src/vs/server/node/server.main.ts',
-			'src/vs/workbench/api/node/extHostCLIServer.ts',
-			'src/vs/workbench/api/node/extHostExtensionService.ts',
-			'src/vs/workbench/api/node/extHostStoragePaths.ts',
-			'src/vs/base/node/example.ts',
-			'src/vs/platform/environment/node/example.ts',
-			'src/vs/server/node/example.ts',
-			'src/vs/workbench/api/node/example.ts',
+			'src/core/src/node/pfs.ts',
+			'src/platform/src/environment/node/wait.ts',
+			'src/server/src/node/remoteExtensionHostAgentServer.ts',
+			'src/server/src/node/server.main.ts',
+			'src/workbench/src/api/node/extHostCLIServer.ts',
+			'src/workbench/src/api/node/extHostExtensionService.ts',
+			'src/workbench/src/api/node/extHostStoragePaths.ts',
+			'src/core/src/node/example.ts',
+			'src/platform/src/environment/node/example.ts',
+			'src/server/src/node/example.ts',
+			'src/workbench/src/api/node/example.ts',
 		];
 		assert.deepStrictEqual(await severities(files), [undefined, undefined, undefined, undefined, undefined, undefined, undefined, ['error'], ['error'], ['error'], ['error']]);
 	});

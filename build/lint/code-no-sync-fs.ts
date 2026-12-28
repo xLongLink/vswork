@@ -27,7 +27,7 @@ function moduleBinding(node: ESTree.Node, filename: string): Binding | undefined
 	if (typeof value !== 'string') {
 		return undefined;
 	}
-	if (fsModules.has(value) || (mayResolveToPfs(value) && resolveImport(value, filename).replace(/\.(?:js|ts)$/, '') === pfsModule)) {
+	if (value === '@vswork/core/node/pfs.js' || fsModules.has(value) || (mayResolveToPfs(value) && resolveImport(value, filename).replace(/\.(?:js|ts)$/, '') === pfsModule)) {
 		return { kind: 'fs' };
 	}
 	return value === 'module' || value === 'node:module' ? { kind: 'module' } : undefined;

@@ -1,11 +1,11 @@
 {
 	"extends": "./tsconfig.node.json",
 	"include": [
-		"../../src/vs/**/common/**/*.ts",
-		"../../src/vs/**/node/**/*.ts",
-		"../../src/vs/**/electron-main/**/*.ts",
+		"../../src/*/src/**/common/**/*.ts",
+		"../../src/*/src/**/node/**/*.ts",
+		"../../src/*/src/**/electron-main/**/*.ts",
 		"../../src/typings/*.d.ts",
-		"../../src/vs/monaco.d.ts",
+		"../../src/editor/src/monaco.d.ts",
 		"../../src/vscode-dts/vscode.proposed.*.d.ts",
 		"../../src/vscode-dts/vscode.d.ts",
 		"../../node_modules/@types/trusted-types/index.d.ts",

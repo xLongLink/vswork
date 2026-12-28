@@ -306,7 +306,7 @@ async function prepareProfile(repo: string, sourceUserDataDir: string, sourcePro
 	await fs.mkdir(userDataDir, { recursive: true });
 
 	// On Windows the GitHub session is APPLICATION_SHARED scoped, so it lives in the shared-data-dir
-	// and not in the profile - see useSharedStorage in src/vs/platform/secrets/common/secrets.ts.
+	// and not in the profile - see useSharedStorage in src/platform/src/secrets/common/secrets.ts.
 	// Without this copy the launched instance always prompts for sign-in.
 	const sourceSharedDataDir = getSourceSharedDataDir(repo);
 	const copiesSharedData = process.platform === 'win32' && await isDirectory(sourceSharedDataDir);

@@ -13,9 +13,9 @@ import * as vm from 'vm';
 import { SourceMapConsumer, type RawSourceMap } from 'source-map';
 import { copyResources, getResourcePaths, type BuildTarget } from '../resources.ts';
 import { optimizeSvgFiles } from '../svg.ts';
-import { applyIncrementalClientChanges, copyFile } from '../../client/transpile.ts';
+import { applyIncrementalClientChanges, copyFile, stageSources } from '../../client/transpile.ts';
 
-const repoRoot = path.resolve(import.meta.dirname, '../../..');
+const sources = stageSources('resource-test');
 const preDirectory = 'vs/workbench/contrib/webview/browser/pre';
 const serviceWorkerPath = `${preDirectory}/service-worker.js`;
 const targets: BuildTarget[] = ['desktop', 'server', 'server-web', 'web'];
@@ -31,7 +31,7 @@ globalThis.answer = calculateAnswer(41);
 suite('production resources', () => {
 	test('keeps Agents window and chat assets out of editor packages', async () => {
 		for (const target of targets) {
-			const files = await getResourcePaths(path.join(repoRoot, 'src'), target);
+			const files = await getResourcePaths(sources, target);
 			assert.deepStrictEqual(files.filter(file => /^vs\/(sessions|workbench\/contrib\/(chat|agentsVoice))\//.test(file)), [], target);
 		}
 	});
@@ -39,7 +39,7 @@ suite('production resources', () => {
 	test('covers every currently copied JavaScript resource for each target', async () => {
 		const inventory = await Promise.all(targets.map(async target => ({
 			target,
-			javascript: (await getResourcePaths(path.join(repoRoot, 'src'), target)).filter(file => /\.(?:cjs|mjs|js)$/.test(file)),
+			javascript: (await getResourcePaths(sources, target)).filter(file => /\.(?:cjs|mjs|js)$/.test(file)),
 		})));
 		assert.deepStrictEqual(inventory, [
 			{ target: 'desktop', javascript: [serviceWorkerPath] },
@@ -295,7 +295,7 @@ export const url = import.meta.url;
 	for (const target of webviewTargets) {
 		test(`emits a smaller service worker with unchanged lifecycle and request behavior (${target})`, async t => {
 			const { srcDir, outDir } = await createFixture(t);
-			const source = await fs.promises.readFile(path.join(repoRoot, 'src', serviceWorkerPath));
+			const source = await fs.promises.readFile(path.join(sources, serviceWorkerPath));
 			await writeFile(srcDir, serviceWorkerPath, source);
 			await copyResources(srcDir, outDir, target, true, sourceMapBaseUrl);
 			const output = await fs.promises.readFile(path.join(outDir, serviceWorkerPath));

@@ -21,7 +21,7 @@ for (const file of changed) {
 	}
 	extensionSuites.add(match[1]);
 }
-const artcraft = changed.some(file => /^(?:build\/artcraft|src\/vs\/workbench\/contrib\/artcraft)\//.test(file));
+const artcraft = changed.some(file => /^(?:build\/artcraft|src\/workbench\/src\/contrib\/artcraft)\//.test(file));
 
 await $`git diff --check ${base} HEAD --`;
 for (const file of changed.filter(file => docs.test(file) && file.endsWith('.md') && existsSync(file))) {

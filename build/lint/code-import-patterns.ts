@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { runtimePath } from '../client/layout.ts';
 import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plugins';
 import * as path from 'path';
 import { createImportRuleListener, matchesPath } from './utils.ts';
@@ -56,12 +57,13 @@ export default new class implements CreateRule {
 		// Option interfaces have no index signature, so they don't overlap with JSON values
 		const options = context.options as unknown as readonly RawOption[];
 		const configs = this._processOptions(options);
-		const relativeFilename = getRelativeFilename(context);
+		const source = getRelativeFilename(context);
+		const relativeFilename = logicalPath(source);
 
 		for (const config of configs) {
 			if (matchesPath(relativeFilename, config.target)) {
 				const targetIsVS = /^src\/vs\//.test(relativeFilename);
-				const relativeDirname = path.posix.dirname(relativeFilename);
+				const relativeDirname = path.posix.dirname(source);
 				return createImportRuleListener((node, value) => this._checkImport(context, config, targetIsVS, relativeDirname, node, value));
 			}
 		}
@@ -252,11 +254,15 @@ export default new class implements CreateRule {
 
 		// resolve relative paths
 		if (importPath[0] === '.') {
-			importPath = path.posix.join(relativeDirname, importPath);
+			importPath = logicalPath(path.posix.join(relativeDirname, importPath));
 			if (/^src\/vs\//.test(importPath)) {
 				// resolve using base url
 				importPath = importPath.substring('src/'.length);
 			}
+		}
+
+		if (importPath.startsWith('@vswork/')) {
+			importPath = runtimePath(importPath.replace(/^@vswork\/([^/]+)\//, '$1/src/'));
 		}
 
 		if (!isAllowedImport(config, importPath)) {
@@ -298,4 +304,8 @@ function isAllowedImport(config: ImportPatternsConfig, importPath: string): bool
 function getRelativeFilename(context: Context): string {
 	const filename = path.normalize(context.filename);
 	return filename.substring(REPO_ROOT.length).replace(/\\/g, '/');
+}
+
+function logicalPath(file: string): string {
+	return file.startsWith('src/') ? 'src/' + runtimePath(file.slice(4)) : file;
 }

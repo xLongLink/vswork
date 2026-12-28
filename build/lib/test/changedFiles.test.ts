@@ -45,25 +45,25 @@ suite('changedFiles', () => {
 		test('lints the changed files that the full lint covers', () => {
 			assert.deepStrictEqual(getLintScope([
 				...modified(
-					'src/vs/base/common/strings.ts',
-					'src/vs/base/common/arrays.ts',
+					'src/core/src/common/strings.ts',
+					'src/core/src/common/arrays.ts',
 					'.github/workflows/workspace_image/image.ts',
 					'README.md',
-					'src/vs/base/browser/ui/button/button.css',
+					'src/core/src/browser/ui/button/button.css',
 					'src/extensions/git/src/api/git.d.ts',
-					'src/vs/workbench/contrib/terminal/browser/xterm-private.d.ts',
+					'src/workbench/src/contrib/terminal/browser/xterm-private.d.ts',
 					'src/extensions/html-language-features/server/lib/jquery.d.ts',
-					'src/vs/workbench/contrib/debug/common/debugProtocol.d.ts',
+					'src/workbench/src/contrib/debug/common/debugProtocol.d.ts',
 				),
-				...deleted('src/vs/base/common/async.ts'),
+				...deleted('src/core/src/common/async.ts'),
 			], noFiles), {
 				kind: 'files',
 				files: [
 					'.github/workflows/workspace_image/image.ts',
+					'src/core/src/common/arrays.ts',
+					'src/core/src/common/strings.ts',
 					'src/extensions/git/src/api/git.d.ts',
-					'src/vs/base/common/arrays.ts',
-					'src/vs/base/common/strings.ts',
-					'src/vs/workbench/contrib/terminal/browser/xterm-private.d.ts',
+					'src/workbench/src/contrib/terminal/browser/xterm-private.d.ts',
 				],
 				reason: 'changed files',
 			});
@@ -77,7 +77,7 @@ suite('changedFiles', () => {
 				modified('package.json'),
 				deleted('bun.lock'),
 				modified('build/lib/i18n.resources.json'),
-				modified('src/vs/base/common/arrays.ts', 'build/filters.ts'),
+				modified('src/core/src/common/arrays.ts', 'build/filters.ts'),
 			].map(changes => getLintScope(changes, noFiles)), [
 				{ kind: 'full', reason: 'oxlint.config.ts changed' },
 				{ kind: 'full', reason: 'src/extensions/git/.oxlintrc.json changed' },
@@ -97,7 +97,7 @@ suite('changedFiles', () => {
 			};
 			assert.deepStrictEqual({
 				scopes: [
-					getLintScope(modified('src/vs/base/common/arrays.ts', 'src/extensions/simple-browser/src/extension.ts'), listFiles),
+					getLintScope(modified('src/core/src/common/arrays.ts', 'src/extensions/simple-browser/src/extension.ts'), listFiles),
 					getLintScope(deleted('src/vscode-dts/vscode.proposed.externalUriOpener.d.ts'), listFiles),
 					getLintScope(modified('src/extensions/package.json'), listFiles),
 				],
@@ -105,7 +105,7 @@ suite('changedFiles', () => {
 			}, {
 				scopes: [{
 					kind: 'files',
-					files: ['src/extensions/simple-browser/src/extension.ts', 'src/extensions/typescript-language-features/src/api.ts', 'src/vs/base/common/arrays.ts'],
+					files: ['src/core/src/common/arrays.ts', 'src/extensions/simple-browser/src/extension.ts', 'src/extensions/typescript-language-features/src/api.ts'],
 					reason: 'changed files, plus the extensions linted with type information because src/extensions/simple-browser/src/extension.ts changed',
 				}, {
 					kind: 'files',
@@ -136,11 +136,11 @@ suite('changedFiles', () => {
 
 		test('checks the changed files', () => {
 			assert.deepStrictEqual(getHygieneScope([
-				...modified('src/vs/base/common/strings.ts', 'README.md'),
-				...deleted('src/vs/base/common/async.ts'),
+				...modified('src/core/src/common/strings.ts', 'README.md'),
+				...deleted('src/core/src/common/async.ts'),
 			]), {
 				kind: 'files',
-				files: ['README.md', 'src/vs/base/common/strings.ts'],
+				files: ['README.md', 'src/core/src/common/strings.ts'],
 				reason: 'changed files',
 			});
 		});

@@ -8,11 +8,11 @@ import path from 'node:path';
 
 // Unbundled workbench windows and workers resolve relative ESM imports only.
 export const browserLibraries = [
-	'src/vs/base/browser/dompurify/dompurify',
-	'src/vs/base/common/yaml-parser',
-	'src/vs/base/common/marked/marked',
-	'src/vs/base/common/semver/semver',
-	'src/vs/base/common/jsonc-parser',
+	'src/core/src/browser/dompurify/dompurify',
+	'src/core/src/common/yaml-parser',
+	'src/core/src/common/marked/marked',
+	'src/core/src/common/semver/semver',
+	'src/core/src/common/jsonc-parser',
 ];
 
 if (import.meta.main) {

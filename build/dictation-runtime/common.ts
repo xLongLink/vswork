@@ -89,7 +89,7 @@ export const KNOWN_VSCODE_PLATFORMS: ReadonlySet<string> = new Set<VscodeBuildPl
 /**
  * The set of `<platform>-<arch>` targets Foundry Local ships a native runtime
  * for. Mirrors `FOUNDRY_LOCAL_SUPPORTED_PLATFORMS` in
- * `src/vs/platform/localTranscription/node/foundryLocalRuntime.ts` and the
+ * `src/platform/src/localTranscription/node/foundryLocalRuntime.ts` and the
  * `SUPPORTED_TARGETS` runtime gate — keep the three in sync.
  */
 export const SUPPORTED_TARGETS: ReadonlySet<string> = new Set([
@@ -215,7 +215,7 @@ export function parseFlags(argv: readonly string[]): Map<string, string> {
 /**
  * The `product.dictationRuntime` entry, written by `produce.ts` and read by the
  * build scripts' `packageTask`. Shape matches `IDictationRuntimeProductConfig` in
- * `src/vs/base/common/product.ts`.
+ * `src/core/src/common/product.ts`.
  */
 export interface IDictationRuntimeResult {
 	readonly version: string;

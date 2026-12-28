@@ -1,0 +1,9 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import { create } from './profileAnalysisWorker.js';
+import { bootstrapWebWorker } from '@vswork/core/common/worker/webWorkerBootstrap.js';
+
+bootstrapWebWorker(create);

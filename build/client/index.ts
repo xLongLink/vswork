@@ -8,13 +8,14 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { getGitCommitDate } from '../lib/date.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
+import { runtimePath } from './layout.ts';
 import { applyIncrementalClientChanges, clientFiles, copyFile, getOutputRelativePath, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, transpileFiles } from './transpile.ts';
 
-async function emit(outDir: string, excludeTests: boolean) {
+export async function emit(outDir: string, excludeTests: boolean, components?: string[]) {
 	const start = Date.now();
-	const { sources, resources } = clientFiles(excludeTests ? ['**/test/**'] : []);
+	const { sources, resources } = clientFiles(excludeTests ? ['**/test/**'] : [], path.resolve('src'), components);
 	const scanned = Date.now();
-	const output = (file: string) => path.join(outDir, getOutputRelativePath(path.relative('src', file)));
+	const output = (file: string) => path.join(outDir, runtimePath(getOutputRelativePath(path.relative('src', file).replaceAll('\\', '/'))));
 	await transpileFiles('src', outDir, sources);
 	const emitted = Date.now();
 	// Checked-in JavaScript takes precedence over generated files.

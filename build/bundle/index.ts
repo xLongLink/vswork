@@ -26,7 +26,7 @@ const REPO_ROOT = path.dirname(path.dirname(import.meta.dirname));
 const commit = getVersion(REPO_ROOT);
 const quality = (product as { quality?: string }).quality;
 const version = (quality && quality !== 'stable') ? `${packageJson.version}-${quality}` : packageJson.version;
-const SRC_DIR = 'src';
+import { stageSources } from '../client/transpile.ts';
 
 async function bundleMobile() {
 	const outDir = `${mobileDirectory}/out`;
@@ -41,6 +41,7 @@ async function bundleMobile() {
 }
 
 async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boolean, sourceMapBaseUrl?: string): Promise<void> {
+	const root = stageSources(target);
 	const mobile = target === 'mobile';
 	const outDirPath = path.join(REPO_ROOT, outDir);
 	await fs.promises.rm(outDirPath, { recursive: true, force: true });
@@ -58,7 +59,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	}
 	await fs.promises.writeFile(path.join(outDirPath, 'date'), buildDate, 'utf8');
 
-	console.log(`[bundle:${target}] ${SRC_DIR} → ${outDir}`);
+	console.log(`[bundle:${target}] ${root} → ${outDir}`);
 	const start = Date.now();
 	let previous = start;
 	function report(stage: string) {
@@ -69,7 +70,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 
 	const nlsCollector = createNLSCollector();
 	const sourceMaps = !process.env['VSCODE_NO_SOURCEMAP'];
-	const localization = nlsPlugin({ baseDir: path.join(REPO_ROOT, SRC_DIR), collector: nlsCollector }, sourceMaps);
+	const localization = nlsPlugin({ baseDir: root, collector: nlsCollector }, sourceMaps);
 
 	// Get entry points based on target
 	const allEntryPoints = getEntryPointsForTarget(target);
@@ -81,7 +82,6 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	if (mobile) {
 		plugins.push(mobilePlugin(REPO_ROOT, inputs));
 	}
-	const root = path.join(REPO_ROOT, SRC_DIR);
 	const scripts = (entries: string[], target: 'node' | 'browser', extra: Bun.BunPlugin[] = []) => {
 		return compileLocalizedScripts(outDirPath, sourceMaps, {
 			root, target, minify: doMinify,
@@ -99,7 +99,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	const { early, localized } = Object.groupBy(bootstrapEntryPoints, entry =>
 		entry === 'main' || entry === 'bootstrap-fork' ? 'early' : 'localized');
 	if (early) {
-		await compileEarlyBootstraps(early.map(entry => path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`)), outDirPath, doMinify, sourceMaps, sourceMapBaseUrl);
+		await compileEarlyBootstraps(early.map(entry => path.join(root, `${entry}.ts`)), outDirPath, doMinify, sourceMaps, sourceMapBaseUrl);
 	}
 
 	if (localized) {
@@ -230,10 +230,10 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	}
 
 	// Copy resources (curated per-target patterns for production)
-	await copyResources(path.join(REPO_ROOT, SRC_DIR), outDirPath, target, doMinify, sourceMapBaseUrl);
+	await copyResources(root, outDirPath, target, doMinify, sourceMapBaseUrl);
 
 	// Compile standalone TypeScript files (like Electron preload scripts) that cannot be bundled
-	await compileStandaloneFiles(path.join(REPO_ROOT, SRC_DIR), outDirPath, target, doMinify, sourceMapBaseUrl);
+	await compileStandaloneFiles(root, outDirPath, target, doMinify, sourceMapBaseUrl);
 
 	// Finish emitted assets and copied resources before packaging computes integrity data.
 	await optimizeSvgFiles(outDirPath, doMinify);

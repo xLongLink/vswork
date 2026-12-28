@@ -50,8 +50,8 @@ export default new class implements CreateRule {
 				return;
 			}
 
-			// Allow relative imports
-			if (value.startsWith('.')) {
+			// Workspace imports become relative imports in the application.
+			if (value.startsWith('.') || value.startsWith('@vswork/')) {
 				return;
 			}
 

@@ -12,13 +12,13 @@ import * as path from 'path';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const allowedFiles = [
-	'src/vs/workbench/api/browser/mainThreadMessageService.ts',
-	'src/vs/workbench/api/browser/mainThreadProgress.ts',
-	'src/vs/workbench/test/common/notifications.test.ts',
+	'src/workbench/src/api/browser/mainThreadMessageService.ts',
+	'src/workbench/src/api/browser/mainThreadProgress.ts',
+	'src/workbench/src/test/common/notifications.test.ts',
 ];
-const coreFile = path.join(root, 'src/vs/workbench/contrib/example/browser/example.ts');
-const source = '../../../../platform/notification/common/notificationLegacy.js';
-const bridgeSource = '../../../platform/notification/common/notificationLegacy.js';
+const coreFile = path.join(root, 'src/workbench/src/contrib/example/browser/example.ts');
+const source = '@vswork/platform/notification/common/notificationLegacy.js';
+const bridgeSource = '@vswork/platform/notification/common/notificationLegacy.js';
 const options = [{ allowedFiles }];
 
 testRule('code-no-legacy-notification-parsing', {
@@ -45,7 +45,7 @@ testRule('code-no-legacy-notification-parsing', {
 			`export type { LegacyExtensionLinkParsing } from '${source}';`,
 			`export { type LegacyExtensionLinkParsing } from '${source}';`,
 			`export type * from '${source}';`,
-			`import { NotificationText } from '../../../../platform/notification/common/notificationMessage.js'; const message = NotificationText.link('Logs', 'command:showLogs');`,
+			`import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js'; const message = NotificationText.link('Logs', 'command:showLogs');`,
 			`const message = { isTrusted: true };`,
 			`import { legacyExtensionLinkParsing } from './unrelated.js';`,
 		].map(code => ({ filename: coreFile, options, code })),
@@ -59,7 +59,7 @@ testRule('code-no-legacy-notification-parsing', {
 		].map(code => ({ filename: coreFile, options, code, errors: [{ messageId: 'restrictedCapability' }] })),
 		{
 			name: 'does not exempt arbitrary core tests',
-			filename: path.join(root, 'src/vs/workbench/test/common/another.test.ts'),
+			filename: path.join(root, 'src/workbench/src/test/common/another.test.ts'),
 			options,
 			code: `import { legacyExtensionLinkParsing } from '${bridgeSource}';`,
 			errors: [{ messageId: 'restrictedCapability' }],
@@ -110,8 +110,8 @@ testRule('code-no-legacy-notification-parsing', {
 const repositoryFiles = [
 	allowedFiles[0],
 	allowedFiles[1],
-	'src/vs/workbench/api/browser/mainThreadSomethingElse.ts',
-	'src/vs/workbench/test/common/another.test.ts',
+	'src/workbench/src/api/browser/mainThreadSomethingElse.ts',
+	'src/workbench/src/test/common/another.test.ts',
 ];
 const repositoryConfigurations = await Promise.all(repositoryFiles.map(file => getRepositoryFileRules(file)));
 // The options come from the configuration, so they are JSON values.

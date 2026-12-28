@@ -18,7 +18,7 @@ export default new class NoNlsInStandaloneEditorRule implements CreateRule {
 
 	create(context: Context): Visitor {
 
-		const fileName = context.filename;
+		const fileName = context.filename.replace(/\\/g, '/').replace('src/editor/src/', 'vs/editor/');
 		if (
 			/vs(\/|\\)editor(\/|\\)standalone(\/|\\)/.test(fileName)
 			|| /vs(\/|\\)editor(\/|\\)common(\/|\\)standalone(\/|\\)/.test(fileName)
@@ -33,7 +33,7 @@ export default new class NoNlsInStandaloneEditorRule implements CreateRule {
 				}
 
 				if (
-					/vs(\/|\\)nls/.test(path)
+					path === '@vswork/core/nls.js' || /vs(\/|\\)nls/.test(path)
 				) {
 					context.report({
 						loc: node.loc,

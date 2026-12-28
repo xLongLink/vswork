@@ -18,7 +18,7 @@ const steps = {
 		await packageNonNativeExtensions();
 		await buildExtensionMedia(false, '.build/extensions');
 	},
-	typecheck: () => runTypeScript(path.join(root, 'src/tsconfig.json'), 'typecheck'),
+	typecheck: () => runTypeScript(path.join(root, 'build/config/tsconfig.json'), 'typecheck'),
 	transpile: () => transpileClient('out-build'),
 	bundle: runBundle
 };
