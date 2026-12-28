@@ -12,21 +12,47 @@ import {
   VSCODE_AUTHORITY,
 } from "./common/network.js";
 import * as platform from "./common/platform.js";
-import { IProductConfiguration } from "./common/product.js";
 import { URI } from "./common/uri.js";
 import { generateUuid } from "./common/uuid.js";
 
-declare const window: any;
-declare const document: any;
-declare const self: any;
-declare const globalThis: any;
+type Define = (id: unknown, dependencies?: unknown, callback?: unknown) => void;
+const runtime: typeof globalThis & {
+  define?: Define;
+  trustedTypes?: TrustedTypePolicyFactory;
+  _VSCODE_WEB_PACKAGE_TTP?: Pick<TrustedTypePolicy, "name" | "createScriptURL">;
+  vscode?: {
+    context?: {
+      configuration(): { product?: { commit?: string } } | undefined;
+    };
+  };
+} = globalThis;
 
-class DefineCall {
-  constructor(
-    public readonly id: string | null | undefined,
-    public readonly dependencies: string[] | null | undefined,
-    public readonly callback: any,
-  ) {}
+interface DefineCall {
+  readonly dependencies: readonly unknown[];
+  readonly callback: unknown;
+}
+
+interface NodeModule {
+  wrap(source: string): string;
+  createRequire(url: string): {
+    (name: "fs"): { readFileSync(path: string, encoding: "utf8"): string };
+    (name: "vm"): {
+      Script: new (source: string) => { runInThisContext(): unknown };
+    };
+  };
+}
+
+function isBuiltProduct(): boolean {
+  return Boolean(
+    (
+      runtime._VSCODE_PRODUCT_JSON ??
+      runtime.vscode?.context?.configuration()?.product
+    )?.commit,
+  );
+}
+
+function isFactory(value: unknown): value is (...args: unknown[]) => unknown {
+  return typeof value === "function";
 }
 
 enum AMDModuleImporterState {
@@ -45,17 +71,14 @@ class AMDModuleImporter {
   private readonly _isRenderer = typeof document === "object";
 
   private readonly _defineCalls: DefineCall[] = [];
-  private _define:
-    ((id: any, dependencies: any, callback: any) => void) | undefined;
+  private _define: Define | undefined;
   private _state = AMDModuleImporterState.Uninitialized;
   private _amdPolicy:
     Pick<TrustedTypePolicy, "name" | "createScriptURL"> | undefined;
 
-  constructor() {}
-
   private _initialize(): void {
     if (this._state === AMDModuleImporterState.Uninitialized) {
-      if (globalThis.define) {
+      if (runtime.define) {
         this._state = AMDModuleImporterState.InitializedExternal;
         return;
       }
@@ -65,20 +88,20 @@ class AMDModuleImporter {
 
     this._state = AMDModuleImporterState.InitializedInternal;
 
-    const define = (id: any, dependencies: any, callback: any) => {
+    const define = (
+      id: unknown,
+      dependencies?: unknown,
+      callback?: unknown,
+    ) => {
       if (typeof id !== "string") {
         callback = dependencies;
         dependencies = id;
-        id = null;
       }
-      if (typeof dependencies !== "object" || !Array.isArray(dependencies)) {
-        callback = dependencies;
-        dependencies = null;
-      }
-      // if (!dependencies) {
-      // 	dependencies = ['require', 'exports', 'module'];
-      // }
-      this._defineCalls.push(new DefineCall(id, dependencies, callback));
+      this._defineCalls.push(
+        Array.isArray(dependencies)
+          ? { dependencies, callback }
+          : { dependencies: [], callback: dependencies },
+      );
     };
     define.amd = true;
     this._define = define;
@@ -87,14 +110,14 @@ class AMDModuleImporter {
     // `_nodeJSLoadScript` runs them synchronously and makes `define` global only meanwhile: with a global AMD
     // `define`, UMD packages that are imported later register with it instead of exporting their API.
     if (this._isRenderer || this._isWebWorker) {
-      globalThis.define = define;
+      runtime.define = define;
     }
 
     if (this._isRenderer) {
       this._amdPolicy =
-        globalThis._VSCODE_WEB_PACKAGE_TTP ??
+        runtime._VSCODE_WEB_PACKAGE_TTP ??
         window.trustedTypes?.createPolicy("amdLoader", {
-          createScriptURL(value: any) {
+          createScriptURL(value: string) {
             if (value.startsWith(window.location.origin)) {
               return value;
             }
@@ -112,8 +135,8 @@ class AMDModuleImporter {
         });
     } else if (this._isWebWorker) {
       this._amdPolicy =
-        globalThis._VSCODE_WEB_PACKAGE_TTP ??
-        globalThis.trustedTypes?.createPolicy("amdLoader", {
+        runtime._VSCODE_WEB_PACKAGE_TTP ??
+        runtime.trustedTypes?.createPolicy("amdLoader", {
           createScriptURL(value: string) {
             return value;
           },
@@ -121,15 +144,12 @@ class AMDModuleImporter {
     }
   }
 
-  public async load<T>(scriptSrc: string): Promise<T> {
+  public async load(scriptSrc: string): Promise<unknown> {
     this._initialize();
 
     if (this._state === AMDModuleImporterState.InitializedExternal) {
-      return new Promise<T>((resolve) => {
-        const tmpModuleId = generateUuid();
-        globalThis.define(tmpModuleId, [scriptSrc], function (moduleResult: T) {
-          resolve(moduleResult);
-        });
+      return new Promise((resolve) => {
+        runtime.define!(generateUuid(), [scriptSrc], resolve);
       });
     }
 
@@ -140,30 +160,24 @@ class AMDModuleImporter {
         : this._nodeJSLoadScript(scriptSrc));
     if (!defineCall) {
       console.warn(`Did not receive a define call from script ${scriptSrc}`);
-      return <T>undefined;
+      return undefined;
     }
     // TODO@esm require, module
     const exports = {};
-    const dependencyObjs: any[] = [];
-    const dependencyModules: string[] = [];
-
-    if (Array.isArray(defineCall.dependencies)) {
-      for (const mod of defineCall.dependencies) {
-        if (mod === "exports") {
-          dependencyObjs.push(exports);
-        } else {
-          dependencyModules.push(mod);
-        }
-      }
-    }
+    const dependencyModules = defineCall.dependencies.filter(
+      (mod) => mod !== "exports",
+    );
 
     if (dependencyModules.length > 0) {
       throw new Error(
         `Cannot resolve dependencies for script ${scriptSrc}. The dependencies are: ${dependencyModules.join(", ")}`,
       );
     }
-    if (typeof defineCall.callback === "function") {
-      return defineCall.callback(...dependencyObjs) ?? exports;
+    if (isFactory(defineCall.callback)) {
+      return (
+        defineCall.callback(...defineCall.dependencies.map(() => exports)) ??
+        exports
+      );
     } else {
       return defineCall.callback;
     }
@@ -182,14 +196,16 @@ class AMDModuleImporter {
         scriptElement.removeEventListener("error", errorEventListener);
       };
 
-      const loadEventListener = (_e: any) => {
+      const loadEventListener = () => {
         unbind();
         resolve(this._defineCalls.pop());
       };
 
-      const errorEventListener = (e: any) => {
+      const errorEventListener = (e: Event) => {
         unbind();
-        reject(e);
+        reject(
+          new Error(`Could not load AMD script ${scriptSrc}`, { cause: e }),
+        );
       };
 
       scriptElement.addEventListener("load", loadEventListener);
@@ -228,33 +244,37 @@ class AMDModuleImporter {
     // returned by `require` stays ASAR-aware in Electron, so it can read module
     // files from within the archive.
     const module = (
-      await import(/* webpackIgnore: true */ /* @vite-ignore */ `${"module"}`)
+      (await import(
+        /* webpackIgnore: true */ /* @vite-ignore */ `${"module"}`
+      )) as { default: NodeModule }
     ).default;
     const nodeRequire = module.createRequire(import.meta.url);
     const fs = nodeRequire("fs");
     const vm = nodeRequire("vm");
 
     const filePath = URI.parse(scriptSrc).fsPath;
-    const content = fs.readFileSync(filePath).toString();
+    const content = fs.readFileSync(filePath, "utf8");
     const scriptSource = module.wrap(content.replace(/^#!.*/, ""));
     const script = new vm.Script(scriptSource);
-    const compileWrapper = script.runInThisContext();
-    const previousDefine = globalThis.define;
-    globalThis.define = this._define;
+    const compileWrapper: unknown = script.runInThisContext();
+    if (!isFactory(compileWrapper))
+      throw new Error("Invalid AMD module wrapper");
+    const previousDefine = runtime.define;
+    runtime.define = this._define;
     try {
-      compileWrapper.apply();
+      compileWrapper();
     } finally {
       if (previousDefine === undefined) {
-        delete globalThis.define;
+        delete runtime.define;
       } else {
-        globalThis.define = previousDefine;
+        runtime.define = previousDefine;
       }
     }
     return this._defineCalls.pop();
   }
 }
 
-const cache = new Map<string, Promise<any>>();
+const cache = new Map<string, Promise<unknown>>();
 
 /**
  * Utility for importing an AMD node module. This util supports AMD and ESM contexts and should be used while the ESM adoption
@@ -262,42 +282,25 @@ const cache = new Map<string, Promise<any>>();
  *
  * e.g. pass in `vscode-textmate/release/main.js`
  */
-export async function importAMDNodeModule<T>(
+export function importAMDNodeModule<T>(
   nodeModuleName: string,
   pathInsideNodeModule: string,
   isBuilt?: boolean,
-): Promise<T> {
-  if (isBuilt === undefined) {
-    const product =
-      globalThis._VSCODE_PRODUCT_JSON as unknown as IProductConfiguration;
-    isBuilt = Boolean(
-      (product ?? globalThis.vscode?.context?.configuration()?.product)?.commit,
-    );
-  }
-
+): Promise<T>;
+export async function importAMDNodeModule(
+  nodeModuleName: string,
+  pathInsideNodeModule: string,
+  isBuilt = isBuiltProduct(),
+): Promise<unknown> {
   const nodeModulePath = pathInsideNodeModule
     ? `${nodeModuleName}/${pathInsideNodeModule}`
     : nodeModuleName;
-  if (cache.has(nodeModulePath)) {
-    return cache.get(nodeModulePath)!;
-  }
-  let scriptSrc: string;
-  if (/^\w[\w\d+.-]*:\/\//.test(nodeModulePath)) {
-    // looks like a URL
-    // bit of a special case for: src/vs/workbench/services/languageDetection/browser/languageDetectionWebWorker.ts
-    scriptSrc = nodeModulePath;
-  } else {
-    const useASAR =
-      isBuilt &&
-      (platform.isElectron ||
-        (platform.isWebWorker && platform.hasElectronUserAgent));
-    const actualNodeModulesPath = useASAR
-      ? nodeModulesAsarPath
-      : nodeModulesPath;
-    const resourcePath: AppResourcePath = `${actualNodeModulesPath}/${nodeModulePath}`;
-    scriptSrc = FileAccess.asBrowserUri(resourcePath).toString(true);
-  }
-  const result = AMDModuleImporter.INSTANCE.load<T>(scriptSrc);
+  const cached = cache.get(nodeModulePath);
+  if (cached) return cached;
+  const scriptSrc = /^\w[\w+.-]*:\/\//.test(nodeModulePath)
+    ? nodeModulePath
+    : moduleUrl(nodeModulePath, isBuilt);
+  const result = AMDModuleImporter.INSTANCE.load(scriptSrc);
   cache.set(nodeModulePath, result);
   return result;
 }
@@ -306,17 +309,18 @@ export function resolveAmdNodeModulePath(
   nodeModuleName: string,
   pathInsideNodeModule: string,
 ): string {
-  const product =
-    globalThis._VSCODE_PRODUCT_JSON as unknown as IProductConfiguration;
-  const isBuilt = Boolean(
-    (product ?? globalThis.vscode?.context?.configuration()?.product)?.commit,
+  return moduleUrl(
+    `${nodeModuleName}/${pathInsideNodeModule}`,
+    isBuiltProduct(),
   );
+}
+
+function moduleUrl(nodeModulePath: string, isBuilt: boolean): string {
   const useASAR =
     isBuilt &&
     (platform.isElectron ||
       (platform.isWebWorker && platform.hasElectronUserAgent));
 
-  const nodeModulePath = `${nodeModuleName}/${pathInsideNodeModule}`;
   const actualNodeModulesPath = useASAR ? nodeModulesAsarPath : nodeModulesPath;
   const resourcePath: AppResourcePath = `${actualNodeModulesPath}/${nodeModulePath}`;
   return FileAccess.asBrowserUri(resourcePath).toString(true);
