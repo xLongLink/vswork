@@ -11,7 +11,7 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     it("keeps chat out of the editor even with legacy AI settings", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await checkEditor(app);
       await app.workbench.settingsEditor.addUserSetting(
         "chat.disableAIFeatures",

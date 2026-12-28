@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  Application,
   Terminal,
   TerminalCommandId,
   TerminalCommandIdWithValue,
@@ -19,7 +18,7 @@ export function setup(options?: { skipSuite: boolean }) {
     let settingsEditor: SettingsEditor;
 
     before(async function () {
-      const app = this.app as Application;
+      const app = this.app;
       terminal = app.workbench.terminal;
       settingsEditor = app.workbench.settingsEditor;
       await setTerminalTestSettings(app);
@@ -75,10 +74,7 @@ export function setup(options?: { skipSuite: boolean }) {
 
     it("should create a split terminal when single tab is alt clicked", async () => {
       await terminal.createTerminal();
-      const page = await terminal.getPage();
-      page.keyboard.down("Alt");
-      await terminal.clickSingleTab();
-      page.keyboard.up("Alt");
+      await terminal.altClickSingleTab();
       await terminal.assertTerminalGroups([[{}, {}]]);
     });
 

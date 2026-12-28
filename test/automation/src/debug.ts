@@ -66,7 +66,7 @@ export class Debug extends Viewlet {
     super(code);
   }
 
-  async openDebugViewlet(): Promise<any> {
+  async openDebugViewlet() {
     await this.code.dispatchKeybinding(
       process.platform === "darwin" ? "cmd+shift+d" : "ctrl+shift+d",
       async () => {
@@ -75,12 +75,12 @@ export class Debug extends Viewlet {
     );
   }
 
-  async configure(): Promise<any> {
+  async configure() {
     await this.code.waitAndClick(CONFIGURE);
     await this.editors.waitForEditorFocus("launch.json");
   }
 
-  async setBreakpointOnLine(lineNumber: number): Promise<any> {
+  async setBreakpointOnLine(lineNumber: number) {
     await this.code.waitForElement(`${GLYPH_AREA}(${lineNumber})`);
     await this.code.waitAndClick(`${GLYPH_AREA}(${lineNumber})`, 5, 5);
     await this.code.waitForElement(BREAKPOINT_GLYPH);
@@ -103,24 +103,24 @@ export class Debug extends Viewlet {
     return lastOutput ? parseInt(lastOutput.substr(portPrefix.length)) : 3000;
   }
 
-  async stepOver(): Promise<any> {
+  async stepOver() {
     await this.code.waitAndClick(STEP_OVER);
   }
 
-  async stepIn(): Promise<any> {
+  async stepIn() {
     await this.code.waitAndClick(STEP_IN);
   }
 
-  async stepOut(): Promise<any> {
+  async stepOut() {
     await this.code.waitAndClick(STEP_OUT);
   }
 
-  async continue(): Promise<any> {
+  async continue() {
     await this.code.waitAndClick(CONTINUE);
     await this.waitForStackFrameLength(0);
   }
 
-  async stopDebugging(): Promise<any> {
+  async stopDebugging() {
     await this.code.waitAndClick(STOP);
     await this.code.waitForElement(TOOLBAR_HIDDEN);
     await this.code.waitForElement(NOT_DEBUG_STATUS_BAR);
@@ -138,7 +138,7 @@ export class Debug extends Viewlet {
     return elements.map(toStackFrame).filter((s) => func(s))[0];
   }
 
-  async waitForStackFrameLength(length: number): Promise<any> {
+  async waitForStackFrameLength(length: number) {
     await this.code.waitForElements(
       STACK_FRAME,
       false,
@@ -146,7 +146,7 @@ export class Debug extends Viewlet {
     );
   }
 
-  async focusStackFrame(name: string, _message: string): Promise<any> {
+  async focusStackFrame(name: string, _message: string) {
     await this.code.waitAndClick(SPECIFIC_STACK_FRAME(name), 0, 0);
     await this.editors.waitForTab(name);
   }

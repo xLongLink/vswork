@@ -19,12 +19,12 @@ export class Problems {
     private quickAccess: QuickAccess,
   ) {}
 
-  async showProblemsView(): Promise<any> {
+  async showProblemsView() {
     await this.quickAccess.runCommand("workbench.panel.markers.view.focus");
     await this.waitForProblemsView();
   }
 
-  async hideProblemsView(): Promise<any> {
+  async hideProblemsView() {
     await this.quickAccess.runCommand("workbench.actions.view.problems");
     await this.code.waitForElement(
       Problems.PROBLEMS_VIEW_SELECTOR,

@@ -179,14 +179,14 @@ async function launchElectron(
   window.on("console", (e) =>
     logger.log(`Playwright (Electron): window.on('console') [${e.text()}]`),
   );
-  window.on("pageerror", async (error) =>
+  window.on("pageerror", (error) =>
     logger.log(`Playwright (Electron) ERROR: page error: ${error}`),
   );
   window.on("crash", () =>
     logger.log("Playwright (Electron) ERROR: page crash"),
   );
   window.on("close", () => logger.log("Playwright (Electron): page close"));
-  window.on("response", async (response) => {
+  window.on("response", (response) => {
     if (response.status() >= 400) {
       logger.log(
         `Playwright (Electron) ERROR: HTTP status ${response.status()} for ${response.url()}`,

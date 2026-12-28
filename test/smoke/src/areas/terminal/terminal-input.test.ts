@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Application, Terminal, SettingsEditor } from "../../../../automation";
+import { Terminal, SettingsEditor } from "../../../../automation";
 import { setTerminalTestSettings } from "./terminal-helpers";
 
 export function setup(options?: { skipSuite: boolean }) {
@@ -13,7 +13,7 @@ export function setup(options?: { skipSuite: boolean }) {
 
     // Acquire automation API
     before(async function () {
-      const app = this.app as Application;
+      const app = this.app;
       terminal = app.workbench.terminal;
       settingsEditor = app.workbench.settingsEditor;
       await setTerminalTestSettings(app);

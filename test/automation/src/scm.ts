@@ -45,7 +45,7 @@ export class SCM extends Viewlet {
     super(code);
   }
 
-  async openSCMViewlet(): Promise<any> {
+  async openSCMViewlet() {
     await this.code.dispatchKeybinding("ctrl+shift+g", async () => {
       await this.code.waitForElement(this._editContextSelector());
     });
@@ -59,7 +59,7 @@ export class SCM extends Viewlet {
     );
   }
 
-  async refreshSCMViewlet(): Promise<any> {
+  async refreshSCMViewlet() {
     await this.code.waitAndClick(REFRESH_COMMAND);
   }
 

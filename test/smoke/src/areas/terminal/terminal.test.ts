@@ -29,9 +29,9 @@ export function setup(logger: Logger) {
 
     let app: Application;
     let terminal: Terminal;
-    before(async function () {
+    before(function () {
       // Fetch terminal automation API
-      app = this.app as Application;
+      app = this.app;
       terminal = app.workbench.terminal;
     });
 

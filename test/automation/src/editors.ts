@@ -8,7 +8,7 @@ import { Code } from "./code";
 export class Editors {
   constructor(private code: Code) {}
 
-  async saveOpenedFile(): Promise<any> {
+  async saveOpenedFile() {
     await this.code.dispatchKeybinding(
       process.platform === "darwin" ? "cmd+s" : "ctrl+s",
       async () => {
@@ -27,7 +27,7 @@ export class Editors {
     // best to retry this task in case some other component steals
     // focus away from the editor while we attempt to get focus
 
-    let error: unknown | undefined = undefined;
+    let error: unknown;
     let retries = 0;
     while (retries < 10) {
       await this.code.waitAndClick(
@@ -70,10 +70,7 @@ export class Editors {
     );
   }
 
-  async waitForActiveEditor(
-    fileName: string,
-    retryCount?: number,
-  ): Promise<any> {
+  async waitForActiveEditor(fileName: string, retryCount?: number) {
     const selector = `.editor-instance .monaco-editor[data-uri$="${fileName}"] ${!this.code.editContextEnabled ? "textarea" : ".native-edit-context"}`;
     return this.code.waitForActiveElement(selector, retryCount);
   }

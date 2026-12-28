@@ -66,7 +66,7 @@ function registerInstance(
   instances.add(instance);
 
   const safeToKill = new Promise<void>((resolve) => {
-    process.stdout?.on("data", (data) => {
+    process.stdout?.on("data", (data: Buffer) => {
       const output = data.toString();
       if (output.indexOf("calling app.quit()") >= 0 && type === "electron") {
         setTimeout(
@@ -176,14 +176,14 @@ export class Code {
           throw new Error("Invalid usage");
         }
 
-        const targetProp = (target as any)[prop];
+        const targetProp: unknown = Reflect.get(target, prop);
         if (typeof targetProp !== "function") {
           return targetProp;
         }
 
-        return function (this: any, ...args: any[]) {
+        return function (this: unknown, ...args: unknown[]): unknown {
           logger.log(`${prop}`, ...args.filter((a) => typeof a === "string"));
-          return targetProp.apply(this, args);
+          return Reflect.apply(targetProp, this, args);
         };
       },
     });
@@ -564,9 +564,13 @@ export class Code {
           lastResult = describePollResult(result);
           lastError = `Did not pass accept function, last result: ${lastResult}`;
         }
-      } catch (e: any) {
+      } catch (e) {
         lastResult = undefined;
-        lastError = Array.isArray(e.stack) ? e.stack.join(os.EOL) : e.stack;
+        const stack =
+          e && typeof e === "object" && "stack" in e ? e.stack : undefined;
+        lastError = Array.isArray(stack)
+          ? stack.join(os.EOL)
+          : String(stack ?? e);
       }
 
       await this.wait(retryInterval);

@@ -15,7 +15,7 @@ export class KeybindingsEditor {
     commandName: string | undefined,
     keybinding: string,
     keybindingTitle: string,
-  ): Promise<any> {
+  ) {
     const accept = () => this.code.waitForActiveElement(SEARCH_INPUT);
     if (process.platform === "darwin") {
       await this.code.dispatchKeybinding("cmd+k cmd+s", accept);

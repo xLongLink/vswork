@@ -4,12 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { join } from "path";
-import {
-  Application,
-  ProblemSeverity,
-  Problems,
-  Logger,
-} from "../../../../automation";
+import { ProblemSeverity, Problems, Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 
 export function setup(logger: Logger) {
@@ -18,7 +13,7 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     it("verifies quick outline (js)", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.quickaccess.openFile(
         join(app.workspacePathOrFolder, "bin", "www"),
@@ -32,7 +27,7 @@ export function setup(logger: Logger) {
     });
 
     it("verifies quick outline (css)", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.quickaccess.openFile(
         join(app.workspacePathOrFolder, "public", "stylesheets", "style.css"),
@@ -46,7 +41,7 @@ export function setup(logger: Logger) {
     });
 
     it("verifies problems view (css)", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.quickaccess.openFile(
         join(app.workspacePathOrFolder, "public", "stylesheets", "style.css"),
@@ -65,7 +60,7 @@ export function setup(logger: Logger) {
     });
 
     it("verifies settings (css)", async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.settingsEditor.addUserSetting(
         "css.lint.emptyRules",

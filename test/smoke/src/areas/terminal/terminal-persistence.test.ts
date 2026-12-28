@@ -5,7 +5,6 @@
 
 import { deepStrictEqual, ok } from "assert";
 import {
-  Application,
   Terminal,
   TerminalCommandId,
   TerminalCommandIdWithValue,
@@ -22,7 +21,7 @@ export function setup(options?: { skipSuite: boolean }) {
       let settingsEditor: SettingsEditor;
 
       before(async function () {
-        const app = this.app as Application;
+        const app = this.app;
         terminal = app.workbench.terminal;
         settingsEditor = app.workbench.settingsEditor;
         await setTerminalTestSettings(app, [
@@ -39,7 +38,7 @@ export function setup(options?: { skipSuite: boolean }) {
         for (const reconnect of ["window reload", "detach/attach"] as const) {
           it(`restores completed output exactly once and in order after ${reconnect}`, async function () {
             this.timeout(60000);
-            const app = this.app as Application;
+            const app = this.app;
             if (app.remote || app.web) {
               this.skip();
             }

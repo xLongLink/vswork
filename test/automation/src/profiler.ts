@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const { decode_bytes } = require("@vscode/v8-heap-parser");
+import { decode_bytes } from "@vscode/v8-heap-parser";
+import { randomUUID } from "node:crypto";
 import { Code } from "./code";
 import { PlaywrightDriver } from "./playwrightDriver";
 
@@ -47,7 +48,8 @@ export class Profiler {
 
     const heapSnapshotAfter = await this.code.driver.takeHeapSnapshot();
     const buff = Buffer.from(heapSnapshotAfter);
-    const graph = await decode_bytes(buff);
+    const graph = decode_bytes(buff);
+    classNames = typeof classNames === "string" ? [classNames] : classNames;
     const counts: number[] = Array.from(graph.get_class_counts(classNames));
     const leaks: string[] = [];
     for (let i = 0; i < classNames.length; i++) {
@@ -62,60 +64,6 @@ export class Profiler {
   }
 }
 
-/**
- * Copied from src/core/src/common/uuid.ts
- */
-export function generateUuid(): string {
-  // use `randomUUID` if possible
-  if (typeof crypto.randomUUID === "function") {
-    // see https://developer.mozilla.org/en-US/docs/Web/API/Window/crypto
-    // > Although crypto is available on all windows, the returned Crypto object only has one
-    // > usable feature in insecure contexts: the getRandomValues() method.
-    // > In general, you should use this API only in secure contexts.
-
-    return crypto.randomUUID.bind(crypto)();
-  }
-
-  // prep-work
-  const _data = new Uint8Array(16);
-  const _hex: string[] = [];
-  for (let i = 0; i < 256; i++) {
-    _hex.push(i.toString(16).padStart(2, "0"));
-  }
-
-  // get data
-  crypto.getRandomValues(_data);
-
-  // set version bits
-  _data[6] = (_data[6] & 0x0f) | 0x40;
-  _data[8] = (_data[8] & 0x3f) | 0x80;
-
-  // print as string
-  let i = 0;
-  let result = "";
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += "-";
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += "-";
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += "-";
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += "-";
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
-  return result;
-}
-
 /*---------------------------------------------------------------------------------------------
  *  The MIT License (MIT)
  *  Copyright (c) 2023-present, Simon Siefke
@@ -128,7 +76,7 @@ const getInstances = async (
   classNames: string[],
 ): Promise<{ [key: string]: number }> => {
   await driver.collectGarbage();
-  const objectGroup = `og:${generateUuid()}`;
+  const objectGroup = `og:${randomUUID()}`;
   const prototypeDescriptor = await driver.evaluate({
     expression: "Object.prototype",
     returnByValue: false,
@@ -215,7 +163,17 @@ const getInstances = async (
     objectGroup,
   });
 
-  const returnObject = fnResult1.result.value;
-  await driver.releaseObjectGroup({ objectGroup: objectGroup });
-  return returnObject;
+  const counts: unknown = fnResult1.result.value;
+  await driver.releaseObjectGroup({ objectGroup });
+  if (!counts || typeof counts !== "object" || Array.isArray(counts)) {
+    throw new Error("Expected instance counts from the debugger");
+  }
+  const result: Record<string, number> = {};
+  for (const [name, count] of Object.entries(counts)) {
+    if (typeof count !== "number") {
+      throw new Error(`Invalid instance count for ${name}`);
+    }
+    result[name] = count;
+  }
+  return result;
 };

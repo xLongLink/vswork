@@ -20,8 +20,8 @@ export function setup(options?: { skipSuite: boolean }) {
       let settingsEditor: SettingsEditor;
       let app: Application;
       // Acquire automation API
-      before(async function () {
-        app = this.app as Application;
+      before(function () {
+        app = this.app;
         terminal = app.workbench.terminal;
         settingsEditor = app.workbench.settingsEditor;
       });

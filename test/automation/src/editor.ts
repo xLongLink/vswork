@@ -87,7 +87,7 @@ export class Editor {
     return `${VIEW_LINES(filename)}>:nth-child(${lineIndex}) span span.${classNames[0]}`;
   }
 
-  async foldAtLine(filename: string, line: number): Promise<any> {
+  async foldAtLine(filename: string, line: number) {
     const lineIndex = await this.getViewLineIndex(filename, line);
     await this.code.waitAndClick(
       Editor.FOLDING_EXPANDED.replace("${INDEX}", "" + lineIndex),
@@ -97,7 +97,7 @@ export class Editor {
     );
   }
 
-  async unfoldAtLine(filename: string, line: number): Promise<any> {
+  async unfoldAtLine(filename: string, line: number) {
     const lineIndex = await this.getViewLineIndex(filename, line);
     await this.code.waitAndClick(
       Editor.FOLDING_COLLAPSED.replace("${INDEX}", "" + lineIndex),
@@ -133,7 +133,7 @@ export class Editor {
     filename: string,
     text: string,
     selectorPrefix = "",
-  ): Promise<any> {
+  ) {
     if (text.includes("\n")) {
       throw new Error(
         `waitForTypeInEditor does not support new lines, use either a long single line or dispatchKeybinding('Enter')`,
@@ -174,7 +174,7 @@ export class Editor {
     filename: string,
     accept: (contents: string) => boolean,
     selectorPrefix = "",
-  ): Promise<any> {
+  ) {
     const selector = [
       selectorPrefix || "",
       `${EDITOR(filename)} .view-lines`,

@@ -12,7 +12,10 @@ const INCLUDE_INPUT = `${VIEWLET} .query-details .file-types.includes .monaco-in
 const FILE_MATCH = (filename: string) =>
   `${VIEWLET} .results .filematch[data-resource$="${filename}"]`;
 
-async function retry(setup: () => Promise<any>, attempt: () => Promise<any>) {
+async function retry(
+  setup: () => Promise<unknown>,
+  attempt: () => Promise<unknown>,
+) {
   let count = 0;
   while (true) {
     await setup();
@@ -43,7 +46,7 @@ export class Search extends Viewlet {
     );
   }
 
-  async openSearchViewlet(): Promise<any> {
+  async openSearchViewlet() {
     const accept = () => this.waitForInputFocus(INPUT);
     if (process.platform === "darwin") {
       await this.code.dispatchKeybinding("cmd+shift+f", accept);
@@ -52,7 +55,7 @@ export class Search extends Viewlet {
     }
   }
 
-  async getSearchTooltip(): Promise<any> {
+  async getSearchTooltip() {
     const icon = await this.code.waitForElement(
       `.activitybar .action-label.codicon.codicon-search-view-icon`,
       (el) => !!el?.attributes?.title,

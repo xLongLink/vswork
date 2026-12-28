@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as cp from "child_process";
-import { Application, Logger } from "../../../../automation";
+import { Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 
 export function setup(logger: Logger) {
@@ -16,15 +16,15 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     afterEach(async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.quickaccess.runCommand("workbench.action.files.save");
       await app.workbench.quickaccess.runCommand(
         "workbench.action.closeActiveEditor",
       );
     });
 
-    after(async function () {
-      const app = this.app as Application;
+    after(function () {
+      const app = this.app;
 
       cp.execSync("git checkout . --quiet", { cwd: app.workspacePathOrFolder });
       cp.execSync("git reset --hard HEAD --quiet", {
@@ -34,7 +34,7 @@ export function setup(logger: Logger) {
 
     // the heap snapshot fails to parse
     it.skip("check heap leaks", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.profiler.checkHeapLeaks(
         [
           "NotebookTextModel",
@@ -54,7 +54,7 @@ export function setup(logger: Logger) {
     });
 
     it.skip("check object leaks", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.profiler.checkObjectLeaks(
         [
           "NotebookTextModel",
@@ -74,7 +74,7 @@ export function setup(logger: Logger) {
     });
 
     it.skip("inserts/edits code cell", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.notebook.openNotebook();
       await app.workbench.notebook.focusNextCell();
       await app.workbench.notebook.insertNotebookCell("code");
@@ -83,7 +83,7 @@ export function setup(logger: Logger) {
     });
 
     it.skip("inserts/edits markdown cell", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.notebook.openNotebook();
       await app.workbench.notebook.focusNextCell();
       await app.workbench.notebook.insertNotebookCell("markdown");
@@ -94,7 +94,7 @@ export function setup(logger: Logger) {
     });
 
     it.skip("moves focus as it inserts/deletes a cell", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.notebook.openNotebook();
       await app.workbench.notebook.focusFirstCell();
       await app.workbench.notebook.insertNotebookCell("code");
@@ -111,7 +111,7 @@ export function setup(logger: Logger) {
 
     it.skip("moves focus in and out of output", async function () {
       // TODO@rebornix https://github.com/microsoft/vscode/issues/139270
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.notebook.openNotebook();
       // first cell is a code cell that already has output
       await app.workbench.notebook.focusInCellOutput();
@@ -122,7 +122,7 @@ export function setup(logger: Logger) {
     // broken: there is no kernel available to execute code
     it.skip("cell action execution", async function () {
       // TODO@rebornix https://github.com/microsoft/vscode/issues/139270
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.notebook.openNotebook();
       await app.workbench.notebook.insertNotebookCell("code");
       await app.workbench.notebook.executeCellAction(

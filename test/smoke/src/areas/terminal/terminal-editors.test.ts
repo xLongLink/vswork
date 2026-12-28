@@ -20,7 +20,7 @@ export function setup(options?: { skipSuite: boolean }) {
 
     // Acquire automation API
     before(async function () {
-      app = this.app as Application;
+      app = this.app;
       terminal = app.workbench.terminal;
       settingsEditor = app.workbench.settingsEditor;
       await setTerminalTestSettings(app);

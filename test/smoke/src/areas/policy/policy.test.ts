@@ -6,11 +6,7 @@
 import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
-import {
-  Application,
-  ApplicationOptions,
-  Logger,
-} from "../../../../automation";
+import { ApplicationOptions, Logger } from "../../../../automation";
 import { installAllHandlers } from "../../utils";
 import { NativePolicyFixture, nativePolicyFixture } from "./nativePolicy";
 
@@ -40,7 +36,7 @@ export function setup(logger: Logger) {
       });
 
       it("applies the expected setting value", async function () {
-        const app = this.app as Application;
+        const app = this.app;
 
         await app.workbench.settingsEditor.searchSettingsUI(
           `@id:${SETTING_KEY}`,

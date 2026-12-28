@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as cp from "child_process";
-import { Application, Logger } from "../../../../automation";
+import { Logger } from "../../../../automation";
 import { installAllHandlers, retry } from "../../utils";
 
 export function setup(logger: Logger) {
@@ -13,10 +13,10 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     after(async function () {
-      const app = this.app as Application;
+      const app = this.app;
 
       await retry(
-        async () =>
+        () =>
           cp.execSync("git checkout . --quiet", {
             cwd: app.workspacePathOrFolder,
           }),
@@ -24,7 +24,7 @@ export function setup(logger: Logger) {
         5,
       );
       await retry(
-        async () =>
+        () =>
           cp.execSync("git reset --hard HEAD --quiet", {
             cwd: app.workspacePathOrFolder,
           }),
@@ -34,7 +34,7 @@ export function setup(logger: Logger) {
     });
 
     it("verifies the sidebar moves to the right", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.search.openSearchViewlet();
 
       await app.code.dispatchKeybinding("PageUp", async () => {
@@ -47,7 +47,7 @@ export function setup(logger: Logger) {
     });
 
     it("searches for body & checks for correct result number", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.search.openSearchViewlet();
       await app.workbench.search.searchFor("body");
 
@@ -55,7 +55,7 @@ export function setup(logger: Logger) {
     });
 
     it("searches only for *.js files & checks for correct result number", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       try {
         await app.workbench.search.setFilesToIncludeText("*.js");
         await app.workbench.search.searchFor("body");
@@ -69,7 +69,7 @@ export function setup(logger: Logger) {
     });
 
     it("dismisses result & checks for correct result number", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       await app.workbench.search.searchFor("body");
       await app.workbench.search.waitForResultText("6 results in 3 files");
       await app.workbench.search.removeFileMatch(
@@ -80,7 +80,7 @@ export function setup(logger: Logger) {
 
     it.skip("replaces first search result with a replace term", async function () {
       // TODO@roblourens https://github.com/microsoft/vscode/issues/137195
-      const app = this.app as Application;
+      const app = this.app;
 
       await app.workbench.search.searchFor("body");
       await app.workbench.search.waitForResultText("6 results in 3 files");
@@ -107,7 +107,7 @@ export function setup(logger: Logger) {
     installAllHandlers(logger);
 
     it("quick open search produces correct result", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const expectedNames = [
         ".eslintrc.json",
         "tasks.json",
@@ -129,7 +129,7 @@ export function setup(logger: Logger) {
     });
 
     it("quick open respects fuzzy matching", async function () {
-      const app = this.app as Application;
+      const app = this.app;
       const expectedNames = ["tasks.json", "app.js", "package.json"];
 
       await app.workbench.quickaccess.openFileQuickAccessAndWait("a.s", 3);

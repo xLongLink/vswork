@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  Application,
   Terminal,
   TerminalCommandId,
   TerminalCommandIdWithValue,
@@ -22,7 +21,7 @@ export function setup(options?: { skipSuite: boolean }) {
     let settingsEditor: SettingsEditor;
 
     before(async function () {
-      const app = this.app as Application;
+      const app = this.app;
       terminal = app.workbench.terminal;
       settingsEditor = app.workbench.settingsEditor;
       await setTerminalTestSettings(app);
