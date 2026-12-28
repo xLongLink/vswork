@@ -37,9 +37,8 @@ enum Operation {
 	Affected(String, String),
 	Analyze(String),
 	Plan(String, String, Option<String>),
-	Blame(String, String, String),
+	History(serde_json::Value),
 	Why(String, String, String),
-	Replay(String, String, Option<String>, bool),
 }
 
 fn main() -> Result<ExitCode> {
@@ -56,21 +55,8 @@ fn main() -> Result<ExitCode> {
 		Operation::Plan(base, head, out) => {
 			report_tests(engine, &base, &head, false, out.as_deref())
 		}
-		Operation::Blame(test, since, until) => {
-			return history(engine, &since, &until, History::Blame(&test));
-		}
+		Operation::History(options) => return analyze_history(engine, options),
 		Operation::Why(test, base, head) => why(engine, &test, &base, &head),
-		Operation::Replay(since, until, out, hubs) => {
-			return history(
-				engine,
-				&since,
-				&until,
-				History::Replay {
-					out: out.as_deref(),
-					hubs,
-				},
-			);
-		}
 		Operation::Analyze(path) => {
 			let source = std::fs::read_to_string(repo.join(&path))?;
 			let facts = analyze::analyze(&path, &source, &config)?;
@@ -195,78 +181,49 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 	Ok(())
 }
 
-enum History<'a> {
-	Blame(&'a str),
-	Replay { out: Option<&'a str>, hubs: bool },
-}
-
-fn history(
-	mut engine: Engine<'_>,
-	since: &str,
-	until: &str,
-	mode: History<'_>,
-) -> Result<ExitCode> {
-	let config = engine.config;
-	let (parent, commits) = match mode {
-		History::Blame(test) => engine.snapshots.blame_range(since, until, test)?,
-		History::Replay { out, hubs } => engine.snapshots.replay_range(since, until, out, hubs)?,
-	};
-	let start = Instant::now();
+fn analyze_history(mut engine: Engine<'_>, options: serde_json::Value) -> Result<ExitCode> {
+	use git::Action;
+	use serde_json::json;
+	let parent = engine.snapshots.start_history(options)?;
 	let mut base = engine.snapshot(&parent)?;
-	let mut bg = Graph::build(&base, config)?;
-	if matches!(mode, History::Replay { .. }) {
-		let initial = engine
-			.snapshots
-			.replay_initial(engine.analyzed, start.elapsed().as_millis())?;
-		eprintln!("{initial}");
-	}
-	for _ in 0..commits {
+	let mut bg = Graph::build(&base, engine.config)?;
+	let mut result = json!(engine.analyzed);
+	loop {
+		let action = engine.snapshots.resume(result)?;
+		let (changes, test, hubs) = match action {
+			Action::Exit(status) => return Ok(ExitCode::from(status)),
+			Action::Print(line) => {
+				println!("{line}");
+				result = serde_json::Value::Null;
+				continue;
+			}
+			Action::Blame(changes, test) => (changes, Some(test), false),
+			Action::Replay(changes, hubs) => (changes, None, hubs),
+		};
 		let t = Instant::now();
-		let changes = engine.snapshots.next_changes()?;
 		let head = engine.apply(&base, &changes)?;
-		let hg = Graph::build(&head, config)?;
+		let hg = Graph::build(&head, engine.config)?;
 		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
-		let step = match mode {
-			History::Blame(test) => serde_json::json!({
-				"selected": sel.decl.contains(test),
-				"integration": head.role(test) == Role::IntegrationTest,
+		result = if let Some(test) = test {
+			json!({
+				"selected": sel.decl.contains(test.as_str()),
+				"integration": head.role(&test) == Role::IntegrationTest,
 				"runAll": sel.run_all,
 				"runAllIntegration": sel.run_all_integration,
-			}),
-			History::Replay { hubs, .. } => {
-				let ms = t.elapsed().as_millis();
-				let modules = changes
-					.iter()
-					.any(|c| head.role(&c.path).is_module() || base.role(&c.path).is_module());
-				let work = hg.replay_work(&head, &sel, hubs)?;
-				serde_json::json!({
-					"ms": ms, "work": work, "modules": modules, "changed": changes.len(),
-					"packages": sel.packages, "changedDecls": sel.changed_decls,
-					"runAll": sel.run_all, "runAllIntegration": sel.run_all_integration,
-				})
-			}
+			})
+		} else {
+			let ms = t.elapsed().as_secs_f64() * 1000.0;
+			let modules = changes
+				.iter()
+				.any(|c| head.role(&c.path).is_module() || base.role(&c.path).is_module());
+			let work = hg.replay_work(&head, &sel, hubs)?;
+			json!({
+				"ms": ms, "work": work, "modules": modules, "changed": changes.len(),
+				"packages": sel.packages, "changedDecls": sel.changed_decls,
+				"runAll": sel.run_all, "runAllIntegration": sel.run_all_integration,
+			})
 		};
-		if let Some(line) = engine.snapshots.history_step(step)? {
-			println!("{line}");
-		}
 		base = head;
 		bg = hg;
 	}
-	match mode {
-		History::Blame(_) => eprintln!(
-			"{}",
-			engine
-				.snapshots
-				.blame_summary(start.elapsed().as_millis())?
-		),
-		History::Replay { .. } => {
-			let (summary, error) = engine.snapshots.replay_summary()?;
-			println!("{summary}");
-			if let Some(message) = error {
-				eprintln!("Error: {message}");
-				return Ok(ExitCode::from(101));
-			}
-		}
-	}
-	Ok(ExitCode::SUCCESS)
 }

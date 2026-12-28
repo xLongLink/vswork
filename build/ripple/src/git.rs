@@ -22,6 +22,14 @@ pub struct Change {
 	pub new: Option<String>,
 }
 
+#[derive(Deserialize)]
+pub enum Action {
+	Blame(Vec<Change>, String),
+	Replay(Vec<Change>, bool),
+	Print(String),
+	Exit(u8),
+}
+
 pub struct Snapshots {
 	child: Child,
 	stdout: BufReader<ChildStdout>,
@@ -72,19 +80,21 @@ impl Snapshots {
 		if self.stdout.read_line(&mut line)? == 0 {
 			bail!("Bun snapshot reader closed unexpectedly");
 		}
-		if line.starts_with('{') {
+		let result = serde_json::from_str(&line);
+		if result.is_err() && line.starts_with('{') {
 			#[derive(Deserialize)]
 			struct Failure {
 				error: String,
 				errno: Option<i32>,
 			}
-			let failure = serde_json::from_str::<Failure>(&line)?;
-			if let Some(errno) = failure.errno {
-				return Err(std::io::Error::from_raw_os_error(errno.abs()).into());
+			if let Ok(failure) = serde_json::from_str::<Failure>(&line) {
+				if let Some(errno) = failure.errno {
+					return Err(std::io::Error::from_raw_os_error(errno.abs()).into());
+				}
+				bail!("{}", failure.error);
 			}
-			bail!("{}", failure.error);
 		}
-		Ok(serde_json::from_str(&line)?)
+		Ok(result?)
 	}
 
 	pub fn tree(&mut self, rev: &str) -> Result<Vec<(String, String)>> {
@@ -92,44 +102,13 @@ impl Snapshots {
 		self.reply()
 	}
 
-	pub fn blame_range(&mut self, after: &str, until: &str, test: &str) -> Result<(String, usize)> {
-		self.send(json!({"history": {"after": after, "until": until}, "test": test}))?;
+	pub fn start_history(&mut self, options: serde_json::Value) -> Result<String> {
+		self.send(json!({"history": options}))?;
 		self.reply()
 	}
 
-	pub fn next_changes(&mut self) -> Result<Vec<Change>> {
-		self.send(json!({"next": true}))?;
-		self.reply()
-	}
-
-	pub fn history_step(&mut self, step: serde_json::Value) -> Result<Option<String>> {
-		self.send(json!({"step": step}))?;
-		self.reply()
-	}
-
-	pub fn blame_summary(&mut self, elapsed_ms: u128) -> Result<String> {
-		self.send(json!({"finish": elapsed_ms}))?;
-		self.reply()
-	}
-
-	pub fn replay_range(
-		&mut self,
-		since: &str,
-		until: &str,
-		out: Option<&str>,
-		hubs: bool,
-	) -> Result<(String, usize)> {
-		self.send(json!({"history": {"since": since, "until": until}, "out": out, "hubs": hubs}))?;
-		self.reply()
-	}
-
-	pub fn replay_initial(&mut self, analyzed: usize, ms: u128) -> Result<String> {
-		self.send(json!({"initial": {"analyzed": analyzed, "ms": ms}}))?;
-		self.reply()
-	}
-
-	pub fn replay_summary(&mut self) -> Result<(String, Option<String>)> {
-		self.send(json!({"finish": true}))?;
+	pub fn resume(&mut self, result: serde_json::Value) -> Result<Action> {
+		self.send(json!({"result": result}))?;
 		self.reply()
 	}
 

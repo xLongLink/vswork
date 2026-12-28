@@ -49,9 +49,9 @@ export function dispatch([command, ...args]: string[]) {
 		affected: () => ({ Affected: [required('base'), head] }),
 		analyze: () => ({ Analyze: required('file') }),
 		plan: () => ({ Plan: [required('base'), head, options.get('out-dir')] }),
-		blame: () => ({ Blame: [required('test'), required('since'), until] }),
+		blame: () => ({ History: { test: required('test'), after: required('since'), until } }),
 		why: () => ({ Why: [required('test'), required('base'), head] }),
-		replay: () => ({ Replay: [required('since'), until, options.get('out'), options.has('hubs')] })
+		replay: () => ({ History: { since: required('since'), until, out: options.get('out') ?? null, hubs: options.has('hubs') } })
 	};
 	if (!Object.hasOwn(commands, command)) {
 		throw new Error(usage);
