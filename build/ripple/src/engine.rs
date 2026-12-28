@@ -15,7 +15,7 @@ use crate::analyze::{ExportTarget, FileFacts, analyze, name_id};
 use crate::config::Config;
 use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RunnerSnapshot};
 use crate::git::{Change, Snapshots};
-use crate::graph::{Entry, Graph, Scratch, Snapshot};
+use crate::graph::{Entry, Graph, Snapshot};
 
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
@@ -113,7 +113,7 @@ impl Harness {
 	/// What the runners use of the module: the exports whose names their code uses, or, when it
 	/// uses none, the module's initializer, which runs its load-time effects.
 	fn roots(&self, snap: &Snapshot, graph: &Graph) -> Vec<u32> {
-		let b = graph.base[self.file];
+		let b = graph.summary.base[self.file];
 		let Some(facts) = snap.entries[self.file].facts.as_deref() else {
 			return graph.file_nodes(self.file).collect();
 		};
@@ -198,17 +198,13 @@ fn harness_reached(
 		return Ok(None);
 	}
 	let harness = harness_modules(config, snap, read)?;
-	let (candidates, _) = graph.dependent_files(seeds.iter().copied());
-	let mut targets = vec![false; graph.node_count()];
-	for &s in seeds {
-		targets[s as usize] = true;
+	let candidates = graph.dependent_files(seeds)?;
+	for h in harness {
+		if candidates[h.file] && graph.reaches_from(&h.roots(snap, graph), &h.names, seeds)? {
+			return Ok(Some(h.reason));
+		}
 	}
-	let mut scratch = Scratch::default();
-	Ok(harness
-		.into_iter()
-		.filter(|h| candidates[h.file])
-		.find(|h| graph.reaches_from(&h.roots(snap, graph), &h.names, &targets, &mut scratch))
-		.map(|h| h.reason))
+	Ok(None)
 }
 
 pub struct Engine<'c> {
@@ -352,7 +348,7 @@ pub fn changed_nodes(
 	head: &Snapshot,
 	hg: &Graph,
 	paths: &[&str],
-) -> (Vec<u32>, Vec<u32>) {
+) -> Result<(Vec<u32>, Vec<u32>)> {
 	let mut head_seeds = Vec::new();
 	let mut base_seeds = Vec::new();
 	for path in paths {
@@ -372,31 +368,28 @@ pub fn changed_nodes(
 					hf.decls.iter().map(|d| (d.key.as_str(), d.hash)).collect();
 				for (i, d) in hf.decls.iter().enumerate() {
 					if bmap.get(d.key.as_str()) != Some(&d.hash) {
-						head_seeds.push(hg.base[hi] + i as u32);
+						head_seeds.push(hg.summary.base[hi] + i as u32);
 					}
 				}
 				for (i, d) in bf.decls.iter().enumerate() {
 					if hmap.get(d.key.as_str()) != Some(&d.hash) {
-						base_seeds.push(bg.base[bi] + i as u32);
+						base_seeds.push(bg.summary.base[bi] + i as u32);
 					}
 				}
 				// Module evaluation order: statements that kept their content but moved relative to
 				// each other.
 				let (moved_base, moved_head) = reordered(&bf.order, &hf.order);
-				base_seeds.extend(moved_base.into_iter().map(|d| bg.base[bi] + d));
-				head_seeds.extend(moved_head.into_iter().map(|d| hg.base[hi] + d));
+				base_seeds.extend(moved_base.into_iter().map(|d| bg.summary.base[bi] + d));
+				head_seeds.extend(moved_head.into_iter().map(|d| hg.summary.base[hi] + d));
 				// What loading the module runs: other modules or packages with effects outside
 				// themselves, or the same ones in another order, change what loading it does.
-				let (before, after) = (
-					bg.effect_sequence(base, bi as u32),
-					hg.effect_sequence(head, hi as u32),
-				);
+				let (before, after) = (bg.effect_sequence(bi)?, hg.effect_sequence(hi)?);
 				if before != after {
 					if std::env::var_os("RIPPLE_DEBUG").is_some() {
 						eprintln!("{path}: loads modules or packages with effects differently");
 					}
-					base_seeds.push(bg.base[bi]);
-					head_seeds.push(hg.base[hi]);
+					base_seeds.push(bg.summary.base[bi]);
+					head_seeds.push(hg.summary.base[hi]);
 				}
 			}
 			_ => {
@@ -409,7 +402,7 @@ pub fn changed_nodes(
 			}
 		}
 	}
-	(head_seeds, base_seeds)
+	Ok((head_seeds, base_seeds))
 }
 
 /// The elements present in both sequences (by identity) whose relative order changed, as the
@@ -475,31 +468,18 @@ fn collect(snap: &Snapshot, marks: &[bool], out: &mut HashSet<Arc<str>>) {
 	}
 }
 
-/// The files among `roots` whose code depends on a seed: candidates from the reverse closure,
-/// confirmed by a forward closure that only reaches instance methods whose names the file's code
-/// uses.
-fn dependents(graph: &Graph, seeds: &[u32], roots: impl Fn(usize) -> bool) -> Vec<usize> {
-	if seeds.is_empty() {
-		return Vec::new();
+fn dependent_tests(
+	snap: &Snapshot,
+	graph: &Graph,
+	seeds: &[u32],
+	out: &mut HashSet<Arc<str>>,
+) -> Result<()> {
+	if !seeds.is_empty() {
+		for i in graph.dependent_tests(seeds)? {
+			out.insert(snap.entries[i].path.clone());
+		}
 	}
-	let (candidates, gated) = graph.dependent_files(seeds.iter().copied());
-	let mut targets = vec![false; graph.node_count()];
-	for &s in seeds {
-		targets[s as usize] = true;
-	}
-	let mut scratch = Scratch::default();
-	(0..candidates.len())
-		.filter(|&i| {
-			candidates[i] && roots(i) && (!gated || graph.reaches(i as u32, &targets, &mut scratch))
-		})
-		.collect()
-}
-
-/// Tests that depend on a seed.
-fn dependent_tests(snap: &Snapshot, graph: &Graph, seeds: &[u32], out: &mut HashSet<Arc<str>>) {
-	for i in dependents(graph, seeds, |i| snap.entries[i].role.is_test()) {
-		out.insert(snap.entries[i].path.clone());
-	}
+	Ok(())
 }
 
 fn select(
@@ -512,7 +492,7 @@ fn select(
 	changes: &[Change],
 ) -> Result<Selection> {
 	let paths: Vec<&str> = changes.iter().map(|c| c.path.as_str()).collect();
-	let (mut head_seeds, mut base_seeds) = changed_nodes(base, bg, head, hg, &paths);
+	let (mut head_seeds, mut base_seeds) = changed_nodes(base, bg, head, hg, &paths)?;
 	let mut run_all = paths.iter().find_map(|p| {
 		config
 			.run_everything(p)
@@ -543,8 +523,8 @@ fn select(
 		run_all_integration = run_all_integration.or_else(|| deps.run_all_integration.clone());
 		packages = deps.packages.len();
 		for name in &deps.packages {
-			head_seeds.extend(hg.packages.get(name));
-			base_seeds.extend(bg.packages.get(name));
+			head_seeds.extend(hg.summary.packages.get(name));
+			base_seeds.extend(bg.summary.packages.get(name));
 		}
 	}
 	// An injected global changes with its file, and with package.json only when a field that code
@@ -556,8 +536,8 @@ fn select(
 			paths.contains(&file.as_str())
 		};
 		if changed {
-			head_seeds.extend(hg.globals.get(name));
-			base_seeds.extend(bg.globals.get(name));
+			head_seeds.extend(hg.summary.globals.get(name));
+			base_seeds.extend(bg.summary.globals.get(name));
 		}
 	}
 	if run_all.is_none() {
@@ -577,8 +557,8 @@ fn select(
 		head_seeds,
 		base_seeds,
 	};
-	dependent_tests(head, hg, &sel.head_seeds, &mut sel.decl);
-	dependent_tests(base, bg, &sel.base_seeds, &mut sel.decl);
+	dependent_tests(head, hg, &sel.head_seeds, &mut sel.decl)?;
+	dependent_tests(base, bg, &sel.base_seeds, &mut sel.decl)?;
 	let is_data = |p: &str| !base.role(p).is_module() && !head.role(p).is_module();
 	let head_files: Vec<u32> = paths
 		.iter()
@@ -596,16 +576,8 @@ fn select(
 		} else {
 			&mut sel.file_all
 		};
-		collect(
-			head,
-			&hg.importing_files(head_files.iter().copied(), runtime),
-			out,
-		);
-		collect(
-			base,
-			&bg.importing_files(base_files.iter().copied(), runtime),
-			out,
-		);
+		collect(head, &hg.importing_files(&head_files, runtime)?, out);
+		collect(base, &bg.importing_files(&base_files, runtime)?, out);
 	}
 	// The base graph finds the tests that depended on removed code; deleted and renamed tests
 	// themselves cannot run.
@@ -1468,7 +1440,7 @@ mod tests {
 		);
 		// Strings that name no repository file are not packages either.
 		let graph = Graph::build(&snapshot(&[json("{}"), test]), for_tests()).unwrap();
-		assert!(!graph.packages.contains_key("text"));
+		assert!(!graph.summary.packages.contains_key("text"));
 	}
 
 	#[test]
@@ -2040,7 +2012,13 @@ mod tests {
 		let graph = Graph::build(&snap, for_tests()).unwrap();
 		let tests_of = |package: &str| {
 			let mut tests = HashSet::new();
-			dependent_tests(&snap, &graph, &[graph.packages[package]], &mut tests);
+			dependent_tests(
+				&snap,
+				&graph,
+				&[graph.summary.packages[package]],
+				&mut tests,
+			)
+			.unwrap();
 			let mut tests: Vec<String> = tests.iter().map(|t| t.to_string()).collect();
 			tests.sort();
 			tests
@@ -2140,6 +2118,45 @@ mod tests {
 	}
 
 	#[test]
+	fn distinct_method_names_survive_the_graph_worker_boundary() {
+		let mut snap = snapshot(&[
+			("src/app/lib.ts", "export class Service { send() {} }"),
+			(
+				"src/app/test/a.test.ts",
+				"import { Service } from '../lib.js'; new Service().send();",
+			),
+			(
+				"src/app/test/b.test.ts",
+				"import { Service } from '../lib.js'; new Service().other();",
+			),
+		]);
+		let mut seed = None;
+		for entry in &mut snap.entries {
+			for (i, decl) in Arc::make_mut(entry.facts.as_mut().unwrap())
+				.decls
+				.iter_mut()
+				.enumerate()
+			{
+				if decl.gate == name_id("send") {
+					decl.gate = u64::MAX;
+					seed = Some(i as u32);
+				}
+				for id in &mut decl.uses {
+					if *id == name_id("send") {
+						*id = u64::MAX;
+					} else if *id == name_id("other") {
+						*id = u64::MAX - 2;
+					}
+				}
+			}
+		}
+		let graph = Graph::build(&snap, for_tests()).unwrap();
+		let mut tests = HashSet::new();
+		dependent_tests(&snap, &graph, &[seed.unwrap()], &mut tests).unwrap();
+		assert_eq!(tests, HashSet::from([Arc::from("src/app/test/a.test.ts")]));
+	}
+
+	#[test]
 	fn paths_explain_how_a_test_reaches_a_change() {
 		let test = (
 			"src/app/test/a.test.ts",
@@ -2150,15 +2167,12 @@ mod tests {
 		let head = [lib("export class Service { send() { return 2; } }\n"), test];
 		let (snap, seeds) = (snapshot(&head), selection(&base, &head).head_seeds);
 		let graph = Graph::build(&snap, for_tests()).unwrap();
-		let mut targets = vec![false; graph.node_count()];
-		for s in seeds {
-			targets[s as usize] = true;
-		}
 		let roots: Vec<u32> = graph
 			.file_nodes(snap.find(test.0).unwrap() as usize)
 			.collect();
 		let path: Vec<(String, Option<String>)> = graph
-			.path_from(&roots, &[], &targets)
+			.path_from(&roots, &seeds)
+			.unwrap()
 			.unwrap()
 			.into_iter()
 			.map(|(v, opener)| (graph.label(&snap, v), opener.map(|o| graph.label(&snap, o))))

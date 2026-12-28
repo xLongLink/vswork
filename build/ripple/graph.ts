@@ -1,0 +1,605 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import type { GraphSpec, resolveGraph } from './packageImpact.ts';
+
+type ImportRef = { binding: number; member: string | null };
+type Reference = { Local?: number; Import?: ImportRef; All?: number; Global?: string };
+type Named = { spec: number; name: string };
+type ExportTarget = { Local?: number; Binding?: number; ReExport?: Named; Namespace?: number };
+type Origin = 'External' | { Local?: string; Import?: Named };
+type Heritage = 'External' | { Super?: Reference; Interface?: Named };
+interface Declaration {
+	pinned: boolean;
+	children?: number[];
+	members?: [string, number][];
+	refs?: Reference[];
+	heritage?: Heritage[];
+	gate?: string;
+	uses?: string[];
+}
+interface Facts {
+	decls: Declaration[];
+	specs: GraphSpec[];
+	bindings: { spec: number; imported: 'Namespace' | 'Default' | { Named: string } }[];
+	exports: [string, ExportTarget][];
+	export_decls: [string, number][];
+	star_decl: number | null;
+	stars: number[];
+	type_decls: [string, Origin[]][];
+	loads: number[];
+	global_effects: boolean;
+}
+interface SnapshotInput {
+	aliases: [string, string][];
+	builtins: string[];
+	implicit: string[];
+	folders: [number[], [string, number[]][]][];
+	entries: [string, Facts | null][];
+	tests: number[];
+}
+
+type Adjacency = number[][];
+function reach(edges: Adjacency, seeds: number[]) {
+	const seen = new Uint8Array(edges.length);
+	const stack = seeds.slice();
+	while (stack.length) {
+		const v = stack.pop()!;
+		if (seen[v]) {
+			continue;
+		}
+		seen[v] = 1;
+		for (const u of edges[v]) {
+			if (!seen[u]) {
+				stack.push(u);
+			}
+		}
+	}
+	return seen;
+}
+
+function link(input: SnapshotInput, resolve: typeof resolveGraph) {
+	const { entries, implicit, tests } = input;
+	const facts = entries.map(([, module]) => module);
+	const { resolutions, packages: packageNames, reads: paths, dataDirs } = resolve(input);
+	const base: number[] = [];
+	const nodeFile: number[] = [];
+	const declarations: (Declaration | undefined)[] = [];
+	for (const [f, module] of facts.entries()) {
+		base.push(nodeFile.length);
+		for (const decl of module?.decls ?? [undefined]) {
+			nodeFile.push(f);
+			declarations.push(decl);
+		}
+	}
+	const fileEnd = nodeFile.length;
+	const forward: Adjacency = nodeFile.map(() => []);
+	const reverse: Adjacency = nodeFile.map(() => []);
+	const all: Adjacency = entries.map(() => []);
+	const runtime: Adjacency = entries.map(() => []);
+	const loaders: Adjacency = entries.map(() => []);
+	const loads: Adjacency = entries.map(() => []);
+	const order: (string | number)[][] = entries.map(() => []);
+	const packages = new Map<string, number>();
+	const globals = new Map<string, number>();
+	const surfaces = new Map<number, number>();
+	const pending: number[] = [];
+	const memo = entries.map(() => new Map<string, number[]>());
+	const linked = new Uint8Array(entries.length);
+	const reads = new Map<string, [number[], number[]]>();
+	const computed = new Map<string, [string, string, number, number][]>();
+	let edges = 0;
+	let unresolved = 0;
+	function edge(u: number, v: number) {
+		forward[u].push(v);
+		reverse[v].push(u);
+		edges++;
+	}
+	function node<K>(nodes: Map<K, number>, key: K) {
+		let id = nodes.get(key);
+		if (id === undefined) {
+			id = nodeFile.length;
+			nodeFile.push(0xffffffff);
+			forward.push([]);
+			reverse.push([]);
+			nodes.set(key, id);
+		}
+		return id;
+	}
+	function surface(f: number) {
+		if (!surfaces.has(f)) {
+			pending.push(f);
+		}
+		return node(surfaces, f);
+	}
+	function spec(f: number, index: number) {
+		// Allocate packages in first-use order alongside globals and whole modules.
+		if (!linked[f]) {
+			linked[f] = 1;
+			for (const target of resolutions[f]) {
+				if (target.Pkg !== undefined) {
+					target.Pkg = node(packages, packageNames[target.Pkg]);
+				}
+			}
+		}
+		return resolutions[f][index];
+	}
+	function exported(f: number, name: string, depth: number): number[] {
+		const module = facts[f];
+		if (!module) {
+			return [base[f]];
+		}
+		if (depth > 24) {
+			return [];
+		}
+		const known = memo[f].get(name);
+		if (known) {
+			return known;
+		}
+		const out: number[] = [];
+		for (const [key, target] of module.exports) {
+			if (key !== name) {
+				continue;
+			}
+			if (target.Local !== undefined) {
+				out.push(base[f] + target.Local);
+			} else if (target.Binding !== undefined) {
+				out.push(...binding(f, { binding: target.Binding, member: null }, depth + 1));
+			} else {
+				const { File, Pkg } = spec(f, target.ReExport?.spec ?? target.Namespace!);
+				if (File !== undefined) {
+					out.push(...(target.ReExport ? exported(File, target.ReExport.name, depth + 1) : [surface(File)]));
+				} else if (Pkg !== undefined) {
+					out.push(Pkg);
+				}
+			}
+		}
+		if (out.length) {
+			const decl = module.export_decls.find(([key]) => key === name);
+			if (decl) {
+				out.push(base[f] + decl[1]);
+			}
+		} else {
+			for (const star of module.stars) {
+				const { File } = spec(f, star);
+				if (File !== undefined) {
+					out.push(...exported(File, name, depth + 1));
+					if (out.length) {
+						if (module.star_decl !== null) {
+							out.push(base[f] + module.star_decl);
+						}
+						break;
+					}
+				}
+			}
+		}
+		memo[f].set(name, out);
+		return out;
+	}
+	function binding(f: number, ref: ImportRef, depth = 0): number[] {
+		const { spec: index, imported } = facts[f]!.bindings[ref.binding];
+		const { File, Pkg } = spec(f, index);
+		if (File === undefined) {
+			return Pkg === undefined ? [] : [Pkg];
+		}
+		if (imported === 'Namespace') {
+			const targets = ref.member === null ? [] : exported(File, ref.member, depth);
+			return targets.length ? targets : [surface(File)];
+		}
+		const targets = exported(File, imported === 'Default' ? 'default' : imported.Named, depth);
+		return ref.member === null
+			? targets
+			: targets.map(v => {
+					const member = declarations[v]?.members?.find(([name]) => name === ref.member);
+					return member ? base[nodeFile[v]] + member[1] : v;
+				});
+	}
+	function read(path: string, u: number, f: number) {
+		const pair = reads.get(path) ?? [[], []];
+		pair[0].push(u);
+		pair[1].push(f);
+		reads.set(path, pair);
+	}
+	for (const [f, module] of facts.entries()) {
+		if (!module) {
+			continue;
+		}
+		const b = base[f];
+		for (const [i, s] of module.specs.entries()) {
+			const { File } = spec(f, i);
+			if (File !== undefined && File !== f) {
+				all[File].push(f);
+				if (!s.type_only) {
+					runtime[File].push(f);
+				}
+			}
+		}
+		for (const [d, decl] of module.decls.entries()) {
+			const u = b + d;
+			if (decl.pinned && d) {
+				edge(b, u);
+			}
+			for (const child of decl.children ?? []) {
+				edge(u, b + child);
+			}
+			for (const ref of decl.refs ?? []) {
+				if (ref.Local !== undefined) {
+					edge(u, b + ref.Local);
+				} else if (ref.Import) {
+					const targets = binding(f, ref.Import);
+					for (const v of targets) {
+						edge(u, v);
+					}
+					if (!targets.length) {
+						const { spec: index, imported } = module.bindings[ref.Import.binding];
+						const { File } = spec(f, index);
+						if (File !== undefined) {
+							unresolved++;
+							if (process.env.RIPPLE_DEBUG !== undefined) {
+								const label = typeof imported === 'string' ? imported : `Named(${JSON.stringify(imported.Named)})`;
+								console.error(`unresolved: ${entries[f][0]} imports ${label} from ${module.specs[index].specifier}`);
+							}
+							edge(u, surface(File));
+						}
+					}
+				} else if (ref.Global !== undefined) {
+					edge(u, node(globals, ref.Global));
+				} else {
+					const { File, Pkg, Read, DataDir } = spec(f, ref.All!);
+					if (File !== undefined) {
+						edge(u, surface(File));
+					} else if (Pkg !== undefined) {
+						edge(u, Pkg);
+					} else if (Read !== undefined) {
+						read(paths[Read], u, f);
+					} else if (DataDir !== undefined) {
+						const [dir, start, end] = dataDirs[DataDir];
+						const refs = computed.get(dir) ?? [];
+						refs.push([start, end, u, f]);
+						computed.set(dir, refs);
+					}
+				}
+			}
+		}
+		for (const index of module.loads) {
+			const { File, Pkg } = spec(f, index);
+			if (File !== undefined) {
+				edge(b, base[File]);
+				loads[f].push(File);
+				loaders[File].push(f);
+				order[f].push(File);
+			} else if (Pkg !== undefined) {
+				edge(b, Pkg);
+				order[f].push(module.specs[index].specifier);
+			}
+		}
+	}
+	for (const [roots, folders] of input.folders) {
+		const seen = reach(loaders, roots);
+		for (const [folder, files] of folders) {
+			for (const f of files) {
+				if (seen[f]) {
+					read(folder, base[f], f);
+				}
+			}
+		}
+	}
+	const effects = entries.map(([path, module]) => module?.global_effects ?? path.endsWith('.css'));
+	const effectful = Array.from(
+		reach(
+			loaders,
+			order.flatMap((items, f) => (effects[f] || items.some(t => typeof t === 'string') ? [f] : []))
+		),
+		Boolean
+	);
+
+	function external(f: number, type: Named, seen: Set<string>): boolean {
+		const { File } = spec(f, type.spec);
+		return File === undefined || externalType(File, type.name, seen);
+	}
+	function externalType(f: number, name: string, seen: Set<string>): boolean {
+		const key = `${f}:${name}`;
+		if (seen.has(key)) {
+			return false;
+		}
+		seen.add(key);
+		const module = facts[f];
+		if (!module) {
+			return true;
+		}
+		const origins = module.type_decls.find(([n]) => n === name);
+		if (origins) {
+			return origins[1].some(
+				origin => origin === 'External' || (origin.Import ? external(f, origin.Import, seen) : externalType(f, origin.Local!, seen))
+			);
+		}
+		return module.stars.some(index => {
+			const { File, Pkg } = spec(f, index);
+			return Pkg !== undefined || (File !== undefined && externalType(File, name, seen));
+		});
+	}
+	// External callers can invoke inherited methods even if their names never occur locally.
+	const open = new Set<number>();
+	const subclasses = new Map<number, number[]>();
+	for (const [u, decl] of declarations.entries()) {
+		if (!decl?.heritage) {
+			continue;
+		}
+		const f = nodeFile[u];
+		for (const h of decl.heritage) {
+			if (h === 'External' || (h.Interface && external(f, h.Interface, new Set()))) {
+				open.add(u);
+			} else if (h.Super) {
+				const ref = h.Super;
+				const targets = ref.Local !== undefined ? [base[f] + ref.Local] : ref.Import ? binding(f, ref.Import) : [];
+				if (!targets.length || targets.some(t => !facts[nodeFile[t]])) {
+					open.add(u);
+				}
+				for (const t of targets) {
+					const children = subclasses.get(t) ?? [];
+					children.push(u);
+					subclasses.set(t, children);
+				}
+			}
+		}
+	}
+	let ungated = 0;
+	for (const u of open) {
+		for (const child of subclasses.get(u) ?? []) {
+			open.add(child);
+		}
+		for (const child of declarations[u]?.children ?? []) {
+			const decl = declarations[base[nodeFile[u]] + child]!;
+			if (decl.gate) {
+				ungated++;
+				delete decl.gate;
+			}
+		}
+	}
+	if (process.env.RIPPLE_DEBUG !== undefined) {
+		console.error(`${ungated} methods of ${open.size} classes that code outside the analysis may call`);
+	}
+	// Whole-module references can form cycles through namespace and star re-exports.
+	while (pending.length) {
+		const f = pending.pop()!;
+		const u = surfaces.get(f)!;
+		for (let v = base[f]; v < (base[f + 1] ?? fileEnd); v++) {
+			edge(u, v);
+		}
+		const module = facts[f];
+		if (!module) {
+			continue;
+		}
+		for (const [name, target] of module.exports) {
+			if (target.Local === undefined) {
+				for (const v of exported(f, name, 0)) {
+					edge(u, v);
+				}
+			}
+		}
+		for (const star of module.stars) {
+			const { File, Pkg } = spec(f, star);
+			if (File !== undefined) {
+				edge(u, surface(File));
+			} else if (Pkg !== undefined) {
+				edge(u, Pkg);
+			}
+		}
+	}
+	const summary = {
+		base,
+		nodeFile,
+		fileEnd,
+		edges,
+		unresolved,
+		effectful,
+		loads,
+		packages: Object.fromEntries(packages),
+		globals: Object.fromEntries(globals),
+		surfaces: Object.fromEntries(Array.from(surfaces, ([f, v]) => [v, f])),
+		reads: Object.fromEntries(reads),
+		dataDirs: Object.fromEntries(computed)
+	};
+	return { summary, forward, reverse, all, runtime, order, effects, declarations, implicit, tests, paths: entries.map(([path]) => path) };
+}
+
+type Graph = ReturnType<typeof link>;
+type Step = [number, number | null];
+type Query =
+	| { kind: 'effects'; file: number }
+	| { kind: 'imports'; seeds: number[]; runtime: boolean }
+	| { kind: 'dependents' | 'tests'; seeds: number[] }
+	| { kind: 'harness'; seeds: number[]; roots: number[]; names: string[] }
+	| { kind: 'path'; seeds: number[]; roots: number[] };
+
+function effectSequence({ order, effects, paths }: Graph, file: number) {
+	const result: [boolean, string][] = [];
+	const seen = new Set<number | string>([file]);
+	const stack: [number, number][] = [[file, 0]];
+	while (stack.length) {
+		const top = stack[stack.length - 1];
+		const f = top[0];
+		const target = order[f][top[1]++];
+		if (target === undefined) {
+			stack.pop();
+			if (effects[f]) {
+				result.push([false, paths[f]]);
+			}
+		} else if (!seen.has(target)) {
+			seen.add(target);
+			if (typeof target === 'string') {
+				result.push([true, target]);
+			} else {
+				stack.push([target, 0]);
+			}
+		}
+	}
+	return result;
+}
+
+function queryGraph(graph: Graph) {
+	const {
+		summary: { nodeFile, base, fileEnd },
+		forward,
+		reverse,
+		declarations,
+		implicit,
+		tests
+	} = graph;
+	// Only names that guard a method affect reachability. Intern those once and
+	// reuse the visitation stamps across the thousands of tests in a snapshot.
+	const ids = new Map<string, number>();
+	const gates = new Uint32Array(nodeFile.length);
+	for (const [v, decl] of declarations.entries()) {
+		if (decl?.gate) {
+			const id = ids.get(decl.gate) ?? ids.size + 1;
+			ids.set(decl.gate, id);
+			gates[v] = id;
+		}
+	}
+	const uses = declarations.map(decl => decl?.uses?.map(name => ids.get(name)).filter((id): id is number => id !== undefined));
+	const used = new Uint32Array(ids.size + 1);
+	const pending: number[][] = [];
+	const waiting = new Uint32Array(ids.size + 1);
+	const defaults = implicit.map(name => ids.get(name) ?? 0);
+	const visited = new Uint32Array(nodeFile.length);
+	let stamp = 0;
+
+	// A method can be reached before the first use of its name. Release waiting
+	// edges as names become available. Breadth-first traces retain the opener.
+	function search(roots: number[], names: string[], targets: Set<number>, trace: boolean): Step[] | null {
+		stamp++;
+		for (const id of defaults) {
+			used[id] = stamp;
+		}
+		for (const name of names) {
+			used[ids.get(name) ?? 0] = stamp;
+		}
+		const from = new Map<number, number>();
+		const namedBy = new Map<number, number>();
+		const queue = roots.slice();
+		for (const root of roots) {
+			visited[root] = stamp;
+		}
+		let next = 0;
+		while (next < queue.length) {
+			const u = trace ? queue[next++] : queue.pop()!;
+			if (targets.has(u)) {
+				const path: Step[] = [];
+				if (trace) {
+					for (let v: number | undefined = u; v !== undefined; v = from.get(v)) {
+						path.push([v, namedBy.get(gates[v]) ?? null]);
+					}
+				}
+				return path.reverse();
+			}
+			for (const name of uses[u] ?? []) {
+				if (used[name] === stamp) {
+					continue;
+				}
+				used[name] = stamp;
+				if (trace) {
+					namedBy.set(name, u);
+				}
+				if (waiting[name] === stamp) {
+					for (const v of pending[name]) {
+						queue.push(v);
+					}
+				}
+			}
+			for (const v of forward[u]) {
+				if (visited[v] === stamp) {
+					continue;
+				}
+				visited[v] = stamp;
+				if (trace) {
+					from.set(v, u);
+				}
+				const gate = gates[v];
+				if (gate && used[gate] !== stamp) {
+					const list = (pending[gate] ??= []);
+					if (waiting[gate] !== stamp) {
+						list.length = 0;
+						waiting[gate] = stamp;
+					}
+					list.push(v);
+				} else {
+					queue.push(v);
+				}
+			}
+		}
+		return null;
+	}
+	return (query: Query) => {
+		switch (query.kind) {
+			case 'effects':
+				return effectSequence(graph, query.file);
+			case 'imports':
+				return Array.from(reach(query.runtime ? graph.runtime : graph.all, query.seeds), Boolean);
+			case 'path':
+				return search(query.roots, [], new Set(query.seeds), true);
+			case 'harness':
+				return search(query.roots, query.names, new Set(query.seeds), false) !== null;
+		}
+		const seen = reach(reverse, query.seeds);
+		const files = base.map(() => false);
+		let gated = false;
+		for (let v = 0; v < fileEnd; v++) {
+			if (seen[v]) {
+				files[nodeFile[v]] = true;
+				gated ||= gates[v] !== 0;
+			}
+		}
+		if (query.kind === 'dependents') {
+			return files;
+		}
+		const targets = new Set(query.seeds);
+		return tests.filter(f => {
+			if (!files[f] || !gated) {
+				return files[f];
+			}
+			const roots = [];
+			for (let v = base[f]; v < (base[f + 1] ?? fileEnd); v++) {
+				roots.push(v);
+			}
+			return search(roots, [], targets, false) !== null;
+		});
+	};
+}
+
+// The first request contains the entire snapshot. Decode it once, even across many pipe reads.
+async function* requests() {
+	let chunks: Uint8Array[] = [];
+	for await (const chunk of Bun.stdin.stream()) {
+		let start = 0;
+		for (let end = chunk.indexOf(10); end !== -1; end = chunk.indexOf(10, start)) {
+			chunks.push(chunk.subarray(start, end));
+			const payload = Buffer.concat(chunks);
+			chunks = [];
+			yield JSON.parse(payload.toString());
+			start = end + 1;
+		}
+		if (start < chunk.length) {
+			chunks.push(chunk.subarray(start));
+		}
+	}
+}
+
+if (import.meta.main) {
+	// The executable supplies the resolver so historical checkouts supply only data.
+	const { resolveGraph }: typeof import('./packageImpact.ts') = await import(
+		'data:application/typescript;base64,' + Buffer.from(process.env.RIPPLE_RESOLVER!).toString('base64')
+	);
+	let query: ReturnType<typeof queryGraph> | undefined;
+	for await (const request of requests()) {
+		if (!query) {
+			const graph = link(request, resolveGraph);
+			query = queryGraph(graph);
+			console.log(JSON.stringify(graph.summary));
+		} else {
+			console.log(JSON.stringify(query(request)));
+		}
+	}
+}

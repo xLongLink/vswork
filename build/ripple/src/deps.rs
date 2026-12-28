@@ -96,7 +96,7 @@ pub fn harness_modules(
 	Ok(result.modules)
 }
 
-pub fn run_bun<T: serde::de::DeserializeOwned>(
+fn run_bun<T: serde::de::DeserializeOwned>(
 	input: impl Serialize,
 	mut scan: impl FnMut(&str) -> Result<Vec<String>>,
 ) -> Result<T> {
