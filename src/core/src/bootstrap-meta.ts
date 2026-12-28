@@ -12,27 +12,35 @@ const require = createRequire(
     : import.meta.url,
 );
 
+function readMetadata(path: string): Record<string, unknown> {
+  const data: unknown = require(path);
+  if (!isMetadata(data)) throw new Error(`Invalid metadata: ${path}`);
+  return data;
+}
+
+function isMetadata(data: unknown): data is Record<string, unknown> {
+  return !!data && typeof data === "object" && !Array.isArray(data);
+}
+
 let productObj: Partial<IProductConfiguration> & {
   BUILD_INSERT_PRODUCT_CONFIGURATION?: string;
 } = {
   BUILD_INSERT_PRODUCT_CONFIGURATION: "BUILD_INSERT_PRODUCT_CONFIGURATION",
 }; // DO NOT MODIFY, PATCHED DURING BUILD
 if (productObj.BUILD_INSERT_PRODUCT_CONFIGURATION) {
-  productObj = require("../product.json"); // Running out of sources
+  productObj = readMetadata("../product.json"); // Running out of sources
 }
 
-let pkgObj = {
+let pkgObj: Record<string, unknown> = {
   BUILD_INSERT_PACKAGE_CONFIGURATION: "BUILD_INSERT_PACKAGE_CONFIGURATION",
 }; // DO NOT MODIFY, PATCHED DURING BUILD
 if (pkgObj.BUILD_INSERT_PACKAGE_CONFIGURATION) {
-  pkgObj = require("../package.json"); // Running out of sources
+  pkgObj = readMetadata("../package.json"); // Running out of sources
 }
 
-let productOverridesObj = {};
 if (process.env["VSCODE_DEV"]) {
   try {
-    productOverridesObj = require("../product.overrides.json");
-    productObj = Object.assign(productObj, productOverridesObj);
+    Object.assign(productObj, readMetadata("../product.overrides.json"));
   } catch {
     /* ignore */
   }

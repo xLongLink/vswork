@@ -84,7 +84,7 @@ function pipeLoggingToParent(): void {
 
       return res;
     } catch (error) {
-      return `Output omitted for an object that cannot be inspected ('${error.toString()}')`;
+      return `Output omitted for an object that cannot be inspected ('${String(error)}')`;
     }
   }
 
@@ -132,8 +132,8 @@ function pipeLoggingToParent(): void {
     Object.defineProperty(console, method, {
       set: () => {},
       get: () =>
-        function () {
-          safeSendConsoleMessage(severity, safeToString(arguments));
+        function (...args: unknown[]) {
+          safeSendConsoleMessage(severity, safeToString(args));
         },
     });
   }
@@ -149,7 +149,7 @@ function pipeLoggingToParent(): void {
     severity: "log" | "warn" | "error",
   ): void {
     const stream = process[streamName];
-    const original = stream.write;
+    const original = stream.write.bind(stream);
 
     let buf = "";
 
@@ -172,7 +172,7 @@ function pipeLoggingToParent(): void {
             buf = buf.slice(eol + 1);
           }
 
-          original.call(stream, chunk, encoding, callback);
+          original(chunk, encoding, callback);
         },
     });
   }

@@ -16,8 +16,26 @@ import { dirname, join } from "node:path";
 
 // SEE https://nodejs.org/docs/latest/api/module.html#initialize
 
-const _specifierToUrl: Record<string, string> = {};
-const _specifierToFormat: Record<string, string> = {};
+const redirects = new Map<string, { url: string; format: string }>();
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+async function readPackage(dir: string) {
+  const value: unknown = JSON.parse(
+    await promises.readFile(join(dir, "package.json"), "utf8"),
+  );
+  if (!isRecord(value)) throw new Error(`Invalid package.json in ${dir}`);
+  return value;
+}
+
+function resolveCondition(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  return isRecord(value) && typeof value.default === "string"
+    ? value.default
+    : undefined;
+}
 
 /**
  * Returns the `type` of the `package.json` closest to `entryDir`, stopping at the
@@ -35,9 +53,7 @@ async function getNearestPackageType(
     dir = dirname(dir)
   ) {
     try {
-      return JSON.parse(
-        String(await promises.readFile(join(dir, "package.json"))),
-      ).type;
+      return (await readPackage(dir)).type;
     } catch {
       // no package.json in this folder, continue with the parent
     }
@@ -48,40 +64,25 @@ async function getNearestPackageType(
 export async function initialize(injectPath: string): Promise<void> {
   // populate mappings
 
-  const injectPackageJSONPath = join(injectPath, "..", "package.json");
-  const packageJSON = JSON.parse(
-    String(await promises.readFile(injectPackageJSONPath)),
-  );
+  const { dependencies } = await readPackage(join(injectPath, ".."));
+  if (!isRecord(dependencies))
+    throw new Error(`Missing dependencies for ${injectPath}`);
 
-  for (const [name] of Object.entries(packageJSON.dependencies)) {
+  for (const name of Object.keys(dependencies)) {
     try {
       const packageRoot = await promises.realpath(join(injectPath, name));
-      const pkgJson = JSON.parse(
-        await promises.readFile(join(packageRoot, "package.json"), "utf8"),
-      );
+      const pkgJson = await readPackage(packageRoot);
 
       // Determine the entry point: prefer exports["."].import for ESM, then main.
       // Handle conditional export targets where exports["."].import/default
       // can be a string or an object with a string `default` field.
       // (Added for copilot-sdk)
       let main: string | undefined;
-      if (pkgJson.exports?.["."]) {
+      if (isRecord(pkgJson.exports) && pkgJson.exports["."]) {
         const dotExport = pkgJson.exports["."];
         if (typeof dotExport === "string") {
           main = dotExport;
-        } else if (typeof dotExport === "object" && dotExport !== null) {
-          const resolveCondition = (v: unknown): string | undefined => {
-            if (typeof v === "string") {
-              return v;
-            }
-            if (typeof v === "object" && v !== null) {
-              const d = (v as { default?: unknown }).default;
-              if (typeof d === "string") {
-                return d;
-              }
-            }
-            return undefined;
-          };
+        } else if (isRecord(dotExport)) {
           main =
             resolveCondition(dotExport.import) ??
             resolveCondition(dotExport.default);
@@ -102,7 +103,6 @@ export async function initialize(injectPath: string): Promise<void> {
         main += ".js";
       }
       const mainPath = join(packageRoot, main);
-      _specifierToUrl[name] = pathToFileURL(mainPath).href;
       // Determine module format: .mjs is always ESM, .cjs always CJS, otherwise check the nearest type field
       const isModule = main.endsWith(".mjs")
         ? true
@@ -113,7 +113,10 @@ export async function initialize(injectPath: string): Promise<void> {
               packageRoot,
               pkgJson.type,
             )) === "module";
-      _specifierToFormat[name] = isModule ? "module" : "commonjs";
+      redirects.set(name, {
+        url: pathToFileURL(mainPath).href,
+        format: isModule ? "module" : "commonjs",
+      });
     } catch (err) {
       console.error(name);
       console.error(err);
@@ -130,16 +133,12 @@ export async function resolve(
   context: unknown,
   nextResolve: (arg0: unknown, arg1: unknown) => unknown,
 ) {
-  const newSpecifier = _specifierToUrl[specifier];
-  if (newSpecifier !== undefined) {
-    return {
-      format: _specifierToFormat[specifier] ?? "commonjs",
-      shortCircuit: true,
-      url: newSpecifier,
-    };
+  const redirect = redirects.get(String(specifier));
+  if (redirect) {
+    return { ...redirect, shortCircuit: true };
   }
 
   // Defer to the next hook in the chain, which would be the
   // Node.js default resolve if this is the last user-specified loader.
-  return nextResolve(specifier, context);
+  return await nextResolve(specifier, context);
 }

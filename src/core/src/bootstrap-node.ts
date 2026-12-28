@@ -6,11 +6,47 @@
 import * as path from "node:path";
 import * as fs from "node:fs";
 import { Buffer } from "node:buffer";
-import { createRequire } from "node:module";
+import Module from "node:module";
 import type { IProductConfiguration } from "./common/product.js";
 import type { IBunPluginBuilder } from "./node/bunPlugin.js";
 
-const require = createRequire(import.meta.url);
+function nodeLookupHooks() {
+  if (!hasLookupHooks(Module)) {
+    throw new Error("Node module lookup hooks unavailable");
+  }
+  return Module;
+}
+
+function hasLookupHooks(value: object): value is {
+  globalPaths: string[];
+  _resolveLookupPaths: (request: string, parent: unknown) => string[] | null;
+  _nodeModulePaths: (from: string) => string[];
+} {
+  return (
+    "globalPaths" in value &&
+    Array.isArray(value.globalPaths) &&
+    "_resolveLookupPaths" in value &&
+    typeof value._resolveLookupPaths === "function" &&
+    "_nodeModulePaths" in value &&
+    typeof value._nodeModulePaths === "function"
+  );
+}
+
+interface BunResolver {
+  plugin(plugin: { name: string; setup(build: IBunPluginBuilder): void }): void;
+  resolveSync(request: string, root: string, esm: boolean): string;
+}
+
+function hasBunResolver(value: unknown): value is BunResolver {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    "plugin" in value &&
+    typeof value.plugin === "function" &&
+    "resolveSync" in value &&
+    typeof value.resolveSync === "function"
+  );
+}
 const isWindows = process.platform === "win32";
 
 // Avoid 64 KiB pooled backing stores crossing Mojo's shared-memory threshold.
@@ -104,12 +140,9 @@ function enableASARSupport(): void {
     path.join(import.meta.dirname, "../node_modules"),
   );
 
-  const Module = require("node:module") as typeof import("node:module") & {
-    _resolveLookupPaths: (request: string, parent: unknown) => string[] | null;
-  };
-
-  const originalResolveLookupPaths = Module._resolveLookupPaths;
-  Module._resolveLookupPaths = function (
+  const hooks = nodeLookupHooks();
+  const originalResolveLookupPaths = hooks._resolveLookupPaths;
+  hooks._resolveLookupPaths = function (
     request: string,
     parent: unknown,
   ): string[] | null {
@@ -147,10 +180,22 @@ export function devInjectNodeModuleLookupPath(injectPath: string): void {
 
   if (process.versions.bun) {
     const root = path.dirname(injectPath);
-    const { dependencies } = JSON.parse(
+    const manifest: unknown = JSON.parse(
       fs.readFileSync(path.join(root, "package.json"), "utf8"),
     );
-    const bun = require("bun");
+    if (
+      !manifest ||
+      typeof manifest !== "object" ||
+      !("dependencies" in manifest) ||
+      !manifest.dependencies ||
+      typeof manifest.dependencies !== "object"
+    ) {
+      throw new Error(`Missing dependencies in ${root}/package.json`);
+    }
+    const { dependencies } = manifest;
+    const bun: unknown = Reflect.get(globalThis, "Bun");
+    if (!hasBunResolver(bun))
+      throw new Error("Bun module resolver unavailable");
     bun.plugin({
       name: "vswork-server-dependencies",
       setup(build: IBunPluginBuilder) {
@@ -170,7 +215,6 @@ export function devInjectNodeModuleLookupPath(injectPath: string): void {
     return;
   }
 
-  const Module = require("node:module");
   Module.register("./bootstrap-import.js", {
     parentURL: import.meta.url,
     data: injectPath,
@@ -182,15 +226,15 @@ export function removeGlobalNodeJsModuleLookupPaths(): void {
     return; // Electron disables global search paths in https://github.com/electron/electron/blob/3186c2f0efa92d275dc3d57b5a14a60ed3846b0e/shell/common/node_bindings.cc#L653
   }
 
-  const Module = require("module");
-  const globalPaths = Module.globalPaths;
+  const hooks = nodeLookupHooks();
+  const globalPaths = hooks.globalPaths;
 
-  const originalResolveLookupPaths = Module._resolveLookupPaths;
+  const originalResolveLookupPaths = hooks._resolveLookupPaths;
 
-  Module._resolveLookupPaths = function (
+  hooks._resolveLookupPaths = function (
     moduleName: string,
     parent: unknown,
-  ): string[] {
+  ): string[] | null {
     const paths = originalResolveLookupPaths(moduleName, parent);
     if (Array.isArray(paths)) {
       let commonSuffixLength = 0;
@@ -208,8 +252,8 @@ export function removeGlobalNodeJsModuleLookupPaths(): void {
     return paths;
   };
 
-  const originalNodeModulePaths = Module._nodeModulePaths;
-  Module._nodeModulePaths = function (from: string): string[] {
+  const originalNodeModulePaths = hooks._nodeModulePaths;
+  hooks._nodeModulePaths = function (from: string): string[] {
     let paths: string[] = originalNodeModulePaths(from);
     if (!isWindows) {
       return paths;

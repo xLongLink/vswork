@@ -10,7 +10,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { product, pkg } from "./bootstrap-meta.js";
 import "./bootstrap-node.js";
 import * as performance from "./common/performance.js";
-import { INLSConfiguration } from "./nls.js";
 
 // Prepare globals that are needed for running
 globalThis._VSCODE_PRODUCT_JSON = { ...product };
@@ -296,33 +295,54 @@ enableASARSupport();
 
 //#region NLS helpers
 
-let setupNLSResult: Promise<INLSConfiguration | undefined> | undefined =
-  undefined;
+let setupNLSResult: Promise<void> | undefined;
 
-function setupNLS(): Promise<INLSConfiguration | undefined> {
-  if (!setupNLSResult) {
-    setupNLSResult = doSetupNLS();
+async function readMessages(file: string): Promise<string[]> {
+  const messages: unknown = JSON.parse(
+    await fs.promises.readFile(file, "utf8"),
+  );
+  if (
+    !Array.isArray(messages) ||
+    !messages.every((message: unknown) => typeof message === "string")
+  ) {
+    throw new Error("Expected an array of translation strings");
   }
-
-  return setupNLSResult;
+  return messages;
 }
 
-async function doSetupNLS(): Promise<INLSConfiguration | undefined> {
+async function setupNLS(): Promise<void> {
   performance.mark("code/willLoadNls");
 
-  let nlsConfig: INLSConfiguration | undefined = undefined;
-
+  let defaultMessagesFile: string | undefined;
+  let corruptMarkerFile: string | undefined;
   let messagesFile: string | undefined;
   if (process.env["VSCODE_NLS_CONFIG"]) {
     try {
-      nlsConfig = JSON.parse(process.env["VSCODE_NLS_CONFIG"]);
-      if (nlsConfig?.languagePack?.messagesFile) {
-        messagesFile = nlsConfig.languagePack.messagesFile;
-      } else if (nlsConfig?.defaultMessagesFile) {
-        messagesFile = nlsConfig.defaultMessagesFile;
+      const config: unknown = JSON.parse(process.env["VSCODE_NLS_CONFIG"]);
+      if (!config || typeof config !== "object")
+        throw new Error("Invalid NLS configuration");
+      if (
+        "defaultMessagesFile" in config &&
+        typeof config.defaultMessagesFile === "string"
+      ) {
+        defaultMessagesFile = config.defaultMessagesFile;
       }
-
-      globalThis._VSCODE_NLS_LANGUAGE = nlsConfig?.resolvedLanguage;
+      const pack = "languagePack" in config && config.languagePack;
+      if (pack && typeof pack === "object") {
+        if ("messagesFile" in pack && typeof pack.messagesFile === "string")
+          messagesFile = pack.messagesFile;
+        if (
+          "corruptMarkerFile" in pack &&
+          typeof pack.corruptMarkerFile === "string"
+        )
+          corruptMarkerFile = pack.corruptMarkerFile;
+      }
+      messagesFile ||= defaultMessagesFile;
+      globalThis._VSCODE_NLS_LANGUAGE =
+        "resolvedLanguage" in config &&
+        typeof config.resolvedLanguage === "string"
+          ? config.resolvedLanguage
+          : undefined;
     } catch (e) {
       console.error(`Error reading VSCODE_NLS_CONFIG from environment: ${e}`);
     }
@@ -336,51 +356,38 @@ async function doSetupNLS(): Promise<INLSConfiguration | undefined> {
   }
 
   try {
-    globalThis._VSCODE_NLS_MESSAGES = JSON.parse(
-      (await fs.promises.readFile(messagesFile)).toString(),
-    );
+    globalThis._VSCODE_NLS_MESSAGES = await readMessages(messagesFile);
   } catch (error) {
     console.error(`Error reading NLS messages file ${messagesFile}: ${error}`);
 
     // Mark as corrupt: this will re-create the language pack cache next startup
-    if (nlsConfig?.languagePack?.corruptMarkerFile) {
+    if (corruptMarkerFile) {
       try {
-        await fs.promises.writeFile(
-          nlsConfig.languagePack.corruptMarkerFile,
-          "corrupted",
-        );
+        await fs.promises.writeFile(corruptMarkerFile, "corrupted");
       } catch (error) {
         console.error(`Error writing corrupted NLS marker file: ${error}`);
       }
     }
 
     // Fallback to the default message file to ensure english translation at least
-    if (
-      nlsConfig?.defaultMessagesFile &&
-      nlsConfig.defaultMessagesFile !== messagesFile
-    ) {
+    if (defaultMessagesFile && defaultMessagesFile !== messagesFile) {
       try {
-        globalThis._VSCODE_NLS_MESSAGES = JSON.parse(
-          (
-            await fs.promises.readFile(nlsConfig.defaultMessagesFile)
-          ).toString(),
-        );
+        globalThis._VSCODE_NLS_MESSAGES =
+          await readMessages(defaultMessagesFile);
       } catch (error) {
         console.error(
-          `Error reading default NLS messages file ${nlsConfig.defaultMessagesFile}: ${error}`,
+          `Error reading default NLS messages file ${defaultMessagesFile}: ${error}`,
         );
       }
     }
   }
 
   performance.mark("code/didLoadNls");
-
-  return nlsConfig;
 }
 
 //#endregion
 
 export async function bootstrapESM(): Promise<void> {
   // NLS
-  await setupNLS();
+  await (setupNLSResult ??= setupNLS());
 }
