@@ -171,7 +171,7 @@ registerAction2(
 
     override getEditorContextFromArgsOrActive(
       accessor: ServicesAccessor,
-      ...args: any[]
+      ...args: unknown[]
     ): IInsertCellWithChatArgs | undefined {
       const [firstArg] = args;
       if (!firstArg) {
@@ -193,7 +193,11 @@ registerAction2(
         };
       }
 
-      if (typeof firstArg !== "object" || typeof firstArg.index !== "number") {
+      if (
+        typeof firstArg !== "object" ||
+        !("index" in firstArg) ||
+        typeof firstArg.index !== "number"
+      ) {
         return undefined;
       }
 
@@ -210,8 +214,14 @@ registerAction2(
       return {
         cell,
         notebookEditor,
-        input: firstArg.input,
-        autoSend: firstArg.autoSend,
+        input:
+          "input" in firstArg && typeof firstArg.input === "string"
+            ? firstArg.input
+            : undefined,
+        autoSend:
+          "autoSend" in firstArg && typeof firstArg.autoSend === "boolean"
+            ? firstArg.autoSend
+            : undefined,
       };
     }
 

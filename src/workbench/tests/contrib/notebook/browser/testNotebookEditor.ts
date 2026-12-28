@@ -573,7 +573,7 @@ function _createTestNotebookEditor(
         return this;
       }
       override get onDidChangeSelection() {
-        return viewModel.onDidChangeSelection as Event<any>;
+        return Event.signal(viewModel.onDidChangeSelection);
       }
       override get onDidChangeOptions() {
         return viewModel.onDidChangeOptions;
@@ -663,7 +663,7 @@ export function createTestNotebookEditor(
   return _createTestNotebookEditor(instantiationService, disposables, cells);
 }
 
-export async function withTestNotebookDiffModel<R = any>(
+export async function withTestNotebookDiffModel<R = unknown>(
   originalCells: [
     source: string,
     lang: string,
@@ -752,12 +752,12 @@ export type MockNotebookCell = [
 
 export type MockDocumentSymbol = {
   name: string;
-  range: {};
+  range: object;
   kind?: number;
   children?: MockDocumentSymbol[];
 };
 
-export async function withTestNotebook<R = any>(
+export async function withTestNotebook<R = unknown>(
   cells: MockNotebookCell[],
   callback: (
     editor: IActiveTestNotebookEditorDelegate,

@@ -440,13 +440,13 @@ export class NotebookTextDiffEditor
     // throw new Error('Method not implemented.');
   }
 
-  async toggleInlineView(): Promise<void> {
+  toggleInlineView(): Promise<void> {
     this._layoutCancellationTokenSource?.dispose();
 
     this._inlineView = !this._inlineView;
 
     if (!this._lastLayoutProperties) {
-      return;
+      return Promise.resolve();
     }
 
     if (this._inlineView) {
@@ -474,6 +474,7 @@ export class NotebookTextDiffEditor
     this.updateLayout(this._layoutCancellationTokenSource.token)?.catch(
       onUnexpectedError,
     );
+    return Promise.resolve();
   }
 
   protected createEditor(parent: HTMLElement): void {
@@ -954,7 +955,7 @@ export class NotebookTextDiffEditor
     );
   }
 
-  private async _createModifiedWebview(
+  private _createModifiedWebview(
     id: string,
     viewType: string,
     resource: URI,
@@ -987,6 +988,7 @@ export class NotebookTextDiffEditor
     this._modifiedWebview.createWebview(this.window)?.catch(onUnexpectedError);
     this._modifiedWebview.element.style.width = `calc(50% - 16px)`;
     this._modifiedWebview.element.style.left = `calc(50%)`;
+    return Promise.resolve();
   }
   _generateFontFamily(): string {
     return (
@@ -995,7 +997,7 @@ export class NotebookTextDiffEditor
     );
   }
 
-  private async _createOriginalWebview(
+  private _createOriginalWebview(
     id: string,
     viewType: string,
     resource: URI,
@@ -1028,6 +1030,7 @@ export class NotebookTextDiffEditor
     this._originalWebview.createWebview(this.window)?.catch(onUnexpectedError);
     this._originalWebview.element.style.width = `calc(50% - 16px)`;
     this._originalWebview.element.style.left = `16px`;
+    return Promise.resolve();
   }
 
   override setOptions(options: INotebookEditorOptions | undefined): void {
@@ -1062,7 +1065,7 @@ export class NotebookTextDiffEditor
   ) {
     const diffElement = cellInfo.diffElement;
     // const activeWebview = diffSide === DiffSide.Modified ? this._modifiedWebview : this._originalWebview;
-    let diffSide = DiffSide.Original;
+    let diffSide: DiffSide;
 
     if (diffElement instanceof SideBySideDiffElementViewModel) {
       const info = CellUri.parse(cellInfo.cellUri);
@@ -1278,13 +1281,13 @@ export class NotebookTextDiffEditor
       .queue(
         output.source.model.outputId +
           (diffSide === DiffSide.Modified ? "-right" : "left"),
-        async () => {
+        () => {
           const activeWebview =
             diffSide === DiffSide.Modified
               ? this._modifiedWebview
               : this._originalWebview;
           if (!activeWebview) {
-            return;
+            return Promise.resolve();
           }
 
           if (!activeWebview.insetMapping.has(output.source)) {
@@ -1322,6 +1325,7 @@ export class NotebookTextDiffEditor
               [],
             );
           }
+          return Promise.resolve();
         },
       )
       ?.catch(onUnexpectedError);
@@ -1349,20 +1353,21 @@ export class NotebookTextDiffEditor
       .queue(
         displayOutput.model.outputId +
           (diffSide === DiffSide.Modified ? "-right" : "left"),
-        async () => {
+        () => {
           const activeWebview =
             diffSide === DiffSide.Modified
               ? this._modifiedWebview
               : this._originalWebview;
           if (!activeWebview) {
-            return;
+            return Promise.resolve();
           }
 
           if (!activeWebview.insetMapping.has(displayOutput)) {
-            return;
+            return Promise.resolve();
           }
 
           activeWebview.removeInsets([displayOutput]);
+          return Promise.resolve();
         },
       )
       ?.catch(onUnexpectedError);
@@ -1378,17 +1383,17 @@ export class NotebookTextDiffEditor
       .queue(
         displayOutput.model.outputId +
           (diffSide === DiffSide.Modified ? "-right" : "left"),
-        async () => {
+        () => {
           const activeWebview =
             diffSide === DiffSide.Modified
               ? this._modifiedWebview
               : this._originalWebview;
           if (!activeWebview) {
-            return;
+            return Promise.resolve();
           }
 
           if (!activeWebview.insetMapping.has(displayOutput)) {
-            return;
+            return Promise.resolve();
           }
 
           const cellTop = this._list.getCellViewScrollTop(cellDiffViewModel);
@@ -1410,6 +1415,7 @@ export class NotebookTextDiffEditor
             ],
             [],
           );
+          return Promise.resolve();
         },
       )
       ?.catch(onUnexpectedError);
@@ -1558,9 +1564,9 @@ registerThemingParticipant((theme, collector) => {
 	.notebook-text-diff-editor .diagonal-fill {
 		background-image: linear-gradient(
 			-45deg,
-			${diffDiagonalFillColor} 12.5%,
+			${diffDiagonalFillColor?.toString() ?? "transparent"} 12.5%,
 			#0000 12.5%, #0000 50%,
-			${diffDiagonalFillColor} 50%, ${diffDiagonalFillColor} 62.5%,
+			${diffDiagonalFillColor?.toString() ?? "transparent"} 50%, ${diffDiagonalFillColor?.toString() ?? "transparent"} 62.5%,
 			#0000 62.5%, #0000 100%
 		);
 		background-size: 8px 8px;

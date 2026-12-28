@@ -97,7 +97,7 @@ export abstract class DiffElementViewModelBase extends Disposable {
 }
 
 export class DiffElementPlaceholderViewModel extends DiffElementViewModelBase {
-  readonly type: "placeholder" = "placeholder";
+  readonly type = "placeholder";
   public hiddenCells: DiffElementCellViewModelBase[] = [];
   protected _unfoldHiddenCells = this._register(new Emitter<void>());
   onUnfoldHiddenCells = this._unfoldHiddenCells.event;

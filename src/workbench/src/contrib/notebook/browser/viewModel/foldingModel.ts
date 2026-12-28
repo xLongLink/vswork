@@ -374,7 +374,7 @@ export function* getMarkdownHeadersInCell(
   cellContent: string,
 ): Iterable<{ readonly depth: number; readonly text: string }> {
   for (const token of marked.lexer(cellContent, { gfm: true })) {
-    if (token.type === "heading") {
+    if (token.type === "heading" && typeof token.depth === "number") {
       yield {
         depth: token.depth,
         text: renderAsPlaintext({ value: token.raw }).trim(),

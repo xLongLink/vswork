@@ -551,7 +551,7 @@ export class NotebookProviderInfoStore extends Disposable {
       // Then register the schema handler as exclusive for that notebook
       disposables.add(
         this._editorResolverService.registerEditor(
-          `${Schemas.vscodeNotebookCell}:/**/${globPattern}`,
+          `${Schemas.vscodeNotebookCell}:/**/${typeof globPattern === "string" ? globPattern : globPattern.pattern}`,
           {
             ...notebookEditorInfo,
             priority: RegisteredEditorPriority.exclusive,
@@ -1192,7 +1192,7 @@ export class NotebookService extends Disposable implements INotebookService {
     stream?: VSBufferReadableStream,
   ): Promise<NotebookTextModel> {
     if (this._models.has(uri)) {
-      throw new Error(`notebook for ${uri} already exists`);
+      throw new Error(`notebook for ${uri.toString()} already exists`);
     }
 
     const info = await this.withNotebookDataProvider(viewType);
@@ -1233,7 +1233,7 @@ export class NotebookService extends Disposable implements INotebookService {
     const model = this.getNotebookTextModel(uri);
 
     if (!model) {
-      throw new Error(`notebook for ${uri} doesn't exist`);
+      throw new Error(`notebook for ${uri.toString()} doesn't exist`);
     }
 
     const info = await this.withNotebookDataProvider(model.viewType);
@@ -1273,7 +1273,7 @@ export class NotebookService extends Disposable implements INotebookService {
     const model = this.getNotebookTextModel(uri);
 
     if (!model) {
-      throw new Error(`notebook for ${uri} doesn't exist`);
+      throw new Error(`notebook for ${uri.toString()} doesn't exist`);
     }
 
     const info = await this.withNotebookDataProvider(model.viewType);

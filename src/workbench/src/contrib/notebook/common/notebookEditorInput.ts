@@ -305,6 +305,9 @@ export class NotebookEditorInput extends AbstractResourceEditorInput {
     }
 
     if (!provider.matches(target)) {
+      const formatPattern = (
+        value: string | glob.IRelativePattern | undefined,
+      ) => (typeof value === "string" ? value : (value?.pattern ?? "*"));
       const patterns = provider.selectors
         .map((pattern) => {
           if (typeof pattern === "string") {
@@ -312,18 +315,18 @@ export class NotebookEditorInput extends AbstractResourceEditorInput {
           }
 
           if (glob.isRelativePattern(pattern)) {
-            return `${pattern} (base ${pattern.base})`;
+            return `${pattern.pattern} (base ${pattern.base})`;
           }
 
           if (pattern.exclude) {
-            return `${pattern.include} (exclude: ${pattern.exclude})`;
+            return `${formatPattern(pattern.include)} (exclude: ${formatPattern(pattern.exclude)})`;
           } else {
-            return `${pattern.include}`;
+            return formatPattern(pattern.include);
           }
         })
         .join(", ");
       throw new Error(
-        `File name ${target} is not supported by ${provider.providerDisplayName}.\n\nPlease make sure the file name matches following patterns:\n${patterns}`,
+        `File name ${target.toString()} is not supported by ${provider.providerDisplayName}.\n\nPlease make sure the file name matches following patterns:\n${patterns}`,
       );
     }
 
@@ -379,17 +382,17 @@ export class NotebookEditorInput extends AbstractResourceEditorInput {
   }
 
   // called when users rename a notebook document
-  override async rename(
+  override rename(
     group: GroupIdentifier,
     target: URI,
   ): Promise<IMoveResult | undefined> {
     if (this.editorModelReference) {
-      return {
+      return Promise.resolve({
         editor: { resource: target },
         options: { override: this.viewType },
-      };
+      });
     }
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   override async revert(

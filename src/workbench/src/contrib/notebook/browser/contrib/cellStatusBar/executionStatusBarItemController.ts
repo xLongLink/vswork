@@ -91,7 +91,9 @@ export class NotebookStatusBarController extends Disposable {
       new NotebookVisibleCellObserver(this._notebookEditor),
     );
     this._register(
-      this._observer.onDidChangeVisibleCells(this._updateVisibleCells, this),
+      this._observer.onDidChangeVisibleCells(
+        this._updateVisibleCells.bind(this),
+      ),
     );
 
     this._updateEverything();
@@ -194,7 +196,7 @@ class ExecutionStateCellStatusBarItem extends Disposable {
     );
   }
 
-  private async _update() {
+  private _update() {
     const items = this._getItemsForCell();
     if (Array.isArray(items)) {
       this._currentItemIds = this._notebookViewModel.deltaCellStatusBarItems(
@@ -202,6 +204,7 @@ class ExecutionStateCellStatusBarItem extends Disposable {
         [{ handle: this._cell.handle, items }],
       );
     }
+    return Promise.resolve();
   }
 
   /**
@@ -384,7 +387,7 @@ class TimerCellStatusBarItem extends Disposable {
     );
   }
 
-  private async _update() {
+  private _update() {
     let timerItem: INotebookCellStatusBarItem | undefined;
     const runState = this._executionStateService.getCellExecution(
       this._cell.uri,
@@ -440,6 +443,7 @@ class TimerCellStatusBarItem extends Disposable {
         [{ handle: this._cell.handle, items }],
       );
     }
+    return Promise.resolve();
   }
 
   private _getTimeItem(

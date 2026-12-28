@@ -378,7 +378,7 @@ export class NotebookEditor
           toAction({
             id: "workbench.notebook.action.openAsText",
             label: localize("notebookOpenAsText", "Open As Text"),
-            run: async () => {
+            run: () => {
               this._editorService
                 .openEditor({
                   resource: input.resource,
@@ -388,6 +388,7 @@ export class NotebookEditor
                   },
                 })
                 ?.catch(onUnexpectedError);
+              return Promise.resolve();
             },
           }),
         ],
@@ -441,7 +442,9 @@ export class NotebookEditor
 
       this._widget = <IBorrowValue<NotebookEditorWidget>>(
         this._instantiationService.invokeFunction(
-          this._notebookWidgetService.retrieveWidget,
+          this._notebookWidgetService.retrieveWidget.bind(
+            this._notebookWidgetService,
+          ),
           this.group.id,
           input,
           undefined,
@@ -678,7 +681,7 @@ export class NotebookEditor
 
       this._handlePerfMark(perf, input, model.notebook);
       this._onDidChangeControl.fire();
-    } catch (e) {
+    } catch (e: unknown) {
       this.logService.warn("NotebookEditorWidget#setInput failed", e);
       if (isEditorOpenError(e)) {
         throw e;
@@ -713,7 +716,14 @@ export class NotebookEditor
       }
 
       const error = createEditorOpenError(
-        e instanceof Error ? e : new Error(e ? e.message : ""),
+        e instanceof Error
+          ? e
+          : new Error(
+              e && typeof e === "object" && "message" in e
+                ? String(e.message)
+                : "",
+              { cause: e },
+            ),
         [
           toAction({
             id: "workbench.notebook.action.openInTextEditor",

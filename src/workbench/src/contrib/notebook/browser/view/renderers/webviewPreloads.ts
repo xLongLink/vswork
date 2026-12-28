@@ -93,9 +93,9 @@ declare function requestIdleCallback(
 ): number;
 declare function cancelIdleCallback(handle: number): void;
 
-declare function __import(path: string): Promise<any>;
+declare function __import(path: string): Promise<unknown>;
 
-async function webviewPreloads(ctx: PreloadContext) {
+function webviewPreloads(ctx: PreloadContext) {
   // The use of global `window` should be fine in this context, even
   // with aux windows. This code is running from within an `iframe`
   // where there is only one `window` object anyway.
@@ -435,7 +435,7 @@ async function webviewPreloads(ctx: PreloadContext) {
     }
   };
 
-  const handleDataUrl = async (
+  const handleDataUrl = (
     data: string | ArrayBuffer | null,
     downloadName: string,
   ) => {
@@ -446,6 +446,7 @@ async function webviewPreloads(ctx: PreloadContext) {
         downloadName,
       },
     );
+    return Promise.resolve();
   };
 
   const handleBlobUrlClick = async (url: string, downloadName: string) => {
@@ -458,7 +459,7 @@ async function webviewPreloads(ctx: PreloadContext) {
       });
       reader.readAsDataURL(blob);
     } catch (e) {
-      console.error(e.message);
+      console.error(e instanceof Error ? e.message : e);
     }
   };
 
@@ -485,6 +486,16 @@ async function webviewPreloads(ctx: PreloadContext) {
     postKernelMessage(data: unknown): void;
   }
 
+  function hasActivate<T extends KernelPreloadModule | RendererModule>(
+    value: unknown,
+  ): value is T {
+    return (
+      !!value &&
+      typeof value === "object" &&
+      "activate" in value &&
+      typeof value.activate === "function"
+    );
+  }
   interface KernelPreloadModule {
     activate(ctx: KernelPreloadContext): Promise<void> | void;
   }
@@ -515,8 +526,8 @@ async function webviewPreloads(ctx: PreloadContext) {
   }
 
   async function activateModuleKernelPreload(url: string) {
-    const module: KernelPreloadModule = await __import(url);
-    if (!module.activate) {
+    const module = await __import(url);
+    if (!hasActivate<KernelPreloadModule>(module)) {
       console.error(
         `Notebook preload '${url}' was expected to be a module but it does not export an 'activate' function`,
       );
@@ -958,7 +969,11 @@ async function webviewPreloads(ctx: PreloadContext) {
     }
 
     // Replace [node] with <tagName ...attributes>[node]</tagName>
-    function wrapNodeInHighlight(node: Text, tagName: string, attributes: any) {
+    function wrapNodeInHighlight(
+      node: Text,
+      tagName: string,
+      attributes: Record<string, string>,
+    ) {
       const highlightElement = node.ownerDocument.createElement(tagName);
       Object.keys(attributes).forEach((key) => {
         highlightElement.setAttribute(key, attributes[key]);
@@ -1010,13 +1025,16 @@ async function webviewPreloads(ctx: PreloadContext) {
       }
     }
 
-    function _updateHighlight(highlightElement: Element, attributes: any = {}) {
+    function _updateHighlight(
+      highlightElement: Element,
+      attributes: Record<string, string> = {},
+    ) {
       Object.keys(attributes).forEach((key) => {
         highlightElement.setAttribute(key, attributes[key]);
       });
     }
 
-    function updateHighlights(attributes: any) {
+    function updateHighlights(attributes: Record<string, string>) {
       for (const highlightElement of highlightElements) {
         _updateHighlight(highlightElement, attributes);
       }
@@ -1139,7 +1157,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           listener.fn.call(listener.thisArg, data);
         }
       },
-      event(fn, thisArg, disposables) {
+      event(fn, thisArg: unknown, disposables) {
         const listenerObj = { fn, thisArg };
         const disposable: IDisposable = {
           dispose: () => {
@@ -1261,7 +1279,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           return textDecoder.decode(valueBytes);
         },
 
-        json() {
+        json(): unknown {
           return JSON.parse(this.text());
         },
 
@@ -1550,7 +1568,6 @@ async function webviewPreloads(ctx: PreloadContext) {
       const match = highlightInfo.matches[index];
 
       if (match) {
-        let offset = 0;
         try {
           const outputOffset = window.document
             .getElementById(match.id)!
@@ -1561,7 +1578,7 @@ async function webviewPreloads(ctx: PreloadContext) {
             inline: "nearest",
           });
           const rangeOffset = match.originalRange.getBoundingClientRect().top;
-          offset = rangeOffset - outputOffset;
+          const offset = rangeOffset - outputOffset;
           postNotebookMessage("didFindHighlightCurrent", {
             offset,
           });
@@ -1827,9 +1844,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           const anchorNode = selection.anchorNode?.parentElement;
 
           if (anchorNode) {
-            const lastEl: any = matches.length
-              ? matches[matches.length - 1]
-              : null;
+            const lastEl = matches.length ? matches[matches.length - 1] : null;
 
             // Optimization: avoid searching for the output container
             if (
@@ -1973,7 +1988,7 @@ async function webviewPreloads(ctx: PreloadContext) {
         const imageToCopy = await ensureImageLoaded(image);
 
         // Build clipboard data with both image and text formats
-        const clipboardData: Record<string, any> = {
+        const clipboardData: Record<string, string | Promise<Blob>> = {
           "image/png": new Promise((resolve) => {
             const canvas = document.createElement("canvas");
             canvas.width = imageToCopy.naturalWidth;
@@ -2336,7 +2351,7 @@ async function webviewPreloads(ctx: PreloadContext) {
       const context: RendererContext = {
         setState: (newState) =>
           vscode.setState({ ...vscode.getState(), [id]: newState }),
-        getState: <T>() => {
+        getState: () => {
           const state = vscode.getState();
           return typeof state === "object" && state ? state[id] : undefined;
         },
@@ -2403,14 +2418,12 @@ async function webviewPreloads(ctx: PreloadContext) {
         await kernelPreloads.waitForAllCurrent();
 
         const importStart = performance.now();
-        const module: RendererModule = await __import(
-          this.data.entrypoint.path,
-        );
+        const module = await __import(this.data.entrypoint.path);
         this.postDebugMessage("Imported renderer", {
           duration: `${performance.now() - importStart}ms`,
         });
 
-        if (!module) {
+        if (!hasActivate<RendererModule>(module)) {
           return;
         }
 
@@ -2504,7 +2517,7 @@ async function webviewPreloads(ctx: PreloadContext) {
      */
     public waitForAllCurrent() {
       return Promise.all(
-        [...this.preloads.values()].map((p) => p.catch((err) => err)),
+        [...this.preloads.values()].map((p) => p.catch((err: unknown) => err)),
       );
     }
   })();
@@ -2842,12 +2855,12 @@ async function webviewPreloads(ctx: PreloadContext) {
     public async ensureMarkupCell(
       info: webviewMessages.IMarkupCellInitialization,
     ): Promise<void> {
-      let cell = this._markupCells.get(info.cellId);
+      const cell = this._markupCells.get(info.cellId);
       if (cell) {
         cell.element.style.visibility = info.visible ? "" : "hidden";
         await cell.updateContentAndRender(info.content, info.metadata);
       } else {
-        cell = await this.createMarkupCell(info, info.offset, info.visible);
+        await this.createMarkupCell(info, info.offset, info.visible);
       }
     }
 
@@ -2930,7 +2943,8 @@ async function webviewPreloads(ctx: PreloadContext) {
         data.requiredPreloads.map((p) =>
           kernelPreloads.waitFor(p.uri).then(
             () => undefined,
-            (err) => err,
+            (err: unknown) =>
+              err instanceof Error ? err : new Error(String(err)),
           ),
         ),
       );
@@ -3078,7 +3092,7 @@ async function webviewPreloads(ctx: PreloadContext) {
       top: number,
       metadata: NotebookCellMetadata,
     ) {
-      const self = this;
+      const getMetadata = () => this._content.metadata;
       this.id = id;
       this._content = { value: content, version: 0, metadata: metadata };
 
@@ -3092,7 +3106,7 @@ async function webviewPreloads(ctx: PreloadContext) {
         mime,
 
         get metadata(): NotebookCellMetadata {
-          return self._content.metadata;
+          return getMetadata();
         },
 
         text: (): string => {
@@ -3122,7 +3136,7 @@ async function webviewPreloads(ctx: PreloadContext) {
         _allOutputItems: [
           {
             mime,
-            getItem: async () => this.outputItem,
+            getItem: () => Promise.resolve(this.outputItem),
           },
         ],
       });
@@ -3296,7 +3310,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           metadata ?? this._content.metadata,
         )?.catch(console.error);
       } else {
-        this.updateMarkupDimensions()?.catch(console.error);
+        this.updateMarkupDimensions();
       }
     }
 
@@ -3306,14 +3320,14 @@ async function webviewPreloads(ctx: PreloadContext) {
 
     public unhide() {
       this.element.style.visibility = "";
-      this.updateMarkupDimensions()?.catch(console.error);
+      this.updateMarkupDimensions();
     }
 
     public remove() {
       this.element.remove();
     }
 
-    private async updateMarkupDimensions() {
+    private updateMarkupDimensions() {
       dimensionUpdater.updateHeight(this.id, this.element.offsetHeight, {
         isOutput: false,
       });
@@ -3887,7 +3901,7 @@ export function preloadsScriptStr(
   // of using `import(...)` directly
   return `
 		const __import = (x) => import(x);
-		(${webviewPreloads})(
+		(${webviewPreloads.toString()})(
 			JSON.parse(decodeURIComponent("${encodeURIComponent(JSON.stringify(ctx))}"))
 		)\n//# sourceURL=notebookWebviewPreloads.js\n`;
 }

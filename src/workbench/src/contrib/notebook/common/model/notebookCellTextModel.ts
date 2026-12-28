@@ -321,12 +321,13 @@ export class NotebookCellTextModel extends Disposable implements ICell {
     this.autoDetectLanguage()?.catch(onUnexpectedError);
   }
 
-  async autoDetectLanguage(): Promise<void> {
+  autoDetectLanguage(): Promise<void> {
     if (this._autoLanguageDetectionEnabled) {
       this.autoDetectLanguageThrottler
         .trigger(() => this._doAutoDetectLanguage())
         ?.catch(onUnexpectedError);
     }
+    return Promise.resolve();
   }
 
   private async _doAutoDetectLanguage(): Promise<void> {
@@ -721,7 +722,7 @@ export function getFormattedMetadataJSON(
   language?: string,
   sortKeys?: boolean,
 ): string {
-  let filteredMetadata: { [key: string]: any } = {};
+  let filteredMetadata: { [key: string]: unknown } = {};
 
   if (transientCellMetadata) {
     const keys = new Set([...Object.keys(metadata)]);
@@ -755,7 +756,7 @@ export function getFormattedMetadataJSON(
 /**
  * Sort the JSON to ensure when diffing, the JSON keys are sorted & matched correctly in diff view.
  */
-export function sortObjectPropertiesRecursively(obj: any): any {
+export function sortObjectPropertiesRecursively(obj: unknown): unknown {
   if (Array.isArray(obj)) {
     return obj.map(sortObjectPropertiesRecursively);
   }
@@ -765,12 +766,15 @@ export function sortObjectPropertiesRecursively(obj: any): any {
     typeof obj === "object" &&
     Object.keys(obj).length > 0
   ) {
-    return Object.keys(obj)
-      .sort()
-      .reduce<Record<string, any>>((sortedObj, prop) => {
-        sortedObj[prop] = sortObjectPropertiesRecursively(obj[prop]);
-        return sortedObj;
-      }, {});
+    const entries = Object.entries(obj).sort(([a], [b]) =>
+      a < b ? -1 : a > b ? 1 : 0,
+    );
+    return Object.fromEntries(
+      entries.map(([key, value]) => [
+        key,
+        sortObjectPropertiesRecursively(value),
+      ]),
+    );
   }
   return obj;
 }

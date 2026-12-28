@@ -276,8 +276,10 @@ suite("Notebook cell editor overflow widgets", () => {
       unhideMarkupPreviews: async () => {},
       createMarkupPreview: async () => {},
     };
-    const cellNotebookEditor: IActiveNotebookEditorDelegate = Object.create(
-      notebookEditor,
+    const cellNotebookEditor = new (mock<IActiveNotebookEditorDelegate>())();
+    Object.setPrototypeOf(cellNotebookEditor, notebookEditor);
+    Object.defineProperties(
+      cellNotebookEditor,
       Object.getOwnPropertyDescriptors(overrides),
     );
 

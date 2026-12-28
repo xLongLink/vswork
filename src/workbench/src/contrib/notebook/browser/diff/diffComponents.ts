@@ -968,28 +968,21 @@ abstract class AbstractElementRenderer extends Disposable {
 
   private _applySanitizedMetadataChanges(
     currentMetadata: NotebookCellMetadata,
-    newMetadata: any,
+    newMetadata: string,
   ) {
-    const result: { [key: string]: any } = {};
+    const result: NotebookCellMetadata = {};
     try {
-      const newMetadataObj = JSON.parse(newMetadata);
-      const keys = new Set([...Object.keys(newMetadataObj)]);
-      for (const key of keys) {
-        switch (key as keyof NotebookCellMetadata) {
-          case "inputCollapsed":
-          case "outputCollapsed":
-            // boolean
-            if (typeof newMetadataObj[key] === "boolean") {
-              result[key] = newMetadataObj[key];
-            } else {
-              result[key] = currentMetadata[key as keyof NotebookCellMetadata];
-            }
-            break;
-
-          default:
-            result[key] = newMetadataObj[key];
-            break;
-        }
+      const newMetadataObj: unknown = JSON.parse(newMetadata);
+      if (!newMetadataObj || typeof newMetadataObj !== "object") {
+        return;
+      }
+      for (const [key, value] of Object.entries(newMetadataObj)) {
+        const collapseFlag =
+          key === "inputCollapsed" || key === "outputCollapsed";
+        result[key] =
+          collapseFlag && typeof value !== "boolean"
+            ? currentMetadata[key]
+            : value;
       }
 
       const index = this.notebookEditor.textModel!.cells.indexOf(
@@ -1008,7 +1001,9 @@ abstract class AbstractElementRenderer extends Disposable {
         undefined,
         true,
       );
-    } catch {}
+    } catch {
+      return;
+    }
   }
 
   private async _buildMetadataEditor() {

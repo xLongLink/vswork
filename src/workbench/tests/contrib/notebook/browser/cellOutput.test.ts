@@ -42,7 +42,7 @@ suite("CellOutput", () => {
       INotebookService,
       new (class extends mock<INotebookService>() {
         override getOutputMimeTypeInfo(
-          _textModel: any,
+          _textModel: unknown,
           _kernelProvides: readonly string[] | undefined,
           output: IOutputDto,
         ) {

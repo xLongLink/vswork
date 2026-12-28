@@ -644,7 +644,7 @@ export class FindModel extends Disposable {
     if (!this._notebookEditor.hasModel()) {
       return null;
     }
-    let ret: CellFindMatchWithIndex[] | null = null;
+
     const val = this._state.searchString;
     const wordSeparators = this._configurationService.inspect<string>(
       "editor.wordSeparators",
@@ -662,7 +662,7 @@ export class FindModel extends Disposable {
       findScope: this._state.filters?.findScope,
     };
 
-    ret = await this._notebookEditor.find(val, options, token);
+    const ret = await this._notebookEditor.find(val, options, token);
 
     if (token.isCancellationRequested) {
       return null;

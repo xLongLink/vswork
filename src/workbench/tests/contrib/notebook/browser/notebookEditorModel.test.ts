@@ -423,7 +423,12 @@ suite("NotebookFileWorkingCopyModel", function () {
       await model.snapshot(SnapshotContext.Backup, CancellationToken.None);
       assert.fail("Expected snapshot to throw an error for large output");
     } catch (e) {
-      assert.notEqual(e.code, "ERR_ASSERTION", e.message);
+      assert.ok(e instanceof Error);
+      assert.notEqual(
+        "code" in e ? e.code : undefined,
+        "ERR_ASSERTION",
+        e.message,
+      );
     }
 
     await model.snapshot(SnapshotContext.Save, CancellationToken.None);

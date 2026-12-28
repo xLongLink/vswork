@@ -68,7 +68,7 @@ export class NotebookRunSingleCellInSection extends Action2 {
     });
   }
 
-  override async run(_accessor: ServicesAccessor, context: any): Promise<void> {
+  override run(_accessor: ServicesAccessor, context: unknown): void {
     if (!checkOutlineEntryContext(context)) {
       return;
     }
@@ -121,7 +121,7 @@ export class NotebookRunCellsInSection extends Action2 {
     });
   }
 
-  override async run(_accessor: ServicesAccessor, context: any): Promise<void> {
+  override run(_accessor: ServicesAccessor, context: unknown): void {
     let cell: ICellViewModel;
     if (checkOutlineEntryContext(context)) {
       cell = context.outlineEntry.cell;
@@ -199,7 +199,7 @@ export class NotebookFoldSection extends Action2 {
     });
   }
 
-  override async run(_accessor: ServicesAccessor, context: any): Promise<void> {
+  override run(_accessor: ServicesAccessor, context: unknown): void {
     if (!checkOutlineEntryContext(context)) {
       return;
     }
@@ -255,7 +255,7 @@ export class NotebookExpandSection extends Action2 {
     });
   }
 
-  override async run(_accessor: ServicesAccessor, context: any): Promise<void> {
+  override run(_accessor: ServicesAccessor, context: unknown): void {
     if (!checkOutlineEntryContext(context)) {
       return;
     }
@@ -286,9 +286,16 @@ export class NotebookExpandSection extends Action2 {
  * @returns true if context is valid, false otherwise
  */
 function checkOutlineEntryContext(
-  context: any,
+  context: unknown,
 ): context is NotebookOutlineEntryArgs {
-  return !!(context && context.notebookEditor && context.outlineEntry);
+  return !!(
+    context &&
+    typeof context === "object" &&
+    "notebookEditor" in context &&
+    context.notebookEditor &&
+    "outlineEntry" in context &&
+    context.outlineEntry
+  );
 }
 
 /**
@@ -298,8 +305,17 @@ function checkOutlineEntryContext(
  * @param context - Notebook Outline Context containing a notebook editor and outline entry
  * @returns true if context is valid, false otherwise
  */
-function checkNotebookCellContext(context: any): context is NotebookCellArgs {
-  return !!(context && context.notebookEditor && context.cell);
+function checkNotebookCellContext(
+  context: unknown,
+): context is NotebookCellArgs {
+  return !!(
+    context &&
+    typeof context === "object" &&
+    "notebookEditor" in context &&
+    context.notebookEditor &&
+    "cell" in context &&
+    context.cell
+  );
 }
 
 registerAction2(NotebookRunSingleCellInSection);

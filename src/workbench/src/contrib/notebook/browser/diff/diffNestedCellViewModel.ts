@@ -7,7 +7,6 @@ import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { PrefixSumComputer } from "@vswork/editor/common/model/prefixSumComputer.js";
-import { IDiffNestedCellViewModel } from "./notebookDiffEditorBrowser.js";
 import {
   ICellOutputViewModel,
   IGenericCellViewModel,
@@ -19,7 +18,7 @@ import { INotebookService } from "../../common/notebookService.js";
 
 export class DiffNestedCellViewModel
   extends Disposable
-  implements IDiffNestedCellViewModel, IGenericCellViewModel
+  implements IGenericCellViewModel
 {
   private _id: string;
   get id() {
@@ -123,7 +122,7 @@ export class DiffNestedCellViewModel
         this._onDidChangeOutputLayout.fire();
       }),
     );
-    this._outputCollection = new Array(this.textModel.outputs.length);
+    this._outputCollection = new Array<number>(this.textModel.outputs.length);
   }
 
   private _ensureOutputsTop() {

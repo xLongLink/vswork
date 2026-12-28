@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI, UriComponents } from "@vswork/core/common/uri.js";
+import {
+  URI,
+  UriComponents,
+  isUriComponents,
+} from "@vswork/core/common/uri.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   Action2,
@@ -39,7 +43,7 @@ import {
   WorkbenchActionExecutedClassification,
   WorkbenchActionExecutedEvent,
 } from "@vswork/core/common/actions.js";
-import { TypeConstraint, hasKey } from "@vswork/core/common/types.js";
+import { TypeConstraint } from "@vswork/core/common/types.js";
 import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
 import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
@@ -138,20 +142,15 @@ function getWidgetFromUri(accessor: ServicesAccessor, uri: URI) {
   return undefined;
 }
 
-export function getContextFromUri(accessor: ServicesAccessor, context?: any) {
-  const uri = URI.revive(context);
-
-  if (uri) {
-    const widget = getWidgetFromUri(accessor, uri);
-
-    if (widget) {
-      return {
-        notebookEditor: widget,
-      };
-    }
+export function getContextFromUri(
+  accessor: ServicesAccessor,
+  context?: unknown,
+) {
+  if (!isUriComponents(context)) {
+    return undefined;
   }
-
-  return undefined;
+  const notebookEditor = getWidgetFromUri(accessor, URI.revive(context));
+  return notebookEditor ? { notebookEditor } : undefined;
 }
 
 export function findTargetCellEditor(
@@ -198,29 +197,27 @@ export abstract class NotebookAction extends Action2 {
 
   async run(
     accessor: ServicesAccessor,
-    context?: any,
-    ...additionalArgs: any[]
+    context?: unknown,
+    ...additionalArgs: unknown[]
   ): Promise<void> {
     sendEntryTelemetry(accessor, this.desc.id, context);
 
-    if (!this.isNotebookActionContext(context)) {
-      context = this.getEditorContextFromArgsOrActive(
-        accessor,
-        context,
-        ...additionalArgs,
-      );
-      if (!context) {
-        return;
-      }
+    const resolved = this.isNotebookActionContext(context)
+      ? context
+      : this.getEditorContextFromArgsOrActive(
+          accessor,
+          context,
+          ...additionalArgs,
+        );
+    if (resolved) {
+      return this.runWithContext(accessor, resolved);
     }
-
-    return this.runWithContext(accessor, context);
   }
 
   abstract runWithContext(
     accessor: ServicesAccessor,
     context: INotebookActionContext,
-  ): Promise<void>;
+  ): void | Promise<void>;
 
   private isNotebookActionContext(
     context?: unknown,
@@ -230,8 +227,8 @@ export abstract class NotebookAction extends Action2 {
 
   getEditorContextFromArgsOrActive(
     accessor: ServicesAccessor,
-    _context?: any,
-    ..._additionalArgs: any[]
+    _context?: unknown,
+    ..._additionalArgs: unknown[]
   ): INotebookActionContext | undefined {
     return getContextFromActiveEditor(accessor.get(IEditorService));
   }
@@ -271,7 +268,7 @@ export abstract class NotebookMultiCellAction extends Action2 {
   abstract runWithContext(
     accessor: ServicesAccessor,
     context: INotebookCommandContext | INotebookCellToolbarActionContext,
-  ): Promise<void>;
+  ): void | Promise<void>;
 
   /**
    * The action/command args are resolved in following order
@@ -281,7 +278,7 @@ export abstract class NotebookMultiCellAction extends Action2 {
    */
   async run(
     accessor: ServicesAccessor,
-    ...additionalArgs: any[]
+    ...additionalArgs: unknown[]
   ): Promise<void> {
     const context = additionalArgs[0];
 
@@ -331,7 +328,7 @@ export abstract class NotebookCellAction<
   protected getCellContextFromArgs(
     _accessor: ServicesAccessor,
     _context?: T,
-    ..._additionalArgs: any[]
+    ..._additionalArgs: unknown[]
   ): INotebookCellActionContext | undefined {
     return undefined;
   }
@@ -339,7 +336,7 @@ export abstract class NotebookCellAction<
   override async run(
     accessor: ServicesAccessor,
     context?: INotebookCellActionContext,
-    ...additionalArgs: any[]
+    ...additionalArgs: unknown[]
   ): Promise<void> {
     sendEntryTelemetry(accessor, this.desc.id, context);
 
@@ -366,7 +363,7 @@ export abstract class NotebookCellAction<
   abstract override runWithContext(
     accessor: ServicesAccessor,
     context: INotebookCellActionContext,
-  ): Promise<void>;
+  ): void | Promise<void>;
 }
 
 export const executeNotebookCondition = ContextKeyExpr.or(
@@ -383,11 +380,16 @@ interface IMultiCellArgs {
 function sendEntryTelemetry(
   accessor: ServicesAccessor,
   id: string,
-  context?: any,
+  context?: unknown,
 ) {
   if (context) {
     const telemetryService = accessor.get(ITelemetryService);
-    if (context.source) {
+    if (
+      typeof context === "object" &&
+      "source" in context &&
+      typeof context.source === "string" &&
+      context.source
+    ) {
       telemetryService.publicLog2<
         WorkbenchActionExecutedEvent,
         WorkbenchActionExecutedClassification
@@ -405,7 +407,8 @@ function sendEntryTelemetry(
       });
     } else if (
       context &&
-      hasKey(context, { from: true }) &&
+      typeof context === "object" &&
+      "from" in context &&
       context.from === "cellContainer"
     ) {
       telemetryService.publicLog2<
@@ -486,7 +489,7 @@ export function getEditorFromArgsOrActivePane(
 
 export function parseMultiCellExecutionArgs(
   accessor: ServicesAccessor,
-  ...args: any[]
+  ...args: unknown[]
 ): INotebookCommandContext | undefined {
   const firstArg = args[0];
 
@@ -513,7 +516,10 @@ export function parseMultiCellExecutionArgs(
   if (isICellRange(firstArg)) {
     // cellRange, document
     const secondArg = args[1];
-    const editor = getEditorFromArgsOrActivePane(accessor, secondArg);
+    const editor = getEditorFromArgsOrActivePane(
+      accessor,
+      isUriComponents(secondArg) ? secondArg : undefined,
+    );
     if (!editor) {
       return;
     }

@@ -29,7 +29,7 @@ export function getFormattedNotebookMetadataJSON(
   transientMetadata: TransientDocumentMetadata | undefined,
   metadata: NotebookDocumentMetadata,
 ) {
-  let filteredMetadata: { [key: string]: any } = {};
+  let filteredMetadata: { [key: string]: unknown } = {};
 
   if (transientMetadata) {
     const keys = new Set([...Object.keys(metadata)]);

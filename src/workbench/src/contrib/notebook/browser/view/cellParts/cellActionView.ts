@@ -109,7 +109,7 @@ export class UnifiedSubmenuActionView extends SubmenuEntryActionViewItem {
       TouchEventType.Tap,
     ]) {
       this._register(
-        DOM.addDisposableListener(container, event, (e) =>
+        DOM.addDisposableListener(container, event, (e: DOM.EventLike) =>
           this.onClick(e, true),
         ),
       );

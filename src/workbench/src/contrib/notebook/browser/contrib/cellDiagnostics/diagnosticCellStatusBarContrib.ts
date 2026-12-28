@@ -83,7 +83,7 @@ class DiagnosticCellStatusBarItem extends Disposable {
     );
   }
 
-  private async updateSparkleItem(error: ICellExecutionError | undefined) {
+  private updateSparkleItem(error: ICellExecutionError | undefined) {
     let item: INotebookCellStatusBarItem | undefined;
 
     if (error?.location && this.hasNotebookAgent()) {

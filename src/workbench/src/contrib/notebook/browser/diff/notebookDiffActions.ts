@@ -461,7 +461,7 @@ registerAction2(
         },
       });
     }
-    async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+    run(accessor: ServicesAccessor, ...args: unknown[]): void {
       const uri = args[0] as URI;
       const editorService = accessor.get(IEditorService);
       const activeEditorPane = editorService.activeEditorPane;
@@ -527,7 +527,7 @@ registerAction2(
         },
       });
     }
-    async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+    run(accessor: ServicesAccessor, ...args: unknown[]): void {
       const uri = args[0] as URI;
       const editorService = accessor.get(IEditorService);
       const activeEditorPane = editorService.activeEditorPane;
@@ -836,7 +836,7 @@ class ToggleRenderAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): void {
     const configurationService = accessor.get(IConfigurationService);
 
     if (this.toggleOutputs !== undefined) {

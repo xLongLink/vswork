@@ -60,7 +60,7 @@ export class NotebookDeletedCellDecorator
           menuId: MenuId;
           className: string;
           telemetrySource?: string;
-          argFactory: (deletedCellIndex: number) => any;
+          argFactory: (deletedCellIndex: number) => unknown;
           actionViewItemProvider?: IActionViewItemProvider;
         }
       | undefined,
@@ -280,7 +280,7 @@ export class NotebookDeletedCellWidget extends Disposable {
           menuId: MenuId;
           className: string;
           telemetrySource?: string;
-          argFactory: (deletedCellIndex: number) => any;
+          argFactory: (deletedCellIndex: number) => unknown;
           actionViewItemProvider?: IActionViewItemProvider;
         }
       | undefined,
@@ -330,7 +330,7 @@ export class NotebookDeletedCellWidget extends Disposable {
       fontInfo.lineHeight
         ? `line-height: ${fontInfo.lineHeight}px;`
         : "" + layoutInfo?.contentLeft
-          ? `margin-left: ${layoutInfo}px;`
+          ? `margin-left: ${layoutInfo?.contentLeft ?? 0}px;`
           : "" + `white-space: pre;`;
 
     const rootContainer = this.container;

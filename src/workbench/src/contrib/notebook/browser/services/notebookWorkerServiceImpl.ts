@@ -25,6 +25,7 @@ import {
   INotebookDiffResult,
   NotebookCellsChangeType,
   NotebookRawContentEventDto,
+  createNotebookDictionary,
 } from "../../common/notebookCommon.js";
 import { INotebookService } from "../../common/notebookService.js";
 import { NotebookWorker } from "../../common/services/notebookWebWorker.js";
@@ -101,9 +102,9 @@ class WorkerManager extends Disposable {
 
 class NotebookEditorModelManager extends Disposable {
   private _syncedModels: { [modelUrl: string]: IDisposable } =
-    Object.create(null);
+    createNotebookDictionary();
   private _syncedModelsLastUsedTime: { [modelUrl: string]: number } =
-    Object.create(null);
+    createNotebookDictionary();
 
   constructor(
     private readonly _proxy: Proxied<NotebookWorker>,

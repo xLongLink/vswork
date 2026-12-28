@@ -47,7 +47,7 @@ export class FindMatchDecorationModel extends Disposable {
     this.setAllFindMatchesDecorations([]);
   }
 
-  public async highlightCurrentFindMatchDecorationInCell(
+  public highlightCurrentFindMatchDecorationInCell(
     cell: ICellViewModel,
     cellRange: Range,
   ): Promise<number | null> {
@@ -96,7 +96,7 @@ export class FindMatchDecorationModel extends Disposable {
         ],
       );
 
-    return null;
+    return Promise.resolve(null);
   }
 
   public async highlightCurrentFindMatchDecorationInWebview(

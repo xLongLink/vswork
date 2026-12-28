@@ -431,10 +431,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
-    ): Promise<void> {
+    ): void {
       const notebookExecutionStateService = accessor.get(
         INotebookExecutionStateService,
       );
@@ -520,10 +520,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookActionContext,
-    ): Promise<void> {
+    ): void {
       const notebookExecutionStateService = accessor.get(
         INotebookExecutionStateService,
       );
@@ -648,7 +648,7 @@ registerAction2(
     protected override getCellContextFromArgs(
       accessor: ServicesAccessor,
       context?: ICellRange,
-      ...additionalArgs: any[]
+      ...additionalArgs: unknown[]
     ): IChangeCellContext | undefined {
       if (
         !context ||
@@ -983,9 +983,12 @@ registerAction2(
       ].map((item) => {
         return {
           id: item.desc.id,
-          label: item.desc.title.toString(),
+          label:
+            typeof item.desc.title === "string"
+              ? item.desc.title
+              : item.desc.title.value,
           run: () => {
-            instantiationService.invokeFunction(item.run);
+            instantiationService.invokeFunction(item.run.bind(item));
           },
         };
       });

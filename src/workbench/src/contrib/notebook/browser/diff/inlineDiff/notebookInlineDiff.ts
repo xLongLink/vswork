@@ -180,7 +180,7 @@ export class NotebookInlineDiffDecorationContribution
       this.cachedNotebookDiff.originalVersion !== this.previous.versionId ||
       this.cachedNotebookDiff.version !== current.versionId
     ) {
-      let diffInfo: { cellDiffInfo: CellDiffInfo[] } = { cellDiffInfo: [] };
+      let diffInfo: { cellDiffInfo: CellDiffInfo[] };
       try {
         const notebookDiff = await this.notebookEditorWorkerService.computeDiff(
           this.previous.uri,
@@ -202,14 +202,14 @@ export class NotebookInlineDiffDecorationContribution
       this.deletedCellDecorator?.apply(diffInfo.cellDiffInfo, this.previous);
     }
 
-    await this.updateCells(
+    this.updateCells(
       this.previous,
       current,
       this.cachedNotebookDiff.cellDiffInfo,
     );
   }
 
-  private async updateCells(
+  private updateCells(
     original: NotebookTextModel,
     modified: NotebookTextModel,
     cellDiffs: CellDiffInfo[],

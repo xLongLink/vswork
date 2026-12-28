@@ -82,7 +82,7 @@ CommandsRegistry.registerCommand(
 
 CommandsRegistry.registerCommand(
   "_resolveNotebookKernels",
-  async (
+  (
     accessor,
     args: {
       viewType: string;
@@ -105,13 +105,15 @@ CommandsRegistry.registerCommand(
       notebookType: args.viewType,
     });
 
-    return kernels.all.map((provider) => ({
-      id: provider.id,
-      label: provider.label,
-      description: provider.description,
-      detail: provider.detail,
-      isPreferred: false, // todo@jrieken,@rebornix
-      preloads: provider.preloadUris,
-    }));
+    return Promise.resolve(
+      kernels.all.map((provider) => ({
+        id: provider.id,
+        label: provider.label,
+        description: provider.description,
+        detail: provider.detail,
+        isPreferred: false, // todo@jrieken,@rebornix
+        preloads: provider.preloadUris,
+      })),
+    );
   },
 );

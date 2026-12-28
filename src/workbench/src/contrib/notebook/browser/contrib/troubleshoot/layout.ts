@@ -80,7 +80,7 @@ export class TroubleshootController
     }
   }
 
-  private _log(cell: ICellViewModel, e: any) {
+  private _log(cell: ICellViewModel, e: unknown) {
     if (this._enabled) {
       const oldHeight = (
         this._notebookEditor as NotebookEditorWidget
@@ -426,7 +426,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    run(accessor: ServicesAccessor): void {
       const editorService = accessor.get(IEditorService);
       const editor = getNotebookEditorFromEditorPane(
         editorService.activeEditorPane,
@@ -458,7 +458,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    run(accessor: ServicesAccessor): void {
       const editorService = accessor.get(IEditorService);
       const editor = getNotebookEditorFromEditorPane(
         editorService.activeEditorPane,
@@ -490,7 +490,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    run(accessor: ServicesAccessor): void {
       const notebookService = accessor.get(INotebookService);
       notebookService.clearEditorCache();
     }

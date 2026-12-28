@@ -238,7 +238,7 @@ export class NotebookViewZones extends Disposable {
   }
 }
 
-function safeInvoke1Arg(func: Function, arg1: unknown): void {
+function safeInvoke1Arg<T>(func: (arg: T) => void, arg1: T): void {
   try {
     func(arg1);
   } catch (e) {
@@ -261,7 +261,7 @@ class ToggleNotebookViewZoneDeveloperAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): void {
     const editorService = accessor.get(IEditorService);
     const editor = getNotebookEditorFromEditorPane(
       editorService.activeEditorPane,

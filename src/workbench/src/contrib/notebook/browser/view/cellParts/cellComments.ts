@@ -53,7 +53,7 @@ export class CellComments extends CellContentPart {
     );
 
     this._register(
-      this.themeService.onDidColorThemeChange(this._applyTheme, this),
+      this.themeService.onDidColorThemeChange(this._applyTheme.bind(this)),
     );
     // TODO @rebornix onDidChangeLayout (font change)
     // this._register(this.notebookEditor.onDidchangeLa)

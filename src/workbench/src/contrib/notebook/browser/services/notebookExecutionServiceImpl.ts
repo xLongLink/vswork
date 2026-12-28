@@ -166,7 +166,7 @@ export class NotebookExecutionService
     }
   }
 
-  async cancelNotebookCells(
+  cancelNotebookCells(
     notebook: INotebookTextModel,
     cells: Iterable<NotebookCellTextModel>,
   ): Promise<void> {
@@ -174,6 +174,7 @@ export class NotebookExecutionService
       notebook,
       Array.from(cells, (cell) => cell.handle),
     )?.catch(onUnexpectedError);
+    return Promise.resolve();
   }
 
   private readonly cellExecutionParticipants =

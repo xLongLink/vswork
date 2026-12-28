@@ -53,7 +53,7 @@ const profiles = {
 
 async function applyProfile(
   configService: IConfigurationService,
-  profile: Record<string, any>,
+  profile: Record<string, unknown>,
 ): Promise<void> {
   const promises = [];
   for (const settingKey in profile) {

@@ -323,21 +323,21 @@ export function runDeleteAction(
   }
 }
 
-export async function moveCellRange(
+export function moveCellRange(
   context: INotebookActionContext,
   direction: "up" | "down",
 ): Promise<void> {
   if (!context.notebookEditor.hasModel()) {
-    return;
+    return Promise.resolve();
   }
   const editor = context.notebookEditor;
   const textModel = editor.textModel;
 
   if (editor.isReadOnly) {
-    return;
+    return Promise.resolve();
   }
 
-  let range: ICellRange | undefined = undefined;
+  let range: ICellRange | undefined;
 
   if (context.cell) {
     const idx = editor.getCellIndex(context.cell);
@@ -349,12 +349,12 @@ export async function moveCellRange(
   }
 
   if (!range || range.start === range.end) {
-    return;
+    return Promise.resolve();
   }
 
   if (direction === "up") {
     if (range.start === 0) {
-      return;
+      return Promise.resolve();
     }
 
     const indexAbove = range.start - 1;
@@ -390,7 +390,7 @@ export async function moveCellRange(
     editor.revealCellRangeInView(focusRange);
   } else {
     if (range.end >= textModel.length) {
-      return;
+      return Promise.resolve();
     }
 
     const indexBelow = range.end;
@@ -427,24 +427,25 @@ export async function moveCellRange(
     const focusRange = editor.getSelections()[0] ?? editor.getFocus();
     editor.revealCellRangeInView(focusRange);
   }
+  return Promise.resolve();
 }
 
-export async function copyCellRange(
+export function copyCellRange(
   context: INotebookCellActionContext,
   direction: "up" | "down",
 ): Promise<void> {
   const editor = context.notebookEditor;
   if (!editor.hasModel()) {
-    return;
+    return Promise.resolve();
   }
 
   const textModel = editor.textModel;
 
   if (editor.isReadOnly) {
-    return;
+    return Promise.resolve();
   }
 
-  let range: ICellRange | undefined = undefined;
+  let range: ICellRange | undefined;
 
   if (context.ui) {
     const targetCell = context.cell;
@@ -457,7 +458,7 @@ export async function copyCellRange(
   }
 
   if (!range || range.start === range.end) {
-    return;
+    return Promise.resolve();
   }
 
   if (direction === "up") {
@@ -532,6 +533,7 @@ export async function copyCellRange(
     const focusRange = editor.getSelections()[0] ?? editor.getFocus();
     editor.revealCellRangeInView(focusRange);
   }
+  return Promise.resolve();
 }
 
 export async function joinSelectedCells(
@@ -612,7 +614,7 @@ export async function joinSelectedCells(
   }
 }
 
-export async function joinNotebookCells(
+export function joinNotebookCells(
   editor: IActiveNotebookEditor,
   range: ICellRange,
   direction: "above" | "below",
@@ -624,36 +626,36 @@ export async function joinNotebookCells(
   endSelections: ICellRange[];
 } | null> {
   if (editor.isReadOnly) {
-    return null;
+    return Promise.resolve(null);
   }
 
   const textModel = editor.textModel;
   const cells = editor.getCellsInRange(range);
 
   if (!cells.length) {
-    return null;
+    return Promise.resolve(null);
   }
 
   if (range.start === 0 && direction === "above") {
-    return null;
+    return Promise.resolve(null);
   }
 
   if (range.end === textModel.length && direction === "below") {
-    return null;
+    return Promise.resolve(null);
   }
 
   for (let i = 0; i < cells.length; i++) {
     const cell = cells[i];
 
     if (constraint && cell.cellKind !== constraint) {
-      return null;
+      return Promise.resolve(null);
     }
   }
 
   if (direction === "above") {
     const above = editor.cellAt(range.start - 1) as CellViewModel;
     if (constraint && above.cellKind !== constraint) {
-      return null;
+      return Promise.resolve(null);
     }
 
     const insertContent = cells
@@ -663,7 +665,7 @@ export async function joinNotebookCells(
     const aboveCellLastLineEndColumn =
       above.textBuffer.getLineLength(aboveCellLineCount);
 
-    return {
+    return Promise.resolve({
       edits: [
         new ResourceTextEdit(above.uri, {
           range: new Range(
@@ -684,11 +686,11 @@ export async function joinNotebookCells(
       cell: above,
       endFocus: { start: range.start - 1, end: range.start },
       endSelections: [{ start: range.start - 1, end: range.start }],
-    };
+    });
   } else {
     const below = editor.cellAt(range.end) as CellViewModel;
     if (constraint && below.cellKind !== constraint) {
-      return null;
+      return Promise.resolve(null);
     }
 
     const cell = cells[0];
@@ -700,7 +702,7 @@ export async function joinNotebookCells(
     const cellLineCount = cell.textBuffer.getLineCount();
     const cellLastLineEndColumn = cell.textBuffer.getLineLength(cellLineCount);
 
-    return {
+    return Promise.resolve({
       edits: [
         new ResourceTextEdit(cell.uri, {
           range: new Range(
@@ -721,7 +723,7 @@ export async function joinNotebookCells(
       cell,
       endFocus: { start: range.start, end: range.start + 1 },
       endSelections: [{ start: range.start, end: range.start + 1 }],
-    };
+    });
   }
 }
 
@@ -738,7 +740,7 @@ export async function joinCellsWithSurrounds(
     cell: ICellViewModel;
     endFocus: ICellRange;
     endSelections: ICellRange[];
-  } | null = null;
+  } | null;
 
   if (context.ui) {
     const focusMode = context.cell.focusMode;

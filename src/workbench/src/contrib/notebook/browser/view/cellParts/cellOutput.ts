@@ -453,7 +453,7 @@ class CellOutputElement extends Disposable {
     return true;
   }
 
-  private async _attachToolbar(
+  private _attachToolbar(
     outputItemDiv: HTMLElement,
     notebookTextModel: NotebookTextModel,
     kernel: INotebookKernel | undefined,
@@ -466,11 +466,11 @@ class CellOutputElement extends Disposable {
     const isCopyEnabled = this.shouldEnableCopy(mimeTypes);
     if (index > 0 && !hasMultipleMimeTypes && !isCopyEnabled) {
       // nothing to put in the toolbar
-      return;
+      return Promise.resolve();
     }
 
     if (!this.notebookEditor.hasModel()) {
-      return;
+      return Promise.resolve();
     }
 
     outputItemDiv.style.position = "relative";
@@ -556,6 +556,7 @@ class CellOutputElement extends Disposable {
     };
     updateMenuToolbar();
     this.toolbarDisposables.add(menu.onDidChange(updateMenuToolbar));
+    return Promise.resolve();
   }
 
   private async _pickActiveMimeTypeRenderer(

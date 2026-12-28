@@ -263,26 +263,13 @@ suite("CellPart", () => {
       if (possibleEditorHeight < LINE_HEIGHT) {
         top = top - (LINE_HEIGHT - possibleEditorHeight) - CELL_OUTLINE_WIDTH;
       }
-      let height = EDITOR_CONTENT_HEIGHT;
-      let visibility: string = "Full";
+
+      let visibility: string;
       let editorScrollTop = 0;
       if (scrollTop <= ELEMENT_TOP + CELL_TOP_MARGIN) {
-        const minimumEditorHeight = LINE_HEIGHT + 6; // editorTopPadding from configuration stub (6)
         if (scrollBottom >= editorBottom) {
-          height = clamp(
-            EDITOR_CONTENT_HEIGHT,
-            minimumEditorHeight,
-            EDITOR_CONTENT_HEIGHT,
-          );
           visibility = "Full";
         } else {
-          height =
-            clamp(
-              scrollBottom - (ELEMENT_TOP + CELL_TOP_MARGIN) - STATUSBAR_HEIGHT,
-              minimumEditorHeight,
-              EDITOR_CONTENT_HEIGHT,
-            ) +
-            2 * CELL_OUTLINE_WIDTH;
           visibility = "Bottom Clipped";
           editorScrollTop = 0;
         }
@@ -291,19 +278,11 @@ suite("CellPart", () => {
           viewportHeight <= EDITOR_CONTENT_HEIGHT &&
           scrollBottom <= editorBottom
         ) {
-          const minimumEditorHeight = LINE_HEIGHT + 6; // editorTopPadding
-          height =
-            clamp(
-              viewportHeight - STATUSBAR_HEIGHT,
-              minimumEditorHeight,
-              EDITOR_CONTENT_HEIGHT - STATUSBAR_HEIGHT,
-            ) +
-            2 * CELL_OUTLINE_WIDTH;
           visibility = "Full (Small Viewport)";
           editorScrollTop = top;
         } else {
           const minimumEditorHeight = LINE_HEIGHT;
-          height = clamp(
+          const height = clamp(
             EDITOR_CONTENT_HEIGHT -
               (scrollTop - (ELEMENT_TOP + CELL_TOP_MARGIN)),
             minimumEditorHeight,

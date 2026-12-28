@@ -240,7 +240,7 @@ export class CodeCellViewModel
       }),
     );
 
-    this._outputCollection = new Array(this.model.outputs.length);
+    this._outputCollection = new Array<number>(this.model.outputs.length);
     const layoutConfiguration =
       this.viewContext.notebookOptions.getLayoutConfiguration();
     this._layoutInfo = {
@@ -326,7 +326,7 @@ export class CodeCellViewModel
       let newState: CellLayoutState;
       let editorHeight: number;
       let totalHeight: number;
-      let hasHorizontalScrolling = false;
+      let hasHorizontalScrolling: boolean;
       const chatHeight = state.chatHeight
         ? this._chatHeight
         : this._layoutInfo.chatHeight;
@@ -647,7 +647,10 @@ export class CodeCellViewModel
       const errorMessage =
         `Failed to update output height for cell ${this.handle}, output ${index}. ` +
         `this.outputCollection.length: ${this._outputCollection.length}, this._outputViewModels.length: ${this._outputViewModels.length}`;
-      throw new Error(`${errorMessage}.\n Error: ${e.message}`);
+      throw new Error(
+        `${errorMessage}.\n Error: ${e instanceof Error ? e.message : String(e)}`,
+        { cause: e },
+      );
     }
 
     if (this._outputViewModels[index].visible.get() && height < 28) {

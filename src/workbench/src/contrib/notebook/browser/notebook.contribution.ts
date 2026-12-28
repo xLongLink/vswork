@@ -746,8 +746,7 @@ class CellInfoContentProvider {
     },
     cell: ICell,
   ) {
-    let result: { content: string; mode: ILanguageSelection } | undefined =
-      undefined;
+    let result: { content: string; mode: ILanguageSelection } | undefined;
 
     const mode = this._languageService.createById("json");
     const op = cell.outputs.find(
@@ -1038,7 +1037,7 @@ class NotebookEditorManager implements IWorkbenchContribution {
         this._notebookEditorModelService.onDidChangeDirty,
         (last, current) => (!last ? [current] : [...last, current]),
         100,
-      )(this._openMissingDirtyNotebookEditors, this),
+      )(this._openMissingDirtyNotebookEditors.bind(this)),
     );
 
     // CLOSE editors when we are about to open conflicting notebooks

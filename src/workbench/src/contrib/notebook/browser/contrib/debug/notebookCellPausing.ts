@@ -45,7 +45,7 @@ class NotebookCellPausing extends Disposable implements IWorkbenchContribution {
     );
   }
 
-  private async onDidChangeCallStack(
+  private onDidChangeCallStack(
     fallBackOnStaleCallstack: boolean,
   ): Promise<void> {
     const newPausedCells = new Set<string>();
@@ -75,6 +75,7 @@ class NotebookCellPausing extends Disposable implements IWorkbenchContribution {
     }
 
     newPausedCells.forEach((cell) => this._pausedCells.add(cell));
+    return Promise.resolve();
   }
 
   private editIsPaused(cellUri: URI, isPaused: boolean) {

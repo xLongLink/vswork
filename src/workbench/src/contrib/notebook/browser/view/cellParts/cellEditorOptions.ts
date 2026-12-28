@@ -287,7 +287,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    run(accessor: ServicesAccessor): void {
       const configurationService = accessor.get(IConfigurationService);
       const renderLiNumbers =
         configurationService.getValue<"on" | "off">("notebook.lineNumbers") ===
@@ -333,10 +333,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       if (context.ui) {
         this.updateCell(accessor.get(IConfigurationService), context.cell);
       } else {

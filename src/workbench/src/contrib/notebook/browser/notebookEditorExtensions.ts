@@ -51,16 +51,16 @@ export function registerNotebookContribution<Services extends BrandedService[]>(
   EditorContributionRegistry.INSTANCE.registerEditorContribution(id, ctor);
 }
 
-export namespace NotebookEditorExtensionsRegistry {
-  export function getEditorContributions(): INotebookEditorContributionDescription[] {
+export const NotebookEditorExtensionsRegistry = {
+  getEditorContributions(): INotebookEditorContributionDescription[] {
     return EditorContributionRegistry.INSTANCE.getEditorContributions();
-  }
+  },
 
-  export function getSomeEditorContributions(
+  getSomeEditorContributions(
     ids: string[],
   ): INotebookEditorContributionDescription[] {
     return EditorContributionRegistry.INSTANCE.getEditorContributions().filter(
       (c) => ids.indexOf(c.id) >= 0,
     );
-  }
-}
+  },
+};

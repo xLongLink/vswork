@@ -35,7 +35,7 @@ class NotebookViewportContribution
   constructor(
     private readonly _notebookEditor: INotebookEditor,
     @INotebookService private readonly _notebookService: INotebookService,
-    @IAccessibilityService accessibilityService: IAccessibilityService,
+    @IAccessibilityService _accessibilityService: IAccessibilityService,
   ) {
     super();
 

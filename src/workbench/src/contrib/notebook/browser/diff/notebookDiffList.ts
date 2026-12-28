@@ -934,7 +934,7 @@ function buildSourceEditor(
   instantiationService: IInstantiationService,
   notebookEditor: INotebookTextDiffEditor,
   sourceContainer: HTMLElement,
-  options: IEditorConstructionOptions = {},
+  _options: IEditorConstructionOptions = {},
 ) {
   const editorContainer = DOM.append(
     sourceContainer,

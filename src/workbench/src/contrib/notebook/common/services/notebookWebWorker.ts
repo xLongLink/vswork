@@ -24,6 +24,7 @@ import {
   NotebookCellTextModelSplice,
   NotebookDocumentMetadata,
   TransientDocumentMetadata,
+  createNotebookDictionary,
 } from "../notebookCommon.js";
 import { Range } from "@vswork/editor/common/core/range.js";
 import { SearchParams } from "@vswork/editor/common/model/textModelSearch.js";
@@ -202,7 +203,7 @@ export class NotebookWorker
   private _models: { [uri: string]: MirrorNotebookDocument };
 
   constructor() {
-    this._models = Object.create(null);
+    this._models = createNotebookDictionary();
   }
   dispose(): void {}
 
@@ -258,7 +259,7 @@ export class NotebookWorker
     delete this._models[strURL];
   }
 
-  async $computeDiff(
+  $computeDiff(
     originalUrl: string,
     modifiedUrl: string,
   ): Promise<INotebookDiffResult> {
@@ -286,10 +287,10 @@ export class NotebookWorker
       CellSequence.create(modified),
     ).ComputeDiff(false);
     if (originalDiff.changes.length === 0) {
-      return {
+      return Promise.resolve({
         metadataChanged,
         cellsDiff: originalDiff,
-      };
+      });
     }
 
     // This will return the mapping of the cells and what cells were inserted/deleted.
@@ -306,10 +307,10 @@ export class NotebookWorker
     if (
       cellMapping.every((c) => c.type === "modified" || c.type === "unchanged")
     ) {
-      return {
+      return Promise.resolve({
         metadataChanged,
         cellsDiff: originalDiff,
-      };
+      });
     }
 
     let diffUsingCellIds = this.canComputeDiffWithCellIds(original, modified);
@@ -385,10 +386,10 @@ export class NotebookWorker
     }
 
     if (!diffUsingCellIds) {
-      return {
+      return Promise.resolve({
         metadataChanged,
         cellsDiff: originalDiff,
-      };
+      });
     }
 
     // At this stage we can use internalMetadata.cellId for tracking changes.
@@ -504,13 +505,13 @@ export class NotebookWorker
       }
     });
 
-    return {
+    return Promise.resolve({
       metadataChanged,
       cellsDiff: {
         changes,
         quitEarly: false,
       },
-    };
+    });
   }
 
   canComputeDiffWithCellIds(

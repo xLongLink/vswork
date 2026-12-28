@@ -311,7 +311,7 @@ class TestNotebookKernel implements INotebookKernel {
     _start: number,
     _token: CancellationToken,
   ): AsyncIterableProducer<VariablesResult> {
-    return AsyncIterableProducer.EMPTY;
+    return AsyncIterableProducer.fromArray<VariablesResult>([]);
   }
   executeNotebookCellsRequest(): Promise<void> {
     throw new Error("Method not implemented.");

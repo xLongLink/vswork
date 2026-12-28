@@ -170,7 +170,7 @@ class NotebookModelReferenceCollection extends ReferenceCollection<
     // Whenever a notebook model is dirty we automatically reference it so that
     // we can ensure that at least one reference exists. That guarantees that
     // a model with unsaved changes is never disposed.
-    let onDirtyAutoReference: IReference<any> | undefined;
+    let onDirtyAutoReference: IReference<unknown> | undefined;
 
     this._modelListener.set(
       result,
@@ -340,7 +340,7 @@ export class NotebookModelResolverServiceImpl implements INotebookEditorModelRes
     }
 
     if (!viewType) {
-      throw new Error(`Missing viewType for '${resource}'`);
+      throw new Error(`Missing viewType for '${resource.toString()}'`);
     }
 
     if (existingNotebook && existingNotebook.viewType !== viewType) {
@@ -354,7 +354,7 @@ export class NotebookModelResolverServiceImpl implements INotebookEditorModelRes
         this._notebookService.getNotebookTextModel(resource)?.viewType;
       if (existingViewType2 && existingViewType2 !== viewType) {
         throw new Error(
-          `A notebook with view type '${existingViewType2}' already exists for '${resource}', CANNOT create another notebook with view type ${viewType}`,
+          `A notebook with view type '${existingViewType2}' already exists for '${resource.toString()}', CANNOT create another notebook with view type ${viewType}`,
         );
       }
     }

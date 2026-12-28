@@ -1109,7 +1109,7 @@ export class NotebookCellOutline implements IOutline<OutlineEntry> {
     );
   }
 
-  private async computeSymbols(
+  private computeSymbols(
     cancelToken: CancellationToken = CancellationToken.None,
   ) {
     if (
@@ -1117,22 +1117,21 @@ export class NotebookCellOutline implements IOutline<OutlineEntry> {
       this.outlineShowCodeCellSymbols
     ) {
       // No need to wait for this, we want the outline to show up quickly.
-      void this.doComputeSymbols(cancelToken);
+      return this.doComputeSymbols(cancelToken);
     }
+    return Promise.resolve();
   }
   public async doComputeSymbols(cancelToken: CancellationToken): Promise<void> {
     await this._outlineDataSourceReference?.object?.computeFullSymbols(
       cancelToken,
     );
   }
-  private async delayedComputeSymbols() {
+  private delayedComputeSymbols() {
     this.delayerRecomputeState.cancel();
     this.delayerRecomputeActive.cancel();
-    this.delayerRecomputeSymbols
-      .trigger(() => {
-        this.computeSymbols()?.catch(onUnexpectedError);
-      })
-      ?.catch(onUnexpectedError);
+    return this.delayerRecomputeSymbols.trigger(() => {
+      this.computeSymbols().catch(onUnexpectedError);
+    });
   }
 
   private recomputeState() {

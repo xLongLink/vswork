@@ -33,9 +33,7 @@ suite("NotebookMultiCursorController", () => {
       override readonly handle = 2;
       override readonly uri = URI.parse("test:///notebook/cell2");
     })();
-    const mirroredController: CursorsController = Object.create(
-      CursorsController.prototype,
-    );
+    const mirroredController = new (mock<CursorsController>())();
     let mirroredIsBlock: boolean | undefined;
     mirroredController.paste = (
       _eventsCollector,
@@ -51,9 +49,9 @@ suite("NotebookMultiCursorController", () => {
     const cursorsControllers = new ResourceMap<CursorsController>();
     cursorsControllers.set(mirroredCell.uri, mirroredController);
     const controller: TestNotebookMultiCursorController = Object.assign(
-      Object.create(NotebookMultiCursorController.prototype),
+      new (mock<TestNotebookMultiCursorController>())(),
       {
-        anchorCell: [anchorCell, Object.create(null)],
+        anchorCell: [anchorCell, { __proto__: null }],
         trackedCells: [
           { cellViewModel: anchorCell },
           { cellViewModel: mirroredCell },
@@ -73,6 +71,7 @@ suite("NotebookMultiCursorController", () => {
       } satisfies PastePayload,
       source: "keyboard",
     };
+    Object.setPrototypeOf(controller, NotebookMultiCursorController.prototype);
     controller.handleEditorOperationEvent(event);
 
     assert.strictEqual(mirroredIsBlock, true);
