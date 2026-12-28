@@ -5,21 +5,28 @@
 
 import type { ExportTarget, Heritage, Origin, Reference } from './graph.ts';
 
-interface ScopeInput {
+type MemberKind =
+	'Enum' | 'ImplicitEnum' | 'DynamicEnum' | 'Object' | 'SpreadOrComputed' | { Wrapper: string | null } | 'Namespace' | 'Static' | 'StaticField' | 'Instance';
+type Member = [start: number, end: number, name: string, kind: MemberKind];
+type Statement =
+	| 'Skip'
+	| 'Init'
+	| 'ExportList'
+	| { Decl: [names: string[], exported: boolean, members: Member[]]; ReExports?: never }
+	| { ReExports: [string, ExportTarget][]; Decl?: never };
+
+interface Layout {
 	statements: [start: number, end: number, owner: 'Skip' | 'Init' | 'ExportList' | { Decl: number }][];
-	members: [
-		start: number,
-		end: number,
-		decl: number,
-		kind: 'Enum' | 'Object' | 'Namespace' | 'Static' | 'Instance',
-		ordered: boolean,
-		initialized: boolean
-	][];
+	members: [start: number, end: number, decl: number, kind: MemberKind][];
 	declarations: ({ Root: string[]; Member?: never } | { Member: [parent: number, name: string, instance: boolean]; Root?: never })[];
+	exports: [string, ExportTarget][];
+}
+
+interface ScopeInput {
+	statements: [start: number, end: number, statement: Statement][];
 	symbols: [id: number, name: string | null, binding: number | null, positions: number[], references: [position: number, member: string | null][]][];
 	receivers: [position: number, property: string | null][];
 	local_exports: [string, string][];
-	exports: [string, ExportTarget][];
 }
 
 type Base = 'Value' | 'Unknown' | { Symbol: number; Global?: never } | { Global: string; Symbol?: never };
@@ -466,7 +473,7 @@ function effects(s: Syntax, { refs, children, spans, members, symbols, imports, 
 	return { global, order_pos, trace, pinned };
 }
 
-function heritage(s: Syntax, { imports, symbols }: BoundScope) {
+function heritage(s: Syntax, { imports, symbols, statements }: BoundScope) {
 	function resolve(origin: Origin): Origin {
 		if (origin !== 'External' && origin.Import) {
 			const path = s.specs[origin.Import.spec];
@@ -484,7 +491,12 @@ function heritage(s: Syntax, { imports, symbols }: BoundScope) {
 		}
 		types.set(name, merged);
 	}
-	const classes = s.classes.map(([d, interfaces, parent]) => {
+	const classes: [number, Heritage[]][] = [];
+	for (const [statement, interfaces, parent] of s.classes) {
+		const owner = statements[statement][2];
+		if (typeof owner !== 'object') {
+			continue;
+		}
 		const seen = new Set<string>();
 		const result: Heritage[] = [];
 		function visit(origin: Origin) {
@@ -515,8 +527,8 @@ function heritage(s: Syntax, { imports, symbols }: BoundScope) {
 			}
 			result.push(!ref || resolve(origin) === 'External' ? 'External' : { Super: ref });
 		}
-		return [d, result];
-	});
+		classes.push([owner.Decl, result]);
+	}
 	return { types: [...types].sort(([a], [b]) => compare(a, b)), classes };
 }
 
@@ -526,7 +538,61 @@ function uniqueKey(counts: Map<string, number>, name: string) {
 	return count ? `${name}#${count}` : name;
 }
 
-function ownership({ statements, members, declarations }: ScopeInput) {
+function firstMember(children: Member[], pure: Syntax['pure']) {
+	let first = 0;
+	for (let i = 0; i < children.length; i++) {
+		const [, , name, kind] = children[i];
+		if (kind === 'DynamicEnum') {
+			return children.length;
+		}
+		if (kind === 'SpreadOrComputed') {
+			// Earlier properties can be overwritten, so they stay with the object.
+			first = i + 1;
+		} else if (typeof kind === 'object') {
+			const method = kind.Wrapper;
+			if (method === null ? !pure.functions.includes(name) : name !== 'Object' && (!pure.objects.includes(name) || pure.mutators.includes(method))) {
+				return children.length;
+			}
+			first = i + 1;
+		}
+	}
+	return first;
+}
+
+function layout(input: ScopeInput, pure: Syntax['pure']): Layout {
+	const declarations: Layout['declarations'] = [{ Root: ['<init>'] }];
+	const members: Layout['members'] = [];
+	const statements: Layout['statements'] = [];
+	const exports: Layout['exports'] = [];
+	for (const [start, end, statement] of input.statements) {
+		if (typeof statement === 'string') {
+			statements.push([start, end, statement]);
+		} else if (statement.ReExports) {
+			statements.push([start, end, 'Skip']);
+			for (const entry of statement.ReExports) {
+				exports.push(entry);
+			}
+		} else {
+			const [names, exported, children] = statement.Decl;
+			const parent = declarations.length;
+			statements.push([start, end, { Decl: parent }]);
+			declarations.push({ Root: names });
+			if (exported) {
+				for (const name of names) {
+					exports.push([name, { Local: parent }]);
+				}
+			}
+			for (let i = firstMember(children, pure); i < children.length; i++) {
+				const [from, to, name, kind] = children[i];
+				members.push([from, to, declarations.length, kind]);
+				declarations.push({ Member: [parent, name, kind === 'Instance'] });
+			}
+		}
+	}
+	return { statements, members, declarations, exports };
+}
+
+function ownership({ statements, members, declarations }: Layout) {
 	const starts = declarations.map(() => 0);
 	const boundaries: number[] = [];
 	const receivers = new Set<number>();
@@ -544,19 +610,19 @@ function ownership({ statements, members, declarations }: ScopeInput) {
 	}
 	let previous: number | null = null;
 	members.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
-	for (const [start, end, d, kind, trackOrder, initialized] of members) {
+	for (const [start, end, d, kind] of members) {
 		boundaries.push(start, end);
 		starts[d] = start;
-		if (trackOrder) {
+		if (kind !== 'Static' && kind !== 'Instance') {
 			ordered.add(d);
 		}
-		if (kind === 'Object' || kind === 'Static') {
+		if (kind === 'Object' || kind === 'Static' || kind === 'StaticField') {
 			receivers.add(d);
 		}
-		if (kind === 'Enum' && !initialized) {
+		if (kind === 'ImplicitEnum') {
 			enums.push([d, previous]);
 		}
-		previous = kind === 'Enum' ? d : null;
+		previous = kind === 'Enum' || kind === 'ImplicitEnum' ? d : null;
 	}
 	// Effects use the enclosing statement at load time and the member for deferred calls.
 	const ranges: [start: number, statement: number | null, node: number | null][] = [];
@@ -596,7 +662,8 @@ function ownership({ statements, members, declarations }: ScopeInput) {
 	return { ranges, index, starts, receivers, exportRanges, ordered, enums, runtime };
 }
 
-function bind(input: ScopeInput) {
+function bind(source: ScopeInput, pure: Syntax['pure']) {
+	const input = layout(source, pure);
 	const spans = ownership(input);
 	const { ranges, index } = spans;
 	const roots = new Map<string, number>();
@@ -633,7 +700,7 @@ function bind(input: ScopeInput) {
 			refs[src].push({ Local: target });
 		}
 	}
-	for (const [pos, property] of input.receivers) {
+	for (const [pos, property] of source.receivers) {
 		const src = ranges[index(pos)]?.[2] ?? null;
 		if (src === null || !spans.receivers.has(src)) {
 			continue;
@@ -647,7 +714,7 @@ function bind(input: ScopeInput) {
 	const byName = new Map<string, ExportTarget[]>();
 	const symbols = new Map<number, number[]>();
 	const imports = new Map<number, number>();
-	for (const [id, name, binding, positions, references] of input.symbols) {
+	for (const [id, name, binding, positions, references] of source.symbols) {
 		const targets: number[] = [];
 		if (binding === null) {
 			for (const pos of positions) {
@@ -684,7 +751,7 @@ function bind(input: ScopeInput) {
 			imports.set(id, binding);
 		}
 	}
-	for (const [exported, local] of input.local_exports) {
+	for (const [exported, local] of source.local_exports) {
 		for (const target of byName.get(local) ?? []) {
 			input.exports.push([exported, target]);
 		}
@@ -700,6 +767,7 @@ function bind(input: ScopeInput) {
 		imports,
 		members,
 		declarations: input.declarations,
+		statements: input.statements,
 		targets: input.exports.sort(([a], [b]) => compare(a, b))
 	};
 }
@@ -828,7 +896,7 @@ function syntaxBytes(s: Syntax, data: Buffer, { ranges, index, ordered, runtime 
 }
 
 function extract(s: Syntax, data: Buffer) {
-	const scope = bind(s.scope);
+	const scope = bind(s.scope, s.pure);
 	const { spans, refs, used, targets, keys, children, gates, members } = scope;
 	const { bindings, specs } = s;
 	const owner = (pos: number) => spans.ranges[spans.index(pos)]?.[2] ?? null;

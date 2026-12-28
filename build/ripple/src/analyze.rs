@@ -217,12 +217,13 @@ pub const IMPLICIT_METHODS: &[&str] = &[
 	"throw",
 ];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-enum Owner {
+#[derive(Serialize)]
+enum StatementInfo {
 	/// Imports and TypeScript-only statements: no runtime node.
 	Skip,
 	Init,
-	Decl(u32),
+	Decl(Vec<String>, bool, Vec<Member>),
+	ReExports(Vec<(String, ExportTarget)>),
 	/// `export { a, b as c }`: only maps names.
 	ExportList,
 }
@@ -295,46 +296,33 @@ enum Operation {
 	OtherWrite,
 }
 
-#[derive(Serialize)]
-enum DeclarationName {
-	Root(Vec<String>),
-	Member(u32, String, bool),
-}
-
 type ValueUse = (u32, Option<Box<str>>);
 type LexicalSymbol<'a> = (usize, Option<&'a str>, Option<u32>, Vec<u32>, Vec<ValueUse>);
 type DeclarationLayout = (String, Vec<(Box<str>, u32)>, Vec<u32>);
 
 #[derive(Serialize)]
 struct ScopeInput<'a> {
-	statements: Vec<(u32, u32, Owner)>,
-	members: Vec<MemberSpan>,
-	declarations: Vec<DeclarationName>,
+	statements: Vec<(u32, u32, StatementInfo)>,
 	symbols: Vec<LexicalSymbol<'a>>,
 	receivers: Vec<(u32, Option<&'a str>)>,
 	local_exports: Vec<(String, String)>,
-	exports: Vec<(String, ExportTarget)>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Serialize)]
 enum MemberKind {
 	Enum,
+	ImplicitEnum,
+	DynamicEnum,
 	Object,
+	SpreadOrComputed,
+	Wrapper(Option<String>),
 	Namespace,
 	Static,
+	StaticField,
 	Instance,
 }
 
-struct Member {
-	name: String,
-	span: Span,
-	has_init: bool,
-	kind: MemberKind,
-	/// The member's position among its siblings is observable: it decides when its initializer
-	/// runs (static fields, namespace members) or the order of enumeration (object properties,
-	/// enum members). The order of methods is not.
-	ordered: bool,
-}
+type Member = (u32, u32, String, MemberKind);
 
 fn js_str(s: &oxc_str::JSStr) -> String {
 	s.as_str().map(str::to_owned).unwrap_or_default()
@@ -425,36 +413,50 @@ fn is_literal(e: &Expression) -> bool {
 	}
 }
 
-fn object_literal<'b, 'a>(
-	e: &'b Expression<'a>,
-	config: &Config,
-) -> Option<&'b ObjectExpression<'a>> {
-	match e {
-		Expression::ObjectExpression(o) => Some(o),
-		Expression::TSAsExpression(x) => object_literal(&x.expression, config),
-		Expression::TSSatisfiesExpression(x) => object_literal(&x.expression, config),
-		Expression::ParenthesizedExpression(x) => object_literal(&x.expression, config),
-		// `Object.freeze` and the like return their argument.
-		Expression::CallExpression(c)
-			if c.arguments.len() == 1
-				&& callee_name(&c.callee).is_some_and(|name| {
-					let policy = &config.settings.pure;
-					match &c.callee {
-						Expression::StaticMemberExpression(m) => {
-							name == "Object"
-								|| (policy.objects.contains(name)
-									&& !policy.mutators.contains(m.property.name.as_str()))
-						}
-						_ => policy.functions.contains(name),
-					}
-				}) =>
-		{
-			match c.arguments.first() {
-				Some(Argument::ObjectExpression(o)) => Some(o),
+fn object_members(e: &Expression, out: &mut Vec<Member>) {
+	let object = match e {
+		Expression::ObjectExpression(o) => o,
+		Expression::TSAsExpression(x) => return object_members(&x.expression, out),
+		Expression::TSSatisfiesExpression(x) => return object_members(&x.expression, out),
+		Expression::ParenthesizedExpression(x) => return object_members(&x.expression, out),
+		Expression::CallExpression(c) if c.arguments.len() == 1 => {
+			let (Some(name), Argument::ObjectExpression(o)) =
+				(callee_name(&c.callee), &c.arguments[0])
+			else {
+				return;
+			};
+			let method = match &c.callee {
+				Expression::StaticMemberExpression(m) => Some(m.property.name.as_str().to_owned()),
 				_ => None,
-			}
+			};
+			out.push((
+				c.span.start,
+				c.span.end,
+				name.to_owned(),
+				MemberKind::Wrapper(method),
+			));
+			o
 		}
-		_ => None,
+		_ => return,
+	};
+	for p in &object.properties {
+		match p {
+			ObjectPropertyKind::ObjectProperty(p) if !p.computed => {
+				if let Some(name) = p
+					.key
+					.static_name()
+					.and_then(|n| n.as_str().map(str::to_owned))
+				{
+					out.push((p.span.start, p.span.end, name, MemberKind::Object));
+				}
+			}
+			_ => out.push((
+				p.span().start,
+				p.span().end,
+				String::new(),
+				MemberKind::SpreadOrComputed,
+			)),
+		}
 	}
 }
 
@@ -475,13 +477,7 @@ fn class_members(c: &Class, out: &mut Vec<Member>) {
 					} else {
 						MemberKind::Instance
 					};
-					out.push(Member {
-						name,
-						span: m.span,
-						has_init: true,
-						kind,
-						ordered: false,
-					});
+					out.push((m.span.start, m.span.end, name, kind));
 				}
 			}
 			ClassElement::PropertyDefinition(p) if p.r#static && !p.computed && !p.declare => {
@@ -490,13 +486,7 @@ fn class_members(c: &Class, out: &mut Vec<Member>) {
 					.static_name()
 					.and_then(|n| n.as_str().map(str::to_owned))
 				{
-					out.push(Member {
-						name,
-						span: p.span,
-						has_init: true,
-						kind: MemberKind::Static,
-						ordered: true,
-					});
+					out.push((p.span.start, p.span.end, name, MemberKind::StaticField));
 				}
 			}
 			_ => {}
@@ -506,7 +496,7 @@ fn class_members(c: &Class, out: &mut Vec<Member>) {
 
 /// Members of a declaration that are tracked as declarations of their own. Everything else in
 /// the declaration (class constructors and fields, spreads, computed keys) stays with the parent.
-fn member_list(decl: &Declaration, config: &Config) -> Vec<Member> {
+fn member_list(decl: &Declaration) -> Vec<Member> {
 	let mut out = Vec::new();
 	match decl {
 		Declaration::TSEnumDeclaration(e) => {
@@ -516,55 +506,20 @@ fn member_list(decl: &Declaration, config: &Config) -> Vec<Member> {
 					TSEnumMemberName::String(s) => js_str(&s.value),
 					_ => return Vec::new(),
 				};
-				if m.initializer.as_ref().is_some_and(|i| !is_literal(i)) {
-					return Vec::new();
-				}
-				out.push(Member {
-					name,
-					span: m.span,
-					has_init: m.initializer.is_some(),
-					kind: MemberKind::Enum,
-					ordered: true,
-				});
+				let kind = match &m.initializer {
+					Some(i) if is_literal(i) => MemberKind::Enum,
+					Some(_) => MemberKind::DynamicEnum,
+					None => MemberKind::ImplicitEnum,
+				};
+				out.push((m.span.start, m.span.end, name, kind));
 			}
 		}
 		Declaration::VariableDeclaration(v)
 			if v.kind == VariableDeclarationKind::Const && v.declarations.len() == 1 =>
 		{
 			let d = &v.declarations[0];
-			if let (BindingPattern::BindingIdentifier(_), Some(o)) = (
-				&d.id,
-				d.init.as_ref().and_then(|e| object_literal(e, config)),
-			) {
-				// A spread or a computed key can overwrite the properties before it: those stay with
-				// the object, so reading one depends on all of it.
-				let start = o
-					.properties
-					.iter()
-					.rposition(|p| match p {
-						ObjectPropertyKind::SpreadProperty(_) => true,
-						ObjectPropertyKind::ObjectProperty(p) => p.computed,
-					})
-					.map_or(0, |i| i + 1);
-				for p in &o.properties[start..] {
-					if let ObjectPropertyKind::ObjectProperty(p) = p {
-						if !p.computed {
-							if let Some(name) = p
-								.key
-								.static_name()
-								.and_then(|n| n.as_str().map(str::to_owned))
-							{
-								out.push(Member {
-									name,
-									span: p.span,
-									has_init: true,
-									kind: MemberKind::Object,
-									ordered: true,
-								});
-							}
-						}
-					}
-				}
+			if let (BindingPattern::BindingIdentifier(_), Some(init)) = (&d.id, &d.init) {
+				object_members(init, &mut out);
 			}
 		}
 		Declaration::TSNamespaceDeclaration(n) => {
@@ -573,13 +528,12 @@ fn member_list(decl: &Declaration, config: &Config) -> Vec<Member> {
 					if let Statement::ExportDeclaration(d) = s {
 						if let Some(names) = runtime_names(&d.declaration) {
 							if names.len() == 1 {
-								out.push(Member {
-									name: names[0].clone(),
-									span: s.span(),
-									has_init: true,
-									kind: MemberKind::Namespace,
-									ordered: true,
-								});
+								out.push((
+									s.span().start,
+									s.span().end,
+									names[0].clone(),
+									MemberKind::Namespace,
+								));
 							}
 						}
 					}
@@ -590,31 +544,6 @@ fn member_list(decl: &Declaration, config: &Config) -> Vec<Member> {
 		_ => {}
 	}
 	out
-}
-
-type MemberSpan = (u32, u32, u32, MemberKind, bool, bool);
-
-/// Adds the members of declaration `parent` as declarations of their own.
-fn memberize(
-	declarations: &mut Vec<DeclarationName>,
-	parent: u32,
-	members: Vec<Member>,
-
-	spans: &mut Vec<MemberSpan>,
-) {
-	for m in members {
-		let child = declarations.len() as u32;
-		let instance = m.kind == MemberKind::Instance;
-		declarations.push(DeclarationName::Member(parent, m.name, instance));
-		spans.push((
-			m.span.start,
-			m.span.end,
-			child,
-			m.kind,
-			m.ordered,
-			m.has_init,
-		));
-	}
 }
 
 fn looks_like_path(s: &str, config: &Config) -> bool {
@@ -699,10 +628,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	let scoping = semantic.scoping();
 
 	let body = &program.body;
-	let mut owners = vec![Owner::Skip; body.len()];
-	let mut declarations = vec![DeclarationName::Root(vec!["<init>".into()])];
-
-	let mut member_spans: Vec<MemberSpan> = Vec::new();
+	let mut statements = Vec::with_capacity(body.len());
 	let push_spec = |facts: &mut FileFacts, specifier: String, type_only: bool| -> u32 {
 		facts.specs.push(ImportSpec {
 			specifier,
@@ -723,11 +649,10 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	// Import declarations whose load depends on whether any binding is used as a value.
 	let mut pending_imports: Vec<(u32, Vec<u32>)> = Vec::new();
 	let mut local_exports: Vec<(String, String)> = Vec::new();
-	let mut exports: Vec<(String, ExportTarget)> = Vec::new();
 	let mut namespace_scopes: Vec<ScopeId> = Vec::new();
 
-	for (i, stmt) in body.iter().enumerate() {
-		match stmt {
+	for stmt in body {
+		let info = match stmt {
 			Statement::ImportDeclaration(d) => {
 				let type_only = d.import_kind.is_type();
 				let spec = push_spec(&mut facts, js_str(&d.source.value), type_only);
@@ -771,9 +696,9 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 						}
 					}
 				}
+				StatementInfo::Skip
 			}
 			Statement::ExportNamedDeclaration(d) => {
-				owners[i] = Owner::ExportList;
 				if !d.export_kind.is_type() {
 					for s in &d.specifiers {
 						if !s.export_kind.is_type() {
@@ -784,8 +709,10 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 						}
 					}
 				}
+				StatementInfo::ExportList
 			}
 			Statement::ExportFromDeclaration(d) => {
+				let mut exports = Vec::new();
 				let type_only = d.export_kind.is_type();
 				let spec = push_spec(&mut facts, js_str(&d.source.value), type_only);
 				for s in &d.specifiers {
@@ -809,8 +736,10 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 						}
 					}
 				}
+				StatementInfo::ReExports(exports)
 			}
 			Statement::ExportAllDeclaration(d) => {
+				let mut exports = Vec::new();
 				let type_only = d.export_kind.is_type();
 				let spec = push_spec(&mut facts, js_str(&d.source.value), type_only);
 				if !type_only {
@@ -823,6 +752,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 						None => facts.stars.push(spec),
 					}
 				}
+				StatementInfo::ReExports(exports)
 			}
 			Statement::ExportDefaultDeclaration(d) => {
 				let runtime = match &d.declaration {
@@ -831,15 +761,13 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 					_ => true,
 				};
 				if runtime {
-					let idx = declarations.len() as u32;
-					declarations.push(DeclarationName::Root(vec!["default".into()]));
-					owners[i] = Owner::Decl(idx);
-					exports.push(("default".to_owned(), ExportTarget::Local(idx)));
+					let mut members = Vec::new();
 					if let ExportDefaultDeclarationKind::ClassDeclaration(c) = &d.declaration {
-						let mut members = Vec::new();
 						class_members(c, &mut members);
-						memberize(&mut declarations, idx, members, &mut member_spans);
 					}
+					StatementInfo::Decl(vec!["default".into()], true, members)
+				} else {
+					StatementInfo::Skip
 				}
 			}
 			_ => {
@@ -850,31 +778,25 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 				match decl {
 					Some(decl) => {
 						if let Some(names) = runtime_names(decl) {
-							let idx = declarations.len() as u32;
-							owners[i] = Owner::Decl(idx);
-							if matches!(stmt, Statement::ExportDeclaration(_)) {
-								for n in &names {
-									exports.push((n.clone(), ExportTarget::Local(idx)));
-								}
-							}
-							declarations.push(DeclarationName::Root(names));
 							if let Declaration::TSNamespaceDeclaration(n) = decl
 								&& let Some(scope) = n.scope_id.get()
 							{
 								namespace_scopes.push(scope);
 							}
-							memberize(
-								&mut declarations,
-								idx,
-								member_list(decl, config),
-								&mut member_spans,
-							);
+							StatementInfo::Decl(
+								names,
+								matches!(stmt, Statement::ExportDeclaration(_)),
+								member_list(decl),
+							)
+						} else {
+							StatementInfo::Skip
 						}
 					}
-					None => owners[i] = Owner::Init,
+					None => StatementInfo::Init,
 				}
 			}
-		}
+		};
+		statements.push((stmt.span().start, stmt.span().end, info));
 	}
 
 	let mut symbols = Vec::new();
@@ -935,22 +857,11 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		};
 		receivers.push((span.start, property));
 	}
-	let count = declarations.len();
 	let scope = ScopeInput {
-		statements: body
-			.iter()
-			.zip(&owners)
-			.map(|(stmt, &owner)| {
-				let span = stmt.span();
-				(span.start, span.end, owner)
-			})
-			.collect(),
-		members: member_spans,
-		declarations,
+		statements,
 		symbols,
 		receivers,
 		local_exports,
-		exports,
 	};
 	// `if (DEBUG_FLAG)` blocks guarded by a top-level `const DEBUG_FLAG = false` never run.
 	let false_consts: Vec<&str> = body
@@ -1565,9 +1476,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 			Statement::ClassDeclaration(c) => c,
 			_ => continue,
 		};
-		let Owner::Decl(idx) = owners[i] else {
-			continue;
-		};
 		let interfaces = class
 			.implements
 			.iter()
@@ -1588,7 +1496,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 				_ => (TypeOrigin::External, None),
 			});
 		if !interfaces.is_empty() || parent.is_some() {
-			classes.push((idx, interfaces, parent));
+			classes.push((i as u32, interfaces, parent));
 		}
 	}
 
@@ -1659,7 +1567,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	facts.path_segments = result.segments;
 	facts.type_decls = result.types;
 	anyhow::ensure!(
-		result.decls.len() == count && result.included.len() == paths.len(),
+		!result.decls.is_empty() && result.included.len() == paths.len(),
 		"incomplete declaration analysis for {path}"
 	);
 	facts.decls = result
@@ -1975,6 +1883,39 @@ mod tests {
 		assert_eq!(find(&a, "Config.A").1.hash, find(&b, "Config.A").1.hash);
 		assert_eq!(find(&a, "Keys.y").1.hash, find(&b, "Keys.y").1.hash);
 		assert_ne!(find(&a, "Keys").1.hash, find(&b, "Keys").1.hash);
+	}
+
+	#[test]
+	fn only_stable_members_of_wrapped_objects_are_isolated() {
+		let source = |wrapper: &str, value: u32| {
+			analyze(
+				"a.ts",
+				&format!(
+					"export const config = {wrapper}({{ before: 0, ...defaults, after: {value} }});\nexport const get = () => config.after;"
+				),
+			)
+		};
+		let a = source("Object.freeze", 1);
+		let b = source("Object.freeze", 2);
+		assert_eq!(find(&a, "config").1.hash, find(&b, "config").1.hash);
+		assert_ne!(
+			find(&a, "config.after").1.hash,
+			find(&b, "config.after").1.hash
+		);
+		assert_eq!(
+			find(&a, "get").1.refs,
+			vec![Ref::Local(find(&a, "config.after").0)]
+		);
+		assert!(!a.decls.iter().any(|d| d.key == "config.before"));
+		let opaque = source("transform", 1);
+		assert_eq!(
+			find(&opaque, "get").1.refs,
+			vec![Ref::Local(find(&opaque, "config").0)]
+		);
+		assert_ne!(
+			find(&opaque, "config").1.hash,
+			find(&source("transform", 2), "config").1.hash
+		);
 	}
 
 	#[test]
