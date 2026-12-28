@@ -8,7 +8,7 @@ import { checkMobileBoundary } from "./mobile.ts";
 
 // Fails when a change brings an unreviewed contribution or a forbidden module into the
 // mobile web package, so the author sees it before merge instead of in a product build.
-const root = path.dirname(path.dirname(import.meta.dirname));
+const root = path.resolve(import.meta.dirname, "../../..");
 const start = Date.now();
 try {
   const contributions = await checkMobileBoundary(root);

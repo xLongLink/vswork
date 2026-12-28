@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { extractEditor } from "../standalone.ts";
+import { extractEditor } from "../../../src/editor/build/standalone.ts";
 
 test("editor extraction copies runtime and type-only assets without modifying external dependencies", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "editor-extraction-"));

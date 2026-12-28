@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { desktopWorkbenchEntryPoint } from "./bundle.ts";
-import { mobileEntryPoint } from "./mobile.ts";
+import { mobileEntryPoint } from "../../src/sessions/build/mobile.ts";
 
 export const bundleOutputs = {
   desktop: "out-vscode",

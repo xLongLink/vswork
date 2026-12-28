@@ -35,7 +35,8 @@ export async function prepareLaunch(target: "desktop" | "server" | "cli") {
   }
 
   // Can't require this until after dependencies are installed
-  const { getBuiltInExtensions } = await import("../lib/builtInExtensions.ts");
+  const { getBuiltInExtensions } =
+    await import("../../src/extensions/build/builtInExtensions.mts");
   await getBuiltInExtensions();
 }
 

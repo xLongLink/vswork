@@ -34,15 +34,8 @@ import {
   compileStandaloneFiles,
   compileWorkbench,
 } from "./standalone.ts";
-import {
-  copyMobileLibraries,
-  mobileDirectory,
-  mobilePlugin,
-  mobileQuality,
-  packageMobileExtensions,
-  prepareMobile,
-  writeMobileManifest,
-} from "./mobile.ts";
+import { bundleMobile, mobilePlugin } from "../../src/sessions/build/mobile.ts";
+import { stageSources } from "../shared/transpile.ts";
 import { parseArgs } from "node:util";
 import {
   bundleDirectory,
@@ -62,26 +55,13 @@ const version =
   quality && quality !== "stable"
     ? `${packageJson.version}-${quality}`
     : packageJson.version;
-import { stageSources } from "../shared/transpile.ts";
-
-async function bundleMobile() {
-  const outDir = `${mobileDirectory}/out`;
-  const release = await prepareMobile(REPO_ROOT, outDir);
-  try {
-    mobileQuality(quality, process.env["VSCODE_QUALITY"]);
-    await packageMobileExtensions(REPO_ROOT);
-    await bundleToOutput("mobile", outDir, true);
-  } finally {
-    await release();
-  }
-}
 
 async function bundleToOutput(
   target: BuildTarget,
   outDir: string,
   doMinify: boolean,
   sourceMapBaseUrl?: string,
-): Promise<void> {
+) {
   const root = stageSources(target);
   const mobile = target === "mobile";
   const outDirPath = path.join(REPO_ROOT, outDir);
@@ -369,27 +349,11 @@ async function bundleToOutput(
   // Finish emitted assets and copied resources before packaging computes integrity data.
   await optimizeSvgFiles(outDirPath, doMinify);
 
-  if (mobile) {
-    await copyMobileLibraries(REPO_ROOT);
-    if (!commit) {
-      throw new Error("Mobile requires a Git revision to identify the build.");
-    }
-    await writeMobileManifest(
-      REPO_ROOT,
-      {
-        commit,
-        version,
-        date: buildDate,
-        quality: mobileQuality(quality, process.env["VSCODE_QUALITY"]),
-      },
-      inputs,
-    );
-  }
-
   report("validation and assets");
   console.log(
     `[bundle:${target}] Done in ${Date.now() - start}ms (${allEntryPoints.length + bootstrapEntryPoints.length} bundles)`,
   );
+  return { date: buildDate, inputs };
 }
 
 const { positionals, values } = parseArgs({
@@ -406,7 +370,9 @@ if (values.help) {
     "bun run bundle [desktop|server|server-web|web] [--minify] [--source-map-base-url <url>]",
   );
 } else if (target === "mobile" && process.argv.length === 3) {
-  await bundleMobile();
+  await bundleMobile(REPO_ROOT, { commit, version, quality }, (outDir) =>
+    bundleToOutput("mobile", outDir, true),
+  );
 } else if (positionals.length <= 1 && isBundleTarget(target)) {
   const minify = !!values.minify;
   await bundleToOutput(

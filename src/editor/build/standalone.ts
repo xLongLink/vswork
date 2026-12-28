@@ -6,7 +6,7 @@
 import fs from "fs";
 import path from "path";
 import * as tss from "./treeshaking.ts";
-import { scanDependencies } from "./scanDependencies.ts";
+import { scanDependencies } from "../../../build/lib/scanDependencies.ts";
 
 export function extractEditor(
   options: tss.ITreeShakingOptions & {

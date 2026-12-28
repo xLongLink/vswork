@@ -4,7 +4,6 @@ import path from "node:path";
 import { checkApiProposalNames } from "../lib/apiProposalNames.ts";
 import { runBundle } from "./run.ts";
 import { transpileClient } from "../shared/index.ts";
-import { buildExtensionMedia } from "../lib/extensionMedia.ts";
 import { getVersion } from "../lib/getVersion.ts";
 import { copyCodicons } from "../lib/prepareClient.ts";
 import { runTypeScript } from "../lib/typescript.ts";
@@ -14,9 +13,9 @@ const root = path.resolve(import.meta.dirname, "../..");
 const steps = {
   async prepare() {
     copyCodicons();
-    const { packageNonNativeExtensions } = await import("../lib/extensions.ts");
-    await packageNonNativeExtensions();
-    await buildExtensionMedia(false, ".build/extensions");
+    const { prepareExtensions } =
+      await import("../../src/extensions/build/package.mts");
+    await prepareExtensions();
   },
   typecheck: () =>
     runTypeScript(path.join(root, "build/config/tsconfig.json"), "typecheck"),

@@ -9,12 +9,12 @@ import path from "node:path";
 import log from "../../../build/lib/log.ts";
 import ts from "typescript";
 import { BuildLifecycle } from "../../../build/lib/buildEvents.ts";
-import { buildExtensionMedia } from "../../../build/lib/extensionMedia.ts";
+import { buildExtensionMedia } from "./extensionMedia.mts";
 import {
   extensionNames,
   extensionProjectName,
   extensionProjects,
-} from "../../../build/lib/extensionProjects.ts";
+} from "./extensionProjects.mts";
 import { copyCodicons } from "../../../build/lib/prepareClient.ts";
 import { readTsConfig } from "../../../build/lib/tsconfigUtils.ts";
 import { runTypeScript } from "../../../build/lib/typescript.ts";
