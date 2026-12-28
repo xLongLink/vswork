@@ -112,9 +112,8 @@ export function activate(context: vscode.ExtensionContext) {
       ? authority.substring("wsl+".length)
       : undefined;
 
-    // eslint-disable-next-line no-async-promise-executor
-    const serverPromise = new Promise<vscode.ResolvedAuthority>(
-      async (res, rej) => {
+    const serverPromise = new Promise<vscode.ResolvedAuthority>((res, rej) => {
+      async function startServer() {
         progress.report({ message: "Starting Test Resolver" });
         outputChannel = vscode.window.createOutputChannel("TestResolver");
 
@@ -201,7 +200,7 @@ export function activate(context: vscode.ExtensionContext) {
         }
 
         if (getConfiguration("startupError") === true) {
-          processError(
+          await processError(
             'Test Resolver failed for testing purposes (configured by "testresolver.startupError").',
           );
           return;
@@ -374,7 +373,9 @@ export function activate(context: vscode.ExtensionContext) {
           processOutput(data.toString()),
         );
         extHostProcess.on("error", (error: Error) => {
-          processError(`server failed with error:\n${error.message}`);
+          processError(`server failed with error:\n${error.message}`).catch(
+            rej,
+          );
           extHostProcess = undefined;
         });
         extHostProcess.on(
@@ -393,7 +394,7 @@ export function activate(context: vscode.ExtensionContext) {
           (code: number | null, signal: NodeJS.Signals | null) => {
             processError(
               `server closed unexpectedly.\nError code: ${code}, signal: ${signal}`,
-            );
+            ).catch(rej);
             extHostProcess = undefined;
           },
         );
@@ -404,8 +405,9 @@ export function activate(context: vscode.ExtensionContext) {
             }
           },
         });
-      },
-    );
+      }
+      startServer().catch(rej);
+    });
 
     return serverPromise.then((serverAddr): Promise<vscode.ResolverResult> => {
       if (authority.includes("managed")) {

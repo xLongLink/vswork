@@ -283,10 +283,11 @@ suite("SessionHost", () => {
       );
     };
 
+    const firstHost = getMainWindowHost(service);
     assert.deepStrictEqual(
       {
-        isMainHost: getMainWindowHost(service) === mainHost,
-        sameEachTime: getMainWindowHost(service) === getMainWindowHost(service),
+        isMainHost: firstHost === mainHost,
+        sameEachTime: firstHost === getMainWindowHost(service),
         main: describeShown(getMainWindowHost(service)),
         chatWindow: describeShown(chatWindow),
       },

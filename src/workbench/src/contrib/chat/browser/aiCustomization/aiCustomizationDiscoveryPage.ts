@@ -4716,12 +4716,6 @@ export class AICustomizationDiscoveryPage
         "customizationDiscovery.emptyCatalog",
         "No catalog customizations are available.",
       );
-    } else if (this.errorMessage) {
-      this.browseStatus.textContent = localize(
-        "customizationDiscovery.additionalItemsError",
-        "Some additional customizations could not be loaded. {0}",
-        this.errorMessage,
-      );
     } else {
       this.browseStatus.textContent = "";
     }

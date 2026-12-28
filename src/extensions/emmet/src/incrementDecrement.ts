@@ -44,19 +44,19 @@ export function incrementDecrement(
  * to original string format
  */
 export function update(numString: string, delta: number): string {
-  let m: RegExpMatchArray | null;
-  const decimals = (m = numString.match(/\.(\d+)$/)) ? m[1].length : 1;
+  const decimals = numString.match(/\.(\d+)$/)?.[1].length ?? 1;
   let output = String(
     (parseFloat(numString) + delta).toFixed(decimals),
   ).replace(/\.0+$/, "");
 
-  if ((m = numString.match(/^\-?(0\d+)/))) {
+  const padded = numString.match(/^-?(0\d+)/);
+  if (padded) {
     // padded number: preserve padding
     output = output.replace(
       /^(\-?)(\d+)/,
       (_, minus, prefix) =>
         minus +
-        "0".repeat(Math.max(0, (m ? m[1].length : 0) - prefix.length)) +
+        "0".repeat(Math.max(0, padded[1].length - prefix.length)) +
         prefix,
     );
   }

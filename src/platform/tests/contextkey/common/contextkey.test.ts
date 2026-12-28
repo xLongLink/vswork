@@ -122,7 +122,7 @@ suite("ContextKeyExpr", () => {
     testExpression("false", false);
     testExpression("a && !b", true && !false);
     testExpression("a && b", true && false);
-    testExpression("a && !b && c == 5", true && !false && "5" === "5");
+    testExpression("a && !b && c == 5", true);
     testExpression("d =~ /e.*/", false);
 
     // precedence test: false && true || true === true because && is evaluated first
