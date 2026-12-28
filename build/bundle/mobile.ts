@@ -599,7 +599,7 @@ export async function packageMobileExtensions(
   const vsce = createRequire(import.meta.url)(
     "@vscode/vsce",
   ) as typeof import("@vscode/vsce");
-  const [license] = (await readMobileFile(root, "LICENSE.txt"))
+  const [license] = (await readMobileFile(root, "LICENSE"))
     .toString()
     .split(/^Third-party licenses and notices\r?$/m, 1);
   for (const [index, name] of names.entries()) {
@@ -766,7 +766,7 @@ export async function copyMobileLibraries(root: string): Promise<void> {
   const mobileRoot = path.join(root, mobileDirectory);
   await fs.writeFile(
     path.join(mobileRoot, "out", "LICENSE.txt"),
-    await readMobileFile(root, "LICENSE.txt"),
+    await readMobileFile(root, "LICENSE"),
   );
   for (const [packageName, patterns] of Object.entries(policy.libraries)) {
     const source = path.join(root, "node_modules", packageName);

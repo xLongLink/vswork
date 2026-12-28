@@ -394,7 +394,7 @@ suite("isolated mobile package", () => {
           path.join(root, mappedSource),
         )
         .replaceAll("\\", "/");
-      await write("LICENSE.txt", "MIT license");
+      await write("LICENSE", "MIT license");
       await write(
         "src/extensions/auth/package.json",
         JSON.stringify({
@@ -528,7 +528,7 @@ suite("isolated mobile package", () => {
         path.join(root, "node_modules/.bun/missing@1.0.0/src/original.ts"),
       )
       .replaceAll("\\", "/");
-    await write("LICENSE.txt", "MIT license");
+    await write("LICENSE", "MIT license");
     await write(
       "src/extensions/auth/package.json",
       '{"name":"auth","publisher":"vscode","version":"1.0.0","license":"MIT","browser":"./dist/browser/extension.js","activationEvents":["*"],"engines":{"vscode":"^1.0.0"}}',

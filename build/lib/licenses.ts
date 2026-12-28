@@ -11,10 +11,10 @@ const sections = new Map<string, string>();
 
 export function licenseSections(): ReadonlyMap<string, string> {
   if (!sections.size) {
-    const text = readFileSync(
-      path.join(root, "LICENSE.txt"),
-      "utf8",
-    ).replaceAll("\r\n", "\n");
+    const text = readFileSync(path.join(root, "LICENSE"), "utf8").replaceAll(
+      "\r\n",
+      "\n",
+    );
     const parts = text.split(/^=== (.+) ===\n\n/m);
     for (let i = 1; i < parts.length; i += 2) {
       const name = parts[i];
@@ -24,7 +24,7 @@ export function licenseSections(): ReadonlyMap<string, string> {
         name.includes("\\") ||
         name.split("/").includes("..")
       ) {
-        throw new Error(`Invalid LICENSE.txt section: ${name}`);
+        throw new Error(`Invalid LICENSE section: ${name}`);
       }
       sections.set(name, parts[i + 1].trimEnd() + "\n");
     }
@@ -35,7 +35,7 @@ export function licenseSections(): ReadonlyMap<string, string> {
 export function licenseSection(name: string): string {
   const text = licenseSections().get(name);
   if (!text) {
-    throw new Error(`Missing LICENSE.txt section: ${name}`);
+    throw new Error(`Missing LICENSE section: ${name}`);
   }
   return text;
 }
