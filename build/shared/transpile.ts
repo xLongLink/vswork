@@ -6,6 +6,7 @@
 import { build, write } from "bun";
 import * as fs from "fs";
 import * as path from "path";
+import { pathToFileURL } from "node:url";
 import { linkModules, moduleRoots, runtimePath } from "./layout.ts";
 
 export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
@@ -66,15 +67,21 @@ export async function transpileFiles(
 export async function copyFile(
   srcPath: string,
   destPath: string,
+  compile = false,
 ): Promise<void> {
   await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
 
-  if (needsBomAdded(srcPath)) {
-    const content = await fs.promises.readFile(srcPath);
-    if (content[0] !== 0xef || content[1] !== 0xbb || content[2] !== 0xbf) {
-      await fs.promises.writeFile(destPath, Buffer.concat([UTF8_BOM, content]));
-      return;
+  if (compile || needsBomAdded(srcPath)) {
+    let content = await fs.promises.readFile(srcPath);
+    if (content.subarray(0, 3).equals(UTF8_BOM)) content = content.subarray(3);
+    if (needsBomAdded(srcPath)) content = Buffer.concat([UTF8_BOM, content]);
+    if (compile && srcPath.endsWith(".js") && !srcPath.includes("fixtures")) {
+      content = Buffer.concat([
+        content,
+        Buffer.from(`\n//# sourceURL=${pathToFileURL(srcPath)}`),
+      ]);
     }
+    return fs.promises.writeFile(destPath, content);
   }
   await fs.promises.copyFile(srcPath, destPath);
 }

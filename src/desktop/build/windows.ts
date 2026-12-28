@@ -10,7 +10,6 @@ import { readFiles, writeFiles } from "../../../build/lib/buildFiles.ts";
 import pkg from "../../../package.json" with { type: "json" };
 import product from "../../../product.json" with { type: "json" };
 import { getVersion } from "../../../build/lib/getVersion.ts";
-import * as task from "../../../build/lib/task.ts";
 import * as util from "../../../build/lib/util.ts";
 
 import { createRequire } from "module";
@@ -69,150 +68,122 @@ function buildWin32Setup(arch: string, target: string) {
     throw new Error("Invalid setup target");
   }
 
-  return () => {
-    const x64AppId =
-      target === "system" ? product.win32x64AppId : product.win32x64UserAppId;
-    const arm64AppId =
-      target === "system"
-        ? product.win32arm64AppId
-        : product.win32arm64UserAppId;
+  const x64AppId =
+    target === "system" ? product.win32x64AppId : product.win32x64UserAppId;
+  const arm64AppId =
+    target === "system" ? product.win32arm64AppId : product.win32arm64UserAppId;
 
-    const sourcePath = buildPath(arch);
-    const outputPath = setupDir(arch, target);
-    fs.mkdirSync(outputPath, { recursive: true });
+  const sourcePath = buildPath(arch);
+  const outputPath = setupDir(arch, target);
+  fs.mkdirSync(outputPath, { recursive: true });
 
-    const quality =
-      (product as typeof product & { quality?: string }).quality || "dev";
-    const useVersionedUpdate = (
-      product as typeof product & { win32VersionedUpdate?: boolean }
-    )?.win32VersionedUpdate;
-    const versionedResourcesFolder = useVersionedUpdate
-      ? commit!.substring(0, 10)
-      : "";
-    const issPath = path.join(
-      import.meta.dirname,
-      "../packaging",
-      "win32",
-      "code.iss",
-    );
-    const productJsonRelativePath = path.join(
-      versionedResourcesFolder,
-      "resources/app/product.json",
-    );
-    const originalProductJsonPath = path.join(
-      sourcePath,
-      productJsonRelativePath,
-    );
-    const productJsonPath = path.join(outputPath, "product.json");
-    const productJson = JSON.parse(
-      fs.readFileSync(originalProductJsonPath, "utf8"),
-    );
-    productJson.target = target;
-
-    const definitions: Record<string, unknown> = {
-      NameLong: product.nameLong,
-      NameShort: product.nameShort,
-      DirName: product.win32DirName,
-      Version: pkg.version,
-      RawVersion: pkg.version.replace(/-\w+$/, ""),
-      Commit: commit,
-      NameVersion:
-        product.win32NameVersion + (target === "user" ? " (User)" : ""),
-      ExeBasename: product.nameShort,
-      RegValueName: product.win32RegValueName,
-      ShellNameShort: product.win32ShellNameShort,
-      AppMutex: product.win32MutexName,
-      TunnelMutex: product.win32TunnelMutex,
-      TunnelServiceMutex: product.win32TunnelServiceMutex,
-      TunnelApplicationName: product.tunnelApplicationName,
-      ApplicationName: product.applicationName,
-      Arch: arch,
-      AppId: { x64: x64AppId, arm64: arm64AppId }[arch],
-      IncompatibleTargetAppId: {
-        x64: product.win32x64AppId,
-        arm64: product.win32arm64AppId,
-      }[arch],
-      AppUserId: product.win32AppUserModelId,
-      ArchitecturesAllowed: { x64: "x64", arm64: "arm64" }[arch],
-      ArchitecturesInstallIn64BitMode: { x64: "x64", arm64: "arm64" }[arch],
-      SourceDir: sourcePath,
-      RepoDir: repoPath,
-      OutputDir: outputPath,
-      InstallTarget: target,
-      ProductJsonRelativePath: productJsonRelativePath,
-      ProductJsonPath: productJsonPath,
-      VersionedResourcesFolder: versionedResourcesFolder,
-      Quality: quality,
-    };
-
-    if (quality === "stable" || quality === "insider") {
-      definitions.AppxPackage = `${quality === "stable" ? "code" : "code_insider"}_${arch}.appx`;
-      definitions.AppxPackageDll = `${quality === "stable" ? "code" : "code_insider"}_explorer_command_${arch}.dll`;
-      definitions.AppxPackageName = `${product.win32AppUserModelId}`;
-      const ctxMenu = (
-        product as { win32ContextMenu?: Record<string, { clsid: string }> }
-      ).win32ContextMenu;
-      if (ctxMenu && ctxMenu[arch]) {
-        definitions.FileExplorerContextMenuCLSID = ctxMenu[arch].clsid;
-      }
-    }
-
-    fs.writeFileSync(
-      productJsonPath,
-      JSON.stringify(productJson, undefined, "\t"),
-    );
-
-    return packageInnoSetup(issPath, definitions);
-  };
-}
-
-function defineWin32SetupTasks(arch: string, target: string) {
-  const cleanTask = util.rimraf(setupDir(arch, target));
-  task.task(
-    task.define(
-      `vscode-win32-${arch}-${target}-setup`,
-      task.series(cleanTask, buildWin32Setup(arch, target)),
-    ),
+  const quality =
+    (product as typeof product & { quality?: string }).quality || "dev";
+  const useVersionedUpdate = (
+    product as typeof product & { win32VersionedUpdate?: boolean }
+  )?.win32VersionedUpdate;
+  const versionedResourcesFolder = useVersionedUpdate
+    ? commit!.substring(0, 10)
+    : "";
+  const issPath = path.join(
+    import.meta.dirname,
+    "../packaging",
+    "win32",
+    "code.iss",
   );
+  const productJsonRelativePath = path.join(
+    versionedResourcesFolder,
+    "resources/app/product.json",
+  );
+  const originalProductJsonPath = path.join(
+    sourcePath,
+    productJsonRelativePath,
+  );
+  const productJsonPath = path.join(outputPath, "product.json");
+  const productJson = JSON.parse(
+    fs.readFileSync(originalProductJsonPath, "utf8"),
+  );
+  productJson.target = target;
+
+  const definitions: Record<string, unknown> = {
+    NameLong: product.nameLong,
+    NameShort: product.nameShort,
+    DirName: product.win32DirName,
+    Version: pkg.version,
+    RawVersion: pkg.version.replace(/-\w+$/, ""),
+    Commit: commit,
+    NameVersion:
+      product.win32NameVersion + (target === "user" ? " (User)" : ""),
+    ExeBasename: product.nameShort,
+    RegValueName: product.win32RegValueName,
+    ShellNameShort: product.win32ShellNameShort,
+    AppMutex: product.win32MutexName,
+    TunnelMutex: product.win32TunnelMutex,
+    TunnelServiceMutex: product.win32TunnelServiceMutex,
+    TunnelApplicationName: product.tunnelApplicationName,
+    ApplicationName: product.applicationName,
+    Arch: arch,
+    AppId: { x64: x64AppId, arm64: arm64AppId }[arch],
+    IncompatibleTargetAppId: {
+      x64: product.win32x64AppId,
+      arm64: product.win32arm64AppId,
+    }[arch],
+    AppUserId: product.win32AppUserModelId,
+    ArchitecturesAllowed: { x64: "x64", arm64: "arm64" }[arch],
+    ArchitecturesInstallIn64BitMode: { x64: "x64", arm64: "arm64" }[arch],
+    SourceDir: sourcePath,
+    RepoDir: repoPath,
+    OutputDir: outputPath,
+    InstallTarget: target,
+    ProductJsonRelativePath: productJsonRelativePath,
+    ProductJsonPath: productJsonPath,
+    VersionedResourcesFolder: versionedResourcesFolder,
+    Quality: quality,
+  };
+
+  if (quality === "stable" || quality === "insider") {
+    definitions.AppxPackage = `${quality === "stable" ? "code" : "code_insider"}_${arch}.appx`;
+    definitions.AppxPackageDll = `${quality === "stable" ? "code" : "code_insider"}_explorer_command_${arch}.dll`;
+    definitions.AppxPackageName = `${product.win32AppUserModelId}`;
+    const ctxMenu = (
+      product as { win32ContextMenu?: Record<string, { clsid: string }> }
+    ).win32ContextMenu;
+    if (ctxMenu && ctxMenu[arch]) {
+      definitions.FileExplorerContextMenuCLSID = ctxMenu[arch].clsid;
+    }
+  }
+
+  fs.writeFileSync(
+    productJsonPath,
+    JSON.stringify(productJson, undefined, "\t"),
+  );
+
+  return packageInnoSetup(issPath, definitions);
 }
 
-defineWin32SetupTasks("x64", "system");
-defineWin32SetupTasks("arm64", "system");
-defineWin32SetupTasks("x64", "user");
-defineWin32SetupTasks("arm64", "user");
+export const windowsPackages = ["x64", "arm64"].flatMap((arch) =>
+  ["system-setup", "user-setup", "inno-updater"].map(
+    (kind) => `vscode-win32-${arch}-${kind}`,
+  ),
+);
 
-function copyInnoUpdater(arch: string) {
-  return () => {
-    return readFiles(
+export async function packageWindows(name: string) {
+  if (!windowsPackages.includes(name))
+    throw new Error(`Unknown Windows target: ${name}`);
+  const [, , arch, target] = name.split("-");
+  if (target !== "inno") {
+    await util.rimraf(setupDir(arch, target));
+    return buildWin32Setup(arch, target);
+  }
+  const tools = path.join(buildPath(arch), "tools");
+  await util.streamToPromise(
+    readFiles(
       "src/desktop/packaging/win32/{inno_updater.exe,vcruntime140.dll}",
       { base: "src/desktop/packaging/win32" },
-    ).pipe(writeFiles(path.join(buildPath(arch), "tools")));
-  };
+    ).pipe(writeFiles(tools)),
+  );
+  await updateExecutableIcon(
+    path.join(tools, "inno_updater.exe"),
+    path.join(repoPath, "src/resources/win32/code.ico"),
+  );
 }
-
-function updateIcon(executablePath: string) {
-  return () =>
-    updateExecutableIcon(
-      executablePath,
-      path.join(repoPath, "src", "resources", "win32", "code.ico"),
-    );
-}
-
-task.task(
-  task.define(
-    "vscode-win32-x64-inno-updater",
-    task.series(
-      copyInnoUpdater("x64"),
-      updateIcon(path.join(buildPath("x64"), "tools", "inno_updater.exe")),
-    ),
-  ),
-);
-task.task(
-  task.define(
-    "vscode-win32-arm64-inno-updater",
-    task.series(
-      copyInnoUpdater("arm64"),
-      updateIcon(path.join(buildPath("arm64"), "tools", "inno_updater.exe")),
-    ),
-  ),
-);

@@ -61,7 +61,7 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
     `export { value } from '@vswork/core/tests/common/helper.js';`,
   );
   await write(root, "src/web/dist/keep", "");
-  await buildComponents(["editor"], undefined, false, root);
+  await buildComponents(["editor"], { repoRoot: root });
   assert.ok(!fs.existsSync(path.join(root, "out")));
   assert.ok(fs.existsSync(path.join(root, "src/web/dist/keep")));
   assert.ok(
@@ -75,7 +75,11 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
   const dist = path.join(root, "src/core/dist/vs/base/common/value.js");
   const assembled = path.join(root, "out/vs/base/common/value.js");
   assert.ok(fs.existsSync(dist));
-  await buildComponents(["editor"], "out", true, root);
+  await buildComponents(["editor"], {
+    outDir: "out",
+    tests: true,
+    repoRoot: root,
+  });
   assert.equal(
     (
       await import(

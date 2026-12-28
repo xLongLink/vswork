@@ -1,5 +1,7 @@
 set -eu
+cd "$(dirname "$0")/../../.."
 root=$(mktemp -d)
+trap 'rm -rf "$root"' EXIT
 mkdir -p "$root"/{DEBIAN,opt,usr/bin,usr/share/applications,usr/share/pixmaps} dist
 cp -a ../VSCode-linux-x64 "$root/opt/vswork"
 chmod 4755 "$root/opt/vswork/chrome-sandbox"

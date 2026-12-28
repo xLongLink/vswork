@@ -39,6 +39,9 @@ export async function runProject(
   }
   const [command = "build", ...args] = process.argv.slice(2);
   if (Object.hasOwn(commands, command)) {
+    // Packaging inputs and distribution paths are relative to the repository.
+    if (command.startsWith("package") || command === "node")
+      process.chdir(root);
     await commands[command](args);
     return;
   }
@@ -53,12 +56,11 @@ export async function runProject(
     throw new Error(`Unknown ${component} command: ${command}`);
   }
   copyCodicons(root);
-  await buildComponents(
-    [component],
-    command === "build" ? undefined : "out",
-    command === "test",
-    root,
-  );
+  await buildComponents([component], {
+    outDir: command === "build" ? undefined : "out",
+    tests: command === "test",
+    repoRoot: root,
+  });
   if (command === "test") {
     await test(component, args);
   }
@@ -66,19 +68,4 @@ export async function runProject(
 
 export async function bundle(target: BuildTarget, args: string[]) {
   await $`bun build/bundle/index.ts ${target} ${args}`.cwd(root);
-}
-
-export async function packageTask(
-  name: string,
-  register: () => Promise<unknown>,
-) {
-  // Packaging streams resolve their input globs relative to the repository.
-  process.chdir(root);
-  const task = await import("../lib/task.ts");
-  await register();
-  if (name === "--list") {
-    console.log([...task.names()].sort().join("\n"));
-    return;
-  }
-  await task.run(name);
 }

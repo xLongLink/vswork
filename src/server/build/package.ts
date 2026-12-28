@@ -15,7 +15,6 @@ import { merge } from "../../../build/lib/streams.ts";
 import * as util from "../../../build/lib/util.ts";
 import { getVersion } from "../../../build/lib/getVersion.ts";
 import { nodeModuleGlobs } from "../../../build/config/nodeModules.ts";
-import * as task from "../../../build/lib/task.ts";
 import { inlineMeta } from "../../../build/lib/inlineMeta.ts";
 import { computeNLSMetadataHash } from "../../../build/lib/nlsMetadata.ts";
 import product from "../../../product.json" with { type: "json" };
@@ -143,39 +142,26 @@ function patchElfLoadAlign(buf: Buffer): void {
   }
 }
 
-BUILD_TARGETS.forEach(({ platform, arch }) => {
-  task.task(
-    task.define(`node-${platform}-${arch}`, async () => {
-      const nodePath = path.join(
-        ".build",
-        "node",
-        `v${nodeVersion}`,
-        `${platform}-${arch}`,
-      );
-
-      const executable = platform === "win32" ? "node.exe" : "node";
-      const target = path.join(nodePath, executable);
-      if (fs.existsSync(target)) return;
-      const contents = await nodejs(platform, arch);
-      fs.mkdirSync(nodePath, { recursive: true });
-      const temp = target + "." + process.pid + ".tmp";
-      try {
-        fs.writeFileSync(temp, contents, { mode: 0o755 });
-        fs.renameSync(temp, target);
-      } finally {
-        fs.rmSync(temp, { force: true });
-      }
-    }),
+async function ensureNode(platform: string, arch: string) {
+  const nodePath = path.join(
+    ".build",
+    "node",
+    `v${nodeVersion}`,
+    `${platform}-${arch}`,
   );
-});
 
-if (
-  BUILD_TARGETS.some(
-    ({ platform, arch }) =>
-      platform === process.platform && arch === process.arch,
-  )
-) {
-  task.task("node", task.get(`node-${process.platform}-${process.arch}`));
+  const executable = platform === "win32" ? "node.exe" : "node";
+  const target = path.join(nodePath, executable);
+  if (fs.existsSync(target)) return;
+  const contents = await nodejs(platform, arch);
+  fs.mkdirSync(nodePath, { recursive: true });
+  const temp = target + "." + process.pid + ".tmp";
+  try {
+    fs.writeFileSync(temp, contents, { mode: 0o755 });
+    fs.renameSync(temp, target);
+  } finally {
+    fs.rmSync(temp, { force: true });
+  }
 }
 
 async function nodejs(platform: string, arch: string): Promise<Buffer> {
@@ -208,7 +194,7 @@ async function nodejs(platform: string, arch: string): Promise<Buffer> {
   return contents;
 }
 
-function packageTask(
+function serverFiles(
   type: string,
   platform: string,
   arch: string,
@@ -217,311 +203,299 @@ function packageTask(
 ) {
   const destination = path.join(BUILD_ROOT, destinationFolderName);
 
-  return () => {
-    const src = readFiles(sourceFolderName + "/**", { base: "." })
-      .pipe(
-        rename(function (path) {
-          path.dirname = path.dirname!.replace(
-            new RegExp("^" + sourceFolderName),
-            "out",
-          );
-        }),
-      )
-      .pipe(util.setExecutableBit(["**/*.sh"]))
-      .pipe(filter(["**", "!**/*.{js,css}.map"]));
-
-    const workspaceExtensionPoints = ["debuggers", "jsonValidation"];
-    const isUIExtension = (manifest: {
-      extensionKind?: string | string[];
-      main?: string;
-      contributes?: Record<string, unknown>;
-    }) => {
-      // A single kind in an array, such as `["ui"]`, means the same as that kind as a string
-      const extensionKind =
-        Array.isArray(manifest.extensionKind) &&
-        manifest.extensionKind.length === 1
-          ? manifest.extensionKind[0]
-          : manifest.extensionKind;
-      switch (extensionKind) {
-        case "ui":
-          return true;
-        case "workspace":
-          return false;
-        default: {
-          if (manifest.main) {
-            return false;
-          }
-          if (
-            manifest.contributes &&
-            Object.keys(manifest.contributes).some(
-              (key) => workspaceExtensionPoints.indexOf(key) !== -1,
-            )
-          ) {
-            return false;
-          }
-          // Default is UI Extension
-          return true;
-        }
-      }
-    };
-    const localWorkspaceExtensions = fs
-      .globSync("src/extensions/*/package.json", { cwd: REPO_ROOT })
-      .sort()
-      .filter((extensionPath) => {
-        if (type === "reh-web") {
-          return true; // web: ship all extensions for now
-        }
-
-        // Skip shipping UI extensions because the client side will have them anyways
-        // and they'd just increase the download without being used
-        const manifest = JSON.parse(
-          fs.readFileSync(path.join(REPO_ROOT, extensionPath)).toString(),
+  const src = readFiles(sourceFolderName + "/**", { base: "." })
+    .pipe(
+      rename(function (path) {
+        path.dirname = path.dirname!.replace(
+          new RegExp("^" + sourceFolderName),
+          "out",
         );
-        return !isUIExtension(manifest);
-      })
-      .map((extensionPath) => path.basename(path.dirname(extensionPath)))
-      .filter(
-        (name) =>
-          name !== "copilot" &&
-          name !== "vscode-api-tests" &&
-          name !== "vscode-test-resolver",
-      );
-    const builtInExtensions: Array<{
-      name: string;
-      platforms?: string[];
-      clientOnly?: boolean;
-    }> = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, "product.json"), "utf8"),
-    ).builtInExtensions;
-    const marketplaceExtensions = builtInExtensions
-      .filter(
-        (entry) => !entry.platforms || new Set(entry.platforms).has(platform),
-      )
-      .filter((entry) => !entry.clientOnly)
-      .map((entry) => entry.name);
-    const extensionPaths = [
-      ...localWorkspaceExtensions,
-      ...marketplaceExtensions,
-    ].map((name) => `.build/extensions/${name}/**`);
+      }),
+    )
+    .pipe(util.setExecutableBit(["**/*.sh"]))
+    .pipe(filter(["**", "!**/*.{js,css}.map"]));
 
-    const extensions = readFiles(extensionPaths, { base: ".build", dot: true });
-    const extensionsCommonDependencies = readFiles(
-      ".build/extensions/node_modules/**",
-      { base: ".build", dot: true },
-    );
-    const sources = merge(src, extensions, extensionsCommonDependencies).pipe(
-      filter(["**", "!**/*.{js,css}.map"], { dot: true }),
-    );
-
-    let version = packageJson.version;
-    const quality = (product as typeof product & { quality?: string }).quality;
-
-    if (quality && quality !== "stable") {
-      version += "-" + quality;
-    }
-
-    const name = product.nameShort;
-
-    const manifest = readManifest("build/runtimes/server/package.json", {
-      name,
-      version,
-      dependencies: undefined,
-      optionalDependencies: undefined,
-      type: "module",
-    });
-    const productFile = readManifest("product.json", {
-      commit,
-      nlsMetadataHash: computeNLSMetadataHash(
-        path.join(REPO_ROOT, sourceFolderName),
-        commit,
-      ),
-      date: readISODate(sourceFolderName),
-      version,
-    });
-
-    const license = readFiles(["build/runtimes/server/LICENSE"], {
-      base: "build/runtimes/server",
-      allowEmpty: true,
-    });
-
-    const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
-    const dependenciesSrc = productionDependencies
-      .map((d) => path.relative(REPO_ROOT, d.source))
-      .map((d) => [`${d}/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`])
-      .flat();
-    const cleanedDeps = readFiles(dependenciesSrc, {
-      base: "build/runtimes/server",
-      dot: true,
-    })
-      .pipe(toPackagedLayout(productionDependencies))
-      // filter out unnecessary files, no source maps in server build
-      .pipe(filter(["**", "!**/package-lock.json", "!**/*.{js,css}.map"]))
-      .pipe(filter(nodeModuleGlobs()));
-    const deps = cleanedDeps
-      .pipe(filter(getRipgrepExcludeFilter(platform, arch)))
-      .pipe(util.updateDependencySourceMaps());
-
-    const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
-    const node = readFiles(`${nodePath}/**`, { base: nodePath, dot: true });
-
-    const web =
-      type === "reh-web"
-        ? readFiles(
-            [
-              "src/resources/server/favicon.ico",
-              "src/resources/server/code-192.png",
-              "src/resources/server/code-512.png",
-              "src/resources/server/manifest.json",
-            ],
-            { base: "src" },
+  const workspaceExtensionPoints = ["debuggers", "jsonValidation"];
+  const isUIExtension = (manifest: {
+    extensionKind?: string | string[];
+    main?: string;
+    contributes?: Record<string, unknown>;
+  }) => {
+    // A single kind in an array, such as `["ui"]`, means the same as that kind as a string
+    const extensionKind =
+      Array.isArray(manifest.extensionKind) &&
+      manifest.extensionKind.length === 1
+        ? manifest.extensionKind[0]
+        : manifest.extensionKind;
+    switch (extensionKind) {
+      case "ui":
+        return true;
+      case "workspace":
+        return false;
+      default: {
+        if (manifest.main) {
+          return false;
+        }
+        if (
+          manifest.contributes &&
+          Object.keys(manifest.contributes).some(
+            (key) => workspaceExtensionPoints.indexOf(key) !== -1,
           )
-        : Readable.from([]);
-
-    let result: NodeJS.ReadWriteStream = merge(
-      Readable.from([manifest, productFile]),
-      license,
-      sources,
-      deps,
-      node,
-      web,
-    );
-
-    if (platform === "win32") {
-      result = merge(
-        result,
-        readFiles("src/resources/server/bin/remote-cli/code.cmd", { base: "." })
-          .pipe(replace("@@VERSION@@", version))
-          .pipe(replace("@@COMMIT@@", commit || ""))
-          .pipe(replace("@@APPNAME@@", product.applicationName))
-          .pipe(rename(`bin/remote-cli/${product.applicationName}.cmd`)),
-        readFiles("src/resources/server/bin/helpers/browser.cmd", { base: "." })
-          .pipe(replace("@@VERSION@@", version))
-          .pipe(replace("@@COMMIT@@", commit || ""))
-          .pipe(replace("@@APPNAME@@", product.applicationName))
-          .pipe(rename(`bin/helpers/browser.cmd`)),
-        readFiles("src/resources/server/bin/code-server.cmd", {
-          base: ".",
-        }).pipe(rename(`bin/${product.serverApplicationName}.cmd`)),
-      );
-    } else if (
-      platform === "linux" ||
-      platform === "alpine" ||
-      platform === "darwin"
-    ) {
-      result = merge(
-        result,
-        readFiles(
-          `src/resources/server/bin/remote-cli/${platform === "darwin" ? "code-darwin.sh" : "code-linux.sh"}`,
-          { base: "." },
-        )
-          .pipe(replace("@@VERSION@@", version))
-          .pipe(replace("@@COMMIT@@", commit || ""))
-          .pipe(replace("@@APPNAME@@", product.applicationName))
-          .pipe(rename(`bin/remote-cli/${product.applicationName}`))
-          .pipe(util.setExecutableBit()),
-        readFiles(
-          `src/resources/server/bin/helpers/${platform === "darwin" ? "browser-darwin.sh" : "browser-linux.sh"}`,
-          { base: "." },
-        )
-          .pipe(replace("@@VERSION@@", version))
-          .pipe(replace("@@COMMIT@@", commit || ""))
-          .pipe(replace("@@APPNAME@@", product.applicationName))
-          .pipe(rename(`bin/helpers/browser.sh`))
-          .pipe(util.setExecutableBit()),
-        readFiles(
-          `src/resources/server/bin/${platform === "darwin" ? "code-server-darwin.sh" : "code-server-linux.sh"}`,
-          { base: "." },
-        )
-          .pipe(rename(`bin/${product.serverApplicationName}`))
-          .pipe(util.setExecutableBit()),
-      );
+        ) {
+          return false;
+        }
+        // Default is UI Extension
+        return true;
+      }
     }
-
-    if (platform === "linux" || platform === "alpine") {
-      result = merge(
-        result,
-        readFiles(
-          `src/resources/server/bin/helpers/check-requirements-linux.sh`,
-          { base: "." },
-        )
-          .pipe(rename(`bin/helpers/check-requirements.sh`))
-          .pipe(util.setExecutableBit()),
-      );
-    }
-
-    result = inlineMeta(result, {
-      targetPaths: getBootstrapEntryPointsForTarget(
-        type === "reh" ? "server" : "server-web",
-      ).map((entry) => `${entry}.js`),
-      packageJson: manifest.contents.toString(),
-    });
-
-    return result.pipe(writeFiles(destination));
   };
+  const localWorkspaceExtensions = fs
+    .globSync("src/extensions/*/package.json", { cwd: REPO_ROOT })
+    .sort()
+    .filter((extensionPath) => {
+      if (type === "reh-web") {
+        return true; // web: ship all extensions for now
+      }
+
+      // Skip shipping UI extensions because the client side will have them anyways
+      // and they'd just increase the download without being used
+      const manifest = JSON.parse(
+        fs.readFileSync(path.join(REPO_ROOT, extensionPath)).toString(),
+      );
+      return !isUIExtension(manifest);
+    })
+    .map((extensionPath) => path.basename(path.dirname(extensionPath)))
+    .filter(
+      (name) =>
+        name !== "copilot" &&
+        name !== "vscode-api-tests" &&
+        name !== "vscode-test-resolver",
+    );
+  const builtInExtensions: Array<{
+    name: string;
+    platforms?: string[];
+    clientOnly?: boolean;
+  }> = JSON.parse(
+    fs.readFileSync(path.join(REPO_ROOT, "product.json"), "utf8"),
+  ).builtInExtensions;
+  const marketplaceExtensions = builtInExtensions
+    .filter(
+      (entry) => !entry.platforms || new Set(entry.platforms).has(platform),
+    )
+    .filter((entry) => !entry.clientOnly)
+    .map((entry) => entry.name);
+  const extensionPaths = [
+    ...localWorkspaceExtensions,
+    ...marketplaceExtensions,
+  ].map((name) => `.build/extensions/${name}/**`);
+
+  const extensions = readFiles(extensionPaths, { base: ".build", dot: true });
+  const extensionsCommonDependencies = readFiles(
+    ".build/extensions/node_modules/**",
+    { base: ".build", dot: true },
+  );
+  const sources = merge(src, extensions, extensionsCommonDependencies).pipe(
+    filter(["**", "!**/*.{js,css}.map"], { dot: true }),
+  );
+
+  let version = packageJson.version;
+  const quality = (product as typeof product & { quality?: string }).quality;
+
+  if (quality && quality !== "stable") {
+    version += "-" + quality;
+  }
+
+  const name = product.nameShort;
+
+  const manifest = readManifest("build/runtimes/server/package.json", {
+    name,
+    version,
+    dependencies: undefined,
+    optionalDependencies: undefined,
+    type: "module",
+  });
+  const productFile = readManifest("product.json", {
+    commit,
+    nlsMetadataHash: computeNLSMetadataHash(
+      path.join(REPO_ROOT, sourceFolderName),
+      commit,
+    ),
+    date: readISODate(sourceFolderName),
+    version,
+  });
+
+  const license = readFiles(["build/runtimes/server/LICENSE"], {
+    base: "build/runtimes/server",
+    allowEmpty: true,
+  });
+
+  const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
+  const dependenciesSrc = productionDependencies
+    .map((d) => path.relative(REPO_ROOT, d.source))
+    .map((d) => [`${d}/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`])
+    .flat();
+  const cleanedDeps = readFiles(dependenciesSrc, {
+    base: "build/runtimes/server",
+    dot: true,
+  })
+    .pipe(toPackagedLayout(productionDependencies))
+    // filter out unnecessary files, no source maps in server build
+    .pipe(filter(["**", "!**/package-lock.json", "!**/*.{js,css}.map"]))
+    .pipe(filter(nodeModuleGlobs()));
+  const deps = cleanedDeps
+    .pipe(filter(getRipgrepExcludeFilter(platform, arch)))
+    .pipe(util.updateDependencySourceMaps());
+
+  const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
+  const node = readFiles(`${nodePath}/**`, { base: nodePath, dot: true });
+
+  const web =
+    type === "reh-web"
+      ? readFiles(
+          [
+            "src/resources/server/favicon.ico",
+            "src/resources/server/code-192.png",
+            "src/resources/server/code-512.png",
+            "src/resources/server/manifest.json",
+          ],
+          { base: "src" },
+        )
+      : Readable.from([]);
+
+  let result: NodeJS.ReadWriteStream = merge(
+    Readable.from([manifest, productFile]),
+    license,
+    sources,
+    deps,
+    node,
+    web,
+  );
+
+  if (platform === "win32") {
+    result = merge(
+      result,
+      readFiles("src/resources/server/bin/remote-cli/code.cmd", { base: "." })
+        .pipe(replace("@@VERSION@@", version))
+        .pipe(replace("@@COMMIT@@", commit || ""))
+        .pipe(replace("@@APPNAME@@", product.applicationName))
+        .pipe(rename(`bin/remote-cli/${product.applicationName}.cmd`)),
+      readFiles("src/resources/server/bin/helpers/browser.cmd", { base: "." })
+        .pipe(replace("@@VERSION@@", version))
+        .pipe(replace("@@COMMIT@@", commit || ""))
+        .pipe(replace("@@APPNAME@@", product.applicationName))
+        .pipe(rename(`bin/helpers/browser.cmd`)),
+      readFiles("src/resources/server/bin/code-server.cmd", {
+        base: ".",
+      }).pipe(rename(`bin/${product.serverApplicationName}.cmd`)),
+    );
+  } else if (
+    platform === "linux" ||
+    platform === "alpine" ||
+    platform === "darwin"
+  ) {
+    result = merge(
+      result,
+      readFiles(
+        `src/resources/server/bin/remote-cli/${platform === "darwin" ? "code-darwin.sh" : "code-linux.sh"}`,
+        { base: "." },
+      )
+        .pipe(replace("@@VERSION@@", version))
+        .pipe(replace("@@COMMIT@@", commit || ""))
+        .pipe(replace("@@APPNAME@@", product.applicationName))
+        .pipe(rename(`bin/remote-cli/${product.applicationName}`))
+        .pipe(util.setExecutableBit()),
+      readFiles(
+        `src/resources/server/bin/helpers/${platform === "darwin" ? "browser-darwin.sh" : "browser-linux.sh"}`,
+        { base: "." },
+      )
+        .pipe(replace("@@VERSION@@", version))
+        .pipe(replace("@@COMMIT@@", commit || ""))
+        .pipe(replace("@@APPNAME@@", product.applicationName))
+        .pipe(rename(`bin/helpers/browser.sh`))
+        .pipe(util.setExecutableBit()),
+      readFiles(
+        `src/resources/server/bin/${platform === "darwin" ? "code-server-darwin.sh" : "code-server-linux.sh"}`,
+        { base: "." },
+      )
+        .pipe(rename(`bin/${product.serverApplicationName}`))
+        .pipe(util.setExecutableBit()),
+    );
+  }
+
+  if (platform === "linux" || platform === "alpine") {
+    result = merge(
+      result,
+      readFiles(
+        `src/resources/server/bin/helpers/check-requirements-linux.sh`,
+        { base: "." },
+      )
+        .pipe(rename(`bin/helpers/check-requirements.sh`))
+        .pipe(util.setExecutableBit()),
+    );
+  }
+
+  result = inlineMeta(result, {
+    targetPaths: getBootstrapEntryPointsForTarget(
+      type === "reh" ? "server" : "server-web",
+    ).map((entry) => `${entry}.js`),
+    packageJson: manifest.contents.toString(),
+  });
+
+  return result.pipe(writeFiles(destination));
 }
 
-["reh", "reh-web"].forEach((type) => {
+export async function packageServer(name: string) {
+  const host = `${process.platform}-${process.arch}`;
+  const targets = BUILD_TARGETS.map(
+    ({ platform, arch }) => `${platform}-${arch}`,
+  );
+  const types = ["reh", "reh-web"];
+  if (name === "--list") {
+    const names = targets.includes(host)
+      ? ["node", ...types.map((type) => `vscode-${type}-min`)]
+      : [];
+    for (const target of targets) {
+      names.push(`node-${target}`);
+      for (const type of types)
+        names.push(...util.packageVariants(`vscode-${type}-${target}`));
+    }
+    console.log(names.sort().join("\n"));
+    return;
+  }
+  if (name === "node") name = `node-${host}`;
+  for (const type of types) {
+    if (name === `vscode-${type}-min`) name = `vscode-${type}-${host}-min`;
+  }
+  const match = /^(node|vscode-reh(?:-web)?)-(\w+)-(\w+)(-min)?(-ci)?$/.exec(
+    name,
+  );
+  if (!match || !targets.includes(`${match[2]}-${match[3]}`))
+    throw new Error(`Unknown server target: ${name}`);
+  const [, prefix, platform, arch, min, ci] = match;
+  if (prefix === "node") {
+    if (min || ci) throw new Error(`Unknown Node target: ${name}`);
+    return ensureNode(platform, arch);
+  }
+  const type = prefix.slice("vscode-".length);
   const target = type === "reh" ? "server" : "server-web";
-  const esbuildBundleTask = task.define(`esbuild-vscode-${type}`, () =>
-    runBundle(target, false),
-  );
-  const esbuildBundleMinTask = task.define(`esbuild-vscode-${type}-min`, () =>
-    runBundle(
+  const folder = `${prefix}-${platform}-${arch}`;
+  const destination = path.join(BUILD_ROOT, folder);
+  if (!ci) {
+    copyCodicons();
+    writeApiProposalNames();
+    await prepareExtensions();
+    await writeISODate("out-build");
+    await runBundle(
       target,
-      true,
-      `https://main.vscode-cdn.net/sourcemaps/${commit}/core`,
-    ),
+      !!min,
+      min ? `https://main.vscode-cdn.net/sourcemaps/${commit}/core` : undefined,
+    );
+  }
+  await packageNativeExtensions();
+  await ensureNode(platform, arch);
+  await util.rimraf(destination);
+  await util.streamToPromise(
+    serverFiles(type, platform, arch, bundleDirectory(target, !!min), folder),
   );
-
-  BUILD_TARGETS.forEach((buildTarget) => {
-    const dashed = (str: string) => (str ? `-${str}` : ``);
-    const platform = buildTarget.platform;
-    const arch = buildTarget.arch;
-
-    ["", "min"].forEach((minified) => {
-      const sourceFolderName = bundleDirectory(target, !!minified);
-      const destinationFolderName = `vscode-${type}${dashed(platform)}${dashed(arch)}`;
-
-      const packageTasks: task.Task[] = [
-        packageNativeExtensions,
-        task.get(`node-${platform}-${arch}`),
-        util.rimraf(path.join(BUILD_ROOT, destinationFolderName)),
-        packageTask(
-          type,
-          platform,
-          arch,
-          sourceFolderName,
-          destinationFolderName,
-        ),
-      ];
-
-      if (platform === "win32") {
-        packageTasks.push(() =>
-          patchWin32Dependencies(path.join(BUILD_ROOT, destinationFolderName)),
-        );
-      }
-
-      const serverTaskCI = task.define(
-        `vscode-${type}${dashed(platform)}${dashed(arch)}${dashed(minified)}-ci`,
-        task.series(...packageTasks),
-      );
-      task.task(serverTaskCI);
-
-      const serverTask = task.define(
-        `vscode-${type}${dashed(platform)}${dashed(arch)}${dashed(minified)}`,
-        task.series(
-          copyCodicons,
-          writeApiProposalNames,
-          prepareExtensions,
-          writeISODate("out-build"),
-          minified ? esbuildBundleMinTask : esbuildBundleTask,
-          serverTaskCI,
-        ),
-      );
-      task.task(serverTask);
-      if (platform === process.platform && arch === process.arch && minified) {
-        task.task(`vscode-${type}-min`, serverTask);
-      }
-    });
-  });
-});
+  if (platform === "win32") await patchWin32Dependencies(destination);
+}

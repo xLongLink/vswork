@@ -126,7 +126,7 @@ async function packageWeb(bundle: string) {
 export async function buildWeb(minify: boolean, ci: boolean) {
   if (!ci) {
     writeApiProposalNames();
-    await writeISODate("out-build")();
+    await writeISODate("out-build");
   }
   copyCodicons();
   await packageWebExtensions();

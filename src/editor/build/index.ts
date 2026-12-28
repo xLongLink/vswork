@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 
-import { packageTask, runProject } from "@vswork/build";
+import { runProject } from "@vswork/build";
 
 await runProject(import.meta.dirname, {
-  package: ([target = "editor-distro"]) =>
-    packageTask(target, () => import("./monaco.ts")),
+  package: async ([target = "editor-distro"]) =>
+    (await import("./monaco.ts")).packageEditor(target),
 });

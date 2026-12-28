@@ -9,30 +9,14 @@ import { Readable } from "stream";
 import { suite, test } from "node:test";
 import { mapStream, merge, through } from "../streams.ts";
 import { collectStream } from "./collectStream.ts";
-import { parallel, series } from "../task.ts";
+import { streamToPromise } from "../util.ts";
 
 suite("build streams", () => {
-  test("stops a task series when a parallel stream fails after its sibling completes", async () => {
-    const events: string[] = [];
-    const run = series(
-      parallel(
-        async () => {
-          events.push("sibling");
-        },
-        () =>
-          Readable.from(
-            (async function* () {
-              yield "partial";
-              throw new Error("incomplete build");
-            })(),
-          ),
-      ),
-      () => {
-        events.push("publish");
-      },
-    );
-    await assert.rejects(run(), /incomplete build/);
-    assert.deepStrictEqual(events, ["sibling"]);
+  test("rejects a package if a merged stream fails after its sibling completes", async () => {
+    const late = through();
+    const result = streamToPromise(merge(Readable.from(["complete"]), late));
+    setImmediate(() => late.destroy(new Error("incomplete build")));
+    await assert.rejects(result, /incomplete build/);
   });
 
   test("waits for the last source when merging streams", async () => {
@@ -61,10 +45,8 @@ suite("build streams", () => {
   });
 
   test("waits for async mapping and skips items with no output", async () => {
-    const result = Readable.from([1, 2, 3]).pipe(
-      mapStream((item: number, done) => {
-        setImmediate(() => done(undefined, item % 2 ? item : undefined));
-      }),
+    const result = mapStream(Readable.from([1, 2, 3]), async (item: number) =>
+      item % 2 ? item : undefined,
     );
     assert.deepStrictEqual(await collectStream(result), [1, 3]);
   });
@@ -73,17 +55,14 @@ suite("build streams", () => {
     const input = Array.from({ length: 20 }, (_, i) => i);
     let inFlight = 0;
     let peak = 0;
-    const output = Readable.from(input).pipe(
-      mapStream((item: number, done) => {
-        peak = Math.max(peak, ++inFlight);
-        // Let later items finish before the first.
-        const finish = () => {
-          inFlight--;
-          done(undefined, item);
-        };
-        setImmediate(item === 0 ? () => setImmediate(finish) : finish);
-      }),
-    );
+    const output = mapStream(Readable.from(input), async (item: number) => {
+      peak = Math.max(peak, ++inFlight);
+      await new Promise<void>((resolve) =>
+        setImmediate(item === 0 ? () => setImmediate(resolve) : resolve),
+      );
+      inFlight--;
+      return item;
+    });
     assert.deepStrictEqual(await collectStream(output), input);
     assert.strictEqual(peak, 8);
   });

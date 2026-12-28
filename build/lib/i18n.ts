@@ -572,98 +572,66 @@ function createL10nBundleForExtension(
 ): NodeJS.ReadWriteStream {
   const prefix = prefixWithBuildFolder ? ".build/" : "src/";
   const messages: l10nJsonFormat = Object.create(null);
-  return readFiles([
+  const files = readFiles([
     // For source code of extensions
     `${prefix}extensions/${extensionFolderName}/{src,client,server}/**/*.{ts,tsx}`,
     // // For any dependencies pulled in (think vscode-css-languageservice or @vscode/emmet-helper)
     `${prefix}extensions/${extensionFolderName}/**/node_modules/{@vscode,vscode-*}/**/*.{js,jsx}`,
     // // For any dependencies pulled in that bundle @vscode/l10n. They needed to export the bundle
     `${prefix}extensions/${extensionFolderName}/**/bundle.l10n.json`,
-  ])
-    .pipe(
-      mapStream(function (data, callback) {
-        const file = data as File;
-        const extension = path.extname(file.relative);
-        if (extension !== ".json") {
-          const contents = file.contents.toString("utf8");
-          getL10nJson([{ contents, extension }])
-            .then((json) => {
-              callback(
-                undefined,
-                new File({
-                  path: `extensions/${extensionFolderName}/bundle.l10n.json`,
-                  contents: Buffer.from(JSON.stringify(json), "utf8"),
-                }),
-              );
-            })
-            .catch((err) => {
-              callback(
-                new Error(
-                  `File ${file.relative} threw an error when parsing: ${err}`,
-                ),
-              );
-            });
-          // signal pause?
-          return false;
-        }
+  ]);
+  return mapStream(files, async (file: File) => {
+    const extension = path.extname(file.relative);
+    let bundleJson: l10nJsonFormat;
+    try {
+      const contents = file.contents.toString("utf8");
+      if (extension !== ".json")
+        return await getL10nJson([{ contents, extension }]);
+      bundleJson = JSON.parse(contents);
+    } catch (err) {
+      throw new Error(
+        `File ${file.relative} threw an error when parsing: ${err}`,
+      );
+    }
 
-        // for bundle.l10n.jsons
-        let bundleJson;
-        try {
-          bundleJson = JSON.parse(file.contents.toString("utf8"));
-        } catch (err) {
-          callback(
-            new Error(
-              `File ${file.relative} threw an error when parsing: ${err}`,
-            ),
+    // some validation of the bundle.l10n.json format
+    for (const key in bundleJson) {
+      const value = bundleJson[key];
+      if (
+        typeof value !== "string" &&
+        (typeof value?.message !== "string" || !Array.isArray(value.comment))
+      ) {
+        throw new Error(
+          `Invalid bundle.l10n.json file. The value for key ${key} is not in the expected format.`,
+        );
+      }
+    }
+
+    return bundleJson;
+  }).pipe(
+    through(
+      function (bundle: l10nJsonFormat) {
+        for (const [key, value] of Object.entries(bundle)) {
+          const previous = messages[key];
+          messages[key] =
+            typeof previous === "object" && typeof value === "object"
+              ? { ...value, comment: previous.comment.concat(value.comment) }
+              : value;
+        }
+      },
+      function (done) {
+        if (Object.keys(messages).length) {
+          this.push(
+            new File({
+              path: `extensions/${extensionFolderName}/bundle.l10n.json`,
+              contents: Buffer.from(JSON.stringify(messages)),
+            }),
           );
-          return;
         }
-
-        // some validation of the bundle.l10n.json format
-        for (const key in bundleJson) {
-          if (
-            typeof bundleJson[key] !== "string" &&
-            (typeof bundleJson[key].message !== "string" ||
-              !Array.isArray(bundleJson[key].comment))
-          ) {
-            callback(
-              new Error(
-                `Invalid bundle.l10n.json file. The value for key ${key} is not in the expected format.`,
-              ),
-            );
-            return;
-          }
-        }
-
-        callback(undefined, file);
-      }),
-    )
-    .pipe(
-      through(
-        function (file: File) {
-          const bundle: l10nJsonFormat = JSON.parse(file.contents.toString());
-          for (const [key, value] of Object.entries(bundle)) {
-            const previous = messages[key];
-            messages[key] =
-              typeof previous === "object" && typeof value === "object"
-                ? { ...value, comment: previous.comment.concat(value.comment) }
-                : value;
-          }
-        },
-        function (done) {
-          if (Object.keys(messages).length) {
-            this.push(
-              new File({
-                path: `extensions/${extensionFolderName}/bundle.l10n.json`,
-                contents: Buffer.from(JSON.stringify(messages)),
-              }),
-            );
-          }
-          done();
-        },
-      ),
-    );
+        done();
+      },
+    ),
+  );
 }
 
 export const EXTERNAL_EXTENSIONS = [
