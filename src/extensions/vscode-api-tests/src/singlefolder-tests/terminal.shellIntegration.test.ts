@@ -40,7 +40,9 @@ import { assertNoRpc } from "../utils";
 
   teardown(() => {
     assertNoRpc();
-    disposables.forEach((d) => d.dispose());
+    disposables.forEach((d) => {
+      d.dispose();
+    });
     disposables.length = 0;
   });
 

@@ -26,7 +26,7 @@ import * as vscode1 from 'vscode';
 import { createRequire } from 'node:module';
 import * as assert from 'assert';
 
-export function runTest() {
+function runTest() {
 	const vscode2 = createRequire(import.meta.url)('vscode');
 	assert.ok(Object.keys(vscode1).length > 0);
 	for (const key of Object.keys(vscode1)) {
@@ -34,15 +34,16 @@ export function runTest() {
 	}
 	return true;
 }
+export const passed = runTest();
 `,
         );
       } catch {
         this.skip();
       }
 
-      const asyncImport = new Function("url", "return import(url)");
-      const m = await asyncImport(vscode.Uri.file(testFile).toString(true));
-      assert.strictEqual(m.runTest(), true);
+      const m: unknown = await import(vscode.Uri.file(testFile).toString(true));
+      assert.ok(typeof m === "object" && m !== null && "passed" in m);
+      assert.strictEqual(m.passed, true);
     } finally {
       try {
         fs.unlinkSync(testFile);

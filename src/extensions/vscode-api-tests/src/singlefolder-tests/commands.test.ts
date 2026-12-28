@@ -51,10 +51,13 @@ suite("vscode API - commands", () => {
   });
 
   test("command with args", async function () {
-    let args: IArguments;
-    const registration = commands.registerCommand("t1", function () {
-      args = arguments;
-    });
+    let args: unknown[];
+    const registration = commands.registerCommand(
+      "t1",
+      (...values: unknown[]) => {
+        args = values;
+      },
+    );
 
     await commands.executeCommand("t1", "start");
     registration.dispose();
@@ -64,10 +67,13 @@ suite("vscode API - commands", () => {
   });
 
   test("editorCommand with extra args", function () {
-    let args: IArguments;
-    const registration = commands.registerTextEditorCommand("t1", function () {
-      args = arguments;
-    });
+    let args: unknown[];
+    const registration = commands.registerTextEditorCommand(
+      "t1",
+      (...values: unknown[]) => {
+        args = values;
+      },
+    );
 
     return workspace
       .openTextDocument(join(workspace.rootPath || "", "./far.js"))
@@ -166,7 +172,7 @@ suite("vscode API - commands", () => {
       ViewColumn.One,
     );
 
-    let e1: Error | undefined = undefined;
+    let e1: unknown;
     try {
       await commands.executeCommand("vscode.open");
     } catch (error) {
@@ -174,7 +180,7 @@ suite("vscode API - commands", () => {
     }
     assert.ok(e1);
 
-    let e2: Error | undefined = undefined;
+    let e2: unknown;
     try {
       await commands.executeCommand("vscode.open", uri, true);
     } catch (error) {

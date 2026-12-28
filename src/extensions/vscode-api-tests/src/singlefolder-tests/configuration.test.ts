@@ -5,7 +5,7 @@
 
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { assertNoRpc, Mutable } from "../utils";
+import { assertNoRpc } from "../utils";
 
 suite("vscode API - configuration", () => {
   teardown(assertNoRpc);
@@ -30,9 +30,7 @@ suite("vscode API - configuration", () => {
     assert.strictEqual(config.config0, true);
     assert.strictEqual(config.config4, "");
 
-    assert.throws(
-      () => ((config as Mutable<typeof config>).config4 = "valuevalue"),
-    );
+    assert.throws(() => Object.assign(config, { config4: "valuevalue" }));
 
     assert.ok(config.has("nested.config1"));
     assert.strictEqual(config.get("nested.config1"), 42);
@@ -48,11 +46,10 @@ suite("vscode API - configuration", () => {
 
     assert.ok(config.has("get"));
     assert.strictEqual(config.get("get"), "get-prop");
-    assert.deepStrictEqual(config.get, config.get);
-    assert.throws(
-      () =>
-        ((config as Mutable<typeof config>).get =
-          "get-prop" as unknown as typeof config.get),
+    assert.deepStrictEqual(
+      Reflect.get(config, "get"),
+      Reflect.get(config, "get"),
     );
+    assert.throws(() => Object.assign(config, { get: "get-prop" }));
   });
 });

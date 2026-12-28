@@ -48,8 +48,8 @@ suite("local chat participants", () => {
     // Register a dummy default model which is required for a participant request to go through
     disposables.push(
       lm.registerLanguageModelChatProvider("copilot", {
-        async provideLanguageModelChatInformation(_options, _token) {
-          return [
+        provideLanguageModelChatInformation(_options, _token) {
+          return Promise.resolve([
             {
               id: "test-lm",
               name: "test-lm",
@@ -61,19 +61,19 @@ suite("local chat participants", () => {
               isUserSelectable: true,
               capabilities: {},
             },
-          ];
+          ]);
         },
-        async provideLanguageModelChatResponse(
+        provideLanguageModelChatResponse(
           _model,
           _messages,
           _options,
           _progress,
           _token,
         ) {
-          return undefined;
+          return Promise.resolve(undefined);
         },
-        async provideTokenCount(_model, _text, _token) {
-          return 1;
+        provideTokenCount(_model, _text, _token) {
+          return Promise.resolve(1);
         },
       }),
     );
@@ -212,8 +212,8 @@ suite("local chat participants", () => {
     const toolRegistration = lm.registerTool<void>(
       "requires_confirmation_tool",
       {
-        invoke: async (_options, _token) => null,
-        prepareInvocation: async (_options, _token) => {
+        invoke: (_options, _token) => null,
+        prepareInvocation: (_options, _token) => {
           return {
             invocationMessage: "Invoking",
             pastTenseMessage: "Invoked",
@@ -249,8 +249,8 @@ suite("local chat participants", () => {
     const toolRegistration = lm.registerTool<void>(
       "requires_confirmation_tool",
       {
-        invoke: async (_options, _token) => null,
-        prepareInvocation: async (_options, _token) => {
+        invoke: (_options, _token) => null,
+        prepareInvocation: (_options, _token) => {
           return {
             invocationMessage: "Invoking",
             pastTenseMessage: "Invoked",
@@ -276,7 +276,7 @@ suite("local chat participants", () => {
     disposables.push(participant, toolRegistration);
 
     await commands.executeCommand("workbench.action.chat.newChat");
-    const result: any = await commands.executeCommand(
+    const result = await commands.executeCommand<{ type: string }>(
       "workbench.action.chat.open",
       { query: "hello", blockOnResponse: true },
     );
@@ -286,7 +286,7 @@ suite("local chat participants", () => {
   test.skip("workbench.action.chat.open.blockOnResponse resolves when an error is hit", async () => {
     const participant = chat.createChatParticipant(
       "api-test.participant",
-      async (_request, _context, _progress, _token) => {
+      (_request, _context, _progress, _token) => {
         return {
           errorDetails: {
             code: "rate_limited",
@@ -366,7 +366,7 @@ suite("chat", () => {
       // try to stat and require module
       try {
         await fs.promises.stat(modulePath);
-        const nodePty = require(modulePath);
+        const nodePty: unknown = require(modulePath);
         assert.ok(nodePty, `Successfully required node-pty from ${modulePath}`);
         return;
       } catch {

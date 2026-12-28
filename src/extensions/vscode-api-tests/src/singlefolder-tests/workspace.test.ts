@@ -782,14 +782,14 @@ suite("vscode API - workspace", () => {
       try {
         await firstContent.complete("updated");
         await poll(
-          async () => slowStarted.isResolved,
+          () => slowStarted.isResolved,
           (started) => started,
           "Slow refresh did not start",
           50,
           100,
         );
         await poll(
-          async () => fast.getText(),
+          () => fast.getText(),
           (text) => text === "updated",
           "Independent document is blocked by the slow refresh",
           50,
@@ -803,7 +803,7 @@ suite("vscode API - workspace", () => {
         await firstContent.complete("updated");
         await slowContent.complete("updated");
         await poll(
-          async () => [first.getText(), slow.getText(), fast.getText()],
+          () => [first.getText(), slow.getText(), fast.getText()],
           (texts) => texts.every((text) => text === "updated"),
           "Pending refreshes did not finish",
           50,
@@ -1570,7 +1570,7 @@ suite("vscode API - workspace", () => {
     }
   });
 
-  test("SnippetString in WorkspaceEdit", async function (): Promise<any> {
+  test("SnippetString in WorkspaceEdit", async function (): Promise<void> {
     const file = await createRandomFile("hello\nworld");
 
     const document = await vscode.workspace.openTextDocument(file);
@@ -1595,7 +1595,7 @@ suite("vscode API - workspace", () => {
     assert.deepStrictEqual(edt.selections, [new vscode.Selection(0, 0, 0, 3)]);
   });
 
-  test("SnippetString in WorkspaceEdit with keepWhitespace", async function (): Promise<any> {
+  test("SnippetString in WorkspaceEdit with keepWhitespace", async function (): Promise<void> {
     const file = await createRandomFile("This is line 1\n  ");
 
     const document = await vscode.workspace.openTextDocument(file);
@@ -1622,7 +1622,7 @@ suite("vscode API - workspace", () => {
     );
   });
 
-  test("Support creating binary files in a WorkspaceEdit", async function (): Promise<any> {
+  test("Support creating binary files in a WorkspaceEdit", async function (): Promise<void> {
     const fileUri = vscode.Uri.parse(`${testFs.scheme}:/${rndName()}`);
     const data = Buffer.from("Hello Binary Files");
 
@@ -1769,7 +1769,7 @@ suite("vscode API - workspace", () => {
     await vscode.workspace.applyEdit(edit);
     assert.strictEqual(doc1.isDirty, true);
 
-    let err;
+    let err: unknown;
     try {
       await vscode.workspace.decode(new Uint8Array([0, 0, 0, 0]), {
         uri: doc1.uri,
@@ -1933,7 +1933,7 @@ suite("vscode API - workspace", () => {
     );
 
     // binary
-    let err;
+    let err: unknown;
     try {
       await vscode.workspace.decode(new Uint8Array([0, 0, 0, 0]), { uri });
     } catch (e) {

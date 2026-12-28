@@ -7,7 +7,7 @@ import * as assert from "assert";
 import * as path from "path";
 import * as vscode from "vscode";
 import { window, workspace } from "vscode";
-import { assertNoRpc, closeAllEditors } from "../utils";
+import { assertNoRpc, closeAllEditors, isRecord } from "../utils";
 
 /**
  * We only care about target-lifecycle and browser-level events.
@@ -27,9 +27,9 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
     type CdpLog = {
       direction: "send" | "recv" | "resp";
       method?: string;
-      params?: any;
-      result?: any;
-      sessionId?: string;
+      params?: unknown;
+      result?: unknown;
+      sessionId?: unknown;
     };
 
     /**
@@ -41,15 +41,16 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
       const pending = new Map<
         number,
         {
-          resolve: (v: any) => void;
+          resolve: (v: unknown) => void;
           reject: (e: Error) => void;
           method: string;
         }
       >();
 
-      session.onDidReceiveMessage((msg: any) => {
+      session.onDidReceiveMessage((msg: unknown) => {
+        if (!isRecord(msg)) return;
         // Record events (no id) whose method is in a captured domain
-        if (!msg.id && msg.method) {
+        if (!msg.id && typeof msg.method === "string") {
           const domain = msg.method.split(".")[0];
           if (CAPTURED_DOMAINS.includes(domain)) {
             log.push({
@@ -61,12 +62,16 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
           }
         }
         // Resolve pending requests
-        if (msg.id && pending.has(msg.id)) {
+        if (typeof msg.id === "number" && pending.has(msg.id)) {
           const entry = pending.get(msg.id)!;
           pending.delete(msg.id);
           if (msg.error) {
             entry.reject(
-              new Error(`CDP error ${msg.error.code}: ${msg.error.message}`),
+              new Error(
+                isRecord(msg.error)
+                  ? `CDP error ${String(msg.error.code)}: ${String(msg.error.message)}`
+                  : "Invalid CDP error",
+              ),
             );
           } else {
             const domain = entry.method.split(".")[0];
@@ -86,7 +91,7 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
         method: string,
         params: object = {},
         sessionId?: string,
-      ): Promise<any> {
+      ): Promise<Record<string, unknown>> {
         const id = nextId++;
         // Record the outgoing command
         const domain = method.split(".")[0];
@@ -99,27 +104,36 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
           });
         }
 
-        const response = new Promise<any>((resolve, reject) => {
+        const response = new Promise<unknown>((resolve, reject) => {
           pending.set(id, { resolve, reject, method });
         });
         await session.sendMessage({ id, method, params, sessionId });
-        return response;
+        const result = await response;
+        assert.ok(isRecord(result), `Invalid response for ${method}`);
+        return result;
       }
 
       function waitForEvent(
-        predicate: (msg: any) => boolean,
+        predicate: (
+          msg: Record<string, unknown>,
+          params: Record<string, unknown>,
+        ) => boolean,
         timeoutMs = 15_000,
-      ): Promise<any> {
-        return new Promise<any>((resolve, reject) => {
+      ): Promise<Record<string, unknown>> {
+        return new Promise<Record<string, unknown>>((resolve, reject) => {
           const timeout = setTimeout(() => {
             disposable.dispose();
             reject(new Error("Timed out waiting for CDP event"));
           }, timeoutMs);
-          const disposable = session.onDidReceiveMessage((msg: any) => {
-            if (predicate(msg)) {
+          const disposable = session.onDidReceiveMessage((msg: unknown) => {
+            if (
+              isRecord(msg) &&
+              isRecord(msg.params) &&
+              predicate(msg, msg.params)
+            ) {
               clearTimeout(timeout);
               disposable.dispose();
-              resolve(msg);
+              resolve(msg.params);
             }
           });
         });
@@ -136,7 +150,8 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
       const targetIds: { [original: string]: string } = {};
       const idCounters: { [domain: string]: number } = {};
 
-      function replaceId(domain: string, id: string): string {
+      function replaceId(domain: string, id: unknown): string {
+        assert.ok(typeof id === "string");
         const key = `${domain}-${id}`;
         if (!targetIds[key]) {
           if (!idCounters[domain]) {
@@ -147,10 +162,9 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
         return targetIds[key];
       }
 
-      // Deep-clone and normalize
-      const normalized = JSON.parse(JSON.stringify(log));
+      const normalized = log.map((entry) => ({ ...entry }));
 
-      function normalizeValue(obj: any): any {
+      function normalizeValue(obj: unknown): unknown {
         if (obj === null || obj === undefined) {
           return obj;
         }
@@ -173,23 +187,24 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
         if (Array.isArray(obj)) {
           return obj.map(normalizeValue);
         }
-        if (typeof obj === "object") {
-          const out: any = {};
+        if (isRecord(obj)) {
+          const out: Record<string, unknown> = {};
           for (const [key, value] of Object.entries(obj)) {
+            if (value === undefined) continue;
             if (
               key === "targetId" ||
               key === "openerId" ||
               key === "parentId"
             ) {
-              out[key] = replaceId("target", value as string);
+              out[key] = replaceId("target", value);
             } else if (key === "parentFrameId") {
-              out[key] = replaceId("frame", value as string);
+              out[key] = replaceId("frame", value);
             } else if (key === "sessionId") {
-              out[key] = replaceId("session", value as string);
+              out[key] = replaceId("session", value);
             } else if (key === "browserContextId") {
-              out[key] = replaceId("context", value as string);
+              out[key] = replaceId("context", value);
             } else if (key === "vscodeBrowserViewId") {
-              out[key] = replaceId("browser-view", value as string);
+              out[key] = replaceId("browser-view", value);
             } else if (key === "title" && obj.type === "browser") {
               out[key] = "<browser-title>";
             } else if (
@@ -211,6 +226,8 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
       }
 
       for (const entry of normalized) {
+        if (entry.params === undefined) delete entry.params;
+        if (entry.sessionId === undefined) delete entry.sessionId;
         if (entry.sessionId) {
           entry.sessionId = replaceId("session", entry.sessionId);
         }
@@ -237,28 +254,38 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
         const { cdpSend, waitForEvent } = createHarness(session);
         try {
           const { targetInfos } = await cdpSend("Target.getTargets");
-          const pageTarget = targetInfos.find(
-            (target: { type: string }) => target.type === "page",
+          assert.ok(Array.isArray(targetInfos));
+          const pageTarget: unknown = targetInfos.find(
+            (target: unknown) => isRecord(target) && target.type === "page",
+          );
+          assert.ok(
+            isRecord(pageTarget) && typeof pageTarget.targetId === "string",
           );
           const { sessionId } = await cdpSend("Target.attachToTarget", {
             targetId: pageTarget.targetId,
             flatten: true,
           });
+          assert.ok(typeof sessionId === "string" && sessionId);
           await cdpSend(
             "Target.setAutoAttach",
             { autoAttach: true, flatten: true, waitForDebuggerOnStart: false },
             sessionId,
           );
           const workerAttached = waitForEvent(
-            (msg) =>
+            (msg, params) =>
               msg.method === "Target.attachedToTarget" &&
-              msg.params?.targetInfo?.type === "worker",
+              isRecord(params.targetInfo) &&
+              params.targetInfo.type === "worker",
           );
           const pageUrl = vscode.Uri.file(
             path.join(workspace.rootPath!, "index.html"),
           ).toString();
           await cdpSend("Page.navigate", { url: pageUrl }, sessionId);
-          const workerId = (await workerAttached).params.targetInfo.targetId;
+          const { targetInfo } = await workerAttached;
+          assert.ok(
+            isRecord(targetInfo) && typeof targetInfo.targetId === "string",
+          );
+          const workerId = targetInfo.targetId;
 
           assert.deepStrictEqual(
             await cdpSend("Target.closeTarget", { targetId: workerId }),
@@ -282,6 +309,7 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
             },
             sessionId,
           );
+          assert.ok(isRecord(result.result));
           assert.strictEqual(result.result.value, "page still open");
           await cdpSend("Target.closeTarget", {
             targetId: pageTarget.targetId,
@@ -315,21 +343,29 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
 
         // 2. Attach to the browser target (mirrors BrowserTargetManager.connect)
         const browserAttach = await cdpSend("Target.attachToBrowserTarget");
-        assert.ok(browserAttach.sessionId, "should get a browser session");
+        assert.ok(
+          typeof browserAttach.sessionId === "string" &&
+            browserAttach.sessionId,
+          "should get a browser session",
+        );
         const browserSessionId = browserAttach.sessionId;
 
         // 3. Discover targets and find the page (mirrors waitForMainTarget)
         const pageCreated = waitForEvent(
-          (msg: any) =>
+          (msg, params) =>
             msg.method === "Target.targetCreated" &&
-            msg.params?.targetInfo?.type === "page",
+            isRecord(params.targetInfo) &&
+            params.targetInfo.type === "page",
         );
         await cdpSend(
           "Target.setDiscoverTargets",
           { discover: true },
           browserSessionId,
         );
-        const pageTarget = (await pageCreated).params.targetInfo;
+        const pageTarget = (await pageCreated).targetInfo;
+        assert.ok(
+          isRecord(pageTarget) && typeof pageTarget.targetId === "string",
+        );
 
         // 4. Attach to the page target (mirrors attachToTarget in waitForMainTarget)
         const pageAttach = await cdpSend(
@@ -340,7 +376,10 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
           },
           browserSessionId,
         );
-        assert.ok(pageAttach.sessionId, "should get a page session");
+        assert.ok(
+          typeof pageAttach.sessionId === "string" && pageAttach.sessionId,
+          "should get a page session",
+        );
         const pageSessionId = pageAttach.sessionId;
 
         // 5. Enable auto-attach on the page session with waitForDebuggerOnStart
@@ -357,9 +396,10 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
 
         // 6. Set up listener for worker auto-attach before navigating
         const workerAttached = waitForEvent(
-          (msg: any) =>
+          (msg, params) =>
             msg.method === "Target.attachedToTarget" &&
-            msg.params?.targetInfo?.type === "worker" &&
+            isRecord(params.targetInfo) &&
+            params.targetInfo.type === "worker" &&
             msg.sessionId === pageSessionId,
         );
 
@@ -368,9 +408,11 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
 
         // 8. Wait for the worker to be auto-attached
         const workerEvent = await workerAttached;
-        assert.strictEqual(workerEvent.params.targetInfo.type, "worker");
-        assert.strictEqual(workerEvent.params.waitingForDebugger, true);
-        const workerSessionId = workerEvent.params.sessionId;
+        assert.ok(isRecord(workerEvent.targetInfo));
+        assert.strictEqual(workerEvent.targetInfo.type, "worker");
+        assert.strictEqual(workerEvent.waitingForDebugger, true);
+        const workerSessionId = workerEvent.sessionId;
+        assert.ok(typeof workerSessionId === "string" && workerSessionId);
 
         // 9. Resume the worker (mirrors js-debug's runIfWaitingForDebugger)
         await cdpSend("Runtime.runIfWaitingForDebugger", {}, workerSessionId);
@@ -385,18 +427,19 @@ const CAPTURED_DOMAINS = ["Browser", "Target"];
           },
           pageSessionId,
         );
+        assert.ok(isRecord(evalResult.result));
         assert.strictEqual(evalResult.result.value, "hello from test");
 
         // 11. Close the page target (mirrors closeBrowser -> closeTarget)
         const detached = waitForEvent(
-          (msg: any) =>
+          (msg, params) =>
             msg.method === "Target.detachedFromTarget" &&
-            msg.params?.sessionId === pageAttach.sessionId,
+            params.sessionId === pageAttach.sessionId,
         );
         const destroyed = waitForEvent(
-          (msg: any) =>
+          (msg, params) =>
             msg.method === "Target.targetDestroyed" &&
-            msg.params?.targetId === pageTarget.targetId,
+            params.targetId === pageTarget.targetId,
         );
 
         await cdpSend(

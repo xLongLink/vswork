@@ -7,7 +7,7 @@ import * as assert from "assert";
 import * as http from "http";
 import * as path from "path";
 import * as vscode from "vscode";
-import { assertNoRpc, closeAllEditors } from "../utils";
+import { assertNoRpc, closeAllEditors, isRecord } from "../utils";
 
 /**
  * Extracts all text content from a LanguageModelToolResult.
@@ -349,7 +349,7 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
         });
         assert.ok(!sandboxed.includes("Active prompt dialog:"), sandboxed);
         assert.ok(sandboxed.includes("{"), sandboxed);
-        const sandboxedResult = JSON.parse(
+        const sandboxedResult: unknown = JSON.parse(
           sandboxed.slice(
             sandboxed.indexOf("{"),
             sandboxed.lastIndexOf("}") + 1,
@@ -394,16 +394,10 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
         assert.match(focus, /"result":\s*"Focus answer"/);
         assert.match(focus, /"previous":\s*"Allowed answer"/);
         assert.match(focus, /"dialogs":\s*\["prompt"\]/);
-        const focusResult: {
-          focus: {
-            before: { focused: boolean; active: string };
-            after: { focused: boolean; active: string };
-          };
-          parentBefore: { focused: boolean; active: string };
-          parentAfter: { focused: boolean; active: string };
-        } = JSON.parse(
+        const focusResult: unknown = JSON.parse(
           focus.slice(focus.indexOf("{"), focus.lastIndexOf("}") + 1),
         );
+        assert.ok(isRecord(focusResult) && isRecord(focusResult.focus));
         assert.deepStrictEqual(
           {
             before: focusResult.focus.before,

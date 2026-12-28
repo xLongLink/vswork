@@ -8,7 +8,7 @@ import { mkdtemp, rm, writeFile } from "fs/promises";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { asPromise } from "../utils";
+import { asPromise, isRecord } from "../utils";
 
 suite("vscode API - webview", () => {
   const disposables: vscode.Disposable[] = [];
@@ -55,11 +55,17 @@ suite("vscode API - webview", () => {
         readonly totalBytes: number;
       }>((resolve, reject) => {
         disposables.push(
-          panel.webview.onDidReceiveMessage((message) => {
-            if (message?.type === "done") {
-              resolve(message);
-            } else if (message?.type === "error") {
-              reject(new Error(message.message));
+          panel.webview.onDidReceiveMessage((message: unknown) => {
+            if (!isRecord(message)) return;
+            if (message.type === "done") {
+              const { count, totalBytes } = message;
+              if (typeof count !== "number" || typeof totalBytes !== "number") {
+                reject(new Error("Invalid webview transfer counts"));
+                return;
+              }
+              resolve({ ...message, type: "done", count, totalBytes });
+            } else if (message.type === "error") {
+              reject(new Error(String(message.message)));
             }
           }),
         );

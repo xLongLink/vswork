@@ -65,7 +65,9 @@ suite("vscode API - languages", () => {
     await Promise.all([change, close, open]);
     assert.strictEqual(clock, 2);
     assert.strictEqual(doc.languageId, "json");
-    disposables.forEach((disposable) => disposable.dispose());
+    disposables.forEach((disposable) => {
+      disposable.dispose();
+    });
     disposables.length = 0;
   });
 

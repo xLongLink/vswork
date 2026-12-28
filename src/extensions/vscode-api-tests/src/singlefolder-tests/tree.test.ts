@@ -13,6 +13,16 @@ import {
   DeferredPromise,
 } from "../utils";
 
+async function revealResult(reveal: Thenable<void>) {
+  try {
+    await reveal;
+    return { error: undefined };
+  } catch (error: unknown) {
+    assert.ok(error instanceof Error);
+    return { error };
+  }
+}
+
 suite("vscode API - tree", () => {
   const disposables: vscode.Disposable[] = [];
 
@@ -95,20 +105,12 @@ suite("vscode API - tree", () => {
     });
     disposables.push(treeView);
 
-    const revealFirst = (
-      treeView
-        .reveal(provider.getElement(), { expand: true })
-        .then(() => ({ error: undefined as Error | undefined })) as Promise<{
-        error: Error | undefined;
-      }>
-    ).catch((error) => ({ error }));
-    const revealSecond = (
-      treeView
-        .reveal(provider.getElement(), { expand: true })
-        .then(() => ({ error: undefined as Error | undefined })) as Promise<{
-        error: Error | undefined;
-      }>
-    ).catch((error) => ({ error }));
+    const revealFirst = revealResult(
+      treeView.reveal(provider.getElement(), { expand: true }),
+    );
+    const revealSecond = revealResult(
+      treeView.reveal(provider.getElement(), { expand: true }),
+    );
 
     await provider.waitForRequestCount(2);
 
@@ -226,21 +228,13 @@ suite("vscode API - tree", () => {
 
     // Start two concurrent reveal operations - this should trigger two getChildren calls
     // Similar to the first test
-    const firstReveal = (
-      treeView
-        .reveal(provider.getElement1(), { expand: true })
-        .then(() => ({ error: undefined as Error | undefined })) as Promise<{
-        error: Error | undefined;
-      }>
-    ).catch((error) => ({ error }));
+    const firstReveal = revealResult(
+      treeView.reveal(provider.getElement1(), { expand: true }),
+    );
 
-    const secondReveal = (
-      treeView
-        .reveal(provider.getElement2(), { expand: true })
-        .then(() => ({ error: undefined as Error | undefined })) as Promise<{
-        error: Error | undefined;
-      }>
-    ).catch((error) => ({ error }));
+    const secondReveal = revealResult(
+      treeView.reveal(provider.getElement2(), { expand: true }),
+    );
 
     // Wait for both getChildren calls to be pending
     await provider.waitForRequestCount(2);
@@ -370,20 +364,12 @@ suite("vscode API - tree", () => {
 
     // Two concurrent reveals simulate the tree being "switched to" while also
     // being updated: both trigger getChildren calls on the ext host directly.
-    const revealFirst = (
-      treeView
-        .reveal(provider.getExistingOld(), { expand: true })
-        .then(() => ({ error: undefined as Error | undefined })) as Promise<{
-        error: Error | undefined;
-      }>
-    ).catch((error) => ({ error }));
-    const revealSecond = (
-      treeView
-        .reveal(provider.getExistingNew(), { expand: true })
-        .then(() => ({ error: undefined as Error | undefined })) as Promise<{
-        error: Error | undefined;
-      }>
-    ).catch((error) => ({ error }));
+    const revealFirst = revealResult(
+      treeView.reveal(provider.getExistingOld(), { expand: true }),
+    );
+    const revealSecond = revealResult(
+      treeView.reveal(provider.getExistingNew(), { expand: true }),
+    );
 
     // Wait for both getChildren calls to be pending
     await provider.waitForRequestCount(2);
@@ -541,13 +527,9 @@ suite("vscode API - tree", () => {
     disposables.push(treeView);
 
     const initialChild = provider.getCurrentChild();
-    const firstReveal = (
-      treeView
-        .reveal(initialChild, { expand: true })
-        .then(() => ({ error: undefined as Error | undefined })) as Promise<{
-        error: Error | undefined;
-      }>
-    ).catch((error) => ({ error }));
+    const firstReveal = revealResult(
+      treeView.reveal(initialChild, { expand: true }),
+    );
 
     await provider.waitForRootRequestCount(1);
     await provider.resolveNextRootRequest();
@@ -555,13 +537,9 @@ suite("vscode API - tree", () => {
     await provider.waitForChildRequestCount(1);
     const staleChild = provider.getCurrentChild();
     const refreshedChild = provider.replaceChild();
-    const secondReveal = (
-      treeView
-        .reveal(refreshedChild, { expand: true })
-        .then(() => ({ error: undefined as Error | undefined })) as Promise<{
-        error: Error | undefined;
-      }>
-    ).catch((error) => ({ error }));
+    const secondReveal = revealResult(
+      treeView.reveal(refreshedChild, { expand: true }),
+    );
 
     await provider.waitForChildRequestCount(2);
 

@@ -9,6 +9,10 @@ import * as crypto from "crypto";
 import * as vscode from "vscode";
 import { TestFS } from "./memfs";
 
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export function rndName() {
   return crypto.randomBytes(8).toString("hex");
 }
@@ -18,7 +22,7 @@ vscode.workspace.registerFileSystemProvider(testFs.scheme, testFs, {
   isCaseSensitive: testFs.isCaseSensitive,
 });
 
-export async function createRandomFile(
+export function createRandomFile(
   contents: string | Uint8Array = "",
   dir: vscode.Uri | undefined = undefined,
   ext = "",
@@ -37,15 +41,15 @@ export async function createRandomFile(
       : Buffer.from(contents),
     { create: true, overwrite: true },
   );
-  return fakeFile;
+  return Promise.resolve(fakeFile);
 }
 
-export async function deleteFile(file: vscode.Uri): Promise<boolean> {
+export function deleteFile(file: vscode.Uri): Promise<boolean> {
   try {
     testFs.delete(file);
-    return true;
+    return Promise.resolve(true);
   } catch {
-    return false;
+    return Promise.resolve(false);
   }
 }
 
@@ -58,11 +62,11 @@ export function pathEquals(path1: string, path2: string): boolean {
   return path1 === path2;
 }
 
-export function closeAllEditors(): Thenable<any> {
+export function closeAllEditors(): Thenable<void> {
   return vscode.commands.executeCommand("workbench.action.closeAllEditors");
 }
 
-export function saveAllEditors(): Thenable<any> {
+export function saveAllEditors(): Thenable<void> {
   return vscode.commands.executeCommand("workbench.action.files.saveAll");
 }
 
@@ -82,7 +86,7 @@ export function delay(ms: number) {
 
 function withLogLevel(
   level: string,
-  runnable: () => Promise<any>,
+  runnable: () => Promise<unknown>,
 ): () => Promise<void> {
   return async (): Promise<void> => {
     const logLevel = await vscode.commands.executeCommand(
@@ -102,13 +106,13 @@ function withLogLevel(
 }
 
 export function withLogDisabled(
-  runnable: () => Promise<any>,
+  runnable: () => Promise<unknown>,
 ): () => Promise<void> {
   return withLogLevel("off", runnable);
 }
 
 export function withVerboseLogs(
-  runnable: () => Promise<any>,
+  runnable: () => Promise<unknown>,
 ): () => Promise<void> {
   return withLogLevel("trace", runnable);
 }
@@ -117,14 +121,14 @@ export function assertNoRpc() {
   assertNoRpcFromEntry([vscode, "vscode"]);
 }
 
-export function assertNoRpcFromEntry(entry: [obj: any, name: string]) {
+export function assertNoRpcFromEntry(entry: [obj: unknown, name: string]) {
   const symProxy = Symbol.for("rpcProxy");
   const symProtocol = Symbol.for("rpcProtocol");
 
   const proxyPaths: string[] = [];
   const rpcPaths: string[] = [];
 
-  function walk(obj: any, path: string, seen: Set<any>) {
+  function walk(obj: unknown, path: string, seen: Set<object>) {
     if (!obj) {
       return;
     }
@@ -136,23 +140,22 @@ export function assertNoRpcFromEntry(entry: [obj: any, name: string]) {
     }
     seen.add(obj);
 
-    if (obj[symProtocol]) {
+    if (Reflect.get(obj, symProtocol)) {
       rpcPaths.push(`PROTOCOL via ${path}`);
     }
-    if (obj[symProxy]) {
-      proxyPaths.push(`PROXY '${obj[symProxy]}' via ${path}`);
+    const proxy: unknown = Reflect.get(obj, symProxy);
+    if (proxy) {
+      proxyPaths.push(
+        `PROXY ${typeof proxy === "string" ? proxy : ""} via ${path}`,
+      );
     }
 
     for (const key in obj) {
-      walk(obj[key], `${path}.${String(key)}`, seen);
+      walk(Reflect.get(obj, key), `${path}.${String(key)}`, seen);
     }
   }
 
-  try {
-    walk(entry[0], entry[1], new Set());
-  } catch (err) {
-    assert.fail(err);
-  }
+  walk(entry[0], entry[1], new Set());
   assert.strictEqual(rpcPaths.length, 0, rpcPaths.join("\n"));
   assert.strictEqual(proxyPaths.length, 0, proxyPaths.join("\n")); // happens...
 }
@@ -177,7 +180,7 @@ export async function asPromise<T>(
 }
 
 export async function poll<T>(
-  fn: () => Thenable<T>,
+  fn: () => T | Thenable<T>,
   acceptFn: (result: T) => boolean,
   timeoutMessage: string,
   retryCount: number = 200,
@@ -201,8 +204,9 @@ export async function poll<T>(
       } else {
         lastError = "Did not pass accept function";
       }
-    } catch (e: any) {
-      lastError = Array.isArray(e.stack) ? e.stack.join(EOL) : e.stack;
+    } catch (e: unknown) {
+      const stack: unknown = e instanceof Error ? e.stack : undefined;
+      lastError = Array.isArray(stack) ? stack.join(EOL) : String(stack ?? e);
     }
 
     await new Promise((resolve) => {

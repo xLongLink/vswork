@@ -49,7 +49,9 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
 
     teardown(() => {
       assertNoRpc();
-      disposables.forEach((d) => d.dispose());
+      disposables.forEach((d) => {
+        d.dispose();
+      });
       disposables.length = 0;
     });
 
@@ -152,7 +154,7 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
 
         const waitForStartEvent1 = new Promise<TaskProcessStartEvent>((r) => {
           // Listen for first task and verify valid process ID
-          const listener = tasks.onDidStartTaskProcess(async (e) => {
+          const listener = tasks.onDidStartTaskProcess((e) => {
             if (e.execution.task.name === "taskToDependOn") {
               listener.dispose();
               r(e);
@@ -163,7 +165,7 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
         const waitForStartEvent2 = new Promise<TaskProcessStartEvent>((r) => {
           // Listen for second task, verify valid process ID and that it's not the process ID of
           // the first task
-          const listener = tasks.onDidStartTaskProcess(async (e) => {
+          const listener = tasks.onDidStartTaskProcess((e) => {
             if (e.execution.task.name === "Run this task") {
               listener.dispose();
               r(e);
@@ -226,26 +228,28 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
             folder,
             gateName,
             reviewTaskType,
-            new CustomExecution(async () => ({
-              onDidWrite: gateWrite.event,
-              onDidClose: gateClose.event,
-              open: () => gateOpen.fire(),
-              close() {},
-            })),
+            new CustomExecution(() =>
+              Promise.resolve({
+                onDidWrite: gateWrite.event,
+                onDidClose: gateClose.event,
+                open: () => gateOpen.fire(),
+                close() {},
+              }),
+            ),
           );
           const target = new Task(
             { type: reviewTaskType, flavor: targetName },
             folder,
             targetName,
             reviewTaskType,
-            new CustomExecution(async () => {
+            new CustomExecution(() => {
               targetCalls++;
-              return {
+              return Promise.resolve({
                 onDidWrite: targetWrite.event,
                 onDidClose: targetClose.event,
                 open: () => targetWrite.fire(`${targetName}\r\n`),
                 close() {},
-              };
+              });
             }),
           );
           const registration = tasks.registerTaskProvider(reviewTaskType, {
@@ -511,15 +515,15 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
           folder,
           name,
           "customTesting",
-          new CustomExecution(async (value) => {
+          new CustomExecution((value) => {
             callbackCount++;
             definition = value;
-            return {
+            return Promise.resolve({
               onDidWrite: writes.event,
               onDidClose: closes.event,
               open: () => writes.fire(`${name}\r\n`),
               close() {},
-            };
+            });
           }),
         );
         const registration = tasks.registerTaskProvider("customTesting", {
@@ -636,14 +640,14 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
             TaskScope.Workspace,
             name,
             "customTesting",
-            new CustomExecution(async () => {
+            new CustomExecution(() => {
               callbackCount++;
-              return {
+              return Promise.resolve({
                 onDidWrite: writes.event,
                 onDidClose: closes.event,
                 open: () => writes.fire(`${name}\r\n`),
                 close() {},
-              };
+              });
             }),
           );
           const registration = tasks.registerTaskProvider("customTesting", {
@@ -920,8 +924,8 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
             TaskScope.Workspace,
             "Test Task",
             "customTesting",
-            new CustomExecution(async (): Promise<Pseudoterminal> => {
-              return customTerminal;
+            new CustomExecution((): Promise<Pseudoterminal> => {
+              return Promise.resolve(customTerminal);
             }),
           );
           return task;
@@ -1026,8 +1030,8 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
             TaskScope.Workspace,
             `task bug ${num}`,
             "task bug",
-            new CustomExecution(async () => {
-              return pty;
+            new CustomExecution(() => {
+              return Promise.resolve(pty);
             }),
           );
           tasks.executeTask(task);

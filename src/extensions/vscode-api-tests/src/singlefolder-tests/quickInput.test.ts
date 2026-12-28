@@ -32,7 +32,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, select second", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -48,7 +48,7 @@ suite("vscode API - quick input", function () {
           dispose: [true],
         },
       },
-      (err?: any) => done(err),
+      (err?: unknown) => done(err),
     );
     quickPick.items = ["eins", "zwei", "drei"].map((label) => ({ label }));
     quickPick.show();
@@ -62,7 +62,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, focus second", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -78,7 +78,7 @@ suite("vscode API - quick input", function () {
           dispose: [true],
         },
       },
-      (err?: any) => done(err),
+      (err?: unknown) => done(err),
     );
     quickPick.items = ["eins", "zwei", "drei"].map((label) => ({ label }));
     quickPick.activeItems = [quickPick.items[1]];
@@ -92,7 +92,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, select first and second", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -115,7 +115,7 @@ suite("vscode API - quick input", function () {
           dispose: [true],
         },
       },
-      (err?: any) => done(err),
+      (err?: unknown) => done(err),
     );
     quickPick.canSelectMany = true;
     quickPick.items = ["eins", "zwei", "drei"].map((label) => ({ label }));
@@ -133,7 +133,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, selection events", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -156,7 +156,7 @@ suite("vscode API - quick input", function () {
           dispose: [false, true],
         },
       },
-      (err?: any) => done(err),
+      (err?: unknown) => done(err),
     );
     quickPick.items = ["eins", "zwei", "drei"].map((label) => ({ label }));
     quickPick.show();
@@ -168,7 +168,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, continue after first accept", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -192,7 +192,7 @@ suite("vscode API - quick input", function () {
           dispose: [false, true],
         },
       },
-      (err?: any) => done(err),
+      (err?: unknown) => done(err),
     );
     quickPick.items = ["eins", "zwei"].map((label) => ({ label }));
     quickPick.show();
@@ -213,7 +213,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, dispose in onDidHide", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -234,7 +234,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, hide and dispose", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -255,7 +255,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, hide and hide", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -284,7 +284,7 @@ suite("vscode API - quick input", function () {
             disposable = quickPick.onDidHide(() => resolve(true));
           }),
           new Promise((_, reject) => {
-            setTimeout(() => reject(), 4000);
+            setTimeout(() => reject(new Error("Quick pick timed out")), 4000);
           }),
         ]);
       } finally {
@@ -303,7 +303,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, match item by label derived from resourceUri", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -319,7 +319,7 @@ suite("vscode API - quick input", function () {
           dispose: [true],
         },
       },
-      (err?: any) => done(err),
+      (err?: unknown) => done(err),
     );
 
     const baseUri = workspace.workspaceFolders![0].uri;
@@ -348,7 +348,7 @@ suite("vscode API - quick input", function () {
   });
 
   test("createQuickPick, match item by description derived from resourceUri", function (_done) {
-    let done = (err?: any) => {
+    let done = (err?: unknown) => {
       done = () => {};
       _done(err);
     };
@@ -364,7 +364,7 @@ suite("vscode API - quick input", function () {
           dispose: [true],
         },
       },
-      (err?: any) => done(err),
+      (err?: unknown) => done(err),
     );
 
     const baseUri = workspace.workspaceFolders![0].uri;
@@ -396,7 +396,7 @@ suite("vscode API - quick input", function () {
 
 function createQuickPick(
   expected: QuickPickExpected,
-  done: (err?: any) => void,
+  done: (err?: unknown) => void,
   record = false,
 ) {
   const quickPick = window.createQuickPick();

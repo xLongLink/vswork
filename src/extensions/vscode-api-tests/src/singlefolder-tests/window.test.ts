@@ -185,7 +185,7 @@ suite("vscode API - window", () => {
           .executeCommand("workbench.action.moveActiveEditorGroupLeft")
           .then(undefined, (error) => {
             registration2.dispose();
-            reject(error);
+            reject(error instanceof Error ? error : new Error(String(error)));
           });
       },
     );
@@ -878,7 +878,7 @@ suite("vscode API - window", () => {
 
   test("showInputBox - '' on Enter", function () {
     const p = window.showInputBox();
-    return Promise.all<any>([
+    return Promise.all([
       commands.executeCommand("workbench.action.acceptSelectedQuickOpenItem"),
       p.then((value) => assert.strictEqual(value, "")),
     ]);
@@ -886,7 +886,7 @@ suite("vscode API - window", () => {
 
   test("showInputBox - default value on Enter", function () {
     const p = window.showInputBox({ value: "farboo" });
-    return Promise.all<any>([
+    return Promise.all([
       p.then((value) => assert.strictEqual(value, "farboo")),
       commands.executeCommand("workbench.action.acceptSelectedQuickOpenItem"),
     ]);
@@ -894,7 +894,7 @@ suite("vscode API - window", () => {
 
   test("showInputBox - `undefined` on Esc", function () {
     const p = window.showInputBox();
-    return Promise.all<any>([
+    return Promise.all([
       commands.executeCommand("workbench.action.closeQuickOpen"),
       p.then((value) => assert.strictEqual(value, undefined)),
     ]);
@@ -902,7 +902,7 @@ suite("vscode API - window", () => {
 
   test("showInputBox - `undefined` on Esc (despite default)", function () {
     const p = window.showInputBox({ value: "farboo" });
-    return Promise.all<any>([
+    return Promise.all([
       commands.executeCommand("workbench.action.closeQuickOpen"),
       p.then((value) => assert.strictEqual(value, undefined)),
     ]);
@@ -1235,7 +1235,7 @@ suite("vscode API - window", () => {
       });
   });
 
-  test("createStatusBar", async function () {
+  test("createStatusBar", function () {
     const statusBarEntryWithoutId = window.createStatusBarItem(
       StatusBarAlignment.Left,
       100,
@@ -1270,7 +1270,7 @@ suite("vscode API - window", () => {
     assert.strictEqual(statusBarEntryWithId.name, "Test Name");
   });
 
-  test("createStatusBar - static", async function () {
+  test("createStatusBar - static", function () {
     const item = window.createStatusBarItem("myStaticItem");
 
     assert.strictEqual(item.alignment, StatusBarAlignment.Right);
@@ -1286,7 +1286,7 @@ suite("vscode API - window", () => {
     item.dispose();
   });
 
-  test("createStatusBar - static, CANNOT change some props", async function () {
+  test("createStatusBar - static, CANNOT change some props", function () {
     const item = window.createStatusBarItem(
       "myStaticItem",
       StatusBarAlignment.Left,

@@ -568,12 +568,13 @@ const apiTestSerializer: vscode.NotebookSerializer = {
           super("cancelledKernel", "");
         }
 
-        override async _execute(cells: vscode.NotebookCell[]) {
+        override _execute(cells: vscode.NotebookCell[]) {
           const [cell] = cells;
           const exe = this.controller.createNotebookCellExecution(cell);
           exe.token.onCancellationRequested(
             () => (executionWasCancelled = true),
           );
+          return Promise.resolve();
         }
       })();
       testDisposables.push(cancelledKernel.controller);
