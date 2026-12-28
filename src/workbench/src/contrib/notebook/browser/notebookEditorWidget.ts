@@ -2023,37 +2023,33 @@ export class NotebookEditorWidget
       return;
     }
 
-    const that = this;
-
     this._webview = this.instantiationService.createInstance(
       BackLayerWebView,
       {
-        get creationOptions() {
-          return that.creationOptions;
+        creationOptions: this.creationOptions,
+        setScrollTop: (scrollTop: number) => {
+          this._list.scrollTop = scrollTop;
         },
-        setScrollTop(scrollTop: number) {
-          that._list.scrollTop = scrollTop;
+        triggerScroll: (event: IMouseWheelEvent) => {
+          this._list.triggerScrollFromMouseWheelEvent(event);
         },
-        triggerScroll(event: IMouseWheelEvent) {
-          that._list.triggerScrollFromMouseWheelEvent(event);
-        },
-        getCellByInfo: that.getCellByInfo.bind(that),
-        getCellById: that._getCellById.bind(that),
+        getCellByInfo: this.getCellByInfo.bind(this),
+        getCellById: this._getCellById.bind(this),
         toggleNotebookCellSelection:
-          that._toggleNotebookCellSelection.bind(that),
-        focusNotebookCell: that.focusNotebookCell.bind(that),
-        focusNextNotebookCell: that.focusNextNotebookCell.bind(that),
-        updateOutputHeight: that._updateOutputHeight.bind(that),
-        scheduleOutputHeightAck: that._scheduleOutputHeightAck.bind(that),
-        updateMarkupCellHeight: that._updateMarkupCellHeight.bind(that),
-        setMarkupCellEditState: that._setMarkupCellEditState.bind(that),
-        didStartDragMarkupCell: that._didStartDragMarkupCell.bind(that),
-        didDragMarkupCell: that._didDragMarkupCell.bind(that),
-        didDropMarkupCell: that._didDropMarkupCell.bind(that),
-        didEndDragMarkupCell: that._didEndDragMarkupCell.bind(that),
-        didResizeOutput: that._didResizeOutput.bind(that),
-        updatePerformanceMetadata: that._updatePerformanceMetadata.bind(that),
-        didFocusOutputInputChange: that._didFocusOutputInputChange.bind(that),
+          this._toggleNotebookCellSelection.bind(this),
+        focusNotebookCell: this.focusNotebookCell.bind(this),
+        focusNextNotebookCell: this.focusNextNotebookCell.bind(this),
+        updateOutputHeight: this._updateOutputHeight.bind(this),
+        scheduleOutputHeightAck: this._scheduleOutputHeightAck.bind(this),
+        updateMarkupCellHeight: this._updateMarkupCellHeight.bind(this),
+        setMarkupCellEditState: this._setMarkupCellEditState.bind(this),
+        didStartDragMarkupCell: this._didStartDragMarkupCell.bind(this),
+        didDragMarkupCell: this._didDragMarkupCell.bind(this),
+        didDropMarkupCell: this._didDropMarkupCell.bind(this),
+        didEndDragMarkupCell: this._didEndDragMarkupCell.bind(this),
+        didResizeOutput: this._didResizeOutput.bind(this),
+        updatePerformanceMetadata: this._updatePerformanceMetadata.bind(this),
+        didFocusOutputInputChange: this._didFocusOutputInputChange.bind(this),
       },
       id,
       viewType,
@@ -3566,7 +3562,7 @@ export class NotebookEditorWidget
     query: string,
     options: INotebookFindOptions,
     token: CancellationToken,
-    skipWarmup: boolean = false,
+    _skipWarmup: boolean = false,
     shouldGetSearchPreviewInfo = false,
     ownerID?: string,
   ): Promise<CellFindMatchWithIndex[]> {
@@ -3883,7 +3879,7 @@ export class NotebookEditorWidget
     );
   }
 
-  async createOutput(
+  createOutput(
     cell: CodeCellViewModel,
     output: IInsetRenderOutput,
     offset: number,
@@ -3993,9 +3989,10 @@ export class NotebookEditorWidget
         }
       })
       ?.catch(onUnexpectedError);
+    return Promise.resolve();
   }
 
-  async updateOutput(
+  updateOutput(
     cell: CodeCellViewModel,
     output: IInsetRenderOutput,
     offset: number,
@@ -4037,17 +4034,19 @@ export class NotebookEditorWidget
         );
       })
       ?.catch(onUnexpectedError);
+    return Promise.resolve();
   }
 
-  async copyOutputImage(cellOutput: ICellOutputViewModel): Promise<void> {
+  copyOutputImage(cellOutput: ICellOutputViewModel): Promise<void> {
     this._webview?.copyImage(cellOutput)?.catch(onUnexpectedError);
+    return Promise.resolve();
   }
 
   removeInset(output: ICellOutputViewModel) {
     this._insetModifyQueueByOutputId
-      .queue(output.model.outputId, async () => {
+      .queue(output.model.outputId, () => {
         if (this._isDisposed || !this._webview) {
-          return;
+          return Promise.resolve();
         }
 
         if (this._webview?.isResolved()) {
@@ -4055,20 +4054,22 @@ export class NotebookEditorWidget
         }
 
         this._onDidRemoveOutput.fire(output);
+        return Promise.resolve();
       })
       ?.catch(onUnexpectedError);
   }
 
   hideInset(output: ICellOutputViewModel) {
     this._insetModifyQueueByOutputId
-      .queue(output.model.outputId, async () => {
+      .queue(output.model.outputId, () => {
         if (this._isDisposed || !this._webview) {
-          return;
+          return Promise.resolve();
         }
 
         if (this._webview?.isResolved()) {
           this._webview.hideInset(output);
         }
+        return Promise.resolve();
       })
       ?.catch(onUnexpectedError);
   }

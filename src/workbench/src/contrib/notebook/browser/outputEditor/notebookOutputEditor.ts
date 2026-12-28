@@ -177,7 +177,7 @@ export class NotebookOutputEditor
     );
   }
 
-  private async _createOriginalWebview(
+  private _createOriginalWebview(
     id: string,
     viewType: string,
     resource: URI,
@@ -203,6 +203,7 @@ export class NotebookOutputEditor
     this._outputWebview.createWebview(this.window)?.catch(onUnexpectedError);
     this._outputWebview.element.style.width = `calc(100% - 16px)`;
     this._outputWebview.element.style.left = `16px`;
+    return Promise.resolve();
   }
 
   private _generateFontFamily(): string {
@@ -433,9 +434,9 @@ export class NotebookOutputEditor
 
   setScrollTop(_scrollTop: number): void {}
 
-  triggerScroll(_event: any): void {}
+  triggerScroll(_event: unknown): void {}
 
-  getOutputRenderer(): any {}
+  getOutputRenderer(): void {}
 
   updateOutputHeight(
     _cellInfo: ICommonCellInfo,
@@ -512,7 +513,7 @@ export class NotebookOutputEditorContribution implements IWorkbenchContribution 
         },
       },
       {
-        createEditorInput: async ({ resource, options }) => {
+        createEditorInput: ({ resource, options }) => {
           const outputUriData = CellUri.parseCellOutputUri(resource);
           if (
             !outputUriData ||
@@ -538,10 +539,10 @@ export class NotebookOutputEditorContribution implements IWorkbenchContribution 
             outputId,
             outputIndex,
           );
-          return {
+          return Promise.resolve({
             editor: editorInput,
             options: options,
-          };
+          });
         },
       },
     );

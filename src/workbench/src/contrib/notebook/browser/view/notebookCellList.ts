@@ -398,7 +398,7 @@ export class NotebookCellList
   protected override createListView(
     container: HTMLElement,
     virtualDelegate: IListVirtualDelegate<CellViewModel>,
-    renderers: IListRenderer<any, any>[],
+    renderers: IListRenderer<unknown, unknown>[],
     viewOptions: IListViewOptions<CellViewModel>,
   ): IListView<CellViewModel> {
     const listView = new NotebookCellListView(
@@ -1358,7 +1358,7 @@ export class NotebookCellList
           if (element.editorAttached) {
             resolve();
           } else {
-            reject();
+            reject(new Error("Cell editor is not attached"));
           }
         });
       });
@@ -1963,7 +1963,9 @@ export class ListViewInfoAccessor extends Disposable {
 function getEditorAttachedPromise(element: ICellViewModel) {
   return new Promise<void>((resolve, reject) => {
     Event.once(element.onDidChangeEditorAttachState)(() =>
-      element.editorAttached ? resolve() : reject(),
+      element.editorAttached
+        ? resolve()
+        : reject(new Error("Cell editor is not attached")),
     );
   });
 }

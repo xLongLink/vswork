@@ -568,10 +568,10 @@ registerAction2(
       return parseMultiCellExecutionArgs(accessor, ...args);
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       if (context.ui) {
         context.cell.isInputCollapsed = true;
       } else {
@@ -611,10 +611,10 @@ registerAction2(
       return parseMultiCellExecutionArgs(accessor, ...args);
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       if (context.ui) {
         context.cell.isInputCollapsed = false;
       } else {
@@ -648,10 +648,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       if (context.ui) {
         context.cell.isOutputCollapsed = true;
       } else {
@@ -683,10 +683,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       if (context.ui) {
         context.cell.isOutputCollapsed = false;
       } else {
@@ -722,10 +722,10 @@ registerAction2(
       return parseMultiCellExecutionArgs(accessor, ...args);
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       let cells: readonly ICellViewModel[] = [];
       if (context.ui) {
         cells = [context.cell];
@@ -753,10 +753,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       forEachCell(
         context.notebookEditor,
         (cell) => (cell.isInputCollapsed = true),
@@ -778,10 +778,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       forEachCell(
         context.notebookEditor,
         (cell) => (cell.isInputCollapsed = false),
@@ -803,10 +803,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       forEachCell(
         context.notebookEditor,
         (cell) => (cell.isOutputCollapsed = true),
@@ -828,10 +828,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       forEachCell(
         context.notebookEditor,
         (cell) => (cell.isOutputCollapsed = false),
@@ -879,10 +879,10 @@ registerAction2(
       }
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
-    ): Promise<void> {
+    ): void {
       const globalScrolling = accessor
         .get(IConfigurationService)
         .getValue<boolean>(NotebookSetting.outputScrolling);

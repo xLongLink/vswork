@@ -113,7 +113,7 @@ export class NotebookExecutionStateService
   getCellExecution(cellUri: URI): INotebookCellExecution | undefined {
     const parsed = CellUri.parse(cellUri);
     if (!parsed) {
-      throw new Error(`Not a cell URI: ${cellUri}`);
+      throw new Error(`Not a cell URI: ${cellUri.toString()}`);
     }
 
     const exeMap = this._executions.get(parsed.notebook);
@@ -481,7 +481,7 @@ class NotebookExecutionListeners extends Disposable {
 
     const notebookModel = this._notebookService.getNotebookTextModel(notebook);
     if (!notebookModel) {
-      throw new Error("Notebook not found: " + notebook);
+      throw new Error("Notebook not found: " + notebook.toString());
     }
 
     this._notebookModel = notebookModel;

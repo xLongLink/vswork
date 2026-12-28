@@ -477,7 +477,7 @@ suite("NotebookRangeMap with whitesspaces", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
+      (editor, viewModel, disposables) => {
         viewModel.restoreEditorViewState({
           editingCells: [false, false, false, false, false],
           cellLineNumberStates: {},
@@ -541,7 +541,7 @@ suite("NotebookRangeMap with whitesspaces", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
+      (editor, viewModel, disposables) => {
         viewModel.restoreEditorViewState({
           editingCells: [false, false, false, false, false],
           cellLineNumberStates: {},
@@ -797,7 +797,7 @@ suite("NotebookRangeMap with whitesspaces", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
+      (editor, viewModel, disposables) => {
         viewModel.restoreEditorViewState({
           editingCells: [false, false, false, false, false],
           cellLineNumberStates: {},
@@ -966,7 +966,7 @@ suite("NotebookRangeMap with whitesspaces", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
+      (editor, viewModel, disposables) => {
         viewModel.restoreEditorViewState({
           editingCells: [false, false, false, false, false],
           cellLineNumberStates: {},

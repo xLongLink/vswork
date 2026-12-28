@@ -125,7 +125,7 @@ export class CellDragAndDropController extends Disposable {
         DOM.addDisposableListener(
           notebookEditor.getDomNode(),
           eventType,
-          (e) => {
+          (e: DragEvent) => {
             const cellDragEvent = this.toCellDragEvent(e);
             if (cellDragEvent) {
               handler(cellDragEvent);

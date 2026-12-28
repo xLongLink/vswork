@@ -197,8 +197,9 @@ class NotebookFindFilterActionViewItem extends DropdownMenuActionViewItem {
       enabled: true,
       id: "findInMarkdownInput",
       label: NOTEBOOK_FIND_IN_MARKUP_INPUT,
-      run: async () => {
+      run: () => {
         this.filters.markupInput = !this.filters.markupInput;
+        return Promise.resolve();
       },
       tooltip: "",
     };
@@ -209,8 +210,9 @@ class NotebookFindFilterActionViewItem extends DropdownMenuActionViewItem {
       enabled: true,
       id: "findInMarkdownInput",
       label: NOTEBOOK_FIND_IN_MARKUP_PREVIEW,
-      run: async () => {
+      run: () => {
         this.filters.markupPreview = !this.filters.markupPreview;
+        return Promise.resolve();
       },
       tooltip: "",
     };
@@ -221,8 +223,9 @@ class NotebookFindFilterActionViewItem extends DropdownMenuActionViewItem {
       enabled: true,
       id: "findInCodeInput",
       label: NOTEBOOK_FIND_IN_CODE_INPUT,
-      run: async () => {
+      run: () => {
         this.filters.codeInput = !this.filters.codeInput;
+        return Promise.resolve();
       },
       tooltip: "",
     };
@@ -233,8 +236,9 @@ class NotebookFindFilterActionViewItem extends DropdownMenuActionViewItem {
       enabled: true,
       id: "findInCodeOutput",
       label: NOTEBOOK_FIND_IN_CODE_OUTPUT,
-      run: async () => {
+      run: () => {
         this.filters.codeOutput = !this.filters.codeOutput;
+        return Promise.resolve();
       },
       tooltip: "",
       dispose: () => null,
@@ -611,7 +615,7 @@ export abstract class SimpleFindReplaceWidget extends Widget {
             } catch (e) {
               this.foundMatch = false;
               this.updateButtons(this.foundMatch);
-              return { content: e.message };
+              return { content: e instanceof Error ? e.message : String(e) };
             }
           },
           flexibleWidth: true,

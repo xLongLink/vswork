@@ -502,10 +502,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
-    ): Promise<void> {
+    ): void {
       return context.notebookEditor.revealInCenter(context.cell);
     }
   },
@@ -531,10 +531,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
-    ): Promise<void> {
+    ): void {
       Promise.resolve(
         EditorExtensionsRegistry.getEditorCommand("cursorPageUp").runCommand(
           accessor,
@@ -566,10 +566,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
-    ): Promise<void> {
+    ): void {
       Promise.resolve(
         EditorExtensionsRegistry.getEditorCommand(
           "cursorPageUpSelect",
@@ -599,10 +599,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
-    ): Promise<void> {
+    ): void {
       Promise.resolve(
         EditorExtensionsRegistry.getEditorCommand("cursorPageDown").runCommand(
           accessor,
@@ -634,10 +634,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
-    ): Promise<void> {
+    ): void {
       Promise.resolve(
         EditorExtensionsRegistry.getEditorCommand(
           "cursorPageDownSelect",

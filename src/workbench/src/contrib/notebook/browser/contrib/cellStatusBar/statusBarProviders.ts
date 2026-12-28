@@ -45,7 +45,7 @@ class CellStatusBarLanguagePickerProvider implements INotebookCellStatusBarItemP
     @ILanguageService private readonly _languageService: ILanguageService,
   ) {}
 
-  async provideCellStatusBarItems(
+  provideCellStatusBarItems(
     uri: URI,
     index: number,
     _token: CancellationToken,
@@ -53,7 +53,7 @@ class CellStatusBarLanguagePickerProvider implements INotebookCellStatusBarItemP
     const doc = this._notebookService.getNotebookTextModel(uri);
     const cell = doc?.cells[index];
     if (!cell) {
-      return;
+      return Promise.resolve(undefined);
     }
 
     const statusBarItems: INotebookCellStatusBarItem[] = [];
@@ -99,9 +99,9 @@ class CellStatusBarLanguagePickerProvider implements INotebookCellStatusBarItemP
       alignment: CellStatusbarAlignment.Right,
       priority: -Number.MAX_SAFE_INTEGER,
     });
-    return {
+    return Promise.resolve({
       items: statusBarItems,
-    };
+    });
   }
 }
 

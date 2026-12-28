@@ -229,24 +229,29 @@ export class NotebooKernelActionViewItem extends ActionViewItem {
     );
     super(undefined, action, { ...options, label: false, icon: true });
     this._register(action);
-    this._register(_editor.onDidChangeModel(this._update, this));
-    this._register(_notebookKernelService.onDidAddKernel(this._update, this));
+    this._register(_editor.onDidChangeModel(this._update.bind(this)));
     this._register(
-      _notebookKernelService.onDidRemoveKernel(this._update, this),
+      _notebookKernelService.onDidAddKernel(this._update.bind(this)),
     );
     this._register(
-      _notebookKernelService.onDidChangeNotebookAffinity(this._update, this),
+      _notebookKernelService.onDidRemoveKernel(this._update.bind(this)),
     );
     this._register(
-      _notebookKernelService.onDidChangeSelectedNotebooks(this._update, this),
+      _notebookKernelService.onDidChangeNotebookAffinity(
+        this._update.bind(this),
+      ),
     );
     this._register(
-      _notebookKernelService.onDidChangeSourceActions(this._update, this),
+      _notebookKernelService.onDidChangeSelectedNotebooks(
+        this._update.bind(this),
+      ),
+    );
+    this._register(
+      _notebookKernelService.onDidChangeSourceActions(this._update.bind(this)),
     );
     this._register(
       _notebookKernelService.onDidChangeKernelDetectionTasks(
-        this._update,
-        this,
+        this._update.bind(this),
       ),
     );
   }

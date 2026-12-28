@@ -74,7 +74,7 @@ export class NotebookEditorWidgetService implements INotebookEditorService {
     number,
     ResourceMap<
       {
-        widget: NotebookEditorWidget;
+        widget: NotebookEditorWidget | undefined;
         editorType: string;
         token: number | undefined;
         disposableStore: DisposableStore;
@@ -119,7 +119,7 @@ export class NotebookEditorWidgetService implements INotebookEditorService {
             value.token = undefined;
             this._disposeWidget(value.widget);
             value.disposableStore.dispose();
-            value.widget = <any>undefined; // unset the widget so that others that still hold a reference don't harm us
+            value.widget = undefined;
           });
         }),
       );
@@ -159,6 +159,7 @@ export class NotebookEditorWidgetService implements INotebookEditorService {
               value.token = undefined;
               this._disposeWidget(value.widget);
               value.disposableStore.dispose();
+              value.widget = undefined;
             }
           }
         }
@@ -214,7 +215,10 @@ export class NotebookEditorWidgetService implements INotebookEditorService {
 
   // --- group-based editor borrowing...
 
-  private _disposeWidget(widget: NotebookEditorWidget): void {
+  private _disposeWidget(widget: NotebookEditorWidget | undefined): void {
+    if (!widget) {
+      return;
+    }
     widget.onWillHide();
     const domNode = widget.getDomNode();
     widget.dispose();
@@ -382,7 +386,10 @@ export class NotebookEditorWidgetService implements INotebookEditorService {
 
   private _createBorrowValue(
     myToken: number,
-    widget: { widget: NotebookEditorWidget; token: number | undefined },
+    widget: {
+      widget: NotebookEditorWidget | undefined;
+      token: number | undefined;
+    },
   ): IBorrowValue<NotebookEditorWidget> {
     return {
       get value() {

@@ -122,7 +122,7 @@ export class NotebookInlineDiffWidget extends Disposable {
 
     this.widget = <IBorrowValue<NotebookEditorWidget>>(
       this.instantiationService.invokeFunction(
-        this.widgetService.retrieveWidget,
+        this.widgetService.retrieveWidget.bind(this.widgetService),
         groupId,
         input,
         {

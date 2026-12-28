@@ -62,10 +62,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
-    ): Promise<void> {
+    ): void {
       if (context.cell instanceof CodeCellViewModel) {
         const error = context.cell.executionErrorDiagnostic.get();
         if (error?.location) {

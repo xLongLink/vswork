@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createNotebookDictionary } from "../../common/notebookCommon.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { LinkedMap, Touch } from "@vswork/core/common/map.js";
 import { localize2 } from "@vswork/core/nls.js";
@@ -153,7 +154,8 @@ export class NotebookKernelHistoryService
     );
     if (serialized) {
       try {
-        this._deserialize(JSON.parse(serialized));
+        const data: unknown = JSON.parse(serialized);
+        this._deserialize(data);
       } catch {
         this._mostRecentKernelsMap = {};
       }
@@ -163,7 +165,7 @@ export class NotebookKernelHistoryService
   }
 
   private _serialize(): ISerializedKernelsList {
-    const result: ISerializedKernelsList = Object.create(null);
+    const result: ISerializedKernelsList = createNotebookDictionary();
 
     for (const [viewType, kernels] of Object.entries(
       this._mostRecentKernelsMap,
@@ -175,15 +177,24 @@ export class NotebookKernelHistoryService
     return result;
   }
 
-  private _deserialize(serialized: ISerializedKernelsList): void {
+  private _deserialize(serialized: unknown): void {
     this._mostRecentKernelsMap = {};
 
-    for (const [viewType, kernels] of Object.entries(serialized)) {
+    if (!serialized || typeof serialized !== "object") return;
+    for (const [viewType, value] of Object.entries(serialized)) {
+      const kernels: unknown = value;
+      if (
+        !kernels ||
+        typeof kernels !== "object" ||
+        !("entries" in kernels) ||
+        !Array.isArray(kernels.entries)
+      )
+        continue;
       const linkedMap = new LinkedMap<string, string>();
       const mapValues: [string, string][] = [];
 
       for (const entry of kernels.entries) {
-        mapValues.push([entry, entry]);
+        if (typeof entry === "string") mapValues.push([entry, entry]);
       }
 
       linkedMap.fromJSON(mapValues);
@@ -211,7 +222,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    run(accessor: ServicesAccessor): void {
       const historyService = accessor.get(
         INotebookKernelHistoryService,
       ) as NotebookKernelHistoryService;

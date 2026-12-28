@@ -239,7 +239,7 @@ suite("NotebookCellList", () => {
         ["var b = 2;", "javascript", CellKind.Code, [], {}],
         ["# header c", "markdown", CellKind.Markup, [], {}],
       ],
-      async (editor, viewModel, disposables) => {
+      (editor, viewModel, disposables) => {
         viewModel.restoreEditorViewState({
           editingCells: [false, false, false, false, false],
           editorViewStates: [null, null, null, null, null],
@@ -396,8 +396,10 @@ suite("NotebookCellList", () => {
 
           cellList.setFocus([1]);
 
+          const focusedCell = viewModel.cellAt(1);
+          assert.ok(focusedCell);
           Promise.resolve(
-            editor.focusNotebookCell(cellList.viewModel?.cellAt(1)!, "editor"),
+            editor.focusNotebookCell(focusedCell, "editor"),
           ).catch(onUnexpectedError);
           cellList.updateElementHeight2(viewModel.cellAt(0)!, 100);
           assert.deepStrictEqual(cellList.scrollHeight, 400);

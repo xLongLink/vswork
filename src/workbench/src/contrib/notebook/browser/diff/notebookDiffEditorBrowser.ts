@@ -118,7 +118,7 @@ export interface INotebookTextDiffEditor {
   toggleInlineView(): void | Promise<void>;
 }
 
-export interface IDiffNestedCellViewModel {}
+export type IDiffNestedCellViewModel = IGenericCellViewModel;
 
 export interface CellDiffCommonRenderTemplate {
   readonly leftBorder: HTMLElement;

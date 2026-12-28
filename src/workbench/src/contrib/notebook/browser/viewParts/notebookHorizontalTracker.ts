@@ -27,17 +27,15 @@ export class NotebookHorizontalTracker extends Disposable {
         EventType.MOUSE_WHEEL,
         (event: IMouseWheelEvent) => {
           let deltaX = event.deltaX;
-          let deltaY = event.deltaY;
+          const deltaY = event.deltaY;
           let wheelDeltaX = event.wheelDeltaX;
-          let wheelDeltaY = event.wheelDeltaY;
+          const wheelDeltaY = event.wheelDeltaY;
           const wheelDelta = event.wheelDelta;
 
           const shiftConvert = !isMacintosh && event.shiftKey;
           if (shiftConvert && !deltaX) {
             deltaX = deltaY;
-            deltaY = 0;
             wheelDeltaX = wheelDeltaY;
-            wheelDeltaY = 0;
           }
 
           if (deltaX === 0) {

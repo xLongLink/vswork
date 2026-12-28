@@ -1072,7 +1072,7 @@ export class NotebookMultiCursorController
     return trackedMatch;
   }
 
-  public async deleteLeft(): Promise<void> {
+  public deleteLeft(): Promise<void> {
     this.trackedCells.forEach((cell) => {
       const controller = this.cursorsControllers.get(cell.cellViewModel.uri);
       if (!controller) {
@@ -1104,9 +1104,10 @@ export class NotebookMultiCursorController
       );
     });
     this.updateLazyDecorations();
+    return Promise.resolve();
   }
 
-  public async deleteRight(): Promise<void> {
+  public deleteRight(): Promise<void> {
     this.trackedCells.forEach((cell) => {
       const controller = this.cursorsControllers.get(cell.cellViewModel.uri);
       if (!controller) {
@@ -1147,6 +1148,7 @@ export class NotebookMultiCursorController
       }
     });
     this.updateLazyDecorations();
+    return Promise.resolve();
   }
 
   async undo() {
@@ -1404,10 +1406,10 @@ class NotebookSelectAllFindMatches extends NotebookAction {
     });
   }
 
-  override async runWithContext(
+  override runWithContext(
     accessor: ServicesAccessor,
     context: INotebookActionContext,
-  ): Promise<void> {
+  ): void {
     const editorService = accessor.get(IEditorService);
 
     const editor = getNotebookEditorFromEditorPane(
@@ -1465,10 +1467,10 @@ class NotebookAddMatchToMultiSelectionAction extends NotebookAction {
     });
   }
 
-  override async runWithContext(
+  override runWithContext(
     accessor: ServicesAccessor,
     context: INotebookActionContext,
-  ): Promise<void> {
+  ): void {
     const editorService = accessor.get(IEditorService);
     const editor = getNotebookEditorFromEditorPane(
       editorService.activeEditorPane,
@@ -1513,10 +1515,10 @@ class NotebookExitMultiSelectionAction extends NotebookAction {
     });
   }
 
-  override async runWithContext(
+  override runWithContext(
     accessor: ServicesAccessor,
     _context: INotebookActionContext,
-  ): Promise<void> {
+  ): void {
     const editorService = accessor.get(IEditorService);
     const editor = getNotebookEditorFromEditorPane(
       editorService.activeEditorPane,
@@ -1571,10 +1573,10 @@ class NotebookDeleteLeftMultiSelectionAction extends NotebookAction {
     });
   }
 
-  override async runWithContext(
+  override runWithContext(
     accessor: ServicesAccessor,
     _context: INotebookActionContext,
-  ): Promise<void> {
+  ): void {
     const editorService = accessor.get(IEditorService);
     const editor = getNotebookEditorFromEditorPane(
       editorService.activeEditorPane,
@@ -1629,10 +1631,10 @@ class NotebookDeleteRightMultiSelectionAction extends NotebookAction {
     });
   }
 
-  override async runWithContext(
+  override runWithContext(
     accessor: ServicesAccessor,
     _context: INotebookActionContext,
-  ): Promise<void> {
+  ): void {
     const editorService = accessor.get(IEditorService);
     const nbEditor = getNotebookEditorFromEditorPane(
       editorService.activeEditorPane,

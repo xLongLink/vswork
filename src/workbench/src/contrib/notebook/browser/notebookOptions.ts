@@ -991,8 +991,7 @@ export class NotebookOptions extends Disposable {
       if (viewType) {
         const notebookSpecificSetting =
           cellToolbarLocation[viewType] ?? cellToolbarLocation.default;
-        let cellToolbarLocationForCurrentView: "right" | "left" | "hidden" =
-          "right";
+        let cellToolbarLocationForCurrentView: "right" | "left" | "hidden";
 
         switch (notebookSpecificSetting) {
           case "left":

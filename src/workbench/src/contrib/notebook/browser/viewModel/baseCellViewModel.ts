@@ -847,7 +847,7 @@ export abstract class BaseCellViewModel extends Disposable {
       }
 
       if (!this._textModelRef) {
-        throw new Error(`Cannot resolve text model for ${this.uri}`);
+        throw new Error(`Cannot resolve text model for ${this.uri.toString()}`);
       }
       this._textModelRefChangeDisposable.value =
         this.textModel!.onDidChangeContent(() =>

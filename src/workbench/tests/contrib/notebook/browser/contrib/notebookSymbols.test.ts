@@ -49,11 +49,11 @@ suite("Notebook Symbols", function () {
     }
   }
   const outlineModelService = new (class extends mock<IOutlineModelService>() {
-    override getOrCreate(model: ITextModel, _arg1: any) {
+    override getOrCreate(model: ITextModel, _arg1: unknown) {
       const outline = new OutlineModelStub(model.id) as unknown as OutlineModel;
       return Promise.resolve(outline);
     }
-    override getDebounceValue(_arg0: any) {
+    override getDebounceValue(_arg0: unknown) {
       return 0;
     }
   })();

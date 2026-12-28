@@ -194,7 +194,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
       }
       if (!newKernel) {
         this._logService.warn(
-          `wanted kernel DOES NOT EXIST, wanted: ${wantedId}, all: ${all.map((k) => k.id)}`,
+          `wanted kernel DOES NOT EXIST, wanted: ${wantedId}, all: ${all.map((k) => k.id).join(",")}`,
         );
         return false;
       }
@@ -278,7 +278,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
       ),
       (last, _current) => last,
       KERNEL_PICKER_UPDATE_DEBOUNCE,
-    )(async () => {
+    )(() => {
       // reset quick pick progress
       quickPick.busy = false;
       extensionRecommendataionPromise?.cancel();
@@ -863,7 +863,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
       }),
     );
     disposables.add(
-      quickPick.onDidAccept(async () => {
+      quickPick.onDidAccept(() => {
         finish(quickPick.selectedItems[0]);
       }),
     );
@@ -925,7 +925,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
         this._selecteKernel(notebook, selectedKernelPickItem.kernel);
         return true;
       } else if (isGroupedKernelsPick(selectedKernelPickItem)) {
-        await this._selectOneKernel(
+        this._selectOneKernel(
           notebook,
           selectedKernelPickItem.label,
           selectedKernelPickItem.kernels,
@@ -1057,7 +1057,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
     return quickPickItems;
   }
 
-  private async _selectOneKernel(
+  private _selectOneKernel(
     notebook: NotebookTextModel,
     source: string,
     kernels: INotebookKernel[],
@@ -1081,7 +1081,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
     );
 
     localDisposableStore.add(
-      quickPick.onDidAccept(async () => {
+      quickPick.onDidAccept(() => {
         if (
           quickPick.selectedItems &&
           quickPick.selectedItems.length > 0 &&

@@ -48,7 +48,7 @@ suite("Notebook Statusbar", () => {
             public onDidChangeStatusBarItems =
               this._onDidChangeStatusBarItems.event;
 
-            async provideCellStatusBarItems(
+            provideCellStatusBarItems(
               _uri: URI,
               index: number,
               _token: CancellationToken,
@@ -58,7 +58,7 @@ suite("Notebook Statusbar", () => {
                 this._onProvideCalled.fire(this.provideCalls);
               }
 
-              return { items: [] };
+              return Promise.resolve({ items: [] });
             }
 
             viewType = editor.textModel.viewType;

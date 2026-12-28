@@ -104,45 +104,41 @@ export class NotebookEditorContextKeys {
     this._updateForNotebookOptions();
 
     this._disposables.add(
-      _editor.onDidChangeModel(this._handleDidChangeModel, this),
+      _editor.onDidChangeModel(this._handleDidChangeModel.bind(this)),
     );
     this._disposables.add(
-      _notebookKernelService.onDidAddKernel(this._updateKernelContext, this),
+      _notebookKernelService.onDidAddKernel(
+        this._updateKernelContext.bind(this),
+      ),
     );
     this._disposables.add(
       _notebookKernelService.onDidChangeSelectedNotebooks(
-        this._updateKernelContext,
-        this,
+        this._updateKernelContext.bind(this),
       ),
     );
     this._disposables.add(
       _notebookKernelService.onDidChangeSourceActions(
-        this._updateKernelContext,
-        this,
+        this._updateKernelContext.bind(this),
       ),
     );
     this._disposables.add(
       _editor.notebookOptions.onDidChangeOptions(
-        this._updateForNotebookOptions,
-        this,
+        this._updateForNotebookOptions.bind(this),
       ),
     );
     this._disposables.add(
       _extensionService.onDidChangeExtensions(
-        this._updateForInstalledExtension,
-        this,
+        this._updateForInstalledExtension.bind(this),
       ),
     );
     this._disposables.add(
       _notebookExecutionStateService.onDidChangeExecution(
-        this._updateForExecution,
-        this,
+        this._updateForExecution.bind(this),
       ),
     );
     this._disposables.add(
       _notebookExecutionStateService.onDidChangeLastRunFailState(
-        this._updateForLastRunFailState,
-        this,
+        this._updateForLastRunFailState.bind(this),
       ),
     );
   }

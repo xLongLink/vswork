@@ -36,12 +36,11 @@ export class NotebookVisibleCellObserver extends Disposable {
 
     this._register(
       this._notebookEditor.onDidChangeVisibleRanges(
-        this._updateVisibleCells,
-        this,
+        this._updateVisibleCells.bind(this),
       ),
     );
     this._register(
-      this._notebookEditor.onDidChangeModel(this._onModelChange, this),
+      this._notebookEditor.onDidChangeModel(this._onModelChange.bind(this)),
     );
     this._updateVisibleCells();
   }

@@ -49,7 +49,7 @@ export function insertNewCell(
   direction: "above" | "below",
   _focusEditor: boolean,
 ) {
-  let newCell: CellViewModel | null = null;
+  let newCell: CellViewModel | null;
   if (context.ui) {
     context.notebookEditor.focus();
   }
@@ -277,7 +277,7 @@ registerAction2(
       });
     }
 
-    override async run(
+    override run(
       accessor: ServicesAccessor,
       context?: INotebookActionContext,
     ): Promise<void> {
@@ -285,6 +285,7 @@ registerAction2(
       if (context) {
         this.runWithContext(accessor, context)?.catch(onUnexpectedError);
       }
+      return Promise.resolve();
     }
 
     async runWithContext(
@@ -324,7 +325,7 @@ registerAction2(
       });
     }
 
-    override async run(
+    override run(
       accessor: ServicesAccessor,
       context?: INotebookActionContext,
     ): Promise<void> {
@@ -332,6 +333,7 @@ registerAction2(
       if (context) {
         this.runWithContext(accessor, context)?.catch(onUnexpectedError);
       }
+      return Promise.resolve();
     }
 
     async runWithContext(

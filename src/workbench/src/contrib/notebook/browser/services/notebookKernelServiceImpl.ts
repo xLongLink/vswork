@@ -190,8 +190,7 @@ export class NotebookKernelService
     // a notebook has been closed (but don't update the memento)
     this._register(
       _notebookService.onDidAddNotebookDocument(
-        this._tryAutoBindNotebook,
-        this,
+        this._tryAutoBindNotebook.bind(this),
       ),
     );
     this._register(
@@ -207,14 +206,23 @@ export class NotebookKernelService
 
     // restore from storage
     try {
-      const data = JSON.parse(
+      const data: unknown = JSON.parse(
         this._storageService.get(
           NotebookKernelService._storageNotebookBinding,
           StorageScope.WORKSPACE,
           "[]",
         ),
       );
-      this._notebookBindings.fromJSON(data);
+      if (
+        Array.isArray(data) &&
+        data.every(
+          (pair): pair is [string, string] =>
+            Array.isArray(pair) &&
+            pair.length === 2 &&
+            pair.every((value) => typeof value === "string"),
+        )
+      )
+        this._notebookBindings.fromJSON(data);
     } catch {
       // ignore
     }

@@ -66,7 +66,7 @@ registerAction2(
       });
     }
 
-    override async runWithContext(
+    override runWithContext(
       accessor: ServicesAccessor,
       _context: INotebookActionContext,
     ) {

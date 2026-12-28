@@ -266,10 +266,10 @@ registerAction2(
       });
     }
 
-    async run(
+    run(
       accessor: ServicesAccessor,
       args?: { index: number; levels: number; direction: "up" | "down" },
-    ): Promise<void> {
+    ): void {
       const editorService = accessor.get(IEditorService);
 
       const editor = getNotebookEditorFromEditorPane(
@@ -285,7 +285,7 @@ registerAction2(
 
       const levels = (args && args.levels) || 1;
       const direction = args && args.direction === "up" ? "up" : "down";
-      let index: number | undefined = undefined;
+      let index: number | undefined;
 
       if (args) {
         index = args.index;
@@ -361,10 +361,10 @@ registerAction2(
       });
     }
 
-    async run(
+    run(
       accessor: ServicesAccessor,
       args?: { index: number; levels: number; direction: "up" | "down" },
-    ): Promise<void> {
+    ): void {
       const editorService = accessor.get(IEditorService);
 
       const editor = getNotebookEditorFromEditorPane(
@@ -376,7 +376,7 @@ registerAction2(
 
       const levels = (args && args.levels) || 1;
       const direction = args && args.direction === "up" ? "up" : "down";
-      let index: number | undefined = undefined;
+      let index: number | undefined;
 
       if (args) {
         index = args.index;

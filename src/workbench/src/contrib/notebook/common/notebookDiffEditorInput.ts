@@ -105,13 +105,13 @@ export class NotebookDiffEditorInput extends DiffEditorInput {
     // TODO@rebornix check how we restore the editor in text diff editor
     if (!modifiedEditorModel) {
       throw new Error(
-        `Fail to resolve modified editor model for resource ${this.modified.resource} with notebookType ${this.viewType}`,
+        `Fail to resolve modified editor model for resource ${this.modified.resource.toString()} with notebookType ${this.viewType}`,
       );
     }
 
     if (!originalEditorModel) {
       throw new Error(
-        `Fail to resolve original editor model for resource ${this.original.resource} with notebookType ${this.viewType}`,
+        `Fail to resolve original editor model for resource ${this.original.resource.toString()} with notebookType ${this.viewType}`,
       );
     }
 

@@ -100,7 +100,7 @@ export class NotebookMultiDiffEditorWidgetInput
     return uri.toString() === this.multiDiffSource.toString();
   }
 
-  async resolveDiffSource(_: URI): Promise<IResolvedMultiDiffSource> {
-    return { resources: this.notebookDiffViewModel };
+  resolveDiffSource(_: URI): Promise<IResolvedMultiDiffSource> {
+    return Promise.resolve({ resources: this.notebookDiffViewModel });
   }
 }

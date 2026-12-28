@@ -569,7 +569,7 @@ export class NotebookClipboardContribution extends Disposable {
       return false;
     }
 
-    let container: any = activeSelection.commonAncestorContainer;
+    let container: Node | null = activeSelection.commonAncestorContainer;
     const body = editor.getDomNode();
 
     if (!body.contains(container)) {
@@ -712,7 +712,7 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
     ) {
@@ -754,7 +754,7 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
     ) {
@@ -799,7 +799,7 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookActionContext,
     ) {
@@ -839,7 +839,7 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
     ) {
@@ -937,7 +937,7 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       _context: INotebookCellActionContext,
     ) {

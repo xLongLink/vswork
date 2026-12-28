@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createNotebookDictionary } from "../../common/notebookCommon.js";
 import {
   createFastDomNode,
   FastDomNode,
@@ -26,7 +27,7 @@ export class NotebookCellOverlays extends Disposable {
   private _lastOverlayId = 0;
   public domNode: FastDomNode<HTMLElement>;
   private _overlays: { [key: string]: INotebookCellOverlayWidget } =
-    Object.create(null);
+    createNotebookDictionary();
 
   constructor(private readonly listView: NotebookCellListView<CellViewModel>) {
     super();

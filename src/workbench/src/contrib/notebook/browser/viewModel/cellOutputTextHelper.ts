@@ -50,7 +50,7 @@ export function getAllOutputsText(
       continue;
     }
 
-    let text = "";
+    let text: string;
     if (isTextStreamMime(mimeType)) {
       const { text: stream, count } = getOutputStreamText(outputViewModel);
       text = stream;
@@ -110,10 +110,8 @@ export function getOutputText(
   buffer: IOutputItemDto,
   shortError: boolean = false,
 ): string {
-  let text = `${mimeType}`; // default in case we can't get the text value for some reason.
-
   const charLimit = 100000;
-  text = decoder.decode(buffer.data.slice(0, charLimit).buffer);
+  let text = decoder.decode(buffer.data.slice(0, charLimit).buffer);
 
   if (buffer.data.byteLength > charLimit) {
     text = text + "...(truncated)";

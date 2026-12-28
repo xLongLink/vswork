@@ -2055,7 +2055,7 @@ suite("NotebookTextModel", () => {
           {},
         ],
       ],
-      async (editor) => {
+      (editor) => {
         const notebook = editor.textModel;
 
         const edits: ICellEditOperation[] = [

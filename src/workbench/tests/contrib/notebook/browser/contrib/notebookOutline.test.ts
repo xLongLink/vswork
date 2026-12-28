@@ -84,7 +84,7 @@ suite("Notebook Outline", function () {
     );
   });
 
-  async function withNotebookOutline<R = any>(
+  async function withNotebookOutline<R = unknown>(
     cells: [
       source: string,
       lang: string,

@@ -247,13 +247,13 @@ export interface IOutputItemDto {
 export interface IOutputDto {
   outputs: IOutputItemDto[];
   outputId: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface ICellOutput {
   readonly versionId: number;
   outputs: IOutputItemDto[];
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   outputId: string;
   /**
    * Alternative output id that's reused when the output is updated.
@@ -673,36 +673,36 @@ export interface INotebookContributionData {
   priority?: RegisteredEditorPriority;
 }
 
-export namespace NotebookMetadataUri {
-  export const scheme = Schemas.vscodeNotebookMetadata;
-  export function generate(notebook: URI): URI {
-    return generateMetadataUri(notebook);
-  }
-  export function parse(metadata: URI): URI | undefined {
-    return parseMetadataUri(metadata);
-  }
+export function createNotebookDictionary<T>(): Record<string, T> {
+  const dictionary: Record<string, T> = {};
+  Object.setPrototypeOf(dictionary, null);
+  return dictionary;
 }
+export const NotebookMetadataUri = {
+  scheme: Schemas.vscodeNotebookMetadata,
+  generate(notebook: URI): URI {
+    return generateMetadataUri(notebook);
+  },
+  parse(metadata: URI): URI | undefined {
+    return parseMetadataUri(metadata);
+  },
+};
 
-export namespace CellUri {
-  export const scheme = Schemas.vscodeNotebookCell;
-  export function generate(notebook: URI, handle: number): URI {
+export const CellUri = {
+  scheme: Schemas.vscodeNotebookCell,
+  generate(notebook: URI, handle: number): URI {
     return generateUri(notebook, handle);
-  }
+  },
 
-  export function parse(
-    cell: URI,
-  ): { notebook: URI; handle: number } | undefined {
+  parse(cell: URI): { notebook: URI; handle: number } | undefined {
     return parseUri(cell);
-  }
+  },
 
   /**
    * Generates a URI for a cell output in a notebook using the output ID.
    * Used when URI should be opened as text in the editor.
    */
-  export function generateCellOutputUriWithId(
-    notebook: URI,
-    outputId?: string,
-  ) {
+  generateCellOutputUriWithId(notebook: URI, outputId?: string) {
     return notebook.with({
       scheme: Schemas.vscodeNotebookCellOutput,
       query: new URLSearchParams({
@@ -711,12 +711,12 @@ export namespace CellUri {
         notebookScheme: notebook.scheme !== Schemas.file ? notebook.scheme : "",
       }).toString(),
     });
-  }
+  },
   /**
    * Generates a URI for a cell output in a notebook using the output index.
    * Used when URI should be opened in notebook editor.
    */
-  export function generateCellOutputUriWithIndex(
+  generateCellOutputUriWithIndex(
     notebook: URI,
     cellUri: URI,
     outputIndex: number,
@@ -729,9 +729,9 @@ export namespace CellUri {
         outputIndex: String(outputIndex),
       }).toString(),
     });
-  }
+  },
 
-  export function generateOutputEditorUri(
+  generateOutputEditorUri(
     notebook: URI,
     cellId: string,
     cellIndex: number,
@@ -748,9 +748,9 @@ export namespace CellUri {
         outputIndex: String(outputIndex),
       }).toString(),
     });
-  }
+  },
 
-  export function parseCellOutputUri(uri: URI):
+  parseCellOutputUri(uri: URI):
     | {
         notebook: URI;
         openIn: string;
@@ -762,24 +762,20 @@ export namespace CellUri {
       }
     | undefined {
     return extractCellOutputDetails(uri);
-  }
+  },
 
-  export function generateCellPropertyUri(
-    notebook: URI,
-    handle: number,
-    scheme: string,
-  ): URI {
+  generateCellPropertyUri(notebook: URI, handle: number, scheme: string): URI {
     return CellUri.generate(notebook, handle).with({ scheme: scheme });
-  }
+  },
 
-  export function parseCellPropertyUri(uri: URI, propertyScheme: string) {
+  parseCellPropertyUri(uri: URI, propertyScheme: string) {
     if (uri.scheme !== propertyScheme) {
       return undefined;
     }
 
-    return CellUri.parse(uri.with({ scheme: scheme }));
-  }
-}
+    return CellUri.parse(uri.with({ scheme: CellUri.scheme }));
+  },
+};
 
 const normalizeSlashes = (str: string) =>
   isWindows ? str.replace(/\//g, "\\") : str;
@@ -1268,11 +1264,12 @@ function compressStreamBuffer(streams: Uint8Array[]) {
  * Remove characters that are overridden by backspace characters
  */
 function fixBackspace(txt: string) {
+  const overwritten = /[^\n][\b]/g;
   let tmp = txt;
   do {
     txt = tmp;
     // Cancel out anything-but-newline followed by backspace
-    tmp = txt.replace(/[^\n]\x08/gm, "");
+    tmp = txt.replace(overwritten, "");
   } while (tmp.length < txt.length);
   return txt;
 }

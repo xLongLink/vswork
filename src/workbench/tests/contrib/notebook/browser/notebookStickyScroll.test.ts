@@ -15,6 +15,7 @@ import { TestInstantiationService } from "@vswork/platform/tests/instantiation/c
 import { IEditorPaneSelectionChangeEvent } from "../../../../src/common/editor.js";
 import { NotebookCellOutline } from "../../../../src/contrib/notebook/browser/contrib/outline/notebookOutline.js";
 import {
+  IActiveNotebookEditor,
   INotebookEditor,
   INotebookEditorPane,
 } from "../../../../src/contrib/notebook/browser/notebookBrowser.js";
@@ -53,7 +54,7 @@ suite("NotebookEditorStickyScroll", () => {
     );
   });
 
-  function getOutline(editor: any) {
+  function getOutline(editor: IActiveNotebookEditor) {
     if (!editor.hasModel()) {
       assert.ok(false, "MUST have active text editor");
     }

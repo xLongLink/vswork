@@ -385,9 +385,9 @@ class WorkbenchUIElementFactory implements IWorkbenchUIElementFactory {
       element,
       {},
     );
-    const that = this;
+
     return {
-      setUri(uri, options = {}) {
+      setUri: (uri, options = {}) => {
         if (!uri) {
           label.element.clear();
         } else {
@@ -398,10 +398,10 @@ class WorkbenchUIElementFactory implements IWorkbenchUIElementFactory {
           if (uri.scheme === Schemas.vscodeNotebookCell) {
             const notebookDocument =
               uri.scheme === Schemas.vscodeNotebookCell
-                ? that.notebookDocumentService.getNotebook(uri)
+                ? this.notebookDocumentService.getNotebook(uri)
                 : undefined;
             const cellIndex = Schemas.vscodeNotebookCell
-              ? that.notebookDocumentService.getNotebook(uri)?.getCellIndex(uri)
+              ? this.notebookDocumentService.getNotebook(uri)?.getCellIndex(uri)
               : undefined;
             if (notebookDocument && cellIndex !== undefined) {
               name = localize(
@@ -410,7 +410,7 @@ class WorkbenchUIElementFactory implements IWorkbenchUIElementFactory {
                 `${cellIndex + 1}`,
               );
               const nb = notebookDocument
-                ? that.notebookService.getNotebookTextModel(
+                ? this.notebookService.getNotebookTextModel(
                     notebookDocument?.uri,
                   )
                 : undefined;

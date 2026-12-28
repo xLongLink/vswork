@@ -14,10 +14,7 @@ import {
 import { USUAL_WORD_SEPARATORS } from "@vswork/editor/common/core/wordHelper.js";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
 import { FindReplaceState } from "@vswork/editor/contrib/find/browser/findState.js";
-import {
-  IConfigurationService,
-  IConfigurationValue,
-} from "@vswork/platform/configuration/common/configuration.js";
+import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { NotebookFindFilters } from "../../../../../src/contrib/notebook/browser/contrib/find/findFilters.js";
 import {
@@ -40,14 +37,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 suite("Notebook Find", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  const configurationValue: IConfigurationValue<any> = {
-    value: USUAL_WORD_SEPARATORS,
-  };
-  const configurationService = new (class extends TestConfigurationService {
-    override inspect() {
-      return configurationValue;
-    }
-  })();
+  const configurationService = new TestConfigurationService({
+    "editor.wordSeparators": USUAL_WORD_SEPARATORS,
+  });
 
   const setupEditorForTest = (
     editor: IActiveNotebookEditor,

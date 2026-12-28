@@ -27,7 +27,7 @@ suite("NotebookCellLayoutManager", () => {
     | "inRenderingTransaction"
     | "updateElementHeight2"
   > {
-    private _height = new Map();
+    private _height = new Map<ICellViewModel, number>();
     getViewIndex(cell: ICellViewModel) {
       return this.cells.indexOf(cell) < 0
         ? undefined

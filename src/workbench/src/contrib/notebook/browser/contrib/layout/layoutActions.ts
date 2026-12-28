@@ -39,11 +39,11 @@ export class ToggleCellToolbarPositionAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor, context: any): Promise<void> {
-    const editor =
-      context && context.ui
-        ? (context as INotebookActionContext).notebookEditor
-        : undefined;
+  async run(
+    accessor: ServicesAccessor,
+    context?: INotebookActionContext,
+  ): Promise<void> {
+    const editor = context?.ui ? context.notebookEditor : undefined;
     if (editor && editor.hasModel()) {
       // from toolbar
       const viewType = editor.textModel.viewType;

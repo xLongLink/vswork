@@ -954,7 +954,7 @@ export class CodeCell extends Disposable {
     const height = this.templateData.editor.getContentHeight();
     if (!this.templateData.editor.hasModel()) {
       this._debug(
-        `Cell Editor Height Change without model, return (2), ContentHeight: ${height}, CodeCellLayoutInfo.EditorWidth ${this.viewCell.layoutInfo.editorWidth}, EditorLayoutInfo ${this.templateData.editor.getLayoutInfo()}`,
+        `Cell Editor Height Change without model, return (2), ContentHeight: ${height}, CodeCellLayoutInfo.EditorWidth ${this.viewCell.layoutInfo.editorWidth}, EditorLayoutInfo ${JSON.stringify(this.templateData.editor.getLayoutInfo())}`,
       );
     }
     this._debug(`Cell Editor Height Change (${dbgReasonForChange}): ${height}`);
@@ -1242,7 +1242,7 @@ export class CodeCellLayout {
       top = top - (LINE_HEIGHT - possibleEditorHeight) - CELL_OUTLINE_WIDTH;
     }
 
-    let height = editorContentHeight;
+    let height: number;
     let editorScrollTop = 0;
     if (scrollTop <= elementTop + CELL_TOP_MARGIN) {
       const minimumEditorHeight =

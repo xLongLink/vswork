@@ -76,7 +76,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    run(accessor: ServicesAccessor): void {
       const editorService = accessor.get(IEditorService);
       const editor = getNotebookEditorFromEditorPane(
         editorService.activeEditorPane,
@@ -116,10 +116,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       _context: INotebookCommandContext,
-    ): Promise<void> {
+    ): void {
       const editorService = accessor.get(IEditorService);
       const editor = getNotebookEditorFromEditorPane(
         editorService.activeEditorPane,
@@ -304,10 +304,7 @@ function findWidgetAction(
   }
 }
 
-async function runFind(
-  accessor: ServicesAccessor,
-  next: boolean,
-): Promise<void> {
+function runFind(accessor: ServicesAccessor, next: boolean): void {
   const editorService = accessor.get(IEditorService);
   const editor = getNotebookEditorFromEditorPane(
     editorService.activeEditorPane,
@@ -327,7 +324,7 @@ async function runFind(
 
 StartFindAction.addImplementation(
   100,
-  (accessor: ServicesAccessor, codeEditor: ICodeEditor, _args: any) => {
+  (accessor: ServicesAccessor, codeEditor: ICodeEditor, _args: unknown) => {
     const editorService = accessor.get(IEditorService);
     const editor = getNotebookEditorFromEditorPane(
       editorService.activeEditorPane,
@@ -346,7 +343,7 @@ StartFindAction.addImplementation(
 
 StartFindReplaceAction.addImplementation(
   100,
-  (accessor: ServicesAccessor, codeEditor: ICodeEditor, _args: any) => {
+  (accessor: ServicesAccessor, codeEditor: ICodeEditor, _args: unknown) => {
     const editorService = accessor.get(IEditorService);
     const editor = getNotebookEditorFromEditorPane(
       editorService.activeEditorPane,
@@ -394,14 +391,14 @@ StartFindReplaceAction.addImplementation(
 
 NextMatchFindAction.addImplementation(
   100,
-  (accessor: ServicesAccessor, codeEditor: ICodeEditor, _args: any) => {
+  (accessor: ServicesAccessor, codeEditor: ICodeEditor, _args: unknown) => {
     return findWidgetAction(accessor, codeEditor, true);
   },
 );
 
 PreviousMatchFindAction.addImplementation(
   100,
-  (accessor: ServicesAccessor, codeEditor: ICodeEditor, _args: any) => {
+  (accessor: ServicesAccessor, codeEditor: ICodeEditor, _args: unknown) => {
     return findWidgetAction(accessor, codeEditor, false);
   },
 );
@@ -429,8 +426,8 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      return runFind(accessor, true);
+    run(accessor: ServicesAccessor): void {
+      runFind(accessor, true);
     }
   },
 );
@@ -456,8 +453,8 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      return runFind(accessor, false);
+    run(accessor: ServicesAccessor): void {
+      runFind(accessor, false);
     }
   },
 );

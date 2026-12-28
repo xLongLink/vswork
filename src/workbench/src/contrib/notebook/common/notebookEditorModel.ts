@@ -397,8 +397,16 @@ export class NotebookFileWorkingCopyModel
           token,
         );
         return stat;
-      } catch (error) {
-        if (!token.isCancellationRequested && error.name !== "Canceled") {
+      } catch (error: unknown) {
+        if (
+          !token.isCancellationRequested &&
+          !(
+            error &&
+            typeof error === "object" &&
+            "name" in error &&
+            error.name === "Canceled"
+          )
+        ) {
           type notebookSaveErrorData = {
             isRemote: boolean;
             isIPyNbWorkerSerializer: boolean;
@@ -426,7 +434,9 @@ export class NotebookFileWorkingCopyModel
           const isIPynb =
             this._notebookModel.viewType === "jupyter-notebook" ||
             this._notebookModel.viewType === "interactive";
-          const errorMessage = getSaveErrorMessage(error);
+          const errorMessage = getSaveErrorMessage(
+            error instanceof Error ? error : new Error(String(error)),
+          );
           this._telemetryService.publicLogError2<
             notebookSaveErrorData,
             notebookSaveErrorClassification

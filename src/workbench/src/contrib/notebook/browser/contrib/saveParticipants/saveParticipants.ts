@@ -399,57 +399,53 @@ class TrimFinalNewLinesParticipant extends NotebookSaveParticipant {
     const activeCellEditor = getActiveCellCodeEditor(this.editorService);
 
     try {
-      const allCellEdits = await Promise.all(
-        notebook.cells.map(async (cell) => {
-          if (cell.cellKind !== CellKind.Code) {
-            return;
-          }
+      const allCellEdits = notebook.cells.map((cell) => {
+        if (cell.cellKind !== CellKind.Code) {
+          return;
+        }
 
-          // autosave -- don't trim every trailing line, just up to the cursor line
-          let cannotTouchLineNumber = 0;
-          const isActiveCell =
-            activeCellEditor &&
-            cell.uri.toString() === activeCellEditor.getModel()?.uri.toString();
-          if (isAutoSaved && isActiveCell) {
-            const selections = activeCellEditor.getSelections() ?? [];
-            for (const sel of selections) {
-              cannotTouchLineNumber = Math.max(
-                cannotTouchLineNumber,
-                sel.selectionStartLineNumber,
-              );
-            }
+        // autosave -- don't trim every trailing line, just up to the cursor line
+        let cannotTouchLineNumber = 0;
+        const isActiveCell =
+          activeCellEditor &&
+          cell.uri.toString() === activeCellEditor.getModel()?.uri.toString();
+        if (isAutoSaved && isActiveCell) {
+          const selections = activeCellEditor.getSelections() ?? [];
+          for (const sel of selections) {
+            cannotTouchLineNumber = Math.max(
+              cannotTouchLineNumber,
+              sel.selectionStartLineNumber,
+            );
           }
+        }
 
-          const textBuffer = cell.textBuffer;
-          const lastNonEmptyLine = this.findLastNonEmptyLine(textBuffer);
-          const deleteFromLineNumber = Math.max(
-            lastNonEmptyLine + 1,
-            cannotTouchLineNumber + 1,
-          );
-          if (deleteFromLineNumber > textBuffer.getLineCount()) {
-            return;
-          }
+        const textBuffer = cell.textBuffer;
+        const lastNonEmptyLine = this.findLastNonEmptyLine(textBuffer);
+        const deleteFromLineNumber = Math.max(
+          lastNonEmptyLine + 1,
+          cannotTouchLineNumber + 1,
+        );
+        if (deleteFromLineNumber > textBuffer.getLineCount()) {
+          return;
+        }
 
-          const deletionRange = new Range(
-            deleteFromLineNumber,
-            1,
-            textBuffer.getLineCount(),
-            textBuffer.getLineLastNonWhitespaceColumn(
-              textBuffer.getLineCount(),
-            ),
-          );
-          if (deletionRange.isEmpty()) {
-            return;
-          }
+        const deletionRange = new Range(
+          deleteFromLineNumber,
+          1,
+          textBuffer.getLineCount(),
+          textBuffer.getLineLastNonWhitespaceColumn(textBuffer.getLineCount()),
+        );
+        if (deletionRange.isEmpty()) {
+          return;
+        }
 
-          // create the edit to delete all lines in deletionRange
-          return new ResourceTextEdit(
-            cell.uri,
-            { range: deletionRange, text: "" },
-            cell.textModel?.getVersionId(),
-          );
-        }),
-      );
+        // create the edit to delete all lines in deletionRange
+        return new ResourceTextEdit(
+          cell.uri,
+          { range: deletionRange, text: "" },
+          cell.textModel?.getVersionId(),
+        );
+      });
 
       const filteredEdits = allCellEdits
         .flat()
@@ -521,35 +517,33 @@ class InsertFinalNewLineParticipant extends NotebookSaveParticipant {
     }
 
     try {
-      const allCellEdits = await Promise.all(
-        notebook.cells.map(async (cell) => {
-          if (cell.cellKind !== CellKind.Code) {
-            return;
-          }
+      const allCellEdits = notebook.cells.map((cell) => {
+        if (cell.cellKind !== CellKind.Code) {
+          return;
+        }
 
-          const lineCount = cell.textBuffer.getLineCount();
-          const lastLineIsEmptyOrWhitespace =
-            cell.textBuffer.getLineFirstNonWhitespaceColumn(lineCount) === 0;
+        const lineCount = cell.textBuffer.getLineCount();
+        const lastLineIsEmptyOrWhitespace =
+          cell.textBuffer.getLineFirstNonWhitespaceColumn(lineCount) === 0;
 
-          if (!lineCount || lastLineIsEmptyOrWhitespace) {
-            return;
-          }
+        if (!lineCount || lastLineIsEmptyOrWhitespace) {
+          return;
+        }
 
-          return new ResourceTextEdit(
-            cell.uri,
-            {
-              range: new Range(
-                lineCount + 1,
-                cell.textBuffer.getLineLength(lineCount),
-                lineCount + 1,
-                cell.textBuffer.getLineLength(lineCount),
-              ),
-              text: cell.textBuffer.getEOL(),
-            },
-            cell.textModel?.getVersionId(),
-          );
-        }),
-      );
+        return new ResourceTextEdit(
+          cell.uri,
+          {
+            range: new Range(
+              lineCount + 1,
+              cell.textBuffer.getLineLength(lineCount),
+              lineCount + 1,
+              cell.textBuffer.getLineLength(lineCount),
+            ),
+            text: cell.textBuffer.getEOL(),
+          },
+          cell.textModel?.getVersionId(),
+        );
+      });
 
       const filteredEdits = allCellEdits.filter(
         (edit) => edit !== undefined,
@@ -739,6 +733,7 @@ class CodeActionOnSaveParticipant implements IStoredFileWorkingCopySaveParticipa
 
 export class CodeActionParticipantUtils {
   static async checkAndRunFormatCodeAction(
+    this: void,
     accessor: ServicesAccessor,
     notebookModel: NotebookTextModel,
     progress: IProgress<IProgressStep>,
@@ -789,6 +784,7 @@ export class CodeActionParticipantUtils {
   }
 
   static async applyOnSaveGenericCodeActions(
+    this: void,
     accessor: ServicesAccessor,
     model: ITextModel,
     codeActionsOnSave: readonly HierarchicalKind[],
@@ -896,6 +892,7 @@ export class CodeActionParticipantUtils {
   }
 
   static async applyOnSaveFormatCodeAction(
+    this: void,
     accessor: ServicesAccessor,
     model: ITextModel,
     formatCodeActionOnSave: HierarchicalKind,

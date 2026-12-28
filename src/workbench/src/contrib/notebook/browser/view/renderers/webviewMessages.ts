@@ -60,7 +60,16 @@ export interface IScrollToRevealMessage extends BaseToWebviewMessage {
 
 export interface IWheelMessage extends BaseToWebviewMessage {
   readonly type: "did-scroll-wheel";
-  readonly payload: any;
+  readonly payload: Pick<
+    WheelEvent,
+    | "deltaMode"
+    | "deltaX"
+    | "deltaY"
+    | "deltaZ"
+    | "detail"
+    | "shiftKey"
+    | "type"
+  > & { wheelDelta?: number; wheelDeltaX?: number; wheelDeltaY?: number };
 }
 
 export interface IScrollAckMessage extends BaseToWebviewMessage {

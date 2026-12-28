@@ -264,10 +264,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookActionContext,
-    ): Promise<void> {
+    ): void {
       renderAllMarkdownCells(context);
     }
   },
@@ -460,7 +460,7 @@ registerAction2(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
     ): Promise<void> {
-      let endCellIdx: number | undefined = undefined;
+      let endCellIdx: number | undefined;
       if (context.ui) {
         endCellIdx = context.notebookEditor.getCellIndex(context.cell);
         await context.notebookEditor.focusNotebookCell(
@@ -536,7 +536,7 @@ registerAction2(
       accessor: ServicesAccessor,
       context: INotebookCommandContext | INotebookCellToolbarActionContext,
     ): Promise<void> {
-      let startCellIdx: number | undefined = undefined;
+      let startCellIdx: number | undefined;
       if (context.ui) {
         startCellIdx = context.notebookEditor.getCellIndex(context.cell);
         await context.notebookEditor.focusNotebookCell(
@@ -1038,10 +1038,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookActionContext,
-    ): Promise<void> {
+    ): void {
       const notebookExecutionStateService = accessor.get(
         INotebookExecutionStateService,
       );
@@ -1128,10 +1128,10 @@ registerAction2(
       });
     }
 
-    async runWithContext(
+    runWithContext(
       accessor: ServicesAccessor,
       context: INotebookActionContext,
-    ): Promise<void> {
+    ): void {
       const notebookExecutionStateService = accessor.get(
         INotebookExecutionStateService,
       );

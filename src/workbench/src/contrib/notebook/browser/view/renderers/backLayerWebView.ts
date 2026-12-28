@@ -373,7 +373,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
   private _logRendererDebugMessage(msg: string) {
     this.notebookLogService.debug(
       "BacklayerWebview",
-      `${this.documentUri} (${this.id}) - ${msg}`,
+      `${this.documentUri.toString()} (${this.id}) - ${msg}`,
     );
   }
 
@@ -807,14 +807,8 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
 
     this._register(
       this.webview.onMessage(async (message) => {
-        const data:
-          | FromWebviewMessage
-          | { readonly __vscode_notebook_message: undefined } = message.message;
-        if (this._disposed) {
-          return;
-        }
-
-        if (!data.__vscode_notebook_message) {
+        const data: unknown = message.message;
+        if (this._disposed || !isNotebookMessage(data)) {
           return;
         }
 
@@ -979,12 +973,14 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
             break;
           }
           case "did-scroll-wheel": {
-            this.notebookEditor.triggerScroll({
-              ...data.payload,
-              view: getWindow(this.element),
-              preventDefault: () => {},
-              stopPropagation: () => {},
-            });
+            const view = getWindow(this.element);
+            const { payload } = data;
+            const event = new (class extends view.WheelEvent {
+              readonly wheelDelta = payload.wheelDelta ?? 0;
+              readonly wheelDeltaX = payload.wheelDeltaX ?? 0;
+              readonly wheelDeltaY = payload.wheelDeltaY ?? 0;
+            })(payload.type, { ...payload, view });
+            this.notebookEditor.triggerScroll(event);
             break;
           }
           case "focus-editor": {
@@ -1753,14 +1749,14 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     });
   }
 
-  private async createMarkupPreview(initialization: IMarkupCellInitialization) {
+  private createMarkupPreview(initialization: IMarkupCellInitialization) {
     if (this._disposed) {
-      return;
+      return Promise.resolve();
     }
 
     if (this.markupPreviewMapping.has(initialization.cellId)) {
       console.error("Trying to create markup preview that already exists");
-      return;
+      return Promise.resolve();
     }
 
     this.markupPreviewMapping.set(initialization.cellId, initialization);
@@ -1768,6 +1764,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
       type: "createMarkupCell",
       cell: initialization,
     });
+    return Promise.resolve();
   }
 
   async showMarkupPreview(newContent: IMarkupCellInitialization) {
@@ -1800,9 +1797,9 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     entry.visible = true;
   }
 
-  async hideMarkupPreviews(cellIds: readonly string[]) {
+  hideMarkupPreviews(cellIds: readonly string[]) {
     if (this._disposed) {
-      return;
+      return Promise.resolve();
     }
 
     const cellsToHide: string[] = [];
@@ -1822,11 +1819,12 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
         ids: cellsToHide,
       });
     }
+    return Promise.resolve();
   }
 
-  async unhideMarkupPreviews(cellIds: readonly string[]) {
+  unhideMarkupPreviews(cellIds: readonly string[]) {
     if (this._disposed) {
-      return;
+      return Promise.resolve();
     }
 
     const toUnhide: string[] = [];
@@ -1848,11 +1846,12 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
       type: "unhideMarkupCells",
       ids: toUnhide,
     });
+    return Promise.resolve();
   }
 
-  async deleteMarkupPreviews(cellIds: readonly string[]) {
+  deleteMarkupPreviews(cellIds: readonly string[]) {
     if (this._disposed) {
-      return;
+      return Promise.resolve();
     }
 
     for (const id of cellIds) {
@@ -1868,11 +1867,12 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
         ids: cellIds,
       });
     }
+    return Promise.resolve();
   }
 
-  async updateMarkupPreviewSelections(selectedCellsIds: string[]) {
+  updateMarkupPreviewSelections(selectedCellsIds: string[]) {
     if (this._disposed) {
-      return;
+      return Promise.resolve();
     }
 
     this._sendMessageToWebview({
@@ -1881,6 +1881,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
         this.markupPreviewMapping.has(id),
       ),
     });
+    return Promise.resolve();
   }
 
   async initializeMarkup(
@@ -2196,7 +2197,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     outputCache.versionId = content.source.model.versionId;
   }
 
-  async copyImage(output: ICellOutputViewModel): Promise<void> {
+  copyImage(output: ICellOutputViewModel): Promise<void> {
     // Collect text alternates from the same cell output
     const textAlternates: { mimeType: string; content: string }[] = [];
     const cellOutput = output.model;
@@ -2219,6 +2220,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
       altOutputId: output.model.alternativeOutputId,
       textAlternates: textAlternates.length > 0 ? textAlternates : undefined,
     });
+    return Promise.resolve();
   }
 
   removeInsets(outputs: readonly ICellOutputViewModel[]): void {
@@ -2361,8 +2363,9 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
 
     const p = new Promise<IFindMatch[]>((resolve) => {
       const sub = this.webview?.onMessage((e) => {
-        if (e.message.type === "didFind") {
-          resolve(e.message.matches);
+        const data: unknown = e.message;
+        if (isNotebookMessage(data) && data.type === "didFind") {
+          resolve(data.matches);
           sub?.dispose();
         }
       });
@@ -2388,8 +2391,12 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
   async findHighlightCurrent(index: number, ownerID: string): Promise<number> {
     const p = new Promise<number>((resolve) => {
       const sub = this.webview?.onMessage((e) => {
-        if (e.message.type === "didFindHighlightCurrent") {
-          resolve(e.message.offset);
+        const data: unknown = e.message;
+        if (
+          isNotebookMessage(data) &&
+          data.type === "didFindHighlightCurrent"
+        ) {
+          resolve(data.offset);
           sub?.dispose();
         }
       });
@@ -2405,12 +2412,13 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     return ret;
   }
 
-  async findUnHighlightCurrent(index: number, ownerID: string): Promise<void> {
+  findUnHighlightCurrent(index: number, ownerID: string): Promise<void> {
     this._sendMessageToWebview({
       type: "findUnHighlightCurrent",
       index,
       ownerID,
     });
+    return Promise.resolve();
   }
 
   deltaCellOutputContainerClassNames(
@@ -2460,9 +2468,9 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     });
   }
 
-  async updateKernelPreloads(kernel: INotebookKernel | undefined) {
+  updateKernelPreloads(kernel: INotebookKernel | undefined) {
     if (this._disposed || kernel === this._currentKernel) {
-      return;
+      return Promise.resolve();
     }
 
     const previousKernel = this._currentKernel;
@@ -2473,6 +2481,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     } else if (kernel) {
       this._updatePreloadsFromKernel(kernel);
     }
+    return Promise.resolve();
   }
 
   private _updatePreloadsFromKernel(kernel: INotebookKernel) {
@@ -2570,4 +2579,15 @@ function tryDecodeURIComponent(uri: string) {
   } catch {
     return uri;
   }
+}
+
+function isNotebookMessage(value: unknown): value is FromWebviewMessage {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    "__vscode_notebook_message" in value &&
+    value.__vscode_notebook_message === true &&
+    "type" in value &&
+    typeof value.type === "string"
+  );
 }

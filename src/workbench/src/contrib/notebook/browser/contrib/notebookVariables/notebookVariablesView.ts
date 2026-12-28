@@ -20,6 +20,7 @@ import { IHoverService } from "@vswork/platform/hover/browser/hover.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
 import { WorkbenchAsyncDataTree } from "@vswork/platform/list/browser/listService.js";
+import type { FuzzyScore } from "@vswork/core/common/filters.js";
 import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
 import { IQuickInputService } from "@vswork/platform/quickinput/common/quickInput.js";
 import { IThemeService } from "@vswork/platform/theme/common/themeService.js";
@@ -80,7 +81,8 @@ export class NotebookVariablesView extends ViewPane {
   private tree:
     | WorkbenchAsyncDataTree<
         INotebookScope | IEmptyScope,
-        INotebookVariableElement
+        INotebookVariableElement,
+        FuzzyScore
       >
     | undefined;
   private activeNotebook: NotebookTextModel | undefined;
@@ -156,15 +158,19 @@ export class NotebookVariablesView extends ViewPane {
     super.renderBody(container);
     this.element.classList.add("debug-pane");
 
+    const renderer = this.instantiationService.createInstance(
+      NotebookVariableRenderer,
+    );
     this.tree = this.instantiationService.createInstance(
       WorkbenchAsyncDataTree<
         INotebookScope | IEmptyScope,
-        INotebookVariableElement
+        INotebookVariableElement,
+        FuzzyScore
       >,
       "notebookVariablesTree",
       container,
       new NotebookVariablesDelegate(),
-      [this.instantiationService.createInstance(NotebookVariableRenderer)],
+      [renderer],
       this.dataSource,
       {
         accessibilityProvider: this.accessibilityProvider,

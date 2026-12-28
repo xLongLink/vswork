@@ -147,7 +147,7 @@ suite("NotebookExecutionStateService", () => {
     expectedCancels: number,
     implementsInterrupt: boolean,
   ) {
-    return withTestNotebook([], async (viewModel, _document, disposables) => {
+    return withTestNotebook([], (viewModel, _document, disposables) => {
       testNotebookModel = viewModel.notebookDocument;
 
       let cancels = 0;
@@ -663,7 +663,7 @@ class TestNotebookKernel implements INotebookKernel {
     _start: number,
     _token: CancellationToken,
   ): AsyncIterableProducer<VariablesResult> {
-    return AsyncIterableProducer.EMPTY;
+    return AsyncIterableProducer.fromArray<VariablesResult>([]);
   }
 
   constructor(opts?: { languages?: string[]; id?: string }) {

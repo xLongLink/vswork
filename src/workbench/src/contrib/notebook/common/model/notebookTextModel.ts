@@ -1417,33 +1417,29 @@ export class NotebookTextModel
 
     if (triggerDirtyChange) {
       if (computeUndoRedo) {
-        const that = this;
         this._operationManager.pushEditOperation(
-          new (class implements IResourceUndoRedoElement {
-            readonly type: UndoRedoElementType.Resource =
-              UndoRedoElementType.Resource;
-            get resource() {
-              return that.uri;
-            }
-            readonly label = "Update Cell Metadata";
-            readonly code = "undoredo.textBufferEdit";
-            undo() {
-              that._updateNotebookCellMetadata(
+          {
+            type: UndoRedoElementType.Resource,
+            resource: this.uri,
+            label: "Update Cell Metadata",
+            code: "undoredo.textBufferEdit",
+            undo: () => {
+              this._updateNotebookCellMetadata(
                 oldMetadata,
                 false,
                 beginSelectionState,
                 undoRedoGroup,
               );
-            }
-            redo() {
-              that._updateNotebookCellMetadata(
+            },
+            redo: () => {
+              this._updateNotebookCellMetadata(
                 metadata,
                 false,
                 beginSelectionState,
                 undoRedoGroup,
               );
-            }
-          })(),
+            },
+          } satisfies IResourceUndoRedoElement,
           beginSelectionState,
           undefined,
           this._alternativeVersionId,
@@ -1618,7 +1614,7 @@ export class NotebookTextModel
     return false;
   }
 
-  private _customMetadataEqual(a: any, b: any) {
+  private _customMetadataEqual(a: unknown, b: unknown) {
     if (!a && !b) {
       // both of them are nullish or undefined
       return true;
@@ -1637,7 +1633,9 @@ export class NotebookTextModel
 
     for (let i = 0; i < aProps.length; i++) {
       const propName = aProps[i];
-      if (a[propName] !== b[propName]) {
+      if (
+        Reflect.get(Object(a), propName) !== Reflect.get(Object(b), propName)
+      ) {
         return false;
       }
     }
@@ -1776,35 +1774,31 @@ export class NotebookTextModel
     cell.language = languageId;
 
     if (computeUndoRedo) {
-      const that = this;
       this._operationManager.pushEditOperation(
-        new (class implements IResourceUndoRedoElement {
-          readonly type: UndoRedoElementType.Resource =
-            UndoRedoElementType.Resource;
-          get resource() {
-            return that.uri;
-          }
-          readonly label = "Update Cell Language";
-          readonly code = "undoredo.textBufferEdit";
-          undo() {
-            that._changeCellLanguage(
+        {
+          type: UndoRedoElementType.Resource,
+          resource: this.uri,
+          label: "Update Cell Language",
+          code: "undoredo.textBufferEdit",
+          undo: () => {
+            this._changeCellLanguage(
               cell,
               oldLanguage,
               false,
               beginSelectionState,
               undoRedoGroup,
             );
-          }
-          redo() {
-            that._changeCellLanguage(
+          },
+          redo: () => {
+            this._changeCellLanguage(
               cell,
               languageId,
               false,
               beginSelectionState,
               undoRedoGroup,
             );
-          }
-        })(),
+          },
+        } satisfies IResourceUndoRedoElement,
         beginSelectionState,
         undefined,
         this._alternativeVersionId,

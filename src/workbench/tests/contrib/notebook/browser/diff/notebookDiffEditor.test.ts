@@ -155,8 +155,8 @@ suite("NotebookTextDiffEditor", () => {
   ): TestEditor {
     const editor = createEditor();
     const prototype = Object.getPrototypeOf(editor) as TestEditor;
-    editor._attachModel = prototype._attachModel;
-    editor.updateLayout = prototype.updateLayout;
+    editor._attachModel = prototype._attachModel.bind(editor);
+    editor.updateLayout = prototype.updateLayout.bind(editor);
     Object.defineProperty(editor, "window", { value: mainWindow });
     Object.defineProperty(editor, "fontInfo", { value: undefined });
     editor.configurationService = new TestConfigurationService({
@@ -389,8 +389,10 @@ suite("NotebookTextDiffEditor", () => {
       test(`${action} input after ${stage} cleans up the created webviews`, async () => {
         const editor = createEditor();
         const prototype = Object.getPrototypeOf(editor) as TestEditor;
-        editor._createOriginalWebview = prototype._createOriginalWebview;
-        editor._createModifiedWebview = prototype._createModifiedWebview;
+        editor._createOriginalWebview =
+          prototype._createOriginalWebview.bind(editor);
+        editor._createModifiedWebview =
+          prototype._createModifiedWebview.bind(editor);
         Object.defineProperty(editor, "window", { value: mainWindow });
         editor._notebookOptions = { computeDiffWebviewOptions: () => ({}) };
         editor._generateFontFamily = () => "monospace";
@@ -429,7 +431,7 @@ suite("NotebookTextDiffEditor", () => {
         } else {
           editor.clearInput();
           if (action === "replace") {
-            editor[stage] = prototype[stage];
+            editor[stage] = prototype[stage].bind(editor);
             await editor.setInput(
               createInput(),
               undefined,

@@ -153,7 +153,7 @@ export interface ICellOutputViewModel extends IDisposable {
   readonly visible: IObservable<boolean>;
   setVisible(visible: boolean, force?: boolean): void;
   resetRenderer(): void;
-  toRawJSON(): any;
+  toRawJSON(): unknown;
 }
 
 export interface IDisplayOutputViewModel extends ICellOutputViewModel {
@@ -739,7 +739,7 @@ export interface INotebookEditor {
   /**
    * Send message to the webview for outputs.
    */
-  postMessage(message: any): void;
+  postMessage(message: unknown): void;
 
   /**
    * Remove class name on the notebook editor root DOM node.

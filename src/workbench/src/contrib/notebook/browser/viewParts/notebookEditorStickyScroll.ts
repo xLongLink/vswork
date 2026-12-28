@@ -223,7 +223,7 @@ export class NotebookStickyScroll extends Disposable {
       DOM.addDisposableListener(
         this.domNode,
         DOM.EventType.CONTEXT_MENU,
-        handleAsync(async (event: MouseEvent) => {
+        handleAsync((event: MouseEvent) => {
           this.onContextMenu(event);
         }),
       ),

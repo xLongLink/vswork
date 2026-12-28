@@ -72,6 +72,7 @@ import {
   NotebookCellTextModelSplice,
   NotebookFindScopeType,
   SelectionStateType,
+  createNotebookDictionary,
 } from "../../common/notebookCommon.js";
 import {
   INotebookExecutionStateService,
@@ -308,7 +309,7 @@ export class NotebookViewModel
 
   private _decorationsTree = new DecorationsTree();
   private _decorations: { [decorationId: string]: IntervalNode } =
-    Object.create(null);
+    createNotebookDictionary();
   private _lastDecorationId: number = 0;
   private readonly _instanceId: string;
   public readonly id: string;
@@ -447,7 +448,7 @@ export class NotebookViewModel
       this._notebook.onDidChangeContent((e) => {
         for (let i = 0; i < e.rawEvents.length; i++) {
           const change = e.rawEvents[i];
-          let changes: NotebookCellTextModelSplice<ICell>[] = [];
+          let changes: NotebookCellTextModelSplice<ICell>[];
           const synchronous = e.synchronous ?? true;
 
           if (
@@ -1274,7 +1275,7 @@ export class NotebookViewModel
   //#region Find
   find(value: string, options: INotebookFindOptions): CellFindMatchWithIndex[] {
     const matches: CellFindMatchWithIndex[] = [];
-    let findCells: CellViewModel[] = [];
+    let findCells: CellViewModel[];
 
     if (
       options.findScope &&
@@ -1365,7 +1366,7 @@ export class NotebookViewModel
       matches.map((match) => {
         return match.cell.resolveTextModel();
       }),
-    ).then(async () => {
+    ).then(() => {
       this._bulkEditService
         .apply({ edits: textEdits }, { quotableLabel: "Notebook Replace All" })
         ?.catch(onUnexpectedError);
