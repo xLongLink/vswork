@@ -25,7 +25,8 @@ import { AbstractUserDataSyncStoreManagementService } from "./userDataSyncStoreS
 export class UserDataSyncAccountServiceChannel implements IServerChannel {
   constructor(private readonly service: IUserDataSyncAccountService) {}
 
-  listen(_: unknown, event: string): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T>;
+  listen(_: unknown, event: string): Event<unknown> {
     switch (event) {
       case "onDidChangeAccount":
         return this.service.onDidChangeAccount;
@@ -37,7 +38,16 @@ export class UserDataSyncAccountServiceChannel implements IServerChannel {
     );
   }
 
-  call(context: any, command: string, args?: any): Promise<any> {
+  call<T>(
+    context: unknown,
+    command: string,
+    args?: IUserDataSyncAccount,
+  ): Promise<T>;
+  call(
+    context: unknown,
+    command: string,
+    args: IUserDataSyncAccount | undefined,
+  ): Promise<unknown> {
     switch (command) {
       case "_getInitialData":
         return Promise.resolve(this.service.account);
@@ -94,7 +104,8 @@ export class UserDataSyncAccountServiceChannelClient
 export class UserDataSyncStoreManagementServiceChannel implements IServerChannel {
   constructor(private readonly service: IUserDataSyncStoreManagementService) {}
 
-  listen(_: unknown, event: string): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T>;
+  listen(_: unknown, event: string): Event<unknown> {
     switch (event) {
       case "onDidChangeUserDataSyncStore":
         return this.service.onDidChangeUserDataSyncStore;
@@ -104,7 +115,16 @@ export class UserDataSyncStoreManagementServiceChannel implements IServerChannel
     );
   }
 
-  call(context: any, command: string, args?: any): Promise<any> {
+  call<T>(
+    context: unknown,
+    command: string,
+    args?: [UserDataSyncStoreType],
+  ): Promise<T>;
+  call(
+    context: unknown,
+    command: string,
+    args: [UserDataSyncStoreType],
+  ): Promise<unknown> {
     switch (command) {
       case "switch":
         return this.service.switch(args[0]);

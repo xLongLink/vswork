@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "./syncData.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import {
   CancelablePromise,
@@ -78,6 +79,7 @@ import {
   IUserDataSyncLatestData,
   IUserData,
   isUserDataManifest,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 
 type SyncErrorClassification = {
@@ -125,6 +127,33 @@ type SyncErrorEvent = {
 };
 
 const LAST_SYNC_TIME_KEY = "sync.lastSyncTime";
+
+function isActivityData(data: unknown): data is IUserDataSyncActivityData {
+  function hasResources(value: unknown) {
+    return (
+      isSyncObject(value) &&
+      (value.resources === undefined ||
+        (isSyncObject(value.resources) &&
+          Object.values(value.resources).every(
+            (versions) =>
+              Array.isArray(versions) &&
+              versions.every(
+                (v: unknown) =>
+                  isSyncObject(v) &&
+                  typeof v.content === "string" &&
+                  typeof v.created === "number",
+              ),
+          )))
+    );
+  }
+  return (
+    isSyncObject(data) &&
+    hasResources(data) &&
+    (data.collections === undefined ||
+      (isSyncObject(data.collections) &&
+        Object.values(data.collections).every(hasResources)))
+  );
+}
 
 export class UserDataSyncService
   extends Disposable
@@ -250,28 +279,28 @@ export class UserDataSyncService
     }
 
     const executed = false;
-    const that = this;
+
     let cancellablePromise: CancelablePromise<void> | undefined;
     return {
       manifest,
-      async run(): Promise<void> {
+      run: async (): Promise<void> => {
         if (executed) {
           throw new Error("Can run a task only once");
         }
         cancellablePromise = createCancelablePromise((token) =>
-          that.sync(manifest, false, executionId, token),
+          this.sync(manifest, false, executionId, token),
         );
         await cancellablePromise.finally(
           () => (cancellablePromise = undefined),
         );
-        that.logService.info(
+        this.logService.info(
           `Sync done. Took ${new Date().getTime() - startTime}ms`,
         );
-        that.updateLastSyncTime();
+        this.updateLastSyncTime();
       },
-      stop(): Promise<void> {
+      stop: (): Promise<void> => {
         cancellablePromise?.cancel();
-        return that.stop();
+        return this.stop();
       },
     };
   }
@@ -337,22 +366,21 @@ export class UserDataSyncService
     /* Manual sync shall start on clean local state */
     await this.resetLocal();
 
-    const that = this;
     const cancellableToken = new CancellationTokenSource();
     return {
       id: executionId,
-      async merge(): Promise<void> {
-        return that.sync(
+      merge: async (): Promise<void> => {
+        return this.sync(
           latestUserDataOrManifest,
           true,
           executionId,
           cancellableToken.token,
         );
       },
-      async apply(): Promise<void> {
+      apply: async (): Promise<void> => {
         try {
           try {
-            await that.applyManualSync(
+            await this.applyManualSync(
               latestUserDataOrManifest,
               executionId,
               cancellableToken.token,
@@ -362,12 +390,12 @@ export class UserDataSyncService
               UserDataSyncError.toUserDataSyncError(error).code ===
               UserDataSyncErrorCode.MethodNotFound
             ) {
-              that.logService.info(
+              this.logService.info(
                 "Client is making invalid requests. Cleaning up data...",
               );
-              await that.cleanUpRemoteData();
-              that.logService.info("Applying manual sync again...");
-              await that.applyManualSync(
+              await this.cleanUpRemoteData();
+              this.logService.info("Applying manual sync again...");
+              await this.applyManualSync(
                 latestUserDataOrManifest,
                 executionId,
                 cancellableToken.token,
@@ -377,18 +405,18 @@ export class UserDataSyncService
             }
           }
         } catch (error) {
-          that.logService.error(error);
+          this.logService.error(getSyncErrorForLog(error));
           throw error;
         }
-        that.logService.info(
+        this.logService.info(
           `Sync done. Took ${new Date().getTime() - startTime}ms`,
         );
-        that.updateLastSyncTime();
+        this.updateLastSyncTime();
       },
-      async stop(): Promise<void> {
+      stop: async (): Promise<void> => {
         cancellableToken.cancel();
-        await that.stop();
-        await that.resetLocal();
+        await this.stop();
+        await this.resetLocal();
       },
     };
   }
@@ -701,7 +729,7 @@ export class UserDataSyncService
       await this.userDataSyncStoreService.clear();
       this.logService.info("Cleared data on server");
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
     }
     this._onDidResetRemote.fire();
   }
@@ -714,7 +742,7 @@ export class UserDataSyncService
       try {
         await synchronizer.resetLocal();
       } catch (e) {
-        this.logService.error(e);
+        this.logService.error(getSyncErrorForLog(e));
       }
     }
     this.clearActiveProfileSynchronizers();
@@ -843,7 +871,10 @@ export class UserDataSyncService
     const content = (
       await this.fileService.readFile(activityDataResource)
     ).value.toString();
-    const activityData: IUserDataSyncActivityData = JSON.parse(content);
+    const activityData: unknown = JSON.parse(content);
+    if (!isActivityData(activityData)) {
+      throw new Error("Invalid sync activity data");
+    }
 
     if (activityData.resources) {
       for (const resource in activityData.resources) {
@@ -1236,7 +1267,11 @@ class ProfileSynchronizer extends Disposable {
       const [[synchronizer, , disposable]] = this._enabled.splice(index, 1);
       disposable.dispose();
       this.updateStatus();
-      synchronizer.stop().then(null, (error) => this.logService.error(error));
+      synchronizer
+        .stop()
+        .then(null, (error) =>
+          this.logService.error(getSyncErrorForLog(error)),
+        );
     }
   }
 
@@ -1364,7 +1399,7 @@ class ProfileSynchronizer extends Disposable {
           }
 
           // Log and and continue
-          this.logService.error(e);
+          this.logService.error(getSyncErrorForLog(e));
           this.logService.error(
             `${synchroniser.resource}: ${toErrorMessage(e)}`,
           );
@@ -1399,7 +1434,7 @@ class ProfileSynchronizer extends Disposable {
         }
 
         // Log and and continue
-        this.logService.error(e);
+        this.logService.error(getSyncErrorForLog(e));
         this.logService.error(`${synchroniser.resource}: ${toErrorMessage(e)}`);
       }
     }
@@ -1412,7 +1447,7 @@ class ProfileSynchronizer extends Disposable {
           await synchroniser.stop();
         }
       } catch (e) {
-        this.logService.error(e);
+        this.logService.error(getSyncErrorForLog(e));
       }
     }
   }
@@ -1423,7 +1458,7 @@ class ProfileSynchronizer extends Disposable {
         await synchroniser.resetLocal();
       } catch (e) {
         this.logService.error(`${synchroniser.resource}: ${toErrorMessage(e)}`);
-        this.logService.error(e);
+        this.logService.error(getSyncErrorForLog(e));
       }
     }
   }

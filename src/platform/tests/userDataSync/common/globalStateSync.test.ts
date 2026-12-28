@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "../../../src/userDataSync/common/syncData.js";
+import { isSyncData } from "../../../src/userDataSync/common/abstractSynchronizer.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
@@ -17,10 +19,12 @@ import {
   IUserDataProfile,
   IUserDataProfilesService,
 } from "../../../src/userDataProfile/common/userDataProfile.js";
-import { GlobalStateSynchroniser } from "../../../src/userDataSync/common/globalStateSync.js";
+import {
+  GlobalStateSynchroniser,
+  parseGlobalState as readGlobalState,
+} from "../../../src/userDataSync/common/globalStateSync.js";
 import {
   IGlobalState,
-  ISyncData,
   IUserDataSyncStoreService,
   SyncResource,
   SyncStatus,
@@ -115,7 +119,7 @@ suite("GlobalStateSync", () => {
         remoteUserData.syncData,
       );
       assert.deepStrictEqual(
-        JSON.parse(lastSyncUserData!.syncData!.content).storage,
+        readGlobalState(lastSyncUserData!.syncData!.content).storage,
         { a: { version: 1, value: "value1", scope: 0 } },
       );
     }));
@@ -311,8 +315,9 @@ suite("GlobalStateSync", () => {
     }));
 
   function parseGlobalState(content: string): IGlobalState {
-    const syncData: ISyncData = JSON.parse(content);
-    return JSON.parse(syncData.content);
+    const syncData: unknown = JSON.parse(content);
+    assert.ok(isSyncData(syncData));
+    return readGlobalState(syncData.content);
   }
 
   async function updateLocale(client: UserDataSyncClient): Promise<void> {
@@ -383,6 +388,9 @@ suite("GlobalStateSync", () => {
     const environmentService =
       client.instantiationService.get(IEnvironmentService);
     const content = await fileService.readFile(environmentService.argvResource);
-    return JSON.parse(content.value.toString()).locale;
+    const data: unknown = JSON.parse(content.value.toString());
+    assert.ok(isSyncObject(data));
+    assert.ok(data.locale === undefined || typeof data.locale === "string");
+    return data.locale;
   }
 });

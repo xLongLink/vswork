@@ -75,9 +75,7 @@ import {
   SyncResource,
   IUserDataSynchroniser,
   IUserDataResourceManifest,
-  IUserDataCollectionManifest,
   USER_DATA_SYNC_SCHEME,
-  IUserDataManifest,
 } from "../../../src/userDataSync/common/userDataSync.js";
 import {
   IUserDataSyncAccountService,
@@ -580,9 +578,11 @@ export class UserDataSyncTestServer implements IRequestService {
   private getManifest(_headers?: IHeaders): Promise<IRequestContext> {
     return asPromise(() => {
       if (this.session) {
-        const latest: Record<ServerResource, string> = Object.create({});
+        const latest: Record<string, string> = {};
         this.data.forEach((value, key) => (latest[key] = value.ref));
-        let collections: IUserDataCollectionManifest | undefined = undefined;
+        let collections:
+          Record<string, { latest: Record<string, string> }> | undefined =
+          undefined;
         if (this.collectionCounter) {
           collections = {};
           for (
@@ -592,13 +592,13 @@ export class UserDataSyncTestServer implements IRequestService {
           ) {
             const collectionData = this.collections.get(`${collectionId}`);
             if (collectionData) {
-              const latest: Record<ServerResource, string> = Object.create({});
+              const latest: Record<string, string> = {};
               collectionData.forEach((value, key) => (latest[key] = value.ref));
               collections[`${collectionId}`] = { latest };
             }
           }
         }
-        const manifest: IUserDataManifest = {
+        const manifest = {
           session: this.session,
           latest,
           collections,
@@ -614,92 +614,98 @@ export class UserDataSyncTestServer implements IRequestService {
     });
   }
 
-  private async getResourceData(
+  private getResourceData(
     collection: string | undefined,
     resource: string,
     ref?: string,
     headers: IHeaders = {},
   ): Promise<IRequestContext> {
-    const collectionData = collection
-      ? this.collections.get(collection)
-      : this.data;
-    if (!collectionData) {
-      return this.toResponse(501);
-    }
+    return asPromise(() => {
+      const collectionData = collection
+        ? this.collections.get(collection)
+        : this.data;
+      if (!collectionData) {
+        return this.toResponse(501);
+      }
 
-    const resourceKey = ALL_SERVER_RESOURCES.find(
-      (key: string) => key === resource,
-    );
-    if (resourceKey) {
-      const data = collectionData.get(resourceKey);
-      if (ref && data?.ref !== ref) {
-        return this.toResponse(404);
+      const resourceKey = ALL_SERVER_RESOURCES.find(
+        (key: string) => key === resource,
+      );
+      if (resourceKey) {
+        const data = collectionData.get(resourceKey);
+        if (ref && data?.ref !== ref) {
+          return this.toResponse(404);
+        }
+        if (!data) {
+          return this.toResponse(204, { etag: "0" });
+        }
+        if (headers["If-None-Match"] === data.ref) {
+          return this.toResponse(304);
+        }
+        return this.toResponse(200, { etag: data.ref }, data.content || "");
       }
-      if (!data) {
-        return this.toResponse(204, { etag: "0" });
-      }
-      if (headers["If-None-Match"] === data.ref) {
-        return this.toResponse(304);
-      }
-      return this.toResponse(200, { etag: data.ref }, data.content || "");
-    }
-    return this.toResponse(204);
+      return this.toResponse(204);
+    });
   }
 
-  private async writeData(
+  private writeData(
     collection: string | undefined,
     resource: string,
     content: string = "",
     headers: IHeaders = {},
   ): Promise<IRequestContext> {
-    if (!this.session) {
-      this.session = generateUuid();
-    }
-    const collectionData = collection
-      ? this.collections.get(collection)
-      : this.data;
-    if (!collectionData) {
-      return this.toResponse(501);
-    }
-    const resourceKey = ALL_SERVER_RESOURCES.find(
-      (key: string) => key === resource,
-    );
-    if (resourceKey) {
-      const data = collectionData.get(resourceKey);
-      if (
-        headers["If-Match"] !== undefined &&
-        headers["If-Match"] !== (data ? data.ref : "0")
-      ) {
-        return this.toResponse(412);
+    return asPromise(() => {
+      if (!this.session) {
+        this.session = generateUuid();
       }
-      const ref = `${parseInt(data?.ref || "0") + 1}`;
-      collectionData.set(resourceKey, { ref, content });
-      return this.toResponse(200, { etag: ref });
-    }
-    return this.toResponse(204);
+      const collectionData = collection
+        ? this.collections.get(collection)
+        : this.data;
+      if (!collectionData) {
+        return this.toResponse(501);
+      }
+      const resourceKey = ALL_SERVER_RESOURCES.find(
+        (key: string) => key === resource,
+      );
+      if (resourceKey) {
+        const data = collectionData.get(resourceKey);
+        if (
+          headers["If-Match"] !== undefined &&
+          headers["If-Match"] !== (data ? data.ref : "0")
+        ) {
+          return this.toResponse(412);
+        }
+        const ref = `${parseInt(data?.ref || "0") + 1}`;
+        collectionData.set(resourceKey, { ref, content });
+        return this.toResponse(200, { etag: ref });
+      }
+      return this.toResponse(204);
+    });
   }
 
-  private async deleteResourceData(
+  private deleteResourceData(
     collection: string | undefined,
     resource: string,
-    headers: IHeaders = {},
+    _headers: IHeaders = {},
   ): Promise<IRequestContext> {
-    const collectionData = collection
-      ? this.collections.get(collection)
-      : this.data;
-    if (!collectionData) {
-      return this.toResponse(501);
-    }
+    return asPromise(() => {
+      const collectionData = collection
+        ? this.collections.get(collection)
+        : this.data;
+      if (!collectionData) {
+        return this.toResponse(501);
+      }
 
-    const resourceKey = ALL_SERVER_RESOURCES.find(
-      (key: string) => key === resource,
-    );
-    if (resourceKey) {
-      collectionData.delete(resourceKey);
-      return this.toResponse(200);
-    }
+      const resourceKey = ALL_SERVER_RESOURCES.find(
+        (key: string) => key === resource,
+      );
+      if (resourceKey) {
+        collectionData.delete(resourceKey);
+        return this.toResponse(200);
+      }
 
-    return this.toResponse(404);
+      return this.toResponse(404);
+    });
   }
 
   private createCollection(): Promise<IRequestContext> {

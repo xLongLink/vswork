@@ -510,7 +510,7 @@ function mergeExtensionState(
   localExtension: ISyncExtension,
   remoteExtension: ISyncExtension,
   lastSyncExtension: ISyncExtension | undefined,
-): IStringDictionary<any> | undefined {
+): IStringDictionary<unknown> | undefined {
   const localState = localExtension.state;
   const remoteState = remoteExtension.state;
   const baseState = lastSyncExtension?.state;
@@ -546,7 +546,7 @@ function mergeExtensionState(
     return localState;
   }
 
-  const mergedState: IStringDictionary<any> = deepClone(localState);
+  const mergedState: IStringDictionary<unknown> = deepClone(localState);
   const baseToRemote = baseState
     ? compareExtensionState(baseState, remoteState)
     : {
@@ -585,8 +585,8 @@ function mergeExtensionState(
 }
 
 function compareExtensionState(
-  from: IStringDictionary<any>,
-  to: IStringDictionary<any>,
+  from: IStringDictionary<unknown>,
+  to: IStringDictionary<unknown>,
 ): { added: Set<string>; removed: Set<string>; updated: Set<string> } {
   const fromKeys = Object.keys(from);
   const toKeys = Object.keys(to);
@@ -619,8 +619,8 @@ function compareExtensionState(
 }
 
 function isSameExtensionState(
-  a: IStringDictionary<any> = {},
-  b: IStringDictionary<any> = {},
+  a: IStringDictionary<unknown> = {},
+  b: IStringDictionary<unknown> = {},
 ): boolean {
   const { added, removed, updated } = compareExtensionState(a, b);
   return added.size === 0 && removed.size === 0 && updated.size === 0;

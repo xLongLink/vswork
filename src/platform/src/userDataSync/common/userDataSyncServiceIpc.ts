@@ -3,11 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "./syncData.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
+import {
+  URI,
+  UriComponents,
+  UriDto,
+  isUriComponents,
+} from "@vswork/core/common/uri.js";
 import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import { ILogService } from "../../log/common/log.js";
 import {
@@ -25,12 +32,58 @@ import {
   SyncResource,
   SyncStatus,
   UserDataSyncError,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 
 type ManualSyncTaskEvent<T> = { manualSyncTaskId: string; data: T };
 
+function toArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [value];
+}
+
+function isUriArgs(args: unknown, count = 1): args is UriComponents[] {
+  return (
+    Array.isArray(args) && args.length >= count && args.every(isUriComponents)
+  );
+}
+
+function isHandleArgs(args: unknown): args is [UriDto<ISyncResourceHandle>] {
+  if (!Array.isArray(args)) return false;
+  const handle: unknown = args[0];
+  return (
+    isSyncObject(handle) &&
+    typeof handle.created === "number" &&
+    isUriComponents(handle.uri)
+  );
+}
+
+function isAcceptArgs(
+  args: unknown,
+): args is [
+  UriDto<IUserDataSyncResource>,
+  UriComponents,
+  string | null | undefined,
+  boolean | { force: boolean },
+] {
+  if (!Array.isArray(args)) return false;
+  const [resource, uri, content, apply] = toArray(args);
+  return (
+    isSyncObject(resource) &&
+    Object.values(SyncResource).some(
+      (value) => value === resource.syncResource,
+    ) &&
+    isSyncObject(resource.profile) &&
+    isUriComponents(uri) &&
+    (content === undefined ||
+      content === null ||
+      typeof content === "string") &&
+    (typeof apply === "boolean" ||
+      (isSyncObject(apply) && typeof apply.force === "boolean"))
+  );
+}
+
 function reviewSyncResource(
-  syncResource: IUserDataSyncResource,
+  syncResource: UriDto<IUserDataSyncResource>,
   userDataProfilesService: IUserDataProfilesService,
 ): IUserDataSyncResource {
   return {
@@ -43,7 +96,7 @@ function reviewSyncResource(
 }
 
 function reviewSyncResourceHandle(
-  syncResourceHandle: ISyncResourceHandle,
+  syncResourceHandle: UriDto<ISyncResourceHandle>,
 ): ISyncResourceHandle {
   return {
     created: syncResourceHandle.created,
@@ -63,7 +116,8 @@ export class UserDataSyncServiceChannel implements IServerChannel {
     private readonly logService: ILogService,
   ) {}
 
-  listen(_: unknown, event: string): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T>;
+  listen(_: unknown, event: string): Event<unknown> {
     switch (event) {
       // sync
       case "onDidChangeStatus":
@@ -89,17 +143,21 @@ export class UserDataSyncServiceChannel implements IServerChannel {
     throw new Error(`[UserDataSyncServiceChannel] Event not found: ${event}`);
   }
 
-  async call(context: any, command: string, args?: any): Promise<any> {
+  call<T>(context: unknown, command: string, args?: unknown): Promise<T>;
+  async call(
+    _context: unknown,
+    command: string,
+    args?: unknown,
+  ): Promise<unknown> {
     try {
-      const result = await this._call(context, command, args);
-      return result;
+      return await this._call(command, args);
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
       throw e;
     }
   }
 
-  private async _call(context: any, command: string, args?: any): Promise<any> {
+  private async _call(command: string, args: unknown): Promise<unknown> {
     switch (command) {
       // sync
       case "_getInitialData":
@@ -119,8 +177,10 @@ export class UserDataSyncServiceChannel implements IServerChannel {
       case "hasLocalData":
         return this.service.hasLocalData();
       case "resolveContent":
+        if (!isUriArgs(args)) throw new Error("Invalid resource");
         return this.service.resolveContent(URI.revive(args[0]));
       case "accept":
+        if (!isAcceptArgs(args)) throw new Error("Invalid accept arguments");
         return this.service.accept(
           reviewSyncResource(args[0], this.userDataProfilesService),
           URI.revive(args[1]),
@@ -128,12 +188,15 @@ export class UserDataSyncServiceChannel implements IServerChannel {
           args[3],
         );
       case "replace":
+        if (!isHandleArgs(args)) throw new Error("Invalid handle");
         return this.service.replace(reviewSyncResourceHandle(args[0]));
       case "cleanUpRemoteData":
         return this.service.cleanUpRemoteData();
       case "getRemoteActivityData":
+        if (!isUriArgs(args)) throw new Error("Invalid resource");
         return this.service.saveRemoteActivityData(URI.revive(args[0]));
       case "extractActivityData":
+        if (!isUriArgs(args, 2)) throw new Error("Invalid resources");
         return this.service.extractActivityData(
           URI.revive(args[0]),
           URI.revive(args[1]),
@@ -146,9 +209,11 @@ export class UserDataSyncServiceChannel implements IServerChannel {
     // manual sync
     if (command.startsWith("manualSync/")) {
       const manualSyncTaskCommand = command.substring("manualSync/".length);
+      if (!Array.isArray(args) || typeof args[0] !== "string") {
+        throw new Error("Invalid task id");
+      }
       const manualSyncTaskId = args[0];
       const manualSyncTask = this.getManualSyncTask(manualSyncTaskId);
-      args = (<Array<any>>args).slice(1);
 
       switch (manualSyncTaskCommand) {
         case "merge":
@@ -253,7 +318,7 @@ export class UserDataSyncServiceChannelClient
     this.channel = {
       call<T>(
         command: string,
-        arg?: any,
+        arg?: unknown,
         cancellationToken?: CancellationToken,
       ): Promise<T> {
         return userDataSyncChannel
@@ -262,7 +327,7 @@ export class UserDataSyncServiceChannelClient
             throw UserDataSyncError.toUserDataSyncError(error);
           });
       },
-      listen<T>(event: string, arg?: any): Event<T> {
+      listen<T>(event: string, arg?: unknown): Event<T> {
         return userDataSyncChannel.listen(event, arg);
       },
     };
@@ -312,16 +377,16 @@ export class UserDataSyncServiceChannelClient
 
   async createManualSyncTask(): Promise<IUserDataManualSyncTask> {
     const id = await this.channel.call<string>("createManualSyncTask");
-    const that = this;
+    const channel = this.channel;
     const manualSyncTaskChannelClient = new ManualSyncTaskChannelClient(id, {
       async call<T>(
         command: string,
-        arg?: any,
+        arg?: unknown,
         cancellationToken?: CancellationToken,
       ): Promise<T> {
-        return that.channel.call<T>(
+        return channel.call<T>(
           `manualSync/${command}`,
-          [id, ...(Array.isArray(arg) ? arg : [arg])],
+          [id, ...toArray(arg)],
           cancellationToken,
         );
       },
@@ -355,7 +420,7 @@ export class UserDataSyncServiceChannelClient
   accept(
     syncResource: IUserDataSyncResource,
     resource: URI,
-    content: string | null,
+    content: string | null | undefined,
     apply: boolean | { force: boolean },
   ): Promise<void> {
     return this.channel.call("accept", [
@@ -389,30 +454,34 @@ export class UserDataSyncServiceChannelClient
     ]);
   }
 
-  private async updateStatus(status: SyncStatus): Promise<void> {
-    this._status = status;
-    this._onDidChangeStatus.fire(status);
+  private updateStatus(status: SyncStatus): Promise<void> {
+    return asPromise(() => {
+      this._status = status;
+      this._onDidChangeStatus.fire(status);
+    });
   }
 
-  private async updateConflicts(
+  private updateConflicts(
     conflicts: IUserDataSyncResourceConflicts[],
   ): Promise<void> {
-    // Revive URIs
-    this._conflicts = conflicts.map((syncConflict) => ({
-      syncResource: syncConflict.syncResource,
-      profile: reviveProfile(
-        syncConflict.profile,
-        this.userDataProfilesService.profilesHome.scheme,
-      ),
-      conflicts: syncConflict.conflicts.map((r) => ({
-        ...r,
-        baseResource: URI.revive(r.baseResource),
-        localResource: URI.revive(r.localResource),
-        remoteResource: URI.revive(r.remoteResource),
-        previewResource: URI.revive(r.previewResource),
-      })),
-    }));
-    this._onDidChangeConflicts.fire(this._conflicts);
+    return asPromise(() => {
+      // Revive URIs
+      this._conflicts = conflicts.map((syncConflict) => ({
+        syncResource: syncConflict.syncResource,
+        profile: reviveProfile(
+          syncConflict.profile,
+          this.userDataProfilesService.profilesHome.scheme,
+        ),
+        conflicts: syncConflict.conflicts.map((r) => ({
+          ...r,
+          baseResource: URI.revive(r.baseResource),
+          localResource: URI.revive(r.localResource),
+          remoteResource: URI.revive(r.remoteResource),
+          previewResource: URI.revive(r.previewResource),
+        })),
+      }));
+      this._onDidChangeConflicts.fire(this._conflicts);
+    });
   }
 
   private updateLastSyncTime(lastSyncTime: number): void {

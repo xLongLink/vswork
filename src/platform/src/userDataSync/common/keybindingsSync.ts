@@ -3,7 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isNonEmptyArray } from "@vswork/core/common/arrays.js";
+import { parseStringDictionary } from "./syncData.js";
+import { asPromise } from "@vswork/core/common/async.js";
+
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -50,6 +52,7 @@ import {
   UserDataSyncErrorCode,
   USER_DATA_SYNC_SCHEME,
   CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 
 interface ISyncContent {
@@ -73,7 +76,7 @@ export function getKeybindingsContentFromSyncContent(
   logService: ILogService,
 ): string | null {
   try {
-    const parsed = <ISyncContent>JSON.parse(syncContent);
+    const parsed = parseStringDictionary(syncContent);
     if (!platformSpecific) {
       return isUndefined(parsed.all) ? null : parsed.all;
     }
@@ -86,7 +89,7 @@ export function getKeybindingsContentFromSyncContent(
         return isUndefined(parsed.windows) ? null : parsed.windows;
     }
   } catch (e) {
-    logService.error(e);
+    logService.error(getSyncErrorForLog(e));
     return null;
   }
 }
@@ -302,57 +305,59 @@ export class KeybindingsSynchroniser
     return result.hasConflicts || result.mergeContent !== lastSyncContent;
   }
 
-  protected async getMergeResult(
+  protected getMergeResult(
     resourcePreview: IKeybindingsResourcePreview,
     _token: CancellationToken,
   ): Promise<IMergeResult> {
-    return resourcePreview.previewResult;
+    return Promise.resolve(resourcePreview.previewResult);
   }
 
-  protected async getAcceptResult(
+  protected getAcceptResult(
     resourcePreview: IKeybindingsResourcePreview,
     resource: URI,
     content: string | null | undefined,
     _token: CancellationToken,
   ): Promise<IAcceptResult> {
-    /* Accept local resource */
-    if (this.extUri.isEqual(resource, this.localResource)) {
-      return {
-        content: resourcePreview.fileContent
-          ? resourcePreview.fileContent.value.toString()
-          : null,
-        localChange: Change.None,
-        remoteChange: Change.Modified,
-      };
-    }
-
-    /* Accept remote resource */
-    if (this.extUri.isEqual(resource, this.remoteResource)) {
-      return {
-        content: resourcePreview.remoteContent,
-        localChange: Change.Modified,
-        remoteChange: Change.None,
-      };
-    }
-
-    /* Accept preview resource */
-    if (this.extUri.isEqual(resource, this.previewResource)) {
-      if (content === undefined) {
+    return asPromise(() => {
+      /* Accept local resource */
+      if (this.extUri.isEqual(resource, this.localResource)) {
         return {
-          content: resourcePreview.previewResult.content,
-          localChange: resourcePreview.previewResult.localChange,
-          remoteChange: resourcePreview.previewResult.remoteChange,
-        };
-      } else {
-        return {
-          content,
-          localChange: Change.Modified,
+          content: resourcePreview.fileContent
+            ? resourcePreview.fileContent.value.toString()
+            : null,
+          localChange: Change.None,
           remoteChange: Change.Modified,
         };
       }
-    }
 
-    throw new Error(`Invalid Resource: ${resource.toString()}`);
+      /* Accept remote resource */
+      if (this.extUri.isEqual(resource, this.remoteResource)) {
+        return {
+          content: resourcePreview.remoteContent,
+          localChange: Change.Modified,
+          remoteChange: Change.None,
+        };
+      }
+
+      /* Accept preview resource */
+      if (this.extUri.isEqual(resource, this.previewResource)) {
+        if (content === undefined) {
+          return {
+            content: resourcePreview.previewResult.content,
+            localChange: resourcePreview.previewResult.localChange,
+            remoteChange: resourcePreview.previewResult.remoteChange,
+          };
+        } else {
+          return {
+            content,
+            localChange: Change.Modified,
+            remoteChange: Change.Modified,
+          };
+        }
+      }
+
+      throw new Error(`Invalid Resource: ${resource.toString()}`);
+    });
   }
 
   protected async applyResult(
@@ -446,8 +451,8 @@ export class KeybindingsSynchroniser
     try {
       const localFileContent = await this.getLocalFileContent();
       if (localFileContent) {
-        const keybindings = parse(localFileContent.value.toString());
-        if (isNonEmptyArray(keybindings)) {
+        const keybindings: unknown = parse(localFileContent.value.toString());
+        if (Array.isArray(keybindings) && keybindings.length > 0) {
           return true;
         }
       }
@@ -502,9 +507,9 @@ export class KeybindingsSynchroniser
   ): string {
     let parsed: ISyncContent = {};
     try {
-      parsed = JSON.parse(syncContent || "{}");
+      parsed = parseStringDictionary(syncContent || "{}");
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
     }
     if (this.syncKeybindingsPerPlatform()) {
       delete parsed.all;
@@ -586,8 +591,8 @@ export class KeybindingsInitializer extends AbstractInitializer {
       const fileContent = await this.fileService.readFile(
         this.userDataProfilesService.defaultProfile.settingsResource,
       );
-      const keybindings = parse(fileContent.value.toString());
-      return !isNonEmptyArray(keybindings);
+      const keybindings: unknown = parse(fileContent.value.toString());
+      return !(Array.isArray(keybindings) && keybindings.length > 0);
     } catch (error) {
       return (
         (<FileOperationError>error).fileOperationResult ===
@@ -606,7 +611,7 @@ export class KeybindingsInitializer extends AbstractInitializer {
         this.logService,
       );
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
       return null;
     }
   }

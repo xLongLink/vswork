@@ -25,6 +25,7 @@ import {
   IUserDataSyncEnablementService,
   IUserDataSyncStoreService,
   SyncResource,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 
 interface ITasksSyncContent {
@@ -39,7 +40,7 @@ export function getTasksContentFromSyncContent(
     const parsed = <ITasksSyncContent>JSON.parse(syncContent);
     return parsed.tasks ?? null;
   } catch (e) {
-    logService.error(e);
+    logService.error(getSyncErrorForLog(e));
     return null;
   }
 }

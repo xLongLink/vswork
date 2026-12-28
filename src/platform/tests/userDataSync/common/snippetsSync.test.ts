@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseStringDictionary } from "../../../src/userDataSync/common/syncData.js";
+import { isSyncData } from "../../../src/userDataSync/common/abstractSynchronizer.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
@@ -18,7 +20,6 @@ import {
 import { SnippetsSynchroniser } from "../../../src/userDataSync/common/snippetsSync.js";
 import {
   IResourcePreview,
-  ISyncData,
   IUserDataSyncStoreService,
   PREVIEW_DIR_NAME,
   SyncResource,
@@ -375,10 +376,9 @@ suite("SnippetsSync", () => {
     await updateSnippet("typescript.json", tsSnippet2, testClient);
     await testObject.sync(await testClient.getLatestRef(SyncResource.Snippets));
 
-    let conflicts = testObject.conflicts.conflicts;
+    const conflicts = testObject.conflicts.conflicts;
     await testObject.accept(conflicts[0].previewResource, htmlSnippet2);
 
-    conflicts = testObject.conflicts.conflicts;
     assert.strictEqual(testObject.status, SyncStatus.HasConflicts);
     const environmentService =
       testClient.instantiationService.get(IEnvironmentService);
@@ -796,11 +796,11 @@ suite("SnippetsSync", () => {
   test("merge when there are multiple snippets and all snippets are merged and applied", async () => {
     await updateSnippet("html.json", htmlSnippet2, testClient);
     await updateSnippet("typescript.json", tsSnippet2, testClient);
-    let preview = await testObject.sync(
+    await testObject.sync(
       await testClient.getLatestRef(SyncResource.Snippets),
       true,
     );
-    preview = await testObject.apply(false);
+    const preview = await testObject.apply(false);
 
     assert.strictEqual(testObject.status, SyncStatus.Idle);
     assert.strictEqual(preview, null);
@@ -845,12 +845,12 @@ suite("SnippetsSync", () => {
 
     await updateSnippet("html.json", htmlSnippet1, testClient);
     await updateSnippet("typescript.json", tsSnippet2, testClient);
-    let preview = await testObject.sync(
+    await testObject.sync(
       await testClient.getLatestRef(SyncResource.Snippets),
       true,
     );
 
-    preview = await testObject.apply(false);
+    const preview = await testObject.apply(false);
 
     assert.strictEqual(testObject.status, SyncStatus.Idle);
     assert.strictEqual(preview, null);
@@ -1098,7 +1098,7 @@ suite("SnippetsSync", () => {
       preview!.resourcePreviews[0].previewResource,
       htmlSnippet2,
     );
-    preview = await testObject.accept(
+    await testObject.accept(
       preview!.resourcePreviews[1].previewResource,
       tsSnippet2,
     );
@@ -1128,8 +1128,9 @@ suite("SnippetsSync", () => {
   });
 
   function parseSnippets(content: string): IStringDictionary<string> {
-    const syncData: ISyncData = JSON.parse(content);
-    return JSON.parse(syncData.content);
+    const syncData: unknown = JSON.parse(content);
+    assert.ok(isSyncData(syncData));
+    return parseStringDictionary(syncData.content);
   }
 
   async function updateSnippet(

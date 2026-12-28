@@ -113,7 +113,9 @@ class TestSynchroniser extends AbstractSynchroniser {
     let fileContent = null;
     try {
       fileContent = await this.fileService.readFile(this.localResource);
-    } catch {}
+    } catch {
+      /* No local file yet. */
+    }
 
     return [
       {
@@ -861,10 +863,9 @@ suite("TestSynchronizer - Auto Sync", () => {
       );
       testObject.failWhenGettingLatestRemoteUserData = true;
 
-      try {
-        await testObject.sync(await client.getLatestRef(testObject.resource));
-        assert.fail("Should throw an error");
-      } catch {}
+      await assert.rejects(
+        testObject.sync(await client.getLatestRef(testObject.resource)),
+      );
 
       assert.strictEqual(testObject.status, SyncStatus.Idle);
     });
@@ -969,8 +970,8 @@ suite("TestSynchronizer - Manual Sync", () => {
       await testObject.sync(await client.getLatestRef(testObject.resource));
 
       const ref = await client.getLatestRef(testObject.resource);
-      let preview = await testObject.sync(ref, true);
-      preview = await testObject.apply(false);
+      await testObject.sync(ref, true);
+      const preview = await testObject.apply(false);
 
       assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
       assert.strictEqual(preview, null);
@@ -1010,9 +1011,7 @@ suite("TestSynchronizer - Manual Sync", () => {
 
       const ref = await client.getLatestRef(testObject.resource);
       let preview = await testObject.sync(ref, true);
-      preview = await testObject.accept(
-        preview!.resourcePreviews[0].previewResource,
-      );
+      await testObject.accept(preview!.resourcePreviews[0].previewResource);
       preview = await testObject.apply(false);
 
       assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
@@ -1214,9 +1213,7 @@ suite("TestSynchronizer - Manual Sync", () => {
       preview = await testObject.discard(
         preview!.resourcePreviews[0].previewResource,
       );
-      preview = await testObject.accept(
-        preview!.resourcePreviews[0].localResource,
-      );
+      await testObject.accept(preview!.resourcePreviews[0].localResource);
       preview = await testObject.apply(false);
 
       assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
@@ -1391,9 +1388,7 @@ suite("TestSynchronizer - Manual Sync", () => {
       const ref = await client.getLatestRef(testObject.resource);
       let preview = await testObject.sync(ref, true);
 
-      preview = await testObject.accept(
-        preview!.resourcePreviews[0].previewResource,
-      );
+      await testObject.accept(preview!.resourcePreviews[0].previewResource);
       preview = await testObject.apply(false);
 
       assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
@@ -1592,9 +1587,7 @@ suite("TestSynchronizer - Manual Sync", () => {
       preview = await testObject.discard(
         preview!.resourcePreviews[0].previewResource,
       );
-      preview = await testObject.accept(
-        preview!.resourcePreviews[0].localResource,
-      );
+      await testObject.accept(preview!.resourcePreviews[0].localResource);
       preview = await testObject.apply(false);
 
       assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
@@ -1647,9 +1640,7 @@ suite("TestSynchronizer - Manual Sync", () => {
       preview = await testObject.discard(
         preview!.resourcePreviews[0].previewResource,
       );
-      preview = await testObject.accept(
-        preview!.resourcePreviews[0].localResource,
-      );
+      await testObject.accept(preview!.resourcePreviews[0].localResource);
       preview = await testObject.apply(false);
 
       assert.deepStrictEqual(testObject.status, SyncStatus.Idle);

@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "./syncData.js";
+import { isStringArray } from "@vswork/core/common/types.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { JSONVisitor, parse, visit } from "@vswork/core/common/json.js";
@@ -36,15 +38,12 @@ export function getIgnoredSettings(
   configurationService: IConfigurationService,
   settingsContent?: string,
 ): string[] {
-  let value: ReadonlyArray<string> = [];
-  if (settingsContent) {
-    value = getIgnoredSettingsFromContent(settingsContent);
-  } else {
-    value = getIgnoredSettingsFromConfig(configurationService);
-  }
+  const value = settingsContent
+    ? getIgnoredSettingsFromContent(settingsContent)
+    : getIgnoredSettingsFromConfig(configurationService);
   const added: string[] = [];
   const removed: string[] = [...getDisallowedIgnoredSettings()];
-  if (Array.isArray(value)) {
+  if (isStringArray(value)) {
     for (const key of value) {
       if (key.startsWith("-")) {
         removed.push(key.substring(1));
@@ -81,20 +80,23 @@ function getIgnoredSettingsFromConfig(
   );
 }
 
-function getIgnoredSettingsFromContent(settingsContent: string): string[] {
-  const parsed = parse(settingsContent);
-  return parsed
-    ? parsed["settingsSync.ignoredSettings"] ||
-        parsed["sync.ignoredSettings"] ||
-        []
-    : [];
+function readSettings(content: string) {
+  const data: unknown = parse(content);
+  return isSyncObject(data) ? data : undefined;
+}
+
+function getIgnoredSettingsFromContent(settingsContent: string): unknown {
+  const parsed = readSettings(settingsContent);
+  return (
+    parsed?.["settingsSync.ignoredSettings"] || parsed?.["sync.ignoredSettings"]
+  );
 }
 
 export function removeComments(
   content: string,
   formattingOptions: FormattingOptions,
 ): string {
-  const source = parse(content) || {};
+  const source = readSettings(content) ?? {};
   let result = "{}";
   for (const key of Object.keys(source)) {
     const edits = setProperty(result, [key], source[key], formattingOptions);
@@ -111,8 +113,8 @@ export function updateIgnoredSettings(
 ): string {
   if (ignoredSettings.length) {
     const sourceTree = parseSettings(sourceContent);
-    const source = parse(sourceContent) || {};
-    const target = parse(targetContent);
+    const source = readSettings(sourceContent) ?? {};
+    const target = readSettings(targetContent);
     if (!target) {
       return targetContent;
     }
@@ -163,7 +165,7 @@ export function merge(
   originalRemoteContent: string,
   baseContent: string | null,
   ignoredSettings: string[],
-  resolvedConflicts: { key: string; value: any | undefined }[],
+  resolvedConflicts: { key: string; value: unknown }[],
   formattingOptions: FormattingOptions,
 ): IMergeResult {
   const localContentWithoutIgnoredSettings = updateIgnoredSettings(
@@ -235,9 +237,9 @@ export function merge(
   /* remote and local has changed */
   let localContent = originalLocalContent;
   let remoteContent = originalRemoteContent;
-  const local = parse(originalLocalContent);
-  const remote = parse(originalRemoteContent);
-  const base = baseContent ? parse(baseContent) : null;
+  const local = readSettings(originalLocalContent) ?? {};
+  const remote = readSettings(originalRemoteContent) ?? {};
+  const base = baseContent ? (readSettings(baseContent) ?? null) : null;
 
   const ignored = ignoredSettings.reduce((set, key) => {
     set.add(key);
@@ -424,8 +426,8 @@ function areSame(
     return true;
   }
 
-  const local = parse(localContent);
-  const remote = parse(remoteContent);
+  const local = readSettings(localContent) ?? {};
+  const remote = readSettings(remoteContent) ?? {};
   const ignored = ignoredSettings.reduce((set, key) => {
     set.add(key);
     return set;
@@ -477,8 +479,8 @@ export function isEmpty(content: string): boolean {
 }
 
 function compare(
-  from: IStringDictionary<any> | null,
-  to: IStringDictionary<any>,
+  from: IStringDictionary<unknown> | null,
+  to: IStringDictionary<unknown>,
   ignored: Set<string>,
 ): { added: Set<string>; removed: Set<string>; updated: Set<string> } {
   const fromKeys = from
@@ -521,7 +523,7 @@ export function addSetting(
   targetContent: string,
   formattingOptions: FormattingOptions,
 ): string {
-  const source = parse(sourceContent);
+  const source = readSettings(sourceContent) ?? {};
   const sourceTree = parseSettings(sourceContent);
   const targetTree = parseSettings(targetContent);
   const insertLocation = getInsertLocation(key, sourceTree, targetTree);
@@ -745,7 +747,7 @@ function getInsertLocation(
 function insertAtLocation(
   content: string,
   key: string,
-  value: any,
+  value: unknown,
   location: InsertLocation,
   tree: INode[],
   formattingOptions: FormattingOptions,
@@ -770,7 +772,7 @@ function insertAtLocation(
 function getEditToInsertAtLocation(
   content: string,
   key: string,
-  value: any,
+  value: unknown,
   location: InsertLocation,
   tree: INode[],
   formattingOptions: FormattingOptions,
@@ -951,7 +953,7 @@ function parseSettings(content: string): INode[] {
         });
       }
     },
-    onLiteralValue: (value: any, offset: number, length: number) => {
+    onLiteralValue: (value: unknown, offset: number, length: number) => {
       if (hierarchyLevel === 0) {
         nodes.push({
           startOffset,

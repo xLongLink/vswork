@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "./syncData.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import {
@@ -71,50 +72,33 @@ import {
   IUserDataSyncResource,
   IUserDataSyncResourcePreview,
   NON_EXISTING_RESOURCE_REF,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 import {
   IUserDataProfile,
   IUserDataProfilesService,
 } from "../../userDataProfile/common/userDataProfile.js";
 
-export function isRemoteUserData(thing: any): thing is IRemoteUserData {
-  if (
-    thing &&
-    thing.ref !== undefined &&
+export function isRemoteUserData(thing: unknown): thing is IRemoteUserData {
+  return (
+    isSyncObject(thing) &&
     typeof thing.ref === "string" &&
     thing.ref !== "" &&
-    thing.syncData !== undefined &&
     (thing.syncData === null || isSyncData(thing.syncData))
-  ) {
-    return true;
-  }
-
-  return false;
+  );
 }
 
-export function isSyncData(thing: any): thing is ISyncData {
+export function isSyncData(thing: unknown): thing is ISyncData {
   if (
-    thing &&
-    thing.version !== undefined &&
-    typeof thing.version === "number" &&
-    thing.content !== undefined &&
-    typeof thing.content === "string"
+    !isSyncObject(thing) ||
+    typeof thing.version !== "number" ||
+    typeof thing.content !== "string"
   ) {
-    // backward compatibility
-    if (Object.keys(thing).length === 2) {
-      return true;
-    }
-
-    if (
-      Object.keys(thing).length === 3 &&
-      thing.machineId !== undefined &&
-      typeof thing.machineId === "string"
-    ) {
-      return true;
-    }
+    return false;
   }
-
-  return false;
+  // Older sync data has no machine ID.
+  const count = Object.keys(thing).length;
+  return count === 2 || (count === 3 && typeof thing.machineId === "string");
 }
 
 export function getSyncResourceLogLabel(
@@ -167,7 +151,15 @@ export interface ISyncResourcePreview extends IBaseSyncResourcePreview {
 interface ILastSyncUserDataState {
   readonly ref: string;
   readonly version: string | undefined;
-  [key: string]: any;
+  [key: string]: unknown;
+}
+
+function isLastSyncState(value: unknown): value is ILastSyncUserDataState {
+  return (
+    isSyncObject(value) &&
+    typeof value.ref === "string" &&
+    (value.version === undefined || typeof value.version === "string")
+  );
 }
 
 export const enum SyncStrategy {
@@ -847,8 +839,11 @@ export abstract class AbstractSynchroniser
     try {
       await this.fileService.del(this.lastSyncResource);
     } catch (error) {
-      if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-        this.logService.error(error);
+      if (
+        !(error instanceof Error) ||
+        toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+      ) {
+        this.logService.error(getSyncErrorForLog(error));
       }
     }
   }
@@ -963,9 +958,12 @@ export abstract class AbstractSynchroniser
       return null;
     }
 
-    const lastSyncUserDataState: ILastSyncUserDataState = JSON.parse(
+    const lastSyncUserDataState: unknown = JSON.parse(
       storedLastSyncUserDataStateContent,
     );
+    if (!isLastSyncState(lastSyncUserDataState)) {
+      throw new Error("Invalid last sync state");
+    }
     const resourceSyncStateVersion =
       this.userDataSyncEnablementService.getResourceSyncStateVersion(
         this.resource,
@@ -1013,7 +1011,7 @@ export abstract class AbstractSynchroniser
           throw error;
         } else {
           // log and retry
-          this.logService.error(error, retrial);
+          this.logService.error(getSyncErrorForLog(error), retrial);
         }
       }
     }
@@ -1060,7 +1058,7 @@ export abstract class AbstractSynchroniser
 
   protected async updateLastSyncUserData(
     lastSyncRemoteUserData: IRemoteUserData,
-    additionalProps: IStringDictionary<any> = {},
+    additionalProps: IStringDictionary<unknown> = {},
   ): Promise<void> {
     if (additionalProps.ref || additionalProps.version) {
       throw new Error("Cannot have core properties as additional");
@@ -1099,14 +1097,14 @@ export abstract class AbstractSynchroniser
       await this.fileService.readFile(this.lastSyncResource)
     ).value.toString();
     try {
-      const lastSyncStoredRemoteUserData = content
+      const lastSyncStoredRemoteUserData: unknown = content
         ? JSON.parse(content)
         : undefined;
       if (isRemoteUserData(lastSyncStoredRemoteUserData)) {
         return lastSyncStoredRemoteUserData;
       }
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
     }
     return undefined;
   }
@@ -1137,12 +1135,12 @@ export abstract class AbstractSynchroniser
 
   protected parseSyncData(content: string): ISyncData {
     try {
-      const syncData: ISyncData = JSON.parse(content);
+      const syncData: unknown = JSON.parse(content);
       if (isSyncData(syncData)) {
         return syncData;
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(getSyncErrorForLog(error));
     }
     throw new UserDataSyncError(
       localize(
@@ -1193,7 +1191,7 @@ export abstract class AbstractSynchroniser
         error instanceof UserDataSyncError &&
         error.code === UserDataSyncErrorCode.TooLarge
       ) {
-        error = new UserDataSyncError(error.message, error.code, this.resource);
+        throw new UserDataSyncError(error.message, error.code, this.resource);
       }
       throw error;
     }
@@ -1421,7 +1419,7 @@ export abstract class AbstractJsonFileSynchroniser extends AbstractFileSynchroni
 
   protected hasErrors(content: string, isArray: boolean): boolean {
     const parseErrors: ParseError[] = [];
-    const result = parse(content, parseErrors, {
+    const result: unknown = parse(content, parseErrors, {
       allowEmptyContent: true,
       allowTrailingComma: true,
     });
@@ -1480,18 +1478,18 @@ export abstract class AbstractInitializer implements IUserDataSyncResourceInitia
     try {
       await this.doInitialize({ ref, syncData });
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(getSyncErrorForLog(error));
     }
   }
 
   private parseSyncData(content: string): ISyncData | undefined {
     try {
-      const syncData: ISyncData = JSON.parse(content);
+      const syncData: unknown = JSON.parse(content);
       if (isSyncData(syncData)) {
         return syncData;
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(getSyncErrorForLog(error));
     }
     this.logService.info(
       "Cannot parse sync data as it is not compatible with the current version.",
@@ -1502,7 +1500,7 @@ export abstract class AbstractInitializer implements IUserDataSyncResourceInitia
 
   protected async updateLastSyncUserData(
     lastSyncRemoteUserData: IRemoteUserData,
-    additionalProps: IStringDictionary<any> = {},
+    additionalProps: IStringDictionary<unknown> = {},
   ): Promise<void> {
     if (additionalProps.ref || additionalProps.version) {
       throw new Error("Cannot have core properties as additional");

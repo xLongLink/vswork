@@ -3,13 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncData } from "../../../src/userDataSync/common/abstractSynchronizer.js";
 import assert from "assert";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { IUserDataProfilesService } from "../../../src/userDataProfile/common/userDataProfile.js";
-import { UserDataProfilesManifestSynchroniser } from "../../../src/userDataSync/common/userDataProfilesManifestSync.js";
 import {
-  ISyncData,
+  UserDataProfilesManifestSynchroniser,
+  parseUserDataProfilesManifest,
+} from "../../../src/userDataSync/common/userDataProfilesManifestSync.js";
+import {
   ISyncUserDataProfile,
   IUserDataSyncStoreService,
   SyncResource,
@@ -126,7 +129,7 @@ suite("UserDataProfilesManifestSync", () => {
 
       const { content } = await testClient.read(testObject.resource);
       assert.ok(content !== null);
-      assert.deepStrictEqual(JSON.parse(JSON.parse(content).content), [
+      assert.deepStrictEqual(parseRemoteProfiles(content), [
         { name: "1", id: "1", collection: "1" },
       ]);
     });
@@ -444,8 +447,9 @@ suite("UserDataProfilesManifestSync", () => {
   });
 
   function parseRemoteProfiles(content: string): ISyncUserDataProfile[] {
-    const syncData: ISyncData = JSON.parse(content);
-    return JSON.parse(syncData.content);
+    const syncData: unknown = JSON.parse(content);
+    assert.ok(isSyncData(syncData));
+    return parseUserDataProfilesManifest(syncData);
   }
 
   function getLocalProfiles(

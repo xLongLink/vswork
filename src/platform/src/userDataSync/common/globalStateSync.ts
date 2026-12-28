@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject, isDictionaryOf } from "./syncData.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
@@ -67,6 +69,24 @@ import {
 } from "../../userDataProfile/common/userDataProfile.js";
 import { IUserDataProfileStorageService } from "../../userDataProfile/common/userDataProfileStorageService.js";
 import { IInstantiationService } from "../../instantiation/common/instantiation.js";
+
+export function parseGlobalState(content: string): IGlobalState {
+  const data: unknown = JSON.parse(content);
+  if (
+    !isSyncObject(data) ||
+    !isDictionaryOf(
+      data.storage,
+      (item): item is IStorageValue =>
+        isSyncObject(item) &&
+        typeof item.version === "number" &&
+        typeof item.value === "string" &&
+        (item.scope === undefined || typeof item.scope === "number"),
+    )
+  ) {
+    throw new Error("Invalid global state");
+  }
+  return { ...data, storage: data.storage };
+}
 
 const argvStoragePrefx = "globalState.argv.";
 const argvProperties: string[] = ["locale"];
@@ -226,8 +246,8 @@ export class GlobalStateSynchroniser
     lastSyncUserData: IRemoteUserData | null,
     isRemoteDataFromCurrentMachine: boolean,
   ): Promise<IGlobalStateResourcePreview[]> {
-    const remoteGlobalState: IGlobalState = remoteUserData.syncData
-      ? JSON.parse(remoteUserData.syncData.content)
+    const remoteGlobalState = remoteUserData.syncData
+      ? parseGlobalState(remoteUserData.syncData.content)
       : null;
 
     // Use remote data as last sync data if last sync data does not exist and remote data is from same machine
@@ -237,7 +257,7 @@ export class GlobalStateSynchroniser
         : lastSyncUserData;
     const lastSyncGlobalState: IGlobalState | null =
       lastSyncUserData && lastSyncUserData.syncData
-        ? JSON.parse(lastSyncUserData.syncData.content)
+        ? parseGlobalState(lastSyncUserData.syncData.content)
         : null;
 
     const localGlobalState =
@@ -304,7 +324,7 @@ export class GlobalStateSynchroniser
     lastSyncUserData: IRemoteUserData,
   ): Promise<boolean> {
     const lastSyncGlobalState: IGlobalState | null = lastSyncUserData.syncData
-      ? JSON.parse(lastSyncUserData.syncData.content)
+      ? parseGlobalState(lastSyncUserData.syncData.content)
       : null;
     if (lastSyncGlobalState === null) {
       return true;
@@ -324,11 +344,14 @@ export class GlobalStateSynchroniser
     return remote.all !== null;
   }
 
-  protected async getMergeResult(
+  protected getMergeResult(
     resourcePreview: IGlobalStateResourcePreview,
     _token: CancellationToken,
   ): Promise<IMergeResult> {
-    return { ...resourcePreview.previewResult, hasConflicts: false };
+    return Promise.resolve({
+      ...resourcePreview.previewResult,
+      hasConflicts: false,
+    });
   }
 
   protected async getAcceptResult(
@@ -355,78 +378,82 @@ export class GlobalStateSynchroniser
     throw new Error(`Invalid Resource: ${resource.toString()}`);
   }
 
-  private async acceptLocal(
+  private acceptLocal(
     resourcePreview: IGlobalStateResourcePreview,
   ): Promise<IGlobalStateResourceMergeResult> {
-    if (resourcePreview.remoteContent !== null) {
-      const remoteGlobalState: IGlobalState = JSON.parse(
-        resourcePreview.remoteContent,
-      );
-      const { local, remote } = merge(
-        resourcePreview.localUserData.storage,
-        remoteGlobalState.storage,
-        remoteGlobalState.storage,
-        resourcePreview.storageKeys,
-        this.logService,
-      );
-      return {
-        content: resourcePreview.remoteContent,
-        local,
-        remote,
-        localChange: Change.None,
-        remoteChange: remote.all !== null ? Change.Modified : Change.None,
-      };
-    } else {
-      return {
-        content: resourcePreview.localContent,
-        local: { added: {}, removed: [], updated: {} },
-        remote: {
-          added: Object.keys(resourcePreview.localUserData.storage),
-          removed: [],
-          updated: [],
-          all: resourcePreview.localUserData.storage,
-        },
-        localChange: Change.None,
-        remoteChange: Change.Modified,
-      };
-    }
+    return asPromise(() => {
+      if (resourcePreview.remoteContent !== null) {
+        const remoteGlobalState: IGlobalState = parseGlobalState(
+          resourcePreview.remoteContent,
+        );
+        const { local, remote } = merge(
+          resourcePreview.localUserData.storage,
+          remoteGlobalState.storage,
+          remoteGlobalState.storage,
+          resourcePreview.storageKeys,
+          this.logService,
+        );
+        return {
+          content: resourcePreview.remoteContent,
+          local,
+          remote,
+          localChange: Change.None,
+          remoteChange: remote.all !== null ? Change.Modified : Change.None,
+        };
+      } else {
+        return {
+          content: resourcePreview.localContent,
+          local: { added: {}, removed: [], updated: {} },
+          remote: {
+            added: Object.keys(resourcePreview.localUserData.storage),
+            removed: [],
+            updated: [],
+            all: resourcePreview.localUserData.storage,
+          },
+          localChange: Change.None,
+          remoteChange: Change.Modified,
+        };
+      }
+    });
   }
 
-  private async acceptRemote(
+  private acceptRemote(
     resourcePreview: IGlobalStateResourcePreview,
   ): Promise<IGlobalStateResourceMergeResult> {
-    if (resourcePreview.remoteContent !== null) {
-      const remoteGlobalState: IGlobalState = JSON.parse(
-        resourcePreview.remoteContent,
-      );
-      const { local, remote } = merge(
-        resourcePreview.localUserData.storage,
-        remoteGlobalState.storage,
-        resourcePreview.localUserData.storage,
-        resourcePreview.storageKeys,
-        this.logService,
-      );
-      return {
-        content: resourcePreview.remoteContent,
-        local,
-        remote,
-        localChange:
-          Object.keys(local.added).length > 0 ||
-          Object.keys(local.updated).length > 0 ||
-          local.removed.length > 0
-            ? Change.Modified
-            : Change.None,
-        remoteChange: Change.None,
-      };
-    } else {
-      return {
-        content: resourcePreview.remoteContent,
-        local: { added: {}, removed: [], updated: {} },
-        remote: { added: [], removed: [], updated: [], all: null },
-        localChange: Change.None,
-        remoteChange: Change.None,
-      };
-    }
+    return asPromise(() => {
+      if (resourcePreview.remoteContent !== null) {
+        const remoteGlobalState: IGlobalState = parseGlobalState(
+          resourcePreview.remoteContent,
+        );
+        const { local, remote } = merge(
+          resourcePreview.localUserData.storage,
+          remoteGlobalState.storage,
+          resourcePreview.localUserData.storage,
+          resourcePreview.storageKeys,
+          this.logService,
+        );
+        return {
+          content: resourcePreview.remoteContent,
+          local,
+          remote,
+          localChange:
+            Object.keys(local.added).length > 0 ||
+            Object.keys(local.updated).length > 0 ||
+            local.removed.length > 0
+              ? Change.Modified
+              : Change.None,
+          remoteChange: Change.None,
+        };
+      } else {
+        return {
+          content: resourcePreview.remoteContent,
+          local: { added: {}, removed: [], updated: {} },
+          remote: { added: [], removed: [], updated: [], all: null },
+          localChange: Change.None,
+          remoteChange: Change.None,
+        };
+      }
+    });
   }
 
   protected async applyResult(
@@ -473,7 +500,7 @@ export class GlobalStateSynchroniser
         force ? null : remoteUserData.ref,
       );
       this.logService.info(
-        `${this.syncResourceLogLabel}: Updated remote ui state.${remote.added.length ? ` Added: ${remote.added}.` : ""}${remote.updated.length ? ` Updated: ${remote.updated}.` : ""}${remote.removed.length ? ` Removed: ${remote.removed}.` : ""}`,
+        `${this.syncResourceLogLabel}: Updated remote ui state.${remote.added.length ? ` Added: ${remote.added.join(",")}.` : ""}${remote.updated.length ? ` Updated: ${remote.updated.join(",")}.` : ""}${remote.removed.length ? ` Removed: ${remote.removed.join(",")}.` : ""}`,
       );
     }
 
@@ -497,7 +524,7 @@ export class GlobalStateSynchroniser
       this.extUri.isEqual(this.acceptedResource, uri)
     ) {
       const content = await this.resolvePreviewContent(uri);
-      return content ? stringify(JSON.parse(content), true) : content;
+      return content ? stringify(parseGlobalState(content), true) : content;
     }
     return null;
   }
@@ -575,9 +602,12 @@ export class LocalGlobalStateProvider {
     const storage: IStringDictionary<IStorageValue> = {};
     if (profile.isDefault) {
       const argvContent: string = await this.getLocalArgvContent();
-      const argvValue: IStringDictionary<any> = parse(argvContent);
+      const argvValue: unknown = parse(argvContent);
       for (const argvProperty of argvProperties) {
-        if (argvValue[argvProperty] !== undefined) {
+        if (
+          isSyncObject(argvValue) &&
+          typeof argvValue[argvProperty] === "string"
+        ) {
           storage[`${argvStoragePrefx}${argvProperty}`] = {
             version: 1,
             value: argvValue[argvProperty],
@@ -631,7 +661,7 @@ export class LocalGlobalStateProvider {
       SyncResource.GlobalState,
       profile,
     );
-    const argv: IStringDictionary<any> = {};
+    const argv: IStringDictionary<unknown> = {};
     const updatedProfileStorage = new Map<string, string | undefined>();
     const updatedSharedStorage = profile.isDefault
       ? new Map<string, string | undefined>()
@@ -746,8 +776,8 @@ export class GlobalStateInitializer extends AbstractInitializer {
   }
 
   protected async doInitialize(remoteUserData: IRemoteUserData): Promise<void> {
-    const remoteGlobalState: IGlobalState = remoteUserData.syncData
-      ? JSON.parse(remoteUserData.syncData.content)
+    const remoteGlobalState = remoteUserData.syncData
+      ? parseGlobalState(remoteUserData.syncData.content)
       : null;
     if (!remoteGlobalState) {
       this.logService.info(
@@ -756,11 +786,12 @@ export class GlobalStateInitializer extends AbstractInitializer {
       return;
     }
 
-    const argv: IStringDictionary<any> = {};
+    const argv: IStringDictionary<unknown> = {};
     const isDefaultProfile = this.storageService.hasScope(
       this.userDataProfilesService.defaultProfile,
     );
-    const storage: IStringDictionary<any> = {};
+    const storage: IStringDictionary<{ value: string; scope: StorageScope }> =
+      {};
     for (const key of Object.keys(remoteGlobalState.storage)) {
       if (key.startsWith(argvStoragePrefx)) {
         argv[key.substring(argvStoragePrefx.length)] =
@@ -788,7 +819,9 @@ export class GlobalStateInitializer extends AbstractInitializer {
           this.environmentService.argvResource,
         );
         content = fileContent.value.toString();
-      } catch {}
+      } catch {
+        /* Start with empty arguments when the file is unavailable. */
+      }
       for (const argvProperty of Object.keys(argv)) {
         content = edit(content, [argvProperty], argv[argvProperty], {});
       }
@@ -892,9 +925,9 @@ export class UserDataSyncStoreTypeSynchronizer {
     if (!content) {
       return null;
     }
-    const syncData = JSON.parse(content);
+    const syncData: unknown = JSON.parse(content);
     if (isSyncData(syncData)) {
-      return syncData ? JSON.parse(syncData.content) : null;
+      return parseGlobalState(syncData.content);
     }
     throw new Error("Invalid remote data");
   }

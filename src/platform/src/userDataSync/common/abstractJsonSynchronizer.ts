@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IConfigurationService } from "../../configuration/common/configuration.js";
@@ -215,57 +216,59 @@ export abstract class AbstractJsonSynchronizer
     return result.hasLocalChanged || result.hasRemoteChanged;
   }
 
-  protected async getMergeResult(
+  protected getMergeResult(
     resourcePreview: IJsonResourcePreview,
     _token: CancellationToken,
   ): Promise<IMergeResult> {
-    return resourcePreview.previewResult;
+    return Promise.resolve(resourcePreview.previewResult);
   }
 
-  protected async getAcceptResult(
+  protected getAcceptResult(
     resourcePreview: IJsonResourcePreview,
     resource: URI,
     content: string | null | undefined,
     _token: CancellationToken,
   ): Promise<IAcceptResult> {
-    /* Accept local resource */
-    if (this.extUri.isEqual(resource, this.localResource)) {
-      return {
-        content: resourcePreview.fileContent
-          ? resourcePreview.fileContent.value.toString()
-          : null,
-        localChange: Change.None,
-        remoteChange: Change.Modified,
-      };
-    }
-
-    /* Accept remote resource */
-    if (this.extUri.isEqual(resource, this.remoteResource)) {
-      return {
-        content: resourcePreview.remoteContent,
-        localChange: Change.Modified,
-        remoteChange: Change.None,
-      };
-    }
-
-    /* Accept preview resource */
-    if (this.extUri.isEqual(resource, this.previewResource)) {
-      if (content === undefined) {
+    return asPromise(() => {
+      /* Accept local resource */
+      if (this.extUri.isEqual(resource, this.localResource)) {
         return {
-          content: resourcePreview.previewResult.content,
-          localChange: resourcePreview.previewResult.localChange,
-          remoteChange: resourcePreview.previewResult.remoteChange,
-        };
-      } else {
-        return {
-          content,
-          localChange: Change.Modified,
+          content: resourcePreview.fileContent
+            ? resourcePreview.fileContent.value.toString()
+            : null,
+          localChange: Change.None,
           remoteChange: Change.Modified,
         };
       }
-    }
 
-    throw new Error(`Invalid Resource: ${resource.toString()}`);
+      /* Accept remote resource */
+      if (this.extUri.isEqual(resource, this.remoteResource)) {
+        return {
+          content: resourcePreview.remoteContent,
+          localChange: Change.Modified,
+          remoteChange: Change.None,
+        };
+      }
+
+      /* Accept preview resource */
+      if (this.extUri.isEqual(resource, this.previewResource)) {
+        if (content === undefined) {
+          return {
+            content: resourcePreview.previewResult.content,
+            localChange: resourcePreview.previewResult.localChange,
+            remoteChange: resourcePreview.previewResult.remoteChange,
+          };
+        } else {
+          return {
+            content,
+            localChange: Change.Modified,
+            remoteChange: Change.Modified,
+          };
+        }
+      }
+
+      throw new Error(`Invalid Resource: ${resource.toString()}`);
+    });
   }
 
   protected async applyResult(

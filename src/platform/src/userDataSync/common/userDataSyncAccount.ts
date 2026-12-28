@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -84,24 +85,24 @@ export class UserDataSyncAccountService
     );
   }
 
-  async updateAccount(
-    account: IUserDataSyncAccount | undefined,
-  ): Promise<void> {
-    if (
-      account && this._account
-        ? account.token !== this._account.token ||
-          account.authenticationProviderId !==
-            this._account.authenticationProviderId
-        : account !== this._account
-    ) {
-      this._account = account;
-      if (this._account) {
-        this.userDataSyncStoreService.setAuthToken(
-          this._account.token,
-          this._account.authenticationProviderId,
-        );
+  updateAccount(account: IUserDataSyncAccount | undefined): Promise<void> {
+    return asPromise(() => {
+      if (
+        account && this._account
+          ? account.token !== this._account.token ||
+            account.authenticationProviderId !==
+              this._account.authenticationProviderId
+          : account !== this._account
+      ) {
+        this._account = account;
+        if (this._account) {
+          this.userDataSyncStoreService.setAuthToken(
+            this._account.token,
+            this._account.authenticationProviderId,
+          );
+        }
+        this._onDidChangeAccount.fire(account);
       }
-      this._onDidChangeAccount.fire(account);
-    }
+    });
   }
 }

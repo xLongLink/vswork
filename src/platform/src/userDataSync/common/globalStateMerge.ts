@@ -208,8 +208,8 @@ export function merge(
 }
 
 function compare(
-  from: IStringDictionary<any>,
-  to: IStringDictionary<any>,
+  from: IStringDictionary<unknown>,
+  to: IStringDictionary<unknown>,
 ): { added: Set<string>; removed: Set<string>; updated: Set<string> } {
   const fromKeys = Object.keys(from);
   const toKeys = Object.keys(to);

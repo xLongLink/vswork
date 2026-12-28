@@ -3,7 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Promises } from "@vswork/core/common/async.js";
+import { isSyncObject } from "./syncData.js";
+import { isArrayOf } from "@vswork/core/common/types.js";
+import { Promises, asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { getErrorMessage } from "@vswork/core/common/errors.js";
@@ -77,6 +79,7 @@ import {
   SyncResource,
   USER_DATA_SYNC_SCHEME,
   ILocalSyncExtension,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 import { IUserDataProfileStorageService } from "../../userDataProfile/common/userDataProfileStorageService.js";
 import { IProductService } from "../../product/common/productService.js";
@@ -96,11 +99,28 @@ interface ILastSyncUserData extends IRemoteUserData {
   builtinExtensions: IExtensionIdentifier[] | undefined;
 }
 
+function readExtensions(content: string) {
+  const data: unknown = JSON.parse(content);
+  if (
+    !isArrayOf(
+      data,
+      (e): e is ISyncExtension & { enabled?: boolean } =>
+        isSyncObject(e) &&
+        isSyncObject(e.identifier) &&
+        typeof e.identifier.id === "string" &&
+        typeof e.version === "string",
+    )
+  ) {
+    throw new Error("Invalid extension sync data");
+  }
+  return data;
+}
+
 async function parseAndMigrateExtensions(
   syncData: ISyncData,
   extensionManagementService: IExtensionManagementService,
 ): Promise<ISyncExtension[]> {
-  const extensions = JSON.parse(syncData.content);
+  const extensions = readExtensions(syncData.content);
   if (syncData.version === 1 || syncData.version === 2) {
     const builtinExtensions = (
       await extensionManagementService.getInstalled(ExtensionType.System)
@@ -133,7 +153,7 @@ async function parseAndMigrateExtensions(
 }
 
 export function parseExtensions(syncData: ISyncData): ISyncExtension[] {
-  return JSON.parse(syncData.content);
+  return readExtensions(syncData.content);
 }
 
 export function stringify(
@@ -235,7 +255,7 @@ export class ExtensionsSynchroniser
       LocalExtensionsProvider,
     );
     this._register(
-      Event.any<any>(
+      Event.any<unknown>(
         Event.filter(
           this.extensionManagementService.onDidInstallExtensions,
           (e) => e.some(({ local }) => !!local),
@@ -402,11 +422,14 @@ export class ExtensionsSynchroniser
     return this.stringify(preview, false);
   }
 
-  protected async getMergeResult(
+  protected getMergeResult(
     resourcePreview: IExtensionResourcePreview,
     _token: CancellationToken,
   ): Promise<IMergeResult> {
-    return { ...resourcePreview.previewResult, hasConflicts: false };
+    return Promise.resolve({
+      ...resourcePreview.previewResult,
+      hasConflicts: false,
+    });
   }
 
   protected async getAcceptResult(
@@ -446,7 +469,7 @@ export class ExtensionsSynchroniser
         installedExtensions,
       );
     const remoteExtensions = resourcePreview.remoteContent
-      ? JSON.parse(resourcePreview.remoteContent)
+      ? readExtensions(resourcePreview.remoteContent)
       : null;
     const mergeResult = merge(
       resourcePreview.localExtensions,
@@ -484,7 +507,7 @@ export class ExtensionsSynchroniser
         installedExtensions,
       );
     const remoteExtensions = resourcePreview.remoteContent
-      ? JSON.parse(resourcePreview.remoteContent)
+      ? readExtensions(resourcePreview.remoteContent)
       : null;
     if (remoteExtensions !== null) {
       const mergeResult = merge(
@@ -620,7 +643,7 @@ export class ExtensionsSynchroniser
       this.extUri.isEqual(this.acceptedResource, uri)
     ) {
       const content = await this.resolvePreviewContent(uri);
-      return content ? this.stringify(JSON.parse(content), true) : content;
+      return content ? this.stringify(readExtensions(content), true) : content;
     }
     return null;
   }
@@ -677,70 +700,75 @@ export class LocalExtensionsProvider {
       );
     const localExtensions = await this.withProfileScopedServices(
       profile,
-      async (extensionEnablementService, extensionStorageService) => {
-        const disabledExtensions =
-          extensionEnablementService.getDisabledExtensions();
-        return installedExtensions.map((extension) => {
-          const {
-            identifier,
-            isBuiltin,
-            manifest,
-            preRelease,
-            pinned,
-            isApplicationScoped,
-          } = extension;
-          const syncExtension: ILocalSyncExtension = {
-            identifier,
-            preRelease,
-            version: manifest.version,
-            pinned: !!pinned,
-          };
-          if (isApplicationScoped && !isApplicationScopedExtension(manifest)) {
-            syncExtension.isApplicationScoped = isApplicationScoped;
-          }
-          if (
-            this.productService.builtInExtensionsEnabledWithAutoUpdates?.some(
-              (id) => id.toLowerCase() === identifier.id.toLowerCase(),
-            )
-          ) {
-            syncExtension.isApplicationScoped = true;
-          }
-          if (
-            disabledExtensions.some((disabledExtension) =>
-              areSameExtensions(disabledExtension, identifier),
-            )
-          ) {
-            syncExtension.disabled = true;
-          }
-          if (!isBuiltin) {
-            syncExtension.installed = true;
-          }
-          try {
-            const keys = extensionStorageService.getKeysForSync({
-              id: identifier.id,
+      (extensionEnablementService, extensionStorageService) => {
+        return asPromise(() => {
+          const disabledExtensions =
+            extensionEnablementService.getDisabledExtensions();
+          return installedExtensions.map((extension) => {
+            const {
+              identifier,
+              isBuiltin,
+              manifest,
+              preRelease,
+              pinned,
+              isApplicationScoped,
+            } = extension;
+            const syncExtension: ILocalSyncExtension = {
+              identifier,
+              preRelease,
               version: manifest.version,
-            });
-            if (keys) {
-              const extensionStorageState =
-                extensionStorageService.getExtensionState(extension, true) ||
-                {};
-              syncExtension.state = Object.keys(extensionStorageState).reduce(
-                (state: IStringDictionary<any>, key) => {
-                  if (keys.includes(key)) {
-                    state[key] = extensionStorageState[key];
-                  }
-                  return state;
-                },
-                {},
+              pinned: !!pinned,
+            };
+            if (
+              isApplicationScoped &&
+              !isApplicationScopedExtension(manifest)
+            ) {
+              syncExtension.isApplicationScoped = isApplicationScoped;
+            }
+            if (
+              this.productService.builtInExtensionsEnabledWithAutoUpdates?.some(
+                (id) => id.toLowerCase() === identifier.id.toLowerCase(),
+              )
+            ) {
+              syncExtension.isApplicationScoped = true;
+            }
+            if (
+              disabledExtensions.some((disabledExtension) =>
+                areSameExtensions(disabledExtension, identifier),
+              )
+            ) {
+              syncExtension.disabled = true;
+            }
+            if (!isBuiltin) {
+              syncExtension.installed = true;
+            }
+            try {
+              const keys = extensionStorageService.getKeysForSync({
+                id: identifier.id,
+                version: manifest.version,
+              });
+              if (keys) {
+                const extensionStorageState =
+                  extensionStorageService.getExtensionState(extension, true) ||
+                  {};
+                syncExtension.state = Object.keys(extensionStorageState).reduce(
+                  (state: IStringDictionary<unknown>, key) => {
+                    if (keys.includes(key)) {
+                      state[key] = extensionStorageState[key];
+                    }
+                    return state;
+                  },
+                  {},
+                );
+              }
+            } catch (error) {
+              this.logService.info(
+                `${getSyncResourceLogLabel(SyncResource.Extensions, profile)}: Error while parsing extension state`,
+                getErrorMessage(error),
               );
             }
-          } catch (error) {
-            this.logService.info(
-              `${getSyncResourceLogLabel(SyncResource.Extensions, profile)}: Error while parsing extension state`,
-              getErrorMessage(error),
-            );
-          }
-          return syncExtension;
+            return syncExtension;
+          });
         });
       },
     );
@@ -945,7 +973,7 @@ export class LocalExtensionsProvider {
                   }
                 } catch (error) {
                   addToSkipped.push(e);
-                  this.logService.error(error);
+                  this.logService.error(getSyncErrorForLog(error));
                   this.logService.info(
                     `${syncResourceLogLabel}: Skipped synchronizing extension`,
                     extension.displayName || extension.identifier.id,
@@ -1027,7 +1055,7 @@ export class LocalExtensionsProvider {
             gallery.displayName || gallery.identifier.id,
           );
         } else if (error) {
-          this.logService.error(error);
+          this.logService.error(getSyncErrorForLog(error));
         }
       }
     }
@@ -1055,7 +1083,7 @@ export class LocalExtensionsProvider {
   }
 
   private updateExtensionState(
-    state: IStringDictionary<any>,
+    state: IStringDictionary<unknown>,
     extension: ILocalExtension | IGalleryExtension,
     version: string | undefined,
     extensionStorageService: IExtensionStorageService,

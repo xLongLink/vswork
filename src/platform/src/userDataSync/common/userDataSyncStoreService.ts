@@ -3,10 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject, isDictionaryOf } from "./syncData.js";
 import {
   CancelablePromise,
   createCancelablePromise,
   timeout,
+  asPromise,
 } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
@@ -21,9 +23,9 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import { Mimes } from "@vswork/core/common/mime.js";
 import { isWeb } from "@vswork/core/common/platform.js";
-import { ConfigurationSyncStore } from "@vswork/core/common/product.js";
+
 import { joinPath, relativePath } from "@vswork/core/common/resources.js";
-import { isObject, isString } from "@vswork/core/common/types.js";
+import { isString, isStringArray } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import {
@@ -53,7 +55,6 @@ import {
 import {
   HEADER_EXECUTION_ID,
   HEADER_OPERATION_ID,
-  IAuthenticationProvider,
   IResourceRefHandle,
   IUserData,
   IUserDataManifest,
@@ -67,6 +68,7 @@ import {
   UserDataSyncErrorCode,
   UserDataSyncStoreError,
   UserDataSyncStoreType,
+  isUserDataManifest,
 } from "./userDataSync.js";
 import { VSBufferReadableStream } from "@vswork/core/common/buffer.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
@@ -159,30 +161,25 @@ export abstract class AbstractUserDataSyncStoreManagementService
   }
 
   protected toUserDataSyncStore(
-    configurationSyncStore:
-      (ConfigurationSyncStore & { web?: ConfigurationSyncStore }) | undefined,
+    configuration: unknown,
   ): UserDataSyncStore | undefined {
-    if (!configurationSyncStore) {
-      return undefined;
-    }
-    // Check for web overrides for backward compatibility while reading previous store
-    configurationSyncStore =
-      isWeb && configurationSyncStore.web
-        ? { ...configurationSyncStore, ...configurationSyncStore.web }
-        : configurationSyncStore;
+    if (!isSyncObject(configuration)) return undefined;
+    // Older stores may have web overrides.
+    const syncStore =
+      isWeb && isSyncObject(configuration.web)
+        ? { ...configuration, ...configuration.web }
+        : configuration;
+    const providers = syncStore.authenticationProviders;
     if (
-      isString(configurationSyncStore.url) &&
-      isObject(configurationSyncStore.authenticationProviders) &&
-      Object.keys(configurationSyncStore.authenticationProviders).every(
-        (authenticationProviderId) =>
-          Array.isArray(
-            configurationSyncStore.authenticationProviders[
-              authenticationProviderId
-            ].scopes,
-          ),
+      isString(syncStore.url) &&
+      isString(syncStore.stableUrl) &&
+      isString(syncStore.insidersUrl) &&
+      isDictionaryOf(
+        providers,
+        (provider): provider is { scopes: string[] } =>
+          isSyncObject(provider) && isStringArray(provider.scopes),
       )
     ) {
-      const syncStore = configurationSyncStore as ConfigurationSyncStore;
       const canSwitch = !!syncStore.canSwitch;
       const defaultType: UserDataSyncStoreType =
         syncStore.url === syncStore.insidersUrl ? "insiders" : "stable";
@@ -202,15 +199,9 @@ export abstract class AbstractUserDataSyncStoreManagementService
         stableUrl: URI.parse(syncStore.stableUrl),
         insidersUrl: URI.parse(syncStore.insidersUrl),
         canSwitch,
-        authenticationProviders: Object.keys(
-          syncStore.authenticationProviders,
-        ).reduce<IAuthenticationProvider[]>((result, id) => {
-          result.push({
-            id,
-            scopes: syncStore.authenticationProviders[id].scopes,
-          });
-          return result;
-        }, []),
+        authenticationProviders: Object.entries(providers).map(
+          ([id, { scopes }]) => ({ id, scopes }),
+        ),
       };
     }
     return undefined;
@@ -226,8 +217,7 @@ export class UserDataSyncStoreManagementService
   extends AbstractUserDataSyncStoreManagementService
   implements IUserDataSyncStoreManagementService
 {
-  private readonly previousConfigurationSyncStore:
-    ConfigurationSyncStore | undefined;
+  private readonly previousConfigurationSyncStore: unknown;
 
   constructor(
     @IProductService productService: IProductService,
@@ -259,17 +249,19 @@ export class UserDataSyncStoreManagementService
     }
   }
 
-  async switch(type: UserDataSyncStoreType): Promise<void> {
-    if (type !== this.userDataSyncStoreType) {
-      this.userDataSyncStoreType = type;
-      this.updateUserDataSyncStore();
-    }
+  switch(type: UserDataSyncStoreType): Promise<void> {
+    return asPromise(() => {
+      if (type !== this.userDataSyncStoreType) {
+        this.userDataSyncStoreType = type;
+        this.updateUserDataSyncStore();
+      }
+    });
   }
 
-  async getPreviousUserDataSyncStore(): Promise<
-    IUserDataSyncStore | undefined
-  > {
-    return this.toUserDataSyncStore(this.previousConfigurationSyncStore);
+  getPreviousUserDataSyncStore(): Promise<IUserDataSyncStore | undefined> {
+    return asPromise(() =>
+      this.toUserDataSyncStore(this.previousConfigurationSyncStore),
+    );
   }
 }
 
@@ -746,7 +738,12 @@ export class UserDataSyncStoreClient extends Disposable {
       }
 
       if (content) {
-        manifest = { ...JSON.parse(content), ref };
+        const parsed: unknown = JSON.parse(content);
+        const result = { ...(isSyncObject(parsed) ? parsed : {}), ref };
+        if (!isUserDataManifest(result)) {
+          throw new Error("Invalid sync manifest");
+        }
+        manifest = result;
       }
     }
 
@@ -971,6 +968,7 @@ export class UserDataSyncStoreClient extends Disposable {
     try {
       context = await this.session.request(url, options, token);
     } catch (e) {
+      this.logService.info("Request failed", url);
       if (!(e instanceof UserDataSyncStoreError)) {
         let code = UserDataSyncErrorCode.RequestFailed;
         const errorMessage = getErrorMessage(e).toLowerCase();
@@ -1005,7 +1003,7 @@ export class UserDataSyncStoreClient extends Disposable {
           code = UserDataSyncErrorCode.RequestCanceled;
         }
 
-        e = new UserDataSyncStoreError(
+        throw new UserDataSyncStoreError(
           `Connection refused for the request '${url}'.`,
           url,
           code,
@@ -1013,7 +1011,6 @@ export class UserDataSyncStoreClient extends Disposable {
           undefined,
         );
       }
-      this.logService.info("Request failed", url);
       throw e;
     }
 
