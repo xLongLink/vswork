@@ -133,7 +133,11 @@ export abstract class SymbolNavigationAction extends EditorAction2 {
   private static _patchConfig(
     opts: IAction2Options & IAction2F1RequiredOptions,
   ): IAction2Options {
-    const result = { ...opts, f1: true };
+    const result: IAction2Options = {
+      ...opts,
+      category: opts.category,
+      f1: true,
+    };
     // patch context menu when clause
     if (result.menu) {
       for (const item of Iterable.wrap(result.menu)) {
