@@ -52,7 +52,7 @@ suite("LanguagePackCachedDataCleaner", () => {
     const productService = {
       quality: "insider",
     } as IProductService;
-    const unexpectedErrors: Error[] = [];
+    const unexpectedErrors: unknown[] = [];
     const unexpectedErrorHandler = errorHandler.getUnexpectedErrorHandler();
     errorHandler.setUnexpectedErrorHandler((error) =>
       unexpectedErrors.push(error),

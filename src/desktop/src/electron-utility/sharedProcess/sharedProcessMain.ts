@@ -1170,7 +1170,7 @@ export async function main(
     process.parentPort.postMessage(SharedProcessLifecycle.initDone);
     markNodeCompileCacheReady();
   } catch (error) {
-    process.parentPort.postMessage({ error: error.toString() });
+    process.parentPort.postMessage({ error: String(error) });
   }
 }
 

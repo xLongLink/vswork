@@ -9,6 +9,7 @@ import { hostname, release } from "os";
 import { raceTimeout } from "@vswork/core/common/async.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
+  getErrorCode,
   isSigPipeError,
   onUnexpectedError,
   setUnexpectedErrorHandler,
@@ -324,8 +325,8 @@ class CliMain extends Disposable {
     try {
       machineId = await resolveMachineId(stateService, logService);
     } catch (error) {
-      if (error.code !== "ENOENT") {
-        logService.error(error);
+      if (getErrorCode(error) !== "ENOENT") {
+        logService.error(error instanceof Error ? error : String(error));
       }
     }
     const sqmId = await resolveSqmId(stateService, logService);

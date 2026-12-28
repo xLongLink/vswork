@@ -5,31 +5,13 @@
 
 import { promises } from "fs";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
-import { IStringDictionary } from "@vswork/core/common/collections.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { getErrorCode, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { join } from "@vswork/core/common/path.js";
 import { Promises } from "@vswork/core/node/pfs.js";
 import { INativeEnvironmentService } from "@vswork/platform/environment/common/environment.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
-
-interface IExtensionEntry {
-  version: string;
-  extensionIdentifier: {
-    id: string;
-    uuid: string;
-  };
-}
-
-interface ILanguagePackEntry {
-  hash: string;
-  extensions: IExtensionEntry[];
-}
-
-interface ILanguagePackFile {
-  [locale: string]: ILanguagePackEntry;
-}
 
 export class LanguagePackCachedDataCleaner extends Disposable {
   private readonly dataMaxAge: number;
@@ -68,16 +50,24 @@ export class LanguagePackCachedDataCleaner extends Disposable {
     );
 
     try {
-      const installed: IStringDictionary<boolean> = Object.create(null);
-      const metaData: ILanguagePackFile = JSON.parse(
+      const installed = new Set<string>();
+      const metaData: unknown = JSON.parse(
         await promises.readFile(
           join(this.environmentService.userDataPath, "languagepacks.json"),
           "utf8",
         ),
       );
-      for (const locale of Object.keys(metaData)) {
-        const entry = metaData[locale];
-        installed[`${entry.hash}.${locale}`] = true;
+      if (metaData == null) {
+        throw new TypeError("Invalid language pack metadata");
+      }
+      const packs: [string, unknown][] = Object.entries(metaData);
+      for (const [locale, entry] of packs) {
+        if (entry == null) {
+          throw new TypeError(`Invalid language pack metadata for ${locale}`);
+        }
+        const hash =
+          typeof entry === "object" && "hash" in entry ? entry.hash : undefined;
+        installed.add(`${String(hash)}.${locale}`);
       }
 
       // Cleanup entries for language packs that aren't installed anymore
@@ -89,7 +79,7 @@ export class LanguagePackCachedDataCleaner extends Disposable {
 
       const entries = await Promises.readdir(cacheDir);
       for (const entry of entries) {
-        if (installed[entry]) {
+        if (installed.has(entry)) {
           this.logService.trace(
             `[language pack cache cleanup]: Skipping folder ${entry}. Language pack still in use.`,
           );
@@ -104,13 +94,13 @@ export class LanguagePackCachedDataCleaner extends Disposable {
       }
 
       const now = Date.now();
-      for (const packEntry of Object.keys(installed)) {
+      for (const packEntry of installed) {
         const folder = join(cacheDir, packEntry);
         let entries: string[];
         try {
           entries = await Promises.readdir(folder);
         } catch (error) {
-          if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+          if (getErrorCode(error) === "ENOENT") {
             continue;
           }
           throw error;

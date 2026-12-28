@@ -82,7 +82,10 @@ export class DefaultExtensionsInitializer extends Disposable {
         return;
       }
     } catch (error) {
-      if (toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND) {
+      if (
+        error instanceof Error &&
+        toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND
+      ) {
         this.logService.debug(
           "There are no default extensions to initialize",
           extensionsLocation.toString(),

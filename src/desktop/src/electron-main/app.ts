@@ -875,7 +875,7 @@ export class CodeApplication extends Disposable {
       if (
         details.url.startsWith("https://vscode.download.prss.microsoft.com/")
       ) {
-        const responseHeaders = details.responseHeaders ?? Object.create(null);
+        const responseHeaders = details.responseHeaders ?? {};
 
         if (responseHeaders["Access-Control-Allow-Origin"] === undefined) {
           responseHeaders["Access-Control-Allow-Origin"] = ["*"];
@@ -1125,13 +1125,14 @@ export class CodeApplication extends Disposable {
 
     validatedIpcMain.handle(
       "vscode:notifyZoomLevel",
-      async (event, zoomLevel: number | undefined) => {
+      (event, zoomLevel: number | undefined) => {
         const window = this.windowsMainService?.getWindowByWebContents(
           event.sender,
         );
         if (window) {
           window.notifyZoomLevel(zoomLevel);
         }
+        return Promise.resolve();
       },
     );
 
@@ -1176,7 +1177,7 @@ export class CodeApplication extends Disposable {
         );
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
     }
 
     // Main process server (electron IPC based)
@@ -1356,17 +1357,15 @@ export class CodeApplication extends Disposable {
     // from this process by opening windows and/or by forwarding
     // the URLs into a window process to be handled there.
 
-    const app = this;
     urlService.registerHandler({
-      async handleURL(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
-        return app.handleProtocolUrl(
+      handleURL: (uri, options) =>
+        this.handleProtocolUrl(
           windowsMainService,
           dialogMainService,
           urlService,
           uri,
           options,
-        );
-      },
+        ),
     });
 
     const activeWindowManager = this._register(
@@ -2961,14 +2960,14 @@ export class CodeApplication extends Disposable {
           Event.fromNodeEventEmitter<NetworkProcessLaunchedDetails>(
             customApp,
             "network-process-launched",
-            (_event, details) => details,
+            (_event, details: NetworkProcessLaunchedDetails) => details,
           )((details) => {
             this.logService.info(
               `[network process] launched with pid ${details.pid}`,
             );
 
             telemetryService.publicLog2<
-              {},
+              Record<never, never>,
               NetworkProcessLaunchedClassification
             >("networkProcess.launched", {});
           }),
@@ -2978,7 +2977,7 @@ export class CodeApplication extends Disposable {
           Event.fromNodeEventEmitter<NetworkProcessGoneDetails>(
             customApp,
             "network-process-gone",
-            (_event, details) => details,
+            (_event, details: NetworkProcessGoneDetails) => details,
           )((details) => {
             this.logService.info(
               `[network process] gone - pid: ${details.pid}, exitCode: ${details.exitCode}, crashed: ${details.crashed}, crashedPreIPC: ${details.crashedPreIPC}`,
@@ -3012,7 +3011,7 @@ export class CodeApplication extends Disposable {
           mutex.release(),
         );
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(error instanceof Error ? error : String(error));
       }
     }
   }
@@ -3095,7 +3094,7 @@ export class CodeApplication extends Disposable {
         }
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
 
       // Inform the user via notification
       this.windowsMainService?.sendToFocused("vscode:showArgvParseWarning");

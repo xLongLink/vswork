@@ -282,10 +282,11 @@ const { createPackage, uncache } = nodeRequire("asar") as {
       { env },
     );
     const trace = await readFile(packagedTracePath, "utf8");
+    const values: unknown = JSON.parse(stdout);
 
     assert.deepStrictEqual(
       {
-        values: JSON.parse(stdout),
+        values,
         resolveCount: trace.match(/resolve "cache-test"/g)?.length,
         archiveLookupCount: trace.match(/archive pkg\.json/g)?.length,
         cacheHitCount: trace.match(/cache ->/g)?.length,
@@ -320,10 +321,11 @@ const { createPackage, uncache } = nodeRequire("asar") as {
       },
     );
     const trace = await readFile(packagedCollisionTracePath, "utf8");
+    const values: unknown = JSON.parse(stdout);
 
     assert.deepStrictEqual(
       {
-        values: JSON.parse(stdout),
+        values,
         resolveCount: trace.match(/resolve "cache-collision"/g)?.length,
         archiveLookupCount: trace.match(/archive pkg\.json/g)?.length,
         cacheHitCount: trace.match(/cache ->/g)?.length ?? 0,
