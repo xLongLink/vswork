@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import minimatch from 'minimatch';
 import path from 'path';
 import { lintFilter } from '../filters.ts';
 import { typeAwareLintFolders } from '../lint/config/typeAware.ts';
@@ -80,21 +79,25 @@ function matchesAny(file: string, paths: readonly string[]): boolean {
 	return paths.some(p => p.endsWith('/') ? file.startsWith(p) : file === p);
 }
 
+function hiddenSegments(path: string): number {
+	return path.match(/(^|\/)\./g)?.length ?? 0;
+}
+
 /**
- * Creates a predicate for an ordered list of globs: a path matches when the last glob that matches it is
- * not negated. Dot folders match, like they do when ESLint expands the same globs.
+ * The last matching pattern wins. Bun.Glob includes hidden paths, so when dot is false
+ * each hidden segment must have a corresponding explicit dot in the pattern.
  */
 export function createGlobFilter(globs: readonly string[], dot = true): (file: string) => boolean {
 	const matchers = globs.map(glob => {
 		const negated = glob.startsWith('!');
 		const pattern = negated ? glob.slice(1) : glob;
-		// Bun.Glob.match always matches dotfiles.
-		return { negated, matcher: dot ? new Bun.Glob(pattern) : new minimatch.Minimatch(pattern) };
+		return { negated, matcher: new Bun.Glob(pattern), hidden: dot ? 0 : hiddenSegments(pattern) };
 	});
 	return file => {
+		const hidden = dot ? 0 : hiddenSegments(file);
 		let matched = false;
-		for (const { negated, matcher } of matchers) {
-			if (matched === negated && matcher.match(file)) {
+		for (const { negated, matcher, hidden: required } of matchers) {
+			if (matched === negated && hidden === required && matcher.match(file)) {
 				matched = !negated;
 			}
 		}

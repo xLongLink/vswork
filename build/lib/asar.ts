@@ -8,12 +8,12 @@ import { through } from './streams.ts';
 import pickle from 'chromium-pickle-js';
 import Filesystem from 'asar/lib/filesystem.js';
 import { BuildFile } from './buildFiles.ts';
-import { createPackageMatcher } from './packageGlobs.ts';
+import { createGlobFilter } from './changedFiles.ts';
 
 export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs: string[], duplicateGlobs: string[], destFilename: string) {
-	const shouldUnpackFile = createPackageMatcher(unpackGlobs, { dot: true });
-	const shouldSkipFile = createPackageMatcher(skipGlobs);
-	const shouldDuplicateFile = createPackageMatcher(duplicateGlobs);
+	const shouldUnpackFile = createGlobFilter(unpackGlobs);
+	const shouldSkipFile = createGlobFilter(skipGlobs, false);
+	const shouldDuplicateFile = createGlobFilter(duplicateGlobs, false);
 
 	const filesystem = new Filesystem(folderPath);
 	const out: Buffer[] = [];
