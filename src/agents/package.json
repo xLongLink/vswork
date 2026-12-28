@@ -1,0 +1,19 @@
+{
+	"name": "@vswork/agents",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*.js": "./src/*.ts",
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"build": "bun ../../build/client/component.ts build",
+		"check": "bun check --no-script -p tsconfig.json",
+		"test": "bun ../../build/client/component.ts test"
+	},
+	"dependencies": {
+		"@vswork/core": "workspace:*",
+		"@vswork/platform": "workspace:*"
+	},
+	"devDependencies": {}
+}

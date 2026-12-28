@@ -1,0 +1,23 @@
+{
+	"name": "@vswork/editor",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*.js": "./src/*.ts",
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"build": "bun ../../build/client/component.ts build",
+		"check": "bun check --no-script -p tsconfig.json",
+		"test": "bun ../../build/client/component.ts test"
+	},
+	"dependencies": {
+		"@vscode/diff": "0.0.2-176",
+		"@vscode/tree-sitter-wasm": "^0.3.1",
+		"@vswork/core": "workspace:*",
+		"@vswork/platform": "workspace:*"
+	},
+	"devDependencies": {
+		"sinon": "^12.0.1"
+	}
+}
