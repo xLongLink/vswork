@@ -51,48 +51,37 @@ type ISchemaAssociations = Record<string, string[]>;
 
 type JSONLanguageStatus = { schemas: string[] };
 
-namespace SchemaAssociationNotification {
-  export const type: NotificationType<
-    ISchemaAssociations | SchemaConfiguration[]
-  > = new NotificationType("json/schemaAssociations");
-}
+const SchemaAssociationNotification = new NotificationType<
+  ISchemaAssociations | SchemaConfiguration[]
+>("json/schemaAssociations");
 
-namespace VSCodeContentRequest {
-  export const type: RequestType<string, string, any> = new RequestType(
-    "vscode/content",
-  );
-}
+const VSCodeContentRequest = new RequestType<string, string, unknown>(
+  "vscode/content",
+);
 
-namespace SchemaContentChangeNotification {
-  export const type: NotificationType<string | string[]> = new NotificationType(
-    "json/schemaContent",
-  );
-}
+const SchemaContentChangeNotification = new NotificationType<string | string[]>(
+  "json/schemaContent",
+);
 
-namespace ForceValidateRequest {
-  export const type: RequestType<string, Diagnostic[], any> = new RequestType(
-    "json/validate",
-  );
-}
+const ForceValidateRequest = new RequestType<string, Diagnostic[], unknown>(
+  "json/validate",
+);
 
-namespace ForceValidateAllRequest {
-  export const type: RequestType<void, void, any> = new RequestType(
-    "json/validateAll",
-  );
-}
+const ForceValidateAllRequest = new RequestType<void, void, unknown>(
+  "json/validateAll",
+);
 
-namespace LanguageStatusRequest {
-  export const type: RequestType<string, JSONLanguageStatus, any> =
-    new RequestType("json/languageStatus");
-}
+const LanguageStatusRequest = new RequestType<
+  string,
+  JSONLanguageStatus,
+  unknown
+>("json/languageStatus");
 
-namespace ValidateContentRequest {
-  export const type: RequestType<
-    { schemaUri: string; content: string },
-    Diagnostic[],
-    any
-  > = new RequestType("json/validateContent");
-}
+const ValidateContentRequest = new RequestType<
+  { schemaUri: string; content: string },
+  Diagnostic[],
+  unknown
+>("json/validateContent");
 
 export interface DocumentSortingParams {
   /**
@@ -105,10 +94,11 @@ export interface DocumentSortingParams {
   options: SortOptions;
 }
 
-namespace DocumentSortingRequest {
-  export const type: RequestType<DocumentSortingParams, TextEdit[], any> =
-    new RequestType("json/sort");
-}
+const DocumentSortingRequest = new RequestType<
+  DocumentSortingParams,
+  TextEdit[],
+  unknown
+>("json/sort");
 
 const workspaceContext = {
   resolveRelativePath: (relativePath: string, resource: string) => {
@@ -126,19 +116,23 @@ export interface RuntimeEnvironment {
   http?: RequestService;
   configureHttpRequests?(proxy: string | undefined, strictSSL: boolean): void;
   readonly timer: {
-    setImmediate(
-      callback: (...args: any[]) => void,
-      ...args: any[]
+    setImmediate<Args extends unknown[]>(
+      callback: (...args: Args) => void,
+      ...args: Args
     ): Disposable;
-    setTimeout(
-      callback: (...args: any[]) => void,
+    setTimeout<Args extends unknown[]>(
+      callback: (...args: Args) => void,
       ms: number,
-      ...args: any[]
+      ...args: Args
     ): Disposable;
   };
 }
 
 const sortCodeActionKind = CodeActionKind.Source.concat(".sort", ".json");
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
 
 export function startServer(
   connection: Connection,
@@ -163,11 +157,11 @@ export function startServer(
       if (builtInHandler) {
         return builtInHandler.getContent(uri);
       }
-      return connection.sendRequest(VSCodeContentRequest.type, uri).then(
+      return connection.sendRequest(VSCodeContentRequest, uri).then(
         (responseText) => {
           return responseText;
         },
-        (error: ResponseError<any>) => {
+        (error: ResponseError<unknown>) => {
           return Promise.reject(error);
         },
       );
@@ -205,9 +199,17 @@ export function startServer(
   // After the server has started the client sends an initialize request. The server receives
   // in the passed params the rootPath of the workspace plus the client capabilities.
   connection.onInitialize((params: InitializeParams): InitializeResult => {
-    const initializationOptions = params.initializationOptions || {};
-
-    const handledProtocols = initializationOptions?.handledSchemaProtocols;
+    const options: unknown = params.initializationOptions;
+    const initializationOptions = isRecord(options) ? options : {};
+    const protocols = initializationOptions.handledSchemaProtocols;
+    const handledProtocols =
+      Array.isArray(protocols) &&
+      protocols.every((protocol: unknown) => typeof protocol === "string")
+        ? protocols
+        : undefined;
+    const custom = initializationOptions.customCapabilities;
+    const formatting = isRecord(custom) ? custom.rangeFormatting : undefined;
+    const editLimit = isRecord(formatting) ? formatting.editLimit : undefined;
 
     languageService = getLanguageService({
       schemaRequestService: getSchemaRequestService(handledProtocols),
@@ -216,43 +218,21 @@ export function startServer(
       clientCapabilities: params.capabilities,
     });
 
-    function getClientCapability<T>(name: string, def: T) {
-      const keys = name.split(".");
-      let c: any = params.capabilities;
-      for (let i = 0; c && i < keys.length; i++) {
-        if (!c.hasOwnProperty(keys[i])) {
-          return def;
-        }
-        c = c[keys[i]];
-      }
-      return c;
-    }
+    const { textDocument } = params.capabilities;
 
-    clientSnippetSupport = getClientCapability(
-      "textDocument.completion.completionItem.snippetSupport",
-      false,
-    );
+    clientSnippetSupport =
+      textDocument?.completion?.completionItem?.snippetSupport ?? false;
     dynamicFormatterRegistration =
-      getClientCapability(
-        "textDocument.rangeFormatting.dynamicRegistration",
-        false,
-      ) && typeof initializationOptions.provideFormatter !== "boolean";
-    foldingRangeLimitDefault = getClientCapability(
-      "textDocument.foldingRange.rangeLimit",
-      Number.MAX_VALUE,
-    );
-    hierarchicalDocumentSymbolSupport = getClientCapability(
-      "textDocument.documentSymbol.hierarchicalDocumentSymbolSupport",
-      false,
-    );
+      (textDocument?.rangeFormatting?.dynamicRegistration ?? false) &&
+      typeof initializationOptions.provideFormatter !== "boolean";
+    foldingRangeLimitDefault =
+      textDocument?.foldingRange?.rangeLimit ?? Number.MAX_VALUE;
+    hierarchicalDocumentSymbolSupport =
+      textDocument?.documentSymbol?.hierarchicalDocumentSymbolSupport ?? false;
     formatterMaxNumberOfEdits =
-      initializationOptions.customCapabilities?.rangeFormatting?.editLimit ||
-      Number.MAX_VALUE;
+      (typeof editLimit === "number" && editLimit) || Number.MAX_VALUE;
 
-    const supportsDiagnosticPull = getClientCapability(
-      "textDocument.diagnostic",
-      undefined,
-    );
+    const supportsDiagnosticPull = textDocument?.diagnostic;
     if (supportsDiagnosticPull === undefined) {
       diagnosticsSupport = registerDiagnosticsPushSupport(
         documents,
@@ -359,7 +339,7 @@ export function startServer(
     keepLinesEnabled = settings.json?.keepLines?.enable || false;
     updateConfiguration();
 
-    const sanitizeLimitSetting = (settingValue: any) =>
+    const sanitizeLimitSetting = (settingValue: number) =>
       Math.trunc(Math.max(settingValue, 0));
     resultLimit = sanitizeLimitSetting(
       settings.json?.resultLimit || Number.MAX_VALUE,
@@ -407,40 +387,34 @@ export function startServer(
   });
 
   // The jsonValidation extension configuration has changed
-  connection.onNotification(
-    SchemaAssociationNotification.type,
-    (associations) => {
-      schemaAssociations = associations;
-      updateConfiguration();
-    },
-  );
+  connection.onNotification(SchemaAssociationNotification, (associations) => {
+    schemaAssociations = associations;
+    updateConfiguration();
+  });
 
   // A schema has changed
-  connection.onNotification(
-    SchemaContentChangeNotification.type,
-    (uriOrUris) => {
-      let needsRevalidation = false;
-      if (Array.isArray(uriOrUris)) {
-        for (const uri of uriOrUris) {
-          if (languageService.resetSchema(uri)) {
-            needsRevalidation = true;
-          }
+  connection.onNotification(SchemaContentChangeNotification, (uriOrUris) => {
+    let needsRevalidation = false;
+    if (Array.isArray(uriOrUris)) {
+      for (const uri of uriOrUris) {
+        if (languageService.resetSchema(uri)) {
+          needsRevalidation = true;
         }
-      } else {
-        needsRevalidation = languageService.resetSchema(uriOrUris);
       }
-      if (needsRevalidation) {
-        diagnosticsSupport?.requestRefresh();
-      }
-    },
-  );
+    } else {
+      needsRevalidation = languageService.resetSchema(uriOrUris);
+    }
+    if (needsRevalidation) {
+      diagnosticsSupport?.requestRefresh();
+    }
+  });
 
   // Retry schema validation on all open documents
-  connection.onRequest(ForceValidateAllRequest.type, async () => {
+  connection.onRequest(ForceValidateAllRequest, () => {
     diagnosticsSupport?.requestRefresh();
   });
 
-  connection.onRequest(ForceValidateRequest.type, async (uri) => {
+  connection.onRequest(ForceValidateRequest, async (uri) => {
     const document = documents.get(uri);
     if (document) {
       updateConfiguration();
@@ -450,7 +424,7 @@ export function startServer(
   });
 
   connection.onRequest(
-    ValidateContentRequest.type,
+    ValidateContentRequest,
     async ({ schemaUri, content }) => {
       const docURI = "vscode://schemas/temp/" + new Date().getTime();
       const document = TextDocument.create(docURI, "json", 1, content);
@@ -459,7 +433,7 @@ export function startServer(
     },
   );
 
-  connection.onRequest(LanguageStatusRequest.type, async (uri) => {
+  connection.onRequest(LanguageStatusRequest, (uri) => {
     const document = documents.get(uri);
     if (document) {
       const jsonDocument = getJSONDocument(document);
@@ -469,7 +443,7 @@ export function startServer(
     }
   });
 
-  connection.onRequest(DocumentSortingRequest.type, async (params) => {
+  connection.onRequest(DocumentSortingRequest, (params) => {
     const uri = params.uri;
     const options = params.options;
     const document = documents.get(uri);
@@ -654,7 +628,7 @@ export function startServer(
   connection.onCodeAction((codeActionParams, token) => {
     return runSafeAsync(
       runtime,
-      async () => {
+      () => {
         const document = documents.get(codeActionParams.textDocument.uri);
         if (document) {
           const sortCodeAction = CodeAction.create(

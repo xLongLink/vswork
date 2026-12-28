@@ -5,6 +5,7 @@
 
 export type JSONLanguageStatus = { schemas: string[] };
 
+import { getContributions } from "./utils/contributions";
 import {
   workspace,
   window,
@@ -74,38 +75,31 @@ import {
 import { getSchemaRequestUrl, matchesUrlPattern } from "./utils/urlMatch";
 import { escapeGlobCharacters } from "./utils/strings";
 
-namespace VSCodeContentRequest {
-  export const type: RequestType<string, string, any> = new RequestType(
-    "vscode/content",
-  );
-}
+const VSCodeContentRequest = new RequestType<string, string, unknown>(
+  "vscode/content",
+);
 
-namespace SchemaContentChangeNotification {
-  export const type: NotificationType<string | string[]> = new NotificationType(
-    "json/schemaContent",
-  );
-}
+const SchemaContentChangeNotification = new NotificationType<string | string[]>(
+  "json/schemaContent",
+);
 
-namespace ForceValidateRequest {
-  export const type: RequestType<string, Diagnostic[], any> = new RequestType(
-    "json/validate",
-  );
-}
+const ForceValidateRequest = new RequestType<string, Diagnostic[], unknown>(
+  "json/validate",
+);
 
-namespace LanguageStatusRequest {
-  export const type: RequestType<string, JSONLanguageStatus, any> =
-    new RequestType("json/languageStatus");
-}
+const LanguageStatusRequest = new RequestType<
+  string,
+  JSONLanguageStatus,
+  unknown
+>("json/languageStatus");
 
-namespace ValidateContentRequest {
-  export const type: RequestType<
-    { schemaUri: string; content: string },
-    LSPDiagnostic[],
-    any
-  > = new RequestType("json/validateContent");
-}
+const ValidateContentRequest = new RequestType<
+  { schemaUri: string; content: string },
+  LSPDiagnostic[],
+  unknown
+>("json/validateContent");
 
-interface SortOptions extends LSPFormattingOptions {}
+type SortOptions = LSPFormattingOptions;
 
 interface DocumentSortingParams {
   /**
@@ -118,17 +112,18 @@ interface DocumentSortingParams {
   readonly options: SortOptions;
 }
 
-namespace DocumentSortingRequest {
-  export interface ITextEdit {
-    range: {
-      start: { line: number; character: number };
-      end: { line: number; character: number };
-    };
-    newText: string;
-  }
-  export const type: RequestType<DocumentSortingParams, ITextEdit[], any> =
-    new RequestType("json/sort");
+interface ITextEdit {
+  range: {
+    start: { line: number; character: number };
+    end: { line: number; character: number };
+  };
+  newText: string;
 }
+const DocumentSortingRequest = new RequestType<
+  DocumentSortingParams,
+  ITextEdit[],
+  unknown
+>("json/sort");
 
 export interface ISchemaAssociations {
   [pattern: string]: string[];
@@ -139,11 +134,9 @@ export interface ISchemaAssociation {
   uri: string;
 }
 
-namespace SchemaAssociationNotification {
-  export const type: NotificationType<
-    ISchemaAssociations | ISchemaAssociation[]
-  > = new NotificationType("json/schemaAssociations");
-}
+const SchemaAssociationNotification = new NotificationType<
+  ISchemaAssociations | ISchemaAssociation[]
+>("json/schemaAssociations");
 
 type Settings = {
   json?: {
@@ -166,36 +159,35 @@ type Settings = {
 export type JSONSchemaSettings = {
   fileMatch?: string[];
   url?: string;
-  schema?: any;
+  schema?: { id?: string; [key: string]: unknown };
   folderUri?: string;
 };
 
-export namespace SettingIds {
-  export const enableFormatter = "json.format.enable";
-  export const enableKeepLines = "json.format.keepLines";
-  export const enableValidation = "json.validate.enable";
-  export const enableSchemaDownload = "json.schemaDownload.enable";
-  export const trustedDomains = "json.schemaDownload.trustedDomains";
-  export const maxItemsComputed = "json.maxItemsComputed";
-  export const editorFoldingMaximumRegions = "editor.foldingMaximumRegions";
-  export const editorColorDecoratorsLimit = "editor.colorDecoratorsLimit";
+export const SettingIds = {
+  enableFormatter: "json.format.enable",
+  enableKeepLines: "json.format.keepLines",
+  enableValidation: "json.validate.enable",
+  enableSchemaDownload: "json.schemaDownload.enable",
+  trustedDomains: "json.schemaDownload.trustedDomains",
+  maxItemsComputed: "json.maxItemsComputed",
+  editorFoldingMaximumRegions: "editor.foldingMaximumRegions",
+  editorColorDecoratorsLimit: "editor.colorDecoratorsLimit",
 
-  export const editorSection = "editor";
-  export const foldingMaximumRegions = "foldingMaximumRegions";
-  export const colorDecoratorsLimit = "colorDecoratorsLimit";
-}
+  editorSection: "editor",
+  foldingMaximumRegions: "foldingMaximumRegions",
+  colorDecoratorsLimit: "colorDecoratorsLimit",
+} as const;
 
-export namespace CommandIds {
-  export const workbenchActionOpenSettings = "workbench.action.openSettings";
-  export const workbenchTrustManage = "workbench.trust.manage";
-  export const retryResolveSchemaCommandId = "_json.retryResolveSchema";
-  export const configureTrustedDomainsCommandId =
-    "_json.configureTrustedDomains";
-  export const showAssociatedSchemaList = "_json.showAssociatedSchemaList";
-  export const clearCacheCommandId = "json.clearCache";
-  export const validateCommandId = "json.validate";
-  export const sortCommandId = "json.sort";
-}
+export const CommandIds = {
+  workbenchActionOpenSettings: "workbench.action.openSettings",
+  workbenchTrustManage: "workbench.trust.manage",
+  retryResolveSchemaCommandId: "_json.retryResolveSchema",
+  configureTrustedDomainsCommandId: "_json.configureTrustedDomains",
+  showAssociatedSchemaList: "_json.showAssociatedSchemaList",
+  clearCacheCommandId: "json.clearCache",
+  validateCommandId: "json.validate",
+  sortCommandId: "json.sort",
+} as const;
 
 export interface TelemetryReporter {
   sendTelemetryEvent(
@@ -219,14 +211,16 @@ export interface Runtime {
   schemaRequests: SchemaRequestService;
   telemetry?: TelemetryReporter;
   readonly timer: {
-    setTimeout(
-      callback: (...args: any[]) => void,
+    setTimeout<Args extends unknown[]>(
+      callback: (...args: Args) => void,
       ms: number,
-      ...args: any[]
+      ...args: Args
     ): Disposable;
   };
   logOutputChannel: LogOutputChannel;
 }
+
+export class SchemaRequestError extends Error {}
 
 export interface SchemaRequestService {
   getContent(uri: string): Promise<string>;
@@ -379,7 +373,7 @@ async function startClientWithParticipants(
             schemaRequestAliases.delete(schemaId);
           }
         }
-        await client.sendNotification(SchemaContentChangeNotification.type, [
+        await client.sendNotification(SchemaContentChangeNotification, [
           ...schemaIds,
         ]);
       }
@@ -392,10 +386,12 @@ async function startClientWithParticipants(
       CommandIds.validateCommandId,
       async (schemaUri: Uri, content: string) => {
         const diagnostics: LSPDiagnostic[] = await client.sendRequest(
-          ValidateContentRequest.type,
+          ValidateContentRequest,
           { schemaUri: schemaUri.toString(), content },
         );
-        return diagnostics.map(client.protocol2CodeConverter.asDiagnostic);
+        return diagnostics.map((d) =>
+          client.protocol2CodeConverter.asDiagnostic(d),
+        );
       },
     ),
   );
@@ -617,7 +613,7 @@ async function startClientWithParticipants(
   const schemaDocuments: { [uri: string]: boolean } = {};
 
   // handle content request
-  client.onRequest(VSCodeContentRequest.type, async (uriPath: string) => {
+  client.onRequest(VSCodeContentRequest, async (uriPath: string) => {
     const uri = Uri.parse(uriPath);
     const uriString = uri.toString(true);
     if (uri.scheme === "untitled") {
@@ -635,7 +631,7 @@ async function startClientWithParticipants(
       } catch (e) {
         throw new ResponseError(
           SchemaRequestServiceErrors.VSCodeAccessError,
-          e.toString(),
+          String(e),
           e,
         );
       }
@@ -647,7 +643,7 @@ async function startClientWithParticipants(
       } catch (e) {
         throw new ResponseError(
           SchemaRequestServiceErrors.OpenTextDocumentAccessError,
-          e.toString(),
+          String(e),
           e,
         );
       }
@@ -664,7 +660,7 @@ async function startClientWithParticipants(
       } catch (e) {
         throw new ResponseError(
           SchemaRequestServiceErrors.HTTPError,
-          e.toString(),
+          String(e),
           e,
         );
       }
@@ -697,11 +693,12 @@ async function startClientWithParticipants(
           schemaRequestAliases.set(uriPath, { requestUrl: requestUrl.href });
         }
         return content;
-      } catch (e) {
+      } catch (e: unknown) {
+        const detail = e instanceof SchemaRequestError ? e.message : e;
         throw new ResponseError(
           SchemaRequestServiceErrors.HTTPError,
-          e.toString(),
-          e,
+          String(detail),
+          detail,
         );
       }
     } else {
@@ -722,7 +719,7 @@ async function startClientWithParticipants(
   const handleContentChange = (uriString: string) => {
     if (schemaDocuments[uriString]) {
       client
-        .sendNotification(SchemaContentChangeNotification.type, uriString)
+        .sendNotification(SchemaContentChangeNotification, uriString)
         .catch(console.error);
       return true;
     }
@@ -756,7 +753,7 @@ async function startClientWithParticipants(
             "schema change detected " + uri.toString(),
           );
           client
-            .sendNotification(SchemaContentChangeNotification.type, uriString)
+            .sendNotification(SchemaContentChangeNotification, uriString)
             .catch(console.error);
         };
         const createListener = watcher.onDidCreate(handleChange);
@@ -878,7 +875,7 @@ async function startClientWithParticipants(
 
   client
     .sendNotification(
-      SchemaAssociationNotification.type,
+      SchemaAssociationNotification,
       await getSchemaAssociations(false),
     )
     .catch(console.error);
@@ -894,7 +891,7 @@ async function startClientWithParticipants(
         const associations = await getSchemaAssociations(true);
         if (generation === schemaAssociationRefreshGeneration) {
           client
-            .sendNotification(SchemaAssociationNotification.type, associations)
+            .sendNotification(SchemaAssociationNotification, associations)
             .catch(console.error);
         }
       })().catch(console.error);
@@ -950,7 +947,9 @@ async function startClientWithParticipants(
   updateRegistryWatchers();
   toDispose.push(
     new Disposable(() =>
-      registryWatchers.forEach((watcher) => watcher.dispose()),
+      registryWatchers.forEach((watcher) => {
+        watcher.dispose();
+      }),
     ),
   );
 
@@ -964,7 +963,9 @@ async function startClientWithParticipants(
   // manually register / deregister format provider based on the `json.format.enable` setting avoiding issues with late registration. See #71652.
   updateFormatterRegistration();
   toDispose.push({
-    dispose: () => rangeFormatting && rangeFormatting.dispose(),
+    dispose: () => {
+      rangeFormatting?.dispose();
+    },
   });
 
   toDispose.push(
@@ -997,7 +998,7 @@ async function startClientWithParticipants(
 
   toDispose.push(
     createLanguageStatusItem(documentSelector, (uri: string) =>
-      client.sendRequest(LanguageStatusRequest.type, uri),
+      client.sendRequest(LanguageStatusRequest, uri),
     ),
   );
 
@@ -1041,15 +1042,18 @@ async function startClientWithParticipants(
 
             return client
               .sendRequest(DocumentRangeFormattingRequest.type, params, token)
-              .then(client.protocol2CodeConverter.asTextEdits, (error) => {
-                client.handleFailedRequest(
-                  DocumentRangeFormattingRequest.type,
-                  undefined,
-                  error,
-                  [],
-                );
-                return Promise.resolve([]);
-              });
+              .then(
+                (edits) => client.protocol2CodeConverter.asTextEdits(edits),
+                (error) => {
+                  client.handleFailedRequest(
+                    DocumentRangeFormattingRequest.type,
+                    undefined,
+                    error,
+                    [],
+                  );
+                  return Promise.resolve([]);
+                },
+              );
           },
         },
       );
@@ -1065,7 +1069,7 @@ async function startClientWithParticipants(
       schemaResolutionErrorStatusBarItem.text = "$(watch)";
       schemaResolutionErrorStatusBarItem.tooltip = l10n.t("Validating...");
       const activeDocUri = activeTextEditor.document.uri.toString();
-      await client.sendRequest(ForceValidateRequest.type, activeDocUri);
+      await client.sendRequest(ForceValidateRequest, activeDocUri);
     }
   }
 
@@ -1088,7 +1092,7 @@ async function startClientWithParticipants(
       uri: document.uri.toString(),
       options,
     };
-    const edits = await client.sendRequest(DocumentSortingRequest.type, params);
+    const edits = await client.sendRequest(DocumentSortingRequest, params);
     // Here we convert the JSON objects to real TextEdit objects
     return edits.map((edit) => {
       return new TextEdit(
@@ -1245,7 +1249,9 @@ async function startClientWithParticipants(
   return {
     dispose: async () => {
       await client.stop();
-      toDispose.forEach((d) => d.dispose());
+      toDispose.forEach((d) => {
+        d.dispose();
+      });
       rangeFormatting?.dispose();
     },
   };
@@ -1264,57 +1270,48 @@ function resolveExtensionResource(extensionUri: Uri, resource: string): Uri {
 
 function getSchemaExtensionAssociations(): ISchemaAssociation[] {
   const associations: ISchemaAssociation[] = [];
-  extensions.allAcrossExtensionHosts.forEach((extension) => {
-    const packageJSON = extension.packageJSON;
-    if (
-      packageJSON &&
-      packageJSON.contributes &&
-      packageJSON.contributes.jsonValidation
-    ) {
-      const jsonValidation = packageJSON.contributes.jsonValidation;
-      if (Array.isArray(jsonValidation)) {
-        jsonValidation.forEach((jv) => {
-          const { fileMatch: initialFileMatch, url } = jv;
-          let fileMatch = initialFileMatch;
-          if (typeof fileMatch === "string") {
-            fileMatch = [fileMatch];
-          }
-          if (Array.isArray(fileMatch) && typeof url === "string") {
-            let uri: string = url;
-            if (uri[0] === "." && uri[1] === "/") {
-              uri = Uri.joinPath(extension.extensionUri, uri).toString();
-            }
-            fileMatch = fileMatch.map((fm) => {
-              if (fm[0] === "%") {
-                fm = fm.replace(/%APP_SETTINGS_HOME%/, "/User");
-                fm = fm.replace(/%MACHINE_SETTINGS_HOME%/, "/Machine");
-                fm = fm.replace(/%APP_WORKSPACES_HOME%/, "/Workspaces");
-              } else if (!fm.match(/^(\w+:\/\/|\/|!)/)) {
-                fm = "/" + fm;
-              }
-              return fm;
-            });
-            associations.push({ fileMatch, uri });
-          }
-        });
+  for (const extension of extensions.allAcrossExtensionHosts) {
+    for (const { fileMatch, url } of getContributions(
+      extension.packageJSON,
+      "jsonValidation",
+    )) {
+      const patterns: unknown =
+        typeof fileMatch === "string" ? [fileMatch] : fileMatch;
+      if (
+        typeof url !== "string" ||
+        !Array.isArray(patterns) ||
+        !patterns.every((pattern: unknown) => typeof pattern === "string")
+      ) {
+        continue;
       }
+      const uri = url.startsWith("./")
+        ? Uri.joinPath(extension.extensionUri, url).toString()
+        : url;
+      const normalized = patterns.map((fm) => {
+        if (fm[0] === "%") {
+          fm = fm.replace(/%APP_SETTINGS_HOME%/, "/User");
+          fm = fm.replace(/%MACHINE_SETTINGS_HOME%/, "/Machine");
+          fm = fm.replace(/%APP_WORKSPACES_HOME%/, "/Workspaces");
+        } else if (!fm.match(/^(\w+:\/\/|\/|!)/)) {
+          fm = "/" + fm;
+        }
+        return fm;
+      });
+      associations.push({ fileMatch: normalized, uri });
     }
-  });
+  }
   return associations;
 }
 
 function getSchemaRegistryUris(): Uri[] {
   const result: Uri[] = [];
   for (const extension of extensions.allAcrossExtensionHosts) {
-    const registrys =
-      extension.packageJSON?.contributes?.jsonValidationRegistry;
-    if (Array.isArray(registrys)) {
-      for (const registry of registrys) {
-        if (typeof registry?.url === "string") {
-          result.push(
-            resolveExtensionResource(extension.extensionUri, registry.url),
-          );
-        }
+    for (const { url } of getContributions(
+      extension.packageJSON,
+      "jsonValidationRegistry",
+    )) {
+      if (typeof url === "string") {
+        result.push(resolveExtensionResource(extension.extensionUri, url));
       }
     }
   }
@@ -1355,7 +1352,7 @@ function computeSettings(): Settings {
   const configuration = workspace.getConfiguration();
   const httpSettings = workspace.getConfiguration("http");
 
-  const normalizeLimit = (settingValue: any) =>
+  const normalizeLimit = (settingValue: number | undefined) =>
     Math.trunc(Math.max(0, Number(settingValue))) || 5000;
 
   resultLimit = normalizeLimit(
@@ -1543,13 +1540,14 @@ function updateMarkdownString(h: MarkdownString): MarkdownString {
   return n;
 }
 
-export namespace ErrorCodes {
-  export const SchemaResolveError = 0x10000;
-  export const UntrustedSchemaError =
-    SchemaResolveError + SchemaRequestServiceErrors.UntrustedSchemaError;
-  export const HTTPDisabledError =
-    SchemaResolveError + SchemaRequestServiceErrors.HTTPDisabledError;
-}
+const schemaResolveError = 0x10000;
+export const ErrorCodes = {
+  SchemaResolveError: schemaResolveError,
+  UntrustedSchemaError:
+    schemaResolveError + SchemaRequestServiceErrors.UntrustedSchemaError,
+  HTTPDisabledError:
+    schemaResolveError + SchemaRequestServiceErrors.HTTPDisabledError,
+} as const;
 
 export function isSchemaResolveError(d: Diagnostic) {
   return typeof d.code === "number" && d.code >= ErrorCodes.SchemaResolveError;

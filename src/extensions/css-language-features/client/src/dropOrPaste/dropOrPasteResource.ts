@@ -28,7 +28,7 @@ class DropOrPasteResourceProvider
       return;
     }
 
-    const snippet = await this.createUriListSnippet(document.uri, uriList);
+    const snippet = this.createUriListSnippet(document.uri, uriList);
     if (!snippet || token.isCancellationRequested) {
       return;
     }
@@ -55,7 +55,7 @@ class DropOrPasteResourceProvider
       return;
     }
 
-    const snippet = await this.createUriListSnippet(document.uri, uriList);
+    const snippet = this.createUriListSnippet(document.uri, uriList);
     if (!snippet || token.isCancellationRequested) {
       return;
     }
@@ -92,13 +92,12 @@ class DropOrPasteResourceProvider
     return new UriList(uris.map((uri) => ({ uri, str: uri.toString(true) })));
   }
 
-  private async createUriListSnippet(
+  private createUriListSnippet(
     docUri: vscode.Uri,
     uriList: UriList,
-  ): Promise<
+  ):
     | { readonly snippet: vscode.SnippetString; readonly label: string }
-    | undefined
-  > {
+    | undefined {
     if (!uriList.entries.length) {
       return;
     }

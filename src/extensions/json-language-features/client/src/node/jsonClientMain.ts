@@ -16,6 +16,7 @@ import {
   startClient,
   LanguageClientConstructor,
   SchemaRequestService,
+  SchemaRequestError,
   languageServerDescription,
   AsyncDisposable,
 } from "../jsonClient";
@@ -83,10 +84,10 @@ export async function activate(context: ExtensionContext) {
   };
 
   const timer = {
-    setTimeout(
-      callback: (...args: any[]) => void,
+    setTimeout<Args extends unknown[]>(
+      callback: (...args: Args) => void,
       ms: number,
-      ...args: any[]
+      ...args: Args
     ): Disposable {
       const handle = setTimeout(callback, ms, ...args);
       return { dispose: () => clearTimeout(handle) };
@@ -109,7 +110,7 @@ export async function activate(context: ExtensionContext) {
   });
 }
 
-export async function deactivate(): Promise<any> {
+export async function deactivate(): Promise<void> {
   if (client) {
     await client.dispose();
     client = undefined;
@@ -117,8 +118,6 @@ export async function deactivate(): Promise<any> {
 }
 
 interface IPackageInfo {
-  name: string;
-  version: string;
   aiKey: string;
   main: string;
 }
@@ -128,10 +127,25 @@ async function getPackageInfo(
 ): Promise<IPackageInfo> {
   const location = context.asAbsolutePath("./package.json");
   try {
-    return JSON.parse((await fs.readFile(location)).toString());
+    const manifest: unknown = JSON.parse(
+      (await fs.readFile(location)).toString(),
+    );
+    if (!manifest || typeof manifest !== "object") {
+      throw new Error("Invalid extension manifest");
+    }
+    return {
+      aiKey:
+        "aiKey" in manifest && typeof manifest.aiKey === "string"
+          ? manifest.aiKey
+          : "",
+      main:
+        "main" in manifest && typeof manifest.main === "string"
+          ? manifest.main
+          : "",
+    };
   } catch (e) {
     console.log(`Problems reading ${location}: ${e}`);
-    return { name: "", version: "", aiKey: "", main: "" };
+    return { aiKey: "", main: "" };
   }
 }
 
@@ -169,8 +183,15 @@ async function getSchemaRequestService(
     };
   }
 
-  const isXHRResponse = (error: any): error is XHRResponse =>
-    typeof error?.status === "number";
+  const isXHRResponse = (
+    error: unknown,
+  ): error is Pick<XHRResponse, "status"> &
+    Partial<Pick<XHRResponse, "responseText">> =>
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    typeof error.status === "number" &&
+    (!("responseText" in error) || typeof error.responseText === "string");
 
   const request = async (uri: string, etag?: string): Promise<string> => {
     const headers: Headers = {
@@ -218,11 +239,14 @@ async function getSchemaRequestService(
           status = `${status}\n${error.responseText.substring(0, 200)}`;
         }
         if (!status) {
-          status = error.toString();
+          status =
+            error instanceof Error
+              ? error.toString()
+              : Object.prototype.toString.call(error);
         }
         log.trace(`[json schema cache] Respond schema ${uri} error ${status}`);
 
-        throw status;
+        throw new SchemaRequestError(status, { cause: error });
       }
       throw error;
     }

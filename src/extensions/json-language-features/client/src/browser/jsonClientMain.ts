@@ -36,17 +36,17 @@ export async function activate(context: ExtensionContext) {
 
     const schemaRequests: SchemaRequestService = {
       getContent(uri: string) {
-        return fetch(uri, { mode: "cors" }).then(function (response: any) {
+        return fetch(uri, { mode: "cors" }).then(function (response) {
           return response.text();
         });
       },
     };
 
     const timer = {
-      setTimeout(
-        callback: (...args: any[]) => void,
+      setTimeout<Args extends unknown[]>(
+        callback: (...args: Args) => void,
         ms: number,
-        ...args: any[]
+        ...args: Args
       ): Disposable {
         const handle = setTimeout(callback, ms, ...args);
         return { dispose: () => clearTimeout(handle) };

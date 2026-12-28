@@ -6,8 +6,8 @@
 import * as l10n from "@vscode/l10n";
 
 let initialized = false;
-const pendingMessages: any[] = [];
-const messageHandler = async (e: any) => {
+const pendingMessages: MessageEvent<unknown>[] = [];
+const messageHandler = async (e: MessageEvent<{ i10lLocation?: string }>) => {
   if (!initialized) {
     const l10nLog: string[] = [];
     initialized = true;
@@ -15,18 +15,18 @@ const messageHandler = async (e: any) => {
     if (i10lLocation) {
       try {
         await l10n.config({ uri: i10lLocation });
-        l10nLog.push(`l10n: Configured to ${i10lLocation.toString()}.`);
+        l10nLog.push(`l10n: Configured to ${i10lLocation}.`);
       } catch (e) {
-        l10nLog.push(
-          `l10n: Problems loading ${i10lLocation.toString()} : ${e}.`,
-        );
+        l10nLog.push(`l10n: Problems loading ${i10lLocation} : ${e}.`);
       }
     } else {
       l10nLog.push(`l10n: No bundle configured.`);
     }
     await import("./cssServerMain.js");
     if (self.onmessage !== messageHandler) {
-      pendingMessages.forEach((msg) => self.onmessage?.(msg));
+      pendingMessages.forEach((msg) => {
+        self.onmessage?.(msg);
+      });
       pendingMessages.length = 0;
     }
     l10nLog.forEach(console.log);

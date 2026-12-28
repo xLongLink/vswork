@@ -7,30 +7,27 @@ import { Uri, workspace } from "vscode";
 import { RequestType, BaseLanguageClient } from "vscode-languageclient";
 import { Runtime } from "./cssClient";
 
-export namespace FsContentRequest {
-  export const type: RequestType<
-    { uri: string; encoding?: string },
-    string,
-    any
-  > = new RequestType("fs/content");
-}
-export namespace FsStatRequest {
-  export const type: RequestType<string, FileStat, any> = new RequestType(
-    "fs/stat",
-  );
-}
+export const FsContentRequest = new RequestType<
+  { uri: string; encoding?: string },
+  string,
+  unknown
+>("fs/content");
+export const FsStatRequest = new RequestType<string, FileStat, unknown>(
+  "fs/stat",
+);
 
-export namespace FsReadDirRequest {
-  export const type: RequestType<string, [string, FileType][], any> =
-    new RequestType("fs/readDir");
-}
+export const FsReadDirRequest = new RequestType<
+  string,
+  [string, FileType][],
+  unknown
+>("fs/readDir");
 
 export function serveFileSystemRequests(
   client: BaseLanguageClient,
   runtime: Runtime,
 ) {
   client.onRequest(
-    FsContentRequest.type,
+    FsContentRequest,
     (param: { uri: string; encoding?: string }) => {
       const uri = Uri.parse(param.uri);
       if (uri.scheme === "file" && runtime.fs) {
@@ -41,14 +38,14 @@ export function serveFileSystemRequests(
       });
     },
   );
-  client.onRequest(FsReadDirRequest.type, (uriString: string) => {
+  client.onRequest(FsReadDirRequest, (uriString: string) => {
     const uri = Uri.parse(uriString);
     if (uri.scheme === "file" && runtime.fs) {
       return runtime.fs.readDirectory(uriString);
     }
     return workspace.fs.readDirectory(uri);
   });
-  client.onRequest(FsStatRequest.type, (uriString: string) => {
+  client.onRequest(FsStatRequest, (uriString: string) => {
     const uri = Uri.parse(uriString);
     if (uri.scheme === "file" && runtime.fs) {
       return runtime.fs.stat(uriString);

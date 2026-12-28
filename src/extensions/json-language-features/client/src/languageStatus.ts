@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getContributions } from "./utils/contributions";
 import {
   window,
   languages,
@@ -44,25 +45,25 @@ interface ShowSchemasItem extends QuickPickItem {
 function getExtensionSchemaAssociations() {
   const associations: {
     fullUri: string;
-    extension: Extension<any>;
+    extension: Extension<unknown>;
     label: string;
   }[] = [];
 
   for (const extension of extensions.all) {
-    const jsonValidations = extension.packageJSON?.contributes?.jsonValidation;
-    if (Array.isArray(jsonValidations)) {
-      for (const jsonValidation of jsonValidations) {
-        let uri = jsonValidation.url;
-        if (typeof uri === "string") {
-          if (uri[0] === "." && uri[1] === "/") {
-            uri = Uri.joinPath(extension.extensionUri, uri).toString(false);
-          }
-          associations.push({
-            fullUri: uri,
-            extension,
-            label: jsonValidation.url,
-          });
+    for (const { url } of getContributions(
+      extension.packageJSON,
+      "jsonValidation",
+    )) {
+      if (typeof url === "string") {
+        let uri = url;
+        if (uri[0] === "." && uri[1] === "/") {
+          uri = Uri.joinPath(extension.extensionUri, uri).toString(false);
         }
+        associations.push({
+          fullUri: uri,
+          extension,
+          label: url,
+        });
       }
     }
   }
@@ -299,10 +300,10 @@ export function createLanguageStatusItem(
             } satisfies ShowSchemasInput,
           ],
         };
-      } catch (e) {
+      } catch (e: unknown) {
         statusItem.text = l10n.t(
           "Unable to compute used schemas: {0}",
-          e.message,
+          e instanceof Error ? e.message : String(e),
         );
         statusItem.detail = undefined;
         statusItem.command = undefined;
@@ -364,7 +365,9 @@ export function createLimitStatusItem(newItem: (limit: number) => Disposable) {
     update,
     dispose() {
       statusItem?.dispose();
-      toDispose.forEach((d) => d.dispose());
+      toDispose.forEach((d) => {
+        d.dispose();
+      });
       toDispose.length = 0;
       statusItem = undefined;
       activeLimits.clear();
@@ -454,7 +457,9 @@ export function createSchemaLoadStatusItem(
     update,
     dispose() {
       statusItem?.dispose();
-      toDispose.forEach((d) => d.dispose());
+      toDispose.forEach((d) => {
+        d.dispose();
+      });
       toDispose.length = 0;
       statusItem = undefined;
       fileSchemaErrors.clear();

@@ -19,9 +19,16 @@ let client: BaseLanguageClient | undefined;
 
 // this method is called when vs code is activated
 export async function activate(context: ExtensionContext) {
+  const manifest: unknown = extensions.getExtension(
+    "vscode.css-language-features",
+  )?.packageJSON;
   const clientMain =
-    extensions.getExtension("vscode.css-language-features")?.packageJSON
-      ?.main || "";
+    manifest &&
+    typeof manifest === "object" &&
+    "main" in manifest &&
+    typeof manifest.main === "string"
+      ? manifest.main
+      : "";
 
   const serverMain = `./server/${clientMain.indexOf("/dist/") !== -1 ? "dist" : "out"}/node/cssServerMain`;
   const serverModule = context.asAbsolutePath(serverMain);
