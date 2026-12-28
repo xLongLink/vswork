@@ -161,47 +161,29 @@ fn report_tests(
 /// candidates when that test starts failing, without bisecting builds.
 fn blame(mut engine: Engine<'_>, test: &str, since: &str, until: &str) -> Result<()> {
 	let config = engine.config;
-	let commits = engine.snapshots.commits_after(since, until)?;
-	let Some(first) = commits.first() else {
-		bail!("no commits in range")
-	};
+	let (parent, commits) = engine.snapshots.blame_range(since, until, test)?;
 	let t = Instant::now();
-	let mut base = engine.snapshot(&first.1)?;
+	let mut base = engine.snapshot(&parent)?;
 	let mut bg = Graph::build(&base, config)?;
-	let mut hits = 0;
-	for (sha, parent, subject) in &commits {
-		let changes = engine.snapshots.changes(parent, sha)?;
+	for _ in 0..commits {
+		let changes = engine.snapshots.blame_changes()?;
 		let head = engine.apply(&base, &changes)?;
 		let hg = Graph::build(&head, config)?;
 		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
-		let run_all = sel
-			.run_all
-			.as_ref()
-			.map(|r| ("run everything", r))
-			.or_else(|| {
-				sel.run_all_integration
-					.as_ref()
-					.filter(|_| head.role(test) == Role::IntegrationTest)
-					.map(|r| ("run every integration test", r))
-			});
-		if run_all.is_some() || sel.decl.iter().any(|p| &**p == test) {
-			hits += 1;
-			println!(
-				"{} {}{}",
-				&sha[..12],
-				subject,
-				run_all
-					.map(|(what, r)| format!("  [{what}: {r}]"))
-					.unwrap_or_default()
-			);
+		if let Some(line) = engine.snapshots.blame_commit(serde_json::json!({
+			"selected": sel.decl.contains(test),
+			"integration": head.role(test) == Role::IntegrationTest,
+			"runAll": sel.run_all,
+			"runAllIntegration": sel.run_all_integration,
+		}))? {
+			println!("{line}");
 		}
 		base = head;
 		bg = hg;
 	}
 	eprintln!(
-		"{hits} of {} commits can affect {test} ({} ms)",
-		commits.len(),
-		t.elapsed().as_millis()
+		"{}",
+		engine.snapshots.blame_summary(t.elapsed().as_millis())?
 	);
 	Ok(())
 }
@@ -215,49 +197,35 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
 	let changes = engine.snapshots.changes(base, head)?;
 	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, false)?;
-	if let Some(reason) = &sel.run_all {
-		println!("every unit test runs: {reason}");
-		return Ok(());
-	}
-	if !sel.decl.iter().any(|p| &**p == test) {
-		println!("the change does not select {test}");
-		return Ok(());
-	}
-	// Only the base graph has the code that the change removed.
-	for (snap, graph, seeds) in [(&hs, &hg, &sel.head_seeds), (&bs, &bg, &sel.base_seeds)] {
-		let Some(f) = snap.find(test) else {
-			continue;
-		};
-		let roots: Vec<u32> = graph.file_nodes(f as usize).collect();
-		let Some(path) = graph.path_from(&roots, seeds)? else {
-			continue;
-		};
-		let seed = path[path.len() - 1].0;
-		let data = |p: &str| !bs.role(p).is_module() && !hs.role(p).is_module();
-		let read: Vec<&str> = changes
-			.iter()
-			.map(|c| c.path.as_str())
-			.filter(|p| graph.readers(p, data(p)).0.contains(&seed))
-			.collect();
-		for (i, &(v, opener)) in path.iter().enumerate() {
-			let mut line = format!(
-				"{}{}",
-				if i == 0 { "" } else { "  -> " },
-				graph.label(snap, v)
-			);
-			if let Some(o) = opener {
-				line += &format!("  (method opened by its name in {})", graph.label(snap, o));
+	let selected = sel.decl.contains(test);
+	let mut trace = (&hs, &hg, Vec::new());
+	if selected && sel.run_all.is_none() {
+		// Only the base graph has the code that the change removed.
+		for (snap, graph, seeds) in [(&hs, &hg, &sel.head_seeds), (&bs, &bg, &sel.base_seeds)] {
+			let Some(f) = snap.find(test) else {
+				continue;
+			};
+			let roots: Vec<u32> = graph.file_nodes(f as usize).collect();
+			if let Some(path) = graph.path_from(&roots, seeds)? {
+				trace = (snap, graph, path);
+				break;
 			}
-			if v == seed && read.is_empty() {
-				line += "  (changed)";
-			} else if v == seed {
-				line += &format!("  (reads {} by path)", read.join(", "));
-			}
-			println!("{line}");
 		}
-		return Ok(());
 	}
-	bail!("found no path from {test} to the change")
+	let (snap, graph, path) = trace;
+	let mut reads = Vec::new();
+	if let Some(&(seed, _)) = path.last() {
+		for change in &changes {
+			let p = change.path.as_str();
+			let data = !bs.role(p).is_module() && !hs.role(p).is_module();
+			if graph.readers(p, data).0.contains(&seed) {
+				reads.push(p);
+			}
+		}
+	}
+	let report = graph.explain(snap, test, sel.run_all.as_deref(), selected, &path, &reads)?;
+	println!("{report}");
+	Ok(())
 }
 
 /// Replays first-parent history and compares the share of unit test work that file-level and

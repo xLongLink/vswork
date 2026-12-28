@@ -2153,23 +2153,17 @@ mod tests {
 		let roots: Vec<u32> = graph
 			.file_nodes(snap.find(test.0).unwrap() as usize)
 			.collect();
-		let path: Vec<(String, Option<String>)> = graph
-			.path_from(&roots, &seeds)
-			.unwrap()
-			.unwrap()
-			.into_iter()
-			.map(|(v, opener)| (graph.label(&snap, v), opener.map(|o| graph.label(&snap, o))))
-			.collect();
+		let path = graph.path_from(&roots, &seeds).unwrap().unwrap();
+		let report = graph
+			.explain(&snap, test.0, None, true, &path, &[])
+			.unwrap();
 		assert_eq!(
-			path,
-			vec![
-				("src/app/test/a.test.ts :: <init>".to_owned(), None),
-				("src/app/lib.ts (whole module)".to_owned(), None),
-				(
-					"src/app/lib.ts :: Service.prototype.send".to_owned(),
-					Some("src/app/test/a.test.ts :: <init>".to_owned())
-				),
-			]
+			report,
+			concat!(
+				"src/app/test/a.test.ts :: <init>\n",
+				"  -> src/app/lib.ts (whole module)\n",
+				"  -> src/app/lib.ts :: Service.prototype.send  (method opened by its name in src/app/test/a.test.ts :: <init>)  (changed)"
+			)
 		);
 	}
 }

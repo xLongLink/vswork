@@ -81,8 +81,23 @@ impl Snapshots {
 		self.reply()
 	}
 
-	pub fn commits_after(&mut self, after: &str, until: &str) -> Result<Vec<Commit>> {
-		self.send(json!({"history": {"after": after, "until": until}}))?;
+	pub fn blame_range(&mut self, after: &str, until: &str, test: &str) -> Result<(String, usize)> {
+		self.send(json!({"history": {"after": after, "until": until}, "test": test}))?;
+		self.reply()
+	}
+
+	pub fn blame_changes(&mut self) -> Result<Vec<Change>> {
+		self.send(json!({"blame": "changes"}))?;
+		self.reply()
+	}
+
+	pub fn blame_commit(&mut self, selection: serde_json::Value) -> Result<Option<String>> {
+		self.send(json!({"blame": selection}))?;
+		self.reply()
+	}
+
+	pub fn blame_summary(&mut self, elapsed_ms: u128) -> Result<String> {
+		self.send(json!({"blame": elapsed_ms}))?;
 		self.reply()
 	}
 
