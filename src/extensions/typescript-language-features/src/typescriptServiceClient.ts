@@ -250,7 +250,7 @@ export default class TypeScriptServiceClient
     );
     this.onReady(() => {
       this.bufferSyncSupport.listen();
-    });
+    }).catch(console.error);
 
     this.bufferSyncSupport.onDelete(
       (resource) => {
@@ -274,7 +274,9 @@ export default class TypeScriptServiceClient
         this.versionProvider.updateConfiguration(this._configuration);
         this._versionManager.updateConfiguration(this._configuration);
         this.pluginPathsProvider.updateConfiguration(this._configuration);
-        this._nodeVersionManager.updateConfiguration(this._configuration);
+        this._nodeVersionManager
+          .updateConfiguration(this._configuration)
+          .catch(console.error);
 
         if (this.serverState.type === ServerState.Type.Running) {
           if (
@@ -741,7 +743,7 @@ export default class TypeScriptServiceClient
   }
 
   public async showVersionPicker(): Promise<void> {
-    this._versionManager.promptUserForVersion();
+    this._versionManager.promptUserForVersion().catch(console.error);
   }
 
   public async openTsServerLogFile(): Promise<boolean> {
@@ -1224,7 +1226,7 @@ export default class TypeScriptServiceClient
           expectsResult: true,
           ...config,
         });
-        executions[0]!.finally(() => {
+        executions[0] = executions[0]!.finally(() => {
           runningServerState.toCancelOnResourceChange.delete(inFlight);
           source.dispose();
         });
@@ -1268,7 +1270,7 @@ export default class TypeScriptServiceClient
     command: keyof TypeScriptRequests,
     args: unknown,
   ): void {
-    this.executeImpl(command, args, {
+    void this.executeImpl(command, args, {
       isAsync: false,
       token: undefined,
       expectsResult: false,

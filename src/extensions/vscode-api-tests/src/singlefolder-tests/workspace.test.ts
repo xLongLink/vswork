@@ -755,7 +755,7 @@ suite("vscode API - workspace", () => {
             return firstContent.p;
           }
           if (uri.path === "/slow") {
-            slowStarted.complete();
+            void slowStarted.complete();
             return slowContent.p;
           }
           return "updated";

@@ -78,7 +78,7 @@ export class NotebookSerializer extends NotebookSerializerBase {
       const result = e.data as { id: string; data: Uint8Array };
       const task = this.tasks.get(result.id);
       if (task) {
-        task.complete(result.data);
+        void task.complete(result.data);
         this.tasks.delete(result.id);
       }
     };

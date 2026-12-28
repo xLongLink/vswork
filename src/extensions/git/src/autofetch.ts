@@ -149,7 +149,7 @@ export class AutoFetcher {
     }
 
     this.enabled = true;
-    this.run();
+    this.run().catch(() => console.error("git: run failed"));
   }
 
   disable(): void {

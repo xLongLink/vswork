@@ -723,7 +723,9 @@ async function startClientWithParticipants(
 
   const handleContentChange = (uriString: string) => {
     if (schemaDocuments[uriString]) {
-      client.sendNotification(SchemaContentChangeNotification.type, uriString);
+      client
+        .sendNotification(SchemaContentChangeNotification.type, uriString)
+        .catch(console.error);
       return true;
     }
     return false;
@@ -755,10 +757,9 @@ async function startClientWithParticipants(
           runtime.logOutputChannel.info(
             "schema change detected " + uri.toString(),
           );
-          client.sendNotification(
-            SchemaContentChangeNotification.type,
-            uriString,
-          );
+          client
+            .sendNotification(SchemaContentChangeNotification.type, uriString)
+            .catch(console.error);
         };
         const createListener = watcher.onDidCreate(handleChange);
         const changeListener = watcher.onDidChange(handleChange);
@@ -877,10 +878,12 @@ async function startClientWithParticipants(
     ),
   );
 
-  client.sendNotification(
-    SchemaAssociationNotification.type,
-    await getSchemaAssociations(false),
-  );
+  client
+    .sendNotification(
+      SchemaAssociationNotification.type,
+      await getSchemaAssociations(false),
+    )
+    .catch(console.error);
 
   let schemaAssociationRefreshGeneration = 0;
   let schemaAssociationRefreshTrigger: Disposable | undefined;
@@ -891,10 +894,9 @@ async function startClientWithParticipants(
       schemaAssociationRefreshTrigger = undefined;
       const associations = await getSchemaAssociations(true);
       if (generation === schemaAssociationRefreshGeneration) {
-        client.sendNotification(
-          SchemaAssociationNotification.type,
-          associations,
-        );
+        client
+          .sendNotification(SchemaAssociationNotification.type, associations)
+          .catch(console.error);
       }
     }, 500);
   };
@@ -973,19 +975,21 @@ async function startClientWithParticipants(
         schemaDownloadEnabled = !!workspace
           .getConfiguration()
           .get(SettingIds.enableSchemaDownload);
-        triggerValidation();
+        triggerValidation().catch(console.error);
       } else if (
         e.affectsConfiguration(SettingIds.editorFoldingMaximumRegions) ||
         e.affectsConfiguration(SettingIds.editorColorDecoratorsLimit)
       ) {
-        client.sendNotification(DidChangeConfigurationNotification.type, {
-          settings: getSettings(true),
-        });
+        client
+          .sendNotification(DidChangeConfigurationNotification.type, {
+            settings: getSettings(true),
+          })
+          .catch(console.error);
       } else if (e.affectsConfiguration(SettingIds.trustedDomains)) {
         trustedDomains = workspace
           .getConfiguration()
           .get<Record<string, boolean>>(SettingIds.trustedDomains, {});
-        triggerValidation();
+        triggerValidation().catch(console.error);
       }
     }),
   );

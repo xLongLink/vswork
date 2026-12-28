@@ -140,9 +140,7 @@ export class Throttler {
           return result;
         };
 
-        this.queuedPromise = new Promise((resolve) => {
-          this.activePromise!.then(onComplete, onComplete).then(resolve);
-        });
+        this.queuedPromise = this.activePromise.then(onComplete, onComplete);
       }
 
       return new Promise((resolve, reject) => {

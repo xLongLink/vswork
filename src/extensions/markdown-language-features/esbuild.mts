@@ -28,7 +28,7 @@ async function copyServerWorkerMain(outDir: string): Promise<void> {
   await fs.promises.copyFile(srcPath, destPath);
 }
 
-run(
+await run(
   {
     platform: "node",
     entryPoints: {

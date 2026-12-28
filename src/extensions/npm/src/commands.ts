@@ -25,7 +25,7 @@ export function runSelectedScript(context: vscode.ExtensionContext) {
     editor.selection.anchor,
   );
   if (script) {
-    runScript(context, script, document);
+    runScript(context, script, document).catch(console.error);
   } else {
     const message = vscode.l10n.t(
       "Could not find a valid npm script at the selection.",

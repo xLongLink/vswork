@@ -165,7 +165,7 @@ export async function openProjectConfigOrPromptToCreate(
 
   switch (selected) {
     case CreateConfigItem:
-      openOrCreateConfig(
+      await openOrCreateConfig(
         client.apiVersion,
         projectType,
         rootPath,

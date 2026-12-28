@@ -306,4 +306,7 @@ const main = async () => {
   }
 };
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -26,7 +26,7 @@ export function register(
         ),
         direction.value,
       );
-      tree.setInput(input);
+      tree.setInput(input).catch(console.error);
     }
   }
 
@@ -49,7 +49,7 @@ export function register(
       newInput = new TypesTreeInput(oldInput.location, direction.value);
     }
     if (newInput) {
-      tree.setInput(newInput);
+      tree.setInput(newInput).catch(console.error);
     }
   }
 
@@ -106,7 +106,7 @@ class RichTypesDirection {
 
   set value(value: TypeHierarchyDirection) {
     this._value = value;
-    this._ctxMode.set(value);
+    this._ctxMode.set(value).catch(console.error);
     this._mem.update(RichTypesDirection._key, value);
   }
 }

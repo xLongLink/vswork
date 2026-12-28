@@ -266,7 +266,7 @@ export function createLanguageStatusItem(
   );
 
   const activeEditorListener = window.onDidChangeActiveTextEditor(() => {
-    updateLanguageStatus();
+    updateLanguageStatus().catch(console.error);
   });
 
   async function updateLanguageStatus() {
@@ -314,7 +314,7 @@ export function createLanguageStatusItem(
     }
   }
 
-  updateLanguageStatus();
+  updateLanguageStatus().catch(console.error);
 
   return Disposable.from(statusItem, activeEditorListener, showSchemasCommand);
 }

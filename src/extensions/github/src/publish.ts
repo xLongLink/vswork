@@ -120,7 +120,9 @@ export async function publishRepository(
     }
   };
 
-  onDidChangeValue();
+  onDidChangeValue().catch(() =>
+    console.error("github: onDidChangeValue failed"),
+  );
 
   while (true) {
     const listener = quickpick.onDidChangeValue(onDidChangeValue);

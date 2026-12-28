@@ -78,7 +78,7 @@ suite("vscode API - tree", () => {
         this.changeEmitter.dispose();
         this.requestEmitter.dispose();
         while (this.pendingRequests.length) {
-          this.pendingRequests.shift()!.complete([]);
+          void this.pendingRequests.shift()!.complete([]);
         }
       }
 
@@ -203,7 +203,7 @@ suite("vscode API - tree", () => {
       resolveRequestWithElement(index: number, element: TreeElement): void {
         const request = this.pendingRequests[index];
         if (request) {
-          request.complete([element]);
+          void request.complete([element]);
         }
       }
 
@@ -211,7 +211,7 @@ suite("vscode API - tree", () => {
         this.changeEmitter.dispose();
         this.requestEmitter.dispose();
         while (this.pendingRequests.length) {
-          this.pendingRequests.shift()!.complete([]);
+          void this.pendingRequests.shift()!.complete([]);
         }
       }
     }
@@ -337,7 +337,7 @@ suite("vscode API - tree", () => {
       resolveRequestAt(index: number, elements: TreeElement[]): void {
         const request = this.pendingRequests[index];
         if (request) {
-          request.complete(elements);
+          void request.complete(elements);
         }
       }
 
@@ -355,7 +355,7 @@ suite("vscode API - tree", () => {
         this.changeEmitter.dispose();
         this.requestEmitter.dispose();
         while (this.pendingRequests.length) {
-          this.pendingRequests.shift()!.complete([]);
+          void this.pendingRequests.shift()!.complete([]);
         }
       }
     }
@@ -524,10 +524,10 @@ suite("vscode API - tree", () => {
         this.rootRequestEmitter.dispose();
         this.childRequestEmitter.dispose();
         while (this.rootRequests.length) {
-          this.rootRequests.shift()!.complete([]);
+          void this.rootRequests.shift()!.complete([]);
         }
         while (this.childRequests.length) {
-          this.childRequests.shift()!.complete([]);
+          void this.childRequests.shift()!.complete([]);
         }
       }
     }

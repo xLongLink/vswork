@@ -30,7 +30,7 @@ nursery = "off"
 "@typescript-eslint/default-param-last" = "warn"
 "@typescript-eslint/explicit-member-accessibility" = ["warn", { accessibility = "no-public", overrides = { parameterProperties = "off" } }]
 # The test runner owns completion and failure reporting for registered tests.
-"@typescript-eslint/no-floating-promises" = ["warn", { allowForKnownSafeCalls = [{ from = "package", package = "node:test", name = ["suite", "test"] }] }]
+"@typescript-eslint/no-floating-promises" = ["error", { allowForKnownSafeCalls = [{ from = "package", package = "node:test", name = ["suite", "test"] }] }]
 "@typescript-eslint/no-implied-eval" = "warn"
 "@typescript-eslint/no-magic-numbers" = ["warn", { ignore = [-1, 0, 1], ignoreArrayIndexes = true, ignoreEnums = true, ignoreNumericLiteralTypes = true, ignoreTypeIndexes = true, ignoreReadonlyClassProperties = true }]
 "@typescript-eslint/no-redeclare" = "warn"

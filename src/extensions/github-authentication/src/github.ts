@@ -679,7 +679,9 @@ export class GitHubSessionEngine
       ),
       renewed.expiresAfter,
     );
-    this.afterSessionLoad(session);
+    this.afterSessionLoad(session).catch(() =>
+      this._logger.error("github-authentication: afterSessionLoad failed"),
+    );
     return session;
   }
 
@@ -993,7 +995,13 @@ export class GitHubSessionEngine
     // We only want to fire a telemetry if we haven't seen this account yet in this session.
     if (!this._accountsSeen.has(session.account.id)) {
       this._accountsSeen.add(session.account.id);
-      this._githubServer.sendAdditionalTelemetryInfo(session);
+      this._githubServer
+        .sendAdditionalTelemetryInfo(session)
+        .catch(() =>
+          this._logger.error(
+            "github-authentication: sendAdditionalTelemetryInfo failed",
+          ),
+        );
     }
   }
 
@@ -1205,9 +1213,15 @@ export class GitHubSessionEngine
 					"scopes": { "classification": "PublicNonPersonalData", "purpose": "FeatureInsight", "comment": "Used to determine what scope combinations are being requested." }
 				}
 			*/
-      this._telemetryReporter?.sendTelemetryEvent("login", {
-        scopes: JSON.stringify(scopes),
-      });
+      this._telemetryReporter
+        ?.sendTelemetryEvent("login", {
+          scopes: JSON.stringify(scopes),
+        })
+        .catch(() =>
+          this._logger.error(
+            "github-authentication: sendTelemetryEvent failed",
+          ),
+        );
 
       if (options && !isGitHubAuthenticationProviderOptions(options)) {
         throw new Error("Invalid options");
@@ -1245,7 +1259,9 @@ export class GitHubSessionEngine
         scopes,
         options?.authorizationServer,
       );
-      this.afterSessionLoad(session);
+      this.afterSessionLoad(session).catch(() =>
+        this._logger.error("github-authentication: afterSessionLoad failed"),
+      );
 
       const sessionIndex = sessions.findIndex(
         (s) =>
@@ -1276,14 +1292,26 @@ export class GitHubSessionEngine
         /* __GDPR__
 					"loginCancelled" : { "owner": "TylerLeonhardt", "comment": "Used to determine how often users cancel the login flow." }
 				*/
-        this._telemetryReporter?.sendTelemetryEvent("loginCancelled");
+        this._telemetryReporter
+          ?.sendTelemetryEvent("loginCancelled")
+          .catch(() =>
+            this._logger.error(
+              "github-authentication: sendTelemetryEvent failed",
+            ),
+          );
         throw e;
       }
 
       /* __GDPR__
 				"loginFailed" : { "owner": "TylerLeonhardt", "comment": "Used to determine how often users run into an error login flow." }
 			*/
-      this._telemetryReporter?.sendTelemetryEvent("loginFailed");
+      this._telemetryReporter
+        ?.sendTelemetryEvent("loginFailed")
+        .catch(() =>
+          this._logger.error(
+            "github-authentication: sendTelemetryEvent failed",
+          ),
+        );
 
       vscode.window.showErrorMessage(
         vscode.l10n.t("Sign in failed: {0}", `${e}`),
@@ -1320,7 +1348,9 @@ export class GitHubSessionEngine
       this.sessionFor(exchanged.account, exchanged, scopes),
       exchanged.expiresAfter,
     );
-    this.afterSessionLoad(session);
+    this.afterSessionLoad(session).catch(() =>
+      this._logger.error("github-authentication: afterSessionLoad failed"),
+    );
 
     this._sessionChangeEmitter.fire({
       added: [session],
@@ -1454,7 +1484,13 @@ export class GitHubSessionEngine
       /* __GDPR__
 				"logout" : { "owner": "TylerLeonhardt", "comment": "Used to determine how often users log out of an account." }
 			*/
-      this._telemetryReporter?.sendTelemetryEvent("logout");
+      this._telemetryReporter
+        ?.sendTelemetryEvent("logout")
+        .catch(() =>
+          this._logger.error(
+            "github-authentication: sendTelemetryEvent failed",
+          ),
+        );
 
       this._logger.info(`Logging out of ${id}`);
 
@@ -1494,7 +1530,13 @@ export class GitHubSessionEngine
       /* __GDPR__
 				"logoutFailed" : { "owner": "TylerLeonhardt", "comment": "Used to determine how often logging out of an account fails." }
 			*/
-      this._telemetryReporter?.sendTelemetryEvent("logoutFailed");
+      this._telemetryReporter
+        ?.sendTelemetryEvent("logoutFailed")
+        .catch(() =>
+          this._logger.error(
+            "github-authentication: sendTelemetryEvent failed",
+          ),
+        );
 
       vscode.window.showErrorMessage(
         vscode.l10n.t("Sign out failed: {0}", `${e}`),

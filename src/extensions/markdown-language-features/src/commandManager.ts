@@ -8,7 +8,7 @@ import * as vscode from "vscode";
 export interface Command {
   readonly id: string;
 
-  execute(...args: any[]): void;
+  execute(...args: any[]): unknown;
 }
 
 export class CommandManager {
@@ -28,7 +28,11 @@ export class CommandManager {
     });
   }
 
-  #registerCommand(id: string, impl: (...args: any[]) => void, thisArg?: any) {
+  #registerCommand(
+    id: string,
+    impl: (...args: any[]) => unknown,
+    thisArg?: any,
+  ) {
     if (this.#commands.has(id)) {
       return;
     }

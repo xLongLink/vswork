@@ -45,7 +45,7 @@ export function activateEmmetExtension(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand(
       "editor.emmet.action.wrapWithAbbreviation",
       (args) => {
-        wrapWithAbbreviation(args);
+        wrapWithAbbreviation(args).catch(console.error);
       },
     ),
   );

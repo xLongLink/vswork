@@ -451,7 +451,9 @@ export class GitBlameController {
     // Clear cache when ignoreWhitespace setting changes
     if (e && e.affectsConfiguration("git.blame.ignoreWhitespace")) {
       this._repositoryBlameCache.clear();
-      this._updateTextEditorBlameInformation(window.activeTextEditor);
+      this._updateTextEditorBlameInformation(window.activeTextEditor).catch(
+        () => console.error("git: _updateTextEditorBlameInformation failed"),
+      );
       return;
     }
 
@@ -519,7 +521,9 @@ export class GitBlameController {
       this._enablementDisposables = dispose(this._enablementDisposables);
     }
 
-    this._updateTextEditorBlameInformation(window.activeTextEditor);
+    this._updateTextEditorBlameInformation(window.activeTextEditor).catch(() =>
+      console.error("git: _updateTextEditorBlameInformation failed"),
+    );
   }
 
   private _onDidOpenRepository(repository: Repository): void {
@@ -549,7 +553,9 @@ export class GitBlameController {
     }
 
     this._HEAD = repository.HEAD.commit;
-    this._updateTextEditorBlameInformation(window.activeTextEditor);
+    this._updateTextEditorBlameInformation(window.activeTextEditor).catch(() =>
+      console.error("git: _updateTextEditorBlameInformation failed"),
+    );
   }
 
   private async _getBlameInformation(
@@ -1023,7 +1029,9 @@ class GitBlameStatusBarItem {
       "${authorName} (${authorDateAgo})",
     );
 
-    this._onDidChangeBlameInformation();
+    this._onDidChangeBlameInformation().catch(() =>
+      console.error("git: _onDidChangeBlameInformation failed"),
+    );
   }
 
   private async _onDidChangeBlameInformation(): Promise<void> {

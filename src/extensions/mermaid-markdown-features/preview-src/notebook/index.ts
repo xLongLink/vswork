@@ -69,7 +69,7 @@ export async function activate(ctx: RendererContext<void>) {
           }
         },
         new AbortController().signal,
-      );
+      ).catch(console.error);
       return temp.innerHTML;
     };
     return md;

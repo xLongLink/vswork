@@ -111,7 +111,7 @@ import assert from "assert";
         if (authEnabled) {
           return auth(context, next);
         }
-        next();
+        return next();
       });
       sf.onConnect.use(({ clientSocket }) => {
         // Shortcircuit the request.

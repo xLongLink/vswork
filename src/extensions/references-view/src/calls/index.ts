@@ -26,7 +26,7 @@ export function register(
         ),
         direction.value,
       );
-      tree.setInput(input);
+      tree.setInput(input).catch(console.error);
     }
   }
 
@@ -47,7 +47,7 @@ export function register(
       newInput = new CallsTreeInput(oldInput.location, direction.value);
     }
     if (newInput) {
-      tree.setInput(newInput);
+      tree.setInput(newInput).catch(console.error);
     }
   }
 
@@ -104,9 +104,13 @@ class RichCallsDirection {
 
   set value(value: CallsDirection) {
     this._value = value;
-    this._ctxMode.set(
-      this._value === CallsDirection.Incoming ? "showIncoming" : "showOutgoing",
-    );
+    this._ctxMode
+      .set(
+        this._value === CallsDirection.Incoming
+          ? "showIncoming"
+          : "showOutgoing",
+      )
+      .catch(console.error);
     this._mem.update(RichCallsDirection._key, value);
   }
 }

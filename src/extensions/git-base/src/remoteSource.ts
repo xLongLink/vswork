@@ -76,7 +76,7 @@ class RemoteSourceProviderQuickPick implements Disposable {
 
   @debounce(300)
   private onDidChangeValue(): void {
-    this.query();
+    this.query().catch(console.error);
   }
 
   @throttle

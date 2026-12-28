@@ -29,7 +29,7 @@ export class NodeVersionManager extends Disposable {
         const useWorkspaceNode = this.canUseWorkspaceNode(workspaceVersion);
         if (useWorkspaceNode === undefined) {
           setImmediate(() => {
-            this.promptAndSetWorkspaceNode();
+            this.promptAndSetWorkspaceNode().catch(console.error);
           });
         } else if (useWorkspaceNode) {
           this._currentVersion = workspaceVersion;
@@ -43,7 +43,7 @@ export class NodeVersionManager extends Disposable {
             const useWorkspaceNode = this.canUseWorkspaceNode(workspaceVersion);
             if (useWorkspaceNode === undefined) {
               setImmediate(() => {
-                this.promptAndSetWorkspaceNode();
+                this.promptAndSetWorkspaceNode().catch(console.error);
               });
             } else if (useWorkspaceNode) {
               this.updateActiveVersion(workspaceVersion);

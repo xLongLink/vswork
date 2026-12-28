@@ -285,7 +285,7 @@ const apiTestSerializer: vscode.NotebookSerializer = {
           });
 
           if (firstCellExecuted && secondCellExecuted) {
-            def.complete();
+            void def.complete();
           }
         }),
       );

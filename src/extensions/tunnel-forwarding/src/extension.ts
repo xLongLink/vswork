@@ -322,7 +322,7 @@ class TunnelProvider implements vscode.TunnelProvider {
     child.on('exit', status => {
       const msg = `[forwarding] exited with code ${status}`;
       this.logger.log('info', msg);
-      progressP.complete(); // make sure to clear progress on unexpected exit
+      void progressP.complete(); // make sure to clear progress on unexpected exit
       if (this.isInStateWithProcess(child)) {
         this.state = { state: State.Error, error: msg };
       }
@@ -330,7 +330,7 @@ class TunnelProvider implements vscode.TunnelProvider {
 
     child.on('error', err => {
       this.logger.log('error', `[forwarding] ${err}`);
-      progressP.complete(); // make sure to clear progress on unexpected exit
+      void progressP.complete(); // make sure to clear progress on unexpected exit
       if (this.isInStateWithProcess(child)) {
         this.state = { state: State.Error, error: String(err) };
       }
@@ -356,7 +356,7 @@ class TunnelProvider implements vscode.TunnelProvider {
                   ? this.state.cleanupTimeout
                   : undefined,
             };
-            progressP.complete();
+            void progressP.complete();
           }
         } catch (e) {
           this.logger.log('error', `[forwarding] ${line}`);

@@ -174,12 +174,14 @@ class BufferSynchronizer {
             break;
         }
       }
-      this.client.execute(
-        "updateOpen",
-        { changedFiles, closedFiles, openFiles },
-        nulToken,
-        { nonRecoverable: true },
-      );
+      this.client
+        .execute(
+          "updateOpen",
+          { changedFiles, closedFiles, openFiles },
+          nulToken,
+          { nonRecoverable: true },
+        )
+        .catch(console.error);
       this._pending.clear();
     }
   }
@@ -419,13 +421,15 @@ class GetErrRequest {
         );
       }
 
-      request.finally(() => {
-        if (this._done) {
-          return;
-        }
-        this._done = true;
-        onDone();
-      });
+      request
+        .finally(() => {
+          if (this._done) {
+            return;
+          }
+          this._done = true;
+          onDone();
+        })
+        .catch(console.error);
     }
   }
 
@@ -916,9 +920,11 @@ export default class BufferSyncSupport extends Disposable {
   }
 
   private triggerDiagnostics(delay: number = 200) {
-    this.diagnosticDelayer.trigger(() => {
-      this.sendPendingDiagnostics();
-    }, delay);
+    this.diagnosticDelayer
+      .trigger(() => {
+        this.sendPendingDiagnostics();
+      }, delay)
+      .catch(console.error);
   }
 
   private requestDiagnostic(buffer: SyncedBuffer): boolean {

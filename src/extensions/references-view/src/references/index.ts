@@ -26,7 +26,7 @@ export function register(
         ),
         command,
       );
-      tree.setInput(input);
+      tree.setInput(input).catch(console.error);
     }
   }
 
@@ -80,7 +80,7 @@ export function register(
             "vscode.executeReferenceProvider",
             locations,
           );
-          tree.setInput(input);
+          await tree.setInput(input);
         },
       );
     }
@@ -96,9 +96,9 @@ export function register(
 
 const copyAllCommand = async (item: ReferenceItem | FileItem | unknown) => {
   if (item instanceof ReferenceItem) {
-    copyCommand(item.file.model);
+    await copyCommand(item.file.model);
   } else if (item instanceof FileItem) {
-    copyCommand(item.model);
+    await copyCommand(item.model);
   }
 };
 

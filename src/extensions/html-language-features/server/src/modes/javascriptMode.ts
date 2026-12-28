@@ -146,7 +146,7 @@ function getLanguageServiceHost(scriptKind: ts.ScriptKind) {
       return (await jsLanguageService).loadLibrary(fileName);
     },
     dispose() {
-      jsLanguageService.then((s) => s.service.dispose());
+      jsLanguageService.then((s) => s.service.dispose()).catch(console.error);
     },
   };
 }

@@ -18,4 +18,7 @@ async function setupMain() {
   await import("./cssServerMain.js");
   l10nLog.forEach(console.log);
 }
-setupMain();
+setupMain().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

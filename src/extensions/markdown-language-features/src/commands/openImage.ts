@@ -18,6 +18,6 @@ export class OpenImageCommand implements Command {
 
   public execute(args: { resource: string; imageSource: string }) {
     const source = vscode.Uri.parse(args.resource);
-    this.#webviewManager.openDocumentLink(args.imageSource, source);
+    return this.#webviewManager.openDocumentLink(args.imageSource, source);
   }
 }

@@ -213,7 +213,7 @@ class ServerReadyDetector extends vscode.Disposable {
       uri = util.format(format, captureString);
     }
 
-    this.openExternalWithUri(session, uri);
+    this.openExternalWithUri(session, uri).catch(console.error);
   }
 
   private async openExternalWithUri(session: vscode.DebugSession, uri: string) {
@@ -392,7 +392,7 @@ export function activate(context: vscode.ExtensionContext) {
       if (session.configuration.serverReadyAction) {
         const detector = ServerReadyDetector.start(session);
         if (detector) {
-          ServerReadyDetector.startListeningTerminalData();
+          ServerReadyDetector.startListeningTerminalData().catch(console.error);
         }
       }
     }),

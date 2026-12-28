@@ -223,9 +223,9 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
               },
               toolInvocationToken: request.toolInvocationToken,
             });
-            currentResult.complete(result);
+            void currentResult.complete(result);
           } catch (e) {
-            currentResult.error(e);
+            void currentResult.error(e);
           }
           return {};
         },

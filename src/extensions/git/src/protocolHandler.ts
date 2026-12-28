@@ -35,7 +35,7 @@ export class GitProtocolHandler implements UriHandler {
 
     switch (uri.path) {
       case "/clone":
-        this.clone(uri);
+        this.clone(uri).catch(() => console.error("git: clone failed"));
     }
   }
 

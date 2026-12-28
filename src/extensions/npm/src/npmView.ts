@@ -219,7 +219,7 @@ export class NpmScriptsTreeDataProvider implements TreeDataProvider<TreeItem> {
       script.task.definition.script,
       path.dirname(script.package.resourceUri!.fsPath),
       script.getFolder(),
-    );
+    ).catch(console.error);
   }
 
   private findScriptPosition(document: TextDocument, script?: NpmScript) {

@@ -392,7 +392,7 @@ export class CachedPublicClientApplication implements ICachedPublicClientApplica
       this._logger.debug(
         `[deviceCodeCallback] [${this._clientId}] User cancelled the device code flow.`,
       );
-      deferredPromise.cancel();
+      void deferredPromise.cancel();
       return;
     }
 
@@ -417,7 +417,7 @@ export class CachedPublicClientApplication implements ICachedPublicClientApplica
           this._logger.debug(
             `[deviceCodeCallback] [${this._clientId}] Device code flow cancelled by user.`,
           );
-          deferredPromise.cancel();
+          void deferredPromise.cancel();
         });
         try {
           await deferredPromise.p;

@@ -123,10 +123,12 @@ export class IntellisenseStatus extends Disposable {
       this._disposables,
     );
 
-    this._client.onReady(() => {
-      this._ready = true;
-      this.updateStatus();
-    });
+    this._client
+      .onReady(() => {
+        this._ready = true;
+        this.updateStatus().catch(console.error);
+      })
+      .catch(console.error);
   }
 
   override dispose() {

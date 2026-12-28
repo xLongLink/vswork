@@ -74,12 +74,15 @@ export class ShowPreviewCommand implements Command {
     allUris?: vscode.Uri[],
     previewSettings?: DynamicPreviewSettings,
   ) {
-    for (const uri of Array.isArray(allUris) ? allUris : [mainUri]) {
-      showPreview(this.#webviewManager, this.#telemetryReporter, uri, {
-        sideBySide: false,
-        locked: previewSettings?.locked,
-      });
-    }
+    const uris = Array.isArray(allUris) ? allUris : [mainUri];
+    return Promise.all(
+      uris.map((uri) =>
+        showPreview(this.#webviewManager, this.#telemetryReporter, uri, {
+          sideBySide: false,
+          locked: previewSettings?.locked,
+        }),
+      ),
+    );
   }
 }
 
@@ -98,7 +101,7 @@ export class ShowPreviewToSideCommand implements Command {
   }
 
   public execute(uri?: vscode.Uri, previewSettings?: DynamicPreviewSettings) {
-    showPreview(this.#webviewManager, this.#telemetryReporter, uri, {
+    return showPreview(this.#webviewManager, this.#telemetryReporter, uri, {
       sideBySide: true,
       locked: previewSettings?.locked,
     });
@@ -120,7 +123,7 @@ export class ShowLockedPreviewToSideCommand implements Command {
   }
 
   public execute(uri?: vscode.Uri) {
-    showPreview(this.#webviewManager, this.#telemetryReporter, uri, {
+    return showPreview(this.#webviewManager, this.#telemetryReporter, uri, {
       sideBySide: true,
       locked: true,
     });

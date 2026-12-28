@@ -165,7 +165,12 @@ export class NpmScriptHoverProvider implements HoverProvider {
     const documentUri = args.documentUri;
     const folder = workspace.getWorkspaceFolder(documentUri);
     if (folder) {
-      startDebugging(this.context, script, dirname(documentUri.fsPath), folder);
+      startDebugging(
+        this.context,
+        script,
+        dirname(documentUri.fsPath),
+        folder,
+      ).catch(console.error);
     }
   }
 }

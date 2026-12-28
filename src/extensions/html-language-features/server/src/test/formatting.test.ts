@@ -163,20 +163,20 @@ suite("HTML Embedded Formatting", () => {
   });
 
   test("HTLM & Scripts - Fixtures", async () => {
-    assertFormatWithFixture("19813.html", "19813.html");
-    assertFormatWithFixture(
+    await assertFormatWithFixture("19813.html", "19813.html");
+    await assertFormatWithFixture(
       "19813.html",
       "19813-4spaces.html",
       undefined,
       FormattingOptions.create(4, true),
     );
-    assertFormatWithFixture(
+    await assertFormatWithFixture(
       "19813.html",
       "19813-tab.html",
       undefined,
       FormattingOptions.create(1, false),
     );
-    assertFormatWithFixture("21634.html", "21634.html");
+    await assertFormatWithFixture("21634.html", "21634.html");
   });
 
   test("Script end tag", async () => {

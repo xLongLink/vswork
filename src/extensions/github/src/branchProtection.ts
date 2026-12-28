@@ -159,14 +159,21 @@ export class GitHubBranchProtectionProvider implements BranchProtectionProvider 
       [],
     );
 
-    repository.status().then(() => {
-      this.disposables.add(
-        this.githubService.onDidChangeSessions(() => {
-          this.updateRepositoryBranchProtection();
-        }),
-      );
-      this.updateRepositoryBranchProtection();
-    });
+    repository
+      .status()
+      .then(() => {
+        this.disposables.add(
+          this.githubService.onDidChangeSessions(() => {
+            this.updateRepositoryBranchProtection().catch(() =>
+              console.error("github: updateRepositoryBranchProtection failed"),
+            );
+          }),
+        );
+        this.updateRepositoryBranchProtection().catch(() =>
+          console.error("github: updateRepositoryBranchProtection failed"),
+        );
+      })
+      .catch(() => console.error("github: branchProtection.ts failed"));
   }
 
   provideBranchProtection(): BranchProtection[] {

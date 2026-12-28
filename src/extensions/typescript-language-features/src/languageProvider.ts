@@ -68,7 +68,7 @@ export default class LanguageProvider extends Disposable {
       ),
     );
 
-    client.onReady(() => this.registerProviders());
+    client.onReady(() => this.registerProviders()).catch(console.error);
   }
 
   private get documentSelector(): DocumentSelector {

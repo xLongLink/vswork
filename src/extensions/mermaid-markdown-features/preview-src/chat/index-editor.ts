@@ -8,8 +8,8 @@ import { VsCodeApi } from "./vscodeApi";
 declare function acquireVsCodeApi(): VsCodeApi;
 const vscode = acquireVsCodeApi();
 
-initializeMermaidWebview(vscode, { defaultView: "fit" }).then(
-  (panZoomHandler) => {
+initializeMermaidWebview(vscode, { defaultView: "fit" })
+  .then((panZoomHandler) => {
     if (!panZoomHandler) {
       return;
     }
@@ -48,5 +48,5 @@ initializeMermaidWebview(vscode, { defaultView: "fit" }).then(
     for (const btn of [panModeBtn, zoomInBtn, zoomOutBtn, zoomResetBtn]) {
       btn?.addEventListener("dblclick", stopClickForEditMode);
     }
-  },
-);
+  })
+  .catch(console.error);

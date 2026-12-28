@@ -431,7 +431,9 @@ export class GithubPushErrorHandler implements PushErrorHandler {
           await commands.executeCommand("vscode.open", Uri.parse(pr.html_url));
         }
       }
-    })();
+    })().catch(() =>
+      console.error("github: handlePermissionDeniedError failed"),
+    );
   }
 
   private async handlePushProtectionError(

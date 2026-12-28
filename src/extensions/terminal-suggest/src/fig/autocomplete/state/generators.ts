@@ -193,12 +193,14 @@ export const createGeneratorState = (
       const getTriggeredState = () =>
         triggerGenerator(generatorState, executeExternals);
       if (currentArg?.debounce) {
-        sleep(
+        const delay =
           typeof currentArg.debounce === "number" && currentArg.debounce > 0
             ? currentArg.debounce
-            : 200,
-        ); //.then(() => updateGenerator(generatorState, getTriggeredState));
-        return generatorState;
+            : 200;
+        return {
+          ...generatorState,
+          request: sleep(delay).then(() => getTriggeredState().request),
+        };
       }
       return getTriggeredState();
     });

@@ -149,7 +149,9 @@ function doAfterImagesLoaded(cb: () => void) {
         });
       }
     });
-    Promise.all(ps).then(() => setTimeout(cb, 0));
+    Promise.all(ps)
+      .then(() => setTimeout(cb, 0))
+      .catch(console.error);
   } else {
     setTimeout(cb, 0);
   }
@@ -397,7 +399,7 @@ async function copyImage(image: HTMLImageElement, retries = 5) {
     // Since navigator.clipboard.write requires the document to be focused, we need to wait for focus.
     // We cannot use a listener, as there is a high chance the focus is gained during the setup of the listener resulting in us missing it.
     setTimeout(() => {
-      copyImage(image, retries - 1);
+      copyImage(image, retries - 1).catch(console.error);
     }, 20);
     return;
   }
@@ -448,7 +450,7 @@ window.addEventListener(
       case "copyImage": {
         const img = document.getElementById(data.id);
         if (img instanceof HTMLImageElement) {
-          copyImage(img);
+          copyImage(img).catch(console.error);
         }
         return;
       }

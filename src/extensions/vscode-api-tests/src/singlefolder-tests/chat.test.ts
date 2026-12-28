@@ -140,10 +140,10 @@ suite("local chat participants", () => {
               request.context.history[0] instanceof ChatRequestTurn &&
                 request.context.history[0] instanceof ChatRequestTurn2,
             );
-            deferred.complete();
+            void deferred.complete();
           }
         } catch (e) {
-          deferred.error(e);
+          void deferred.error(e);
         }
       }),
     );
@@ -161,7 +161,7 @@ suite("local chat participants", () => {
     );
     participant.followupProvider = {
       provideFollowups(result, _context, _token) {
-        deferred.complete(result);
+        void deferred.complete(result);
         return [];
       },
     };
@@ -325,7 +325,7 @@ suite("local chat participants", () => {
     participant.titleProvider = {
       provideChatTitle(_context, _token) {
         calls++;
-        deferred.complete();
+        void deferred.complete();
         return "title";
       },
     };

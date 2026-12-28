@@ -104,7 +104,7 @@ suite.skip("Server", () => {
     );
 
     const onWrite1 = process.onWrite();
-    server.executeImpl(
+    void server.executeImpl(
       "geterr",
       {},
       { isAsync: false, token: nulToken, expectsResult: true },
@@ -112,7 +112,7 @@ suite.skip("Server", () => {
     assert.strictEqual((await onWrite1).seq, 0);
 
     const onWrite2 = process.onWrite();
-    server.executeImpl(
+    void server.executeImpl(
       "geterr",
       {},
       { isAsync: false, token: nulToken, expectsResult: true },

@@ -279,25 +279,16 @@ import { assertNoRpc } from "../utils";
     const firstRead = executionSync.read();
     const secondRead = executionSync.read();
 
+    async function collect(read: AsyncIterable<string>) {
+      const events: string[] = [];
+      for await (const data of read) {
+        events.push(data);
+      }
+      return events;
+    }
     const [firstReadEvents, secondReadEvents] = await Promise.all([
-      new Promise<string[]>((resolve) => {
-        (async () => {
-          const events: string[] = [];
-          for await (const data of firstRead) {
-            events.push(data);
-          }
-          resolve(events);
-        })();
-      }),
-      new Promise<string[]>((resolve) => {
-        (async () => {
-          const events: string[] = [];
-          for await (const data of secondRead) {
-            events.push(data);
-          }
-          resolve(events);
-        })();
-      }),
+      collect(firstRead),
+      collect(secondRead),
     ]);
     await endEvent;
 

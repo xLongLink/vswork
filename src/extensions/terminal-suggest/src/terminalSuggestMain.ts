@@ -436,7 +436,9 @@ export async function activate(context: vscode.ExtensionContext) {
       "\\",
     ),
   );
-  watchPathDirectories(context, currentTerminalEnv, pathExecutableCache);
+  watchPathDirectories(context, currentTerminalEnv, pathExecutableCache).catch(
+    console.error,
+  );
 
   context.subscriptions.push(
     vscode.commands.registerCommand(

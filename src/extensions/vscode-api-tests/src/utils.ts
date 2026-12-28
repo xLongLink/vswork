@@ -261,11 +261,8 @@ export class DeferredPromise<T> {
   }
 
   public cancel() {
-    new Promise<void>((resolve) => {
-      this.errorCallback(new Error("Canceled"));
-      this.rejected = true;
-      resolve();
-    });
+    this.errorCallback(new Error("Canceled"));
+    this.rejected = true;
   }
 }
 

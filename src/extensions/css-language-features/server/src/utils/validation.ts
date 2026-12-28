@@ -48,7 +48,9 @@ export function registerDiagnosticsPushSupport(
   documents.onDidClose(
     (event) => {
       cleanPendingValidation(event.document);
-      connection.sendDiagnostics({ uri: event.document.uri, diagnostics: [] });
+      connection
+        .sendDiagnostics({ uri: event.document.uri, diagnostics: [] })
+        .catch((error) => connection.console.error(String(error)));
     },
     undefined,
     disposables,
@@ -70,10 +72,12 @@ export function registerDiagnosticsPushSupport(
           try {
             const diagnostics = await validate(textDocument);
             if (request === pendingValidationRequests[textDocument.uri]) {
-              connection.sendDiagnostics({
-                uri: textDocument.uri,
-                diagnostics,
-              });
+              connection
+                .sendDiagnostics({
+                  uri: textDocument.uri,
+                  diagnostics,
+                })
+                .catch((error) => connection.console.error(String(error)));
             }
             delete pendingValidationRequests[textDocument.uri];
           } catch (e) {
@@ -135,7 +139,9 @@ export function registerDiagnosticsPullSupport(
   );
 
   function requestRefresh(): void {
-    connection.languages.diagnostics.refresh();
+    connection.languages.diagnostics
+      .refresh()
+      .catch((error) => connection.console.error(String(error)));
   }
 
   return {

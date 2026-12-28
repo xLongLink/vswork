@@ -61,9 +61,9 @@ export class SymbolsTree {
       return;
     }
 
-    this._ctxInputSource.set(input.contextValue);
-    this._ctxIsActive.set(true);
-    this._ctxHasResult.set(true);
+    this._ctxInputSource.set(input.contextValue).catch(console.error);
+    this._ctxIsActive.set(true).catch(console.error);
+    this._ctxHasResult.set(true).catch(console.error);
     vscode.commands.executeCommand(`${this.viewId}.focus`);
 
     const newInputKind =
@@ -93,7 +93,7 @@ export class SymbolsTree {
       return;
     }
 
-    this._history.add(input);
+    this._history.add(input).catch(console.error);
     this._tree.message = model.message;
 
     // navigation
@@ -140,8 +140,8 @@ export class SymbolsTree {
   clearInput(): void {
     this._sessionDisposable?.dispose();
     this._input = undefined;
-    this._ctxHasResult.set(false);
-    this._ctxInputSource.reset();
+    this._ctxHasResult.set(false).catch(console.error);
+    this._ctxInputSource.reset().catch(console.error);
     this._tree.title = vscode.l10n.t("References");
     this._tree.message =
       this._history.size === 0
@@ -222,7 +222,7 @@ class TreeDndDelegate implements vscode.TreeDragAndDropController<undefined> {
 
   update(delegate: Promise<SymbolItemDragAndDrop<unknown> | undefined>) {
     this._delegate = undefined;
-    delegate.then((value) => (this._delegate = value));
+    delegate.then((value) => (this._delegate = value)).catch(console.error);
   }
 
   handleDrag(source: undefined[], data: vscode.DataTransfer) {
@@ -349,7 +349,7 @@ class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
         new vscode.Location(item.input.location.uri, newPosition),
       );
     }
-    this._tree.setInput(newInput);
+    this._tree.setInput(newInput).catch(console.error);
   }
 
   async add(input: SymbolTreeInput<unknown>) {
@@ -374,12 +374,12 @@ class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
     // use filo-ordering of native maps
     this._inputs.delete(item.key);
     this._inputs.set(item.key, item);
-    this._ctxHasHistory.set(true);
+    this._ctxHasHistory.set(true).catch(console.error);
   }
 
   clear(): void {
     this._inputs.clear();
-    this._ctxHasHistory.set(false);
+    this._ctxHasHistory.set(false).catch(console.error);
     this._onDidChangeTreeData.fire(undefined);
   }
 
