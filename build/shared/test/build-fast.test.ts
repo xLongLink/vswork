@@ -75,6 +75,7 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
   const dist = path.join(root, "src/core/dist/vs/base/common/value.js");
   const assembled = path.join(root, "out/vs/base/common/value.js");
   assert.ok(fs.existsSync(dist));
+  await fs.promises.utimes(dist, 1, 1);
   await buildComponents(["editor"], {
     outDir: "out",
     tests: true,
@@ -92,6 +93,13 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
     (await import(path.join(root, "out/vs/editor/mainView.js"))).value,
     1,
   );
+  assert.equal(fs.statSync(dist).mtimeMs, 1000);
+  await fs.promises.unlink(dist);
+  await buildComponents(["editor"], { repoRoot: root });
+  assert.equal(await Bun.file(dist).text(), await Bun.file(assembled).text());
+  await write(root, source, "export const value = 3;");
+  await buildComponents(["editor"], { repoRoot: root });
+  assert.match(await Bun.file(dist).text(), /value = 3/);
   await write(root, source, "export const value = 2;");
   await applyIncrementalClientChanges(root, "out", [source]);
   assert.equal(
@@ -164,6 +172,19 @@ suite("build-fast planning", () => {
   });
 
   test("routes client and extension changes independently", () => {
+    assert.equal(
+      createBuildPlan(
+        savedState(),
+        environment,
+        changes([
+          "src/extensions/git/src/git.ts",
+          "src/extensions/build/compile.mts",
+        ]),
+        outputsPresent,
+        false,
+      ).extensions,
+      "full",
+    );
     assert.deepStrictEqual(
       createBuildPlan(
         savedState(),
@@ -182,7 +203,8 @@ suite("build-fast planning", () => {
           "src/main.ts",
         ],
         client: "incremental",
-        extensions: "full",
+        extensions: "incremental",
+        selectedExtensions: ["configuration-editing"],
       },
     );
   });
@@ -570,7 +592,7 @@ suite("build-fast orchestration", () => {
         { tasks: [""], lanes: [true, false] },
         { tasks: ["transpile"], lanes: [true, true] },
         { tasks: [""], lanes: [true, true] },
-        { tasks: ["transpile"], lanes: [true, true] },
+        { tasks: ["transpile --extensions git"], lanes: [true, true] },
         { tasks: [""], lanes: [true, true] },
         { tasks: clientTasks, lanes: [true, true] },
         { tasks: clientTasks, lanes: [true, true] },

@@ -6,6 +6,7 @@
 import { $, SHA256 } from "bun";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { extensionNames } from "../lib/extensionProjects.ts";
 import {
   isClientSource,
   mapWithConcurrency,
@@ -44,6 +45,7 @@ export interface BuildFastPlan {
   readonly changedPaths: readonly string[];
   readonly client: LaneMode;
   readonly extensions: LaneMode;
+  readonly selectedExtensions?: string[];
 }
 
 export type BuildFastChanges = Readonly<Record<BuildLane, readonly string[]>>;
@@ -110,6 +112,7 @@ export function createBuildPlan(
     : buildLanes;
   const changed = new Set<string>();
   const reasons = new Set<string>();
+  let selectedExtensions: string[] | undefined;
   const modes: Record<BuildLane, LaneMode> = {
     client: "skip",
     extensions: "skip",
@@ -129,7 +132,13 @@ export function createBuildPlan(
       modes[lane] = "full";
       reasons.add("build configuration or dependencies changed");
     } else if (inputs.length && modes[lane] !== "full") {
-      modes[lane] = lane === "client" ? "incremental" : "full";
+      modes[lane] = "incremental";
+      if (lane === "extensions") {
+        const names = [...new Set(inputs.map((file) => file.split("/")[2]))];
+        if (names.every((name) => extensionNames.has(name)))
+          selectedExtensions = names;
+        else modes.extensions = "full";
+      }
     }
   }
 
@@ -157,6 +166,7 @@ export function createBuildPlan(
     reason: [...reasons].join("; ") || "inputs and outputs are up to date",
     changedPaths,
     ...modes,
+    ...(selectedExtensions && { selectedExtensions }),
   };
 }
 

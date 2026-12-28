@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -63,6 +64,21 @@ async function dependencies(
   return [...built];
 }
 
+function fingerprint(files: string[]) {
+  const hash = new Bun.SHA256();
+  for (const file of files.sort()) {
+    const data = readFileSync(file);
+    hash.update(JSON.stringify([file, data.length])).update(data);
+  }
+  return hash.digest("hex");
+}
+
+function distFingerprint(dist: string) {
+  return fingerprint([
+    ...new Bun.Glob("**/*").scanSync({ cwd: dist, absolute: true, dot: true }),
+  ]);
+}
+
 export async function buildComponents(
   components: string[],
   {
@@ -88,11 +104,6 @@ export async function buildComponents(
     names,
     !!outDir,
   );
-  await Promise.all(
-    names.map((name) =>
-      rm(path.join(root, name, "dist"), { recursive: true, force: true }),
-    ),
-  );
   const assembly = new Map<string, string>();
   function destination(source: string) {
     const dist = workspaceOutput(source);
@@ -108,9 +119,63 @@ export async function buildComponents(
     }
     return file;
   }
-  await transpileFiles(root, destination, sources, compile);
+  const reused = new Set<string>();
+  const rebuild = new Set(names);
+  const stamps = [];
+  // Full client builds (including --force) always regenerate the whole tree.
+  if (!compile && components.length < moduleRoots.size) {
+    const recipe =
+      Bun.version +
+      fingerprint(
+        [
+          "index.ts",
+          "layout.ts",
+          "transpile.ts",
+          "../config/tsconfig.json",
+          "../config/tsconfig.base.json",
+        ].map((file) => path.resolve(import.meta.dirname, file)),
+      );
+    for (const name of names) {
+      const prefix = path.join(root, name, "src") + path.sep;
+      const files = [...sources, ...resources].filter((file) =>
+        file.startsWith(prefix),
+      );
+      const dist = path.join(root, name, "dist");
+      const stamp = path.join(repoRoot, ".build/components", `${name}.sha`);
+      const input = recipe + fingerprint(files);
+      if (
+        existsSync(stamp) &&
+        existsSync(dist) &&
+        readFileSync(stamp, "utf8") === input + distFingerprint(dist)
+      ) {
+        rebuild.delete(name);
+        for (const file of files) {
+          reused.add(file);
+          if (outDir)
+            destination(
+              getOutputRelativePath(
+                path.relative(root, file).replaceAll("\\", "/"),
+              ),
+            );
+        }
+      } else if (files.length) {
+        stamps.push({ dist, stamp, input });
+      }
+    }
+  }
+  await Promise.all(
+    [...rebuild].map((name) =>
+      rm(path.join(root, name, "dist"), { recursive: true, force: true }),
+    ),
+  );
+  await transpileFiles(
+    root,
+    destination,
+    sources.filter((file) => !reused.has(file)),
+    compile,
+  );
   await mapWithConcurrency(
-    resources,
+    resources.filter((file) => !reused.has(file)),
     MAX_CONCURRENT_FILE_OPERATIONS,
     (file) => {
       const source = path.relative(root, file).replaceAll("\\", "/");
@@ -126,6 +191,9 @@ export async function buildComponents(
     MAX_CONCURRENT_FILE_OPERATIONS,
     ([source, target]) => copyFile(source, target),
   );
+  for (const { stamp, input, dist } of stamps) {
+    await Bun.write(stamp, input + distFingerprint(dist));
+  }
 }
 
 export async function transpileClient(outDir: string, excludeTests = false) {

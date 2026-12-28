@@ -52,3 +52,7 @@ export const extensionProjects = [
   "src/extensions/vscode-colorize-perf-tests/tsconfig.json",
   "src/extensions/vscode-test-resolver/tsconfig.json",
 ];
+
+export const extensionNames = new Set(
+  extensionProjects.map((file) => file.split("/")[2]),
+);

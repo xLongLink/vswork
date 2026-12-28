@@ -109,8 +109,15 @@ async function build(
       ),
     );
   }
-  if (plan.extensions === "full") {
-    builds.push(runCommand(root, EXTENSION_BUILD_ARGS, "extensions"));
+  if (plan.extensions !== "skip") {
+    const args = plan.selectedExtensions
+      ? [
+          ...EXTENSION_BUILD_ARGS,
+          "--extensions",
+          plan.selectedExtensions.join(","),
+        ]
+      : EXTENSION_BUILD_ARGS;
+    builds.push(runCommand(root, args, "extensions"));
   }
   await waitForTasks(builds);
 

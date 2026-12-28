@@ -26,9 +26,11 @@ jobs:
         run: |
           git diff --name-only --no-renames -z HEAD^1 HEAD -- src/extensions/ > "$RUNNER_TEMP/extensions"
           suites=()
+          extensions=()
           while IFS= read -r -d '' file; do
             path=${file#src/extensions/}
             name=${path%%/*}
+            extensions+=("$name")
             case "$name" in
               vscode-api-tests) suites+=(api-folder api-workspace) ;;
               vscode-colorize-tests) suites+=(colorize) ;;
@@ -42,9 +44,10 @@ jobs:
             esac
           done < "$RUNNER_TEMP/extensions"
           echo "SUITES=$(printf '%s\n' "${suites[@]}" | sort -u | paste -sd,)" >> "$GITHUB_ENV"
+          echo "EXTENSIONS=$(printf '%s\n' "${extensions[@]}" | sort -u | paste -sd,)" >> "$GITHUB_ENV"
       - uses: ./.github/actions/setup
       - run: bun run transpile-client
-      - run: bun run build-fast-extensions
+      - run: bun run build-fast-extensions ${EXTENSIONS:+--check-extensions "$EXTENSIONS"}
       - run: bun run electron
       - name: Run extension host suites
         env:

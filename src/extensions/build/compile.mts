@@ -11,6 +11,7 @@ import ts from "typescript";
 import { BuildLifecycle } from "../../../build/lib/buildEvents.ts";
 import { buildExtensionMedia } from "../../../build/lib/extensionMedia.ts";
 import {
+  extensionNames,
   extensionProjectName,
   extensionProjects,
 } from "../../../build/lib/extensionProjects.ts";
@@ -211,20 +212,44 @@ export async function buildExtension(
 }
 
 export async function buildExtensions(mode: BuildMode, names: string[] = []) {
-  const projects = names.length
-    ? [...new Set(names)].map((name) => {
-        const project = extensionProjects.find(
-          (file) => extensionProjectName(file) === name,
-        );
-        if (!project) {
-          throw new Error(`Unknown extension project: ${name}`);
-        }
-        return project;
-      })
-    : extensionProjects;
+  const host = names[0] === "--check-extensions";
+  const owners =
+    host || names[0] === "--extensions"
+      ? new Set(names[1]?.split(","))
+      : undefined;
+  if (owners) {
+    if (!owners.size || names.length !== 2)
+      throw new Error("Expected comma-separated extension names");
+    for (const name of owners) {
+      if (!extensionNames.has(name))
+        throw new Error(`Unknown extension: ${name}`);
+    }
+  }
+  const projects = owners
+    ? extensionProjects.filter(
+        (project) => host || owners.has(project.split("/")[2]),
+      )
+    : names.length
+      ? [...new Set(names)].map((name) => {
+          const project = extensionProjects.find(
+            (file) => extensionProjectName(file) === name,
+          );
+          if (!project) {
+            throw new Error(`Unknown extension project: ${name}`);
+          }
+          return project;
+        })
+      : extensionProjects;
   await Promise.all([
-    buildExtensionMedia(mode === "watch"),
-    ...projects.map((project) => buildExtension(path.resolve(project), mode)),
+    buildExtensionMedia(mode === "watch", undefined, owners, host),
+    ...projects.map((project) => {
+      // Built-ins outside the selected suites can activate when the test host starts.
+      const emitOnly = host && !owners?.has(project.split("/")[2]);
+      return buildExtension(
+        path.resolve(project),
+        emitOnly ? "transpile" : mode,
+      );
+    }),
   ]);
 }
 
