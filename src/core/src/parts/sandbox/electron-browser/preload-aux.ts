@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 (function () {
-  const { ipcRenderer, webFrame, contextBridge } = require("electron");
+  const { ipcRenderer, webFrame, contextBridge } =
+    require("electron") as typeof import("electron");
 
   function validateIPC(channel: string): true | never {
     if (!channel?.startsWith("vscode:")) {

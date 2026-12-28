@@ -4,15 +4,49 @@
  *--------------------------------------------------------------------------------------------*/
 
 (function () {
-  const {
-    ipcRenderer,
-    webFrame,
-    contextBridge,
-    webUtils,
-  } = require("electron");
+  const { ipcRenderer, webFrame, contextBridge, webUtils } =
+    require("electron") as typeof import("electron");
 
   type ISandboxConfiguration =
     import("../common/sandboxTypes.js").ISandboxConfiguration;
+
+  function isEnvironment(value: unknown): value is typeof process.env {
+    return (
+      !!value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      Object.values(value).every(
+        (entry) => entry === undefined || typeof entry === "string",
+      )
+    );
+  }
+
+  function isWindowConfiguration(
+    value: unknown,
+  ): value is ISandboxConfiguration {
+    return (
+      !!value &&
+      typeof value === "object" &&
+      "windowId" in value &&
+      typeof value.windowId === "number" &&
+      "appRoot" in value &&
+      typeof value.appRoot === "string" &&
+      "product" in value &&
+      !!value.product &&
+      typeof value.product === "object" &&
+      "nls" in value &&
+      !!value.nls &&
+      typeof value.nls === "object" &&
+      (!("messages" in value.nls) ||
+        value.nls.messages === undefined ||
+        Array.isArray(value.nls.messages)) &&
+      "userEnv" in value &&
+      isEnvironment(value.userEnv) &&
+      (!("zoomLevel" in value) ||
+        value.zoomLevel === undefined ||
+        typeof value.zoomLevel === "number")
+    );
+  }
 
   //#region Utilities
 
@@ -52,8 +86,13 @@
       validateIPC(windowConfigIpcChannel);
 
       // Resolve configuration from electron-main
-      const resolvedConfiguration: ISandboxConfiguration = (configuration =
-        await ipcRenderer.invoke(windowConfigIpcChannel));
+      const resolvedConfiguration: unknown = await ipcRenderer.invoke(
+        windowConfigIpcChannel,
+      );
+      if (!isWindowConfiguration(resolvedConfiguration)) {
+        throw new Error("Invalid window configuration");
+      }
+      configuration = resolvedConfiguration;
 
       // Apply `userEnv` directly
       Object.assign(process.env, resolvedConfiguration.userEnv);
@@ -70,6 +109,7 @@
     } catch (error) {
       throw new Error(
         `Preload: unable to fetch vscode-window-config: ${error}`,
+        { cause: error },
       );
     }
   })();
@@ -87,10 +127,12 @@
   const resolveShellEnv: Promise<typeof process.env> = (async () => {
     // Resolve `userEnv` from configuration and
     // `shellEnv` from the main side
-    const [userEnv, shellEnv] = await Promise.all([
-      (async () => (await resolveConfiguration).userEnv)(),
-      ipcRenderer.invoke("vscode:fetchShellEnv"),
+    const shell: Promise<unknown> = ipcRenderer.invoke("vscode:fetchShellEnv");
+    const [{ userEnv }, shellEnv] = await Promise.all([
+      resolveConfiguration,
+      shell,
     ]);
+    if (!isEnvironment(shellEnv)) throw new Error("Invalid shell environment");
 
     return { ...process.env, ...shellEnv, ...userEnv };
   })();

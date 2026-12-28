@@ -36,9 +36,10 @@ let localizedStrings: IBrowserViewPreloadLocalizedStrings = {
  * Learn more: see Electron docs for Security, contextBridge, and Context Isolation.
  */
 function init() {
-  const { contextBridge, ipcRenderer } = require("electron");
+  const { contextBridge, ipcRenderer } =
+    require("electron") as typeof import("electron");
   let dialogProbeToken: string | undefined;
-  const nativeConfirm = window.confirm;
+  const nativeConfirm = window.confirm.bind(window);
 
   // #######################################################################
   // ###                                                                 ###
@@ -329,19 +330,24 @@ function init() {
 
   const mainWorldHelpers = {
     getElement,
-    prompt(message = "", defaultValue = ""): string | null {
-      dialogProbeToken ??= ipcRenderer.sendSync(
-        "vscode:browserView:dialogProbe",
-      );
+    prompt: (message = "", defaultValue = ""): string | null => {
+      if (dialogProbeToken === undefined) {
+        const token: unknown = ipcRenderer.sendSync(
+          "vscode:browserView:dialogProbe",
+        );
+        if (typeof token !== "string") return null;
+        dialogProbeToken = token;
+      }
       // Let Blink apply modal eligibility, including inherited and CSP sandbox restrictions.
       if (!nativeConfirm(dialogProbeToken)) {
         return null;
       }
-      return ipcRenderer.sendSync(
+      const result: unknown = ipcRenderer.sendSync(
         "vscode:browserView:prompt",
         String(message),
         String(defaultValue),
       );
+      return typeof result === "string" ? result : null;
     },
     /** Opaque token exposed for CDP-side frame matching. */
     getFrameToken(): string {
