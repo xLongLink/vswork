@@ -281,9 +281,9 @@ class WriteableStreamImpl<T> implements WriteableStream<T> {
         typeof this.options?.highWaterMark === "number" &&
         this.buffer.data.length > this.options.highWaterMark
       ) {
-        return new Promise((resolve) =>
-          this.pendingWritePromises.push(resolve),
-        );
+        return new Promise((resolve) => {
+          this.pendingWritePromises.push(resolve);
+        });
       }
     }
   }

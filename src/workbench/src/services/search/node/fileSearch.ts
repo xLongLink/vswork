@@ -313,7 +313,7 @@ export class FileWalker {
     }
 
     const traverse = (traversal: ITraversalOptions) =>
-      new Promise<Error | undefined>((resolve) =>
+      new Promise<Error | undefined>((resolve) => {
         this.cmdTraversal(
           folderQuery,
           numThreads,
@@ -321,8 +321,8 @@ export class FileWalker {
           onMessage,
           resolve,
           traversal,
-        ),
-      );
+        );
+      });
     const seenPaths = new Set<string>();
     const err = await traverse({ seenPaths });
     if (err || this.isCanceled || this.isLimitHit) {

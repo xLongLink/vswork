@@ -74,9 +74,9 @@ suite("Voice input decorations", () => {
     );
 
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        dom.getWindow(input).requestAnimationFrame(() => resolve()),
-      );
+      new Promise<void>((resolve) => {
+        dom.getWindow(input).requestAnimationFrame(() => resolve());
+      });
     const overlay = input.querySelector<HTMLElement>(
       ".voice-transcript-overlay-scrollable",
     )!;

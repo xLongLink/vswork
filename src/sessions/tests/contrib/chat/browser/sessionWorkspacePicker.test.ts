@@ -8057,7 +8057,9 @@ suite("WorkspacePicker - Connection Status", () => {
         availabilityChecks++;
         activeChecks++;
         maximumActiveChecks = Math.max(maximumActiveChecks, activeChecks);
-        await new Promise<void>((resolve) => pendingChecks.push(resolve));
+        await new Promise<void>((resolve) => {
+          pendingChecks.push(resolve);
+        });
         activeChecks--;
         return false;
       },

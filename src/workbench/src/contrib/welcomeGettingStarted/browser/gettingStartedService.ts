@@ -542,9 +542,9 @@ export class WalkthroughsService
           this.tasExperimentService?.getTreatment<string>(
             `gettingStarted.overrideCategory.${extension.identifier.value + "." + walkthrough.id}.when`,
           ),
-          new Promise<string | undefined>((resolve) =>
-            setTimeout(() => resolve(walkthrough.when), 5000),
-          ),
+          new Promise<string | undefined>((resolve) => {
+            setTimeout(() => resolve(walkthrough.when), 5000);
+          }),
         ]);
 
         if (

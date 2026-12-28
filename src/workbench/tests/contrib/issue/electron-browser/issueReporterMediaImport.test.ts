@@ -1884,9 +1884,9 @@ suite("Issue reporter media import lifecycle", () => {
     first.pane.dispose();
     const second = await createPane(first.input, first.files);
     const restored = second.editor.scrollTop;
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     assert.deepStrictEqual(
       { before, restored, afterLayout: second.editor.scrollTop },
       { before: 100, restored: 100, afterLayout: 100 },

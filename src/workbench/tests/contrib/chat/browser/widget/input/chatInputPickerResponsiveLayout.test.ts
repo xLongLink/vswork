@@ -36,9 +36,9 @@ suite("ChatInputPickerResponsiveLayout", () => {
   ): Promise<void> {
     const targetWindow = dom.getWindow(element);
     for (let i = 0; i < count; i++) {
-      await new Promise<void>((resolve) =>
-        targetWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        targetWindow.requestAnimationFrame(() => resolve());
+      });
     }
   }
 

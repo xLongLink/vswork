@@ -195,7 +195,9 @@ suite("BrowserViewInspector", () => {
     assert.strictEqual(child.evaluationRequested, true);
     child.close();
     await child.evaluation.complete({ result: { value: "frame-token" } });
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
 
     // Inspect retained sessions without exposing test-only API.
     assert.strictEqual(inspector["_registry"]["_pendingSessions"].size, 0);
@@ -264,7 +266,9 @@ suite("BrowserViewInspector", () => {
     await Promise.resolve();
     main.fireEvent(contextCreated("main-context", "main-frame"));
     child.fireEvent(contextCreated("iframe-context", "iframe-frame"));
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
 
     // Inspect adopted frames without exposing test-only API.
     const registry = inspector["_registry"];
@@ -304,7 +308,9 @@ suite("BrowserViewInspector", () => {
     await inspector.toggleElementSelection(true);
     await Promise.resolve();
     child.fireEvent(contextCreated("iframe-context", "iframe-frame"));
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
 
     // Inspect adopted frames without exposing test-only API.
     assert.deepStrictEqual(
@@ -330,7 +336,9 @@ suite("BrowserViewInspector", () => {
       main: ICDPConnection,
     ) {
       await ready.complete(main);
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
     }
 
     test("does not start after being disabled", async () => {
@@ -469,7 +477,9 @@ suite("BrowserViewInspector", () => {
     await Promise.resolve();
     main.fireEvent(contextCreated("main-context", "main-frame"));
     child.fireEvent(contextCreated("iframe-context", "iframe-frame"));
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
 
     assert.deepStrictEqual(
       {

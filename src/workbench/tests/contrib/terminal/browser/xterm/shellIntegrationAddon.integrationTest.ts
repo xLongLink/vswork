@@ -282,7 +282,9 @@ suite("Terminal Contrib Shell Integration Recordings", () => {
               );
             }
             promises.push(
-              new Promise<void>((r) => xterm.write(event.data, () => r())),
+              new Promise<void>((r) => {
+                xterm.write(event.data, () => r());
+              }),
             );
             await Promise.all(promises);
             break;

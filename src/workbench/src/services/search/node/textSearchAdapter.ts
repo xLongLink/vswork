@@ -23,7 +23,7 @@ export class TextSearchEngineAdapter {
     private numThreads?: number,
   ) {}
 
-  search(
+  async search(
     token: CancellationToken,
     onResult: (matches: ISerializedFileMatch[]) => void,
     onMessage: (message: IProgressMessage) => void,
@@ -32,14 +32,14 @@ export class TextSearchEngineAdapter {
       (!this.query.folderQueries || !this.query.folderQueries.length) &&
       (!this.query.extraFileResources || !this.query.extraFileResources.length)
     ) {
-      return Promise.resolve({
+      return {
         type: "success",
         limitHit: false,
         stats: {
           type: "searchProcess",
         },
         messages: [],
-      });
+      };
     }
 
     const pretendOutputChannel = {
@@ -52,22 +52,15 @@ export class TextSearchEngineAdapter {
       new RipgrepTextSearchEngine(pretendOutputChannel, this.numThreads),
       pfs,
     );
-    return new Promise((resolve, reject) => {
-      return textSearchManager
-        .search((matches) => {
-          onResult(matches.map(fileMatchToSerialized));
-        }, token)
-        .then(
-          (c) =>
-            resolve({
-              limitHit: c.limitHit ?? false,
-              type: "success",
-              stats: c.stats,
-              messages: c.messages,
-            }),
-          reject,
-        );
-    });
+    const result = await textSearchManager.search((matches) => {
+      onResult(matches.map(fileMatchToSerialized));
+    }, token);
+    return {
+      limitHit: result.limitHit ?? false,
+      type: "success",
+      stats: result.stats,
+      messages: result.messages,
+    };
   }
 }
 

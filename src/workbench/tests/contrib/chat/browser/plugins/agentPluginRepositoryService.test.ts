@@ -1434,7 +1434,9 @@ suite("AgentPluginRepositoryService", () => {
         cloneRepository: async () => {
           cloneCount++;
           // Simulate async clone by yielding, then mark repo as existing
-          await new Promise<void>((r) => setTimeout(r, 0));
+          await new Promise<void>((r) => {
+            setTimeout(r, 0);
+          });
           repoExists = true;
         },
       }),

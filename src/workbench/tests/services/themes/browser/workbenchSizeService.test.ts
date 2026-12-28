@@ -633,9 +633,9 @@ suite("WorkbenchSizeService", () => {
         characterData: true,
       });
     });
-    await new Promise<void>((resolve) =>
-      targetWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      targetWindow.requestAnimationFrame(() => resolve());
+    });
     assert.deepStrictEqual(
       {
         initial,
@@ -746,9 +746,9 @@ suite("WorkbenchSizeService", () => {
     corners.setAnchor(anchor, editor);
     const split = read();
     root.classList.add("modern-ui-compact");
-    await new Promise<void>((resolve) =>
-      getWindow(root).setTimeout(resolve, 0),
-    );
+    await new Promise<void>((resolve) => {
+      getWindow(root).setTimeout(resolve, 0);
+    });
     const compact = read();
     root.classList.remove("modern-ui-compact");
     overlay.content.classList.add("notebook-overlay-modal");

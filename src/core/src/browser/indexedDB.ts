@@ -258,7 +258,8 @@ export class IndexedDB {
       // Open a IndexedDB Cursor to iterate over key/values
       const cursor = objectStore.openCursor();
       if (!cursor) {
-        return resolve(items); // this means the `ItemTable` was empty
+        resolve(items);
+        return; // this means the `ItemTable` was empty
       }
 
       // Iterate over rows of `ItemTable` until the end

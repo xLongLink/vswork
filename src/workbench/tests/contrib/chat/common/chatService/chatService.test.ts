@@ -5643,7 +5643,9 @@ suite("ChatService", () => {
     );
 
     // Yield to let the dequeued request's async chain progress (extension activation, addRequest, etc.)
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     // Step 4: Simulate what _resendPendingRequests does (the commit handler)
     // This is the recovery: cancel the in-flight, remove remaining, re-send all on target
@@ -11427,7 +11429,9 @@ suite("ChatService", () => {
         content: new MarkdownString(" here."),
       });
       local.response?.complete();
-      await new Promise<void>((resolve) => queueMicrotask(resolve));
+      await new Promise<void>((resolve) => {
+        queueMicrotask(resolve);
+      });
 
       assert.deepStrictEqual(
         {
@@ -12117,7 +12121,9 @@ suite("ChatService", () => {
         .getRequests()
         .map((request) => request.message.text);
       local.response?.complete();
-      await new Promise<void>((resolve) => queueMicrotask(resolve));
+      await new Promise<void>((resolve) => {
+        queueMicrotask(resolve);
+      });
       assert.deepStrictEqual(
         {
           whileActive,

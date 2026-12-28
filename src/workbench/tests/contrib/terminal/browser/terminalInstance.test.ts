@@ -685,9 +685,9 @@ suite("Workbench - TerminalInstance", () => {
         new TestTerminalInstanceService(),
       );
       let resolveTrust!: (trusted: boolean) => void;
-      const trustRequest = new Promise<boolean>(
-        (resolve) => (resolveTrust = resolve),
-      );
+      const trustRequest = new Promise<boolean>((resolve) => {
+        resolveTrust = resolve;
+      });
       const instantiationService = createTerminalInstantiationService(
         terminalInstanceService,
         undefined,
@@ -712,7 +712,9 @@ suite("Workbench - TerminalInstance", () => {
         new TestTerminalInstanceService(),
       );
       let allowLaunch!: (value: boolean) => void;
-      const trust = new Promise<boolean>((resolve) => (allowLaunch = resolve));
+      const trust = new Promise<boolean>((resolve) => {
+        allowLaunch = resolve;
+      });
       const services = createTerminalInstantiationService(
         terminalInstanceService,
         new Workspace("empty"),

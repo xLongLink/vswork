@@ -1115,7 +1115,9 @@ suite("Chat setup dialog cancellation", () => {
     let resolveShow: ((value: ChatSetupStrategy) => void) | undefined;
     const dialog = {
       show: () =>
-        new Promise<ChatSetupStrategy>((resolve) => (resolveShow = resolve)),
+        new Promise<ChatSetupStrategy>((resolve) => {
+          resolveShow = resolve;
+        }),
       dispose: () => {
         if (!disposed) {
           disposed = true;

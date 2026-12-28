@@ -2452,9 +2452,9 @@ suite("ChatTerminalToolOutputSection layout", () => {
 
     section["_scheduleOutputRelayout"]();
     section.dispose();
-    await new Promise<void>((resolve) =>
-      store.add(scheduleAtNextAnimationFrame(mainWindow, resolve)),
-    );
+    await new Promise<void>((resolve) => {
+      store.add(scheduleAtNextAnimationFrame(mainWindow, resolve));
+    });
 
     assert.deepStrictEqual(
       { reflows, layouts, scrolls },

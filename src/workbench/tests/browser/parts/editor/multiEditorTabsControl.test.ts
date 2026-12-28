@@ -427,11 +427,11 @@ suite("MultiEditorTabsControl", () => {
       container: new Dimension(width, 33),
       available: new Dimension(width, 300),
     });
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
   }
 
   function getTabStrokeStyle(tab: HTMLElement): CSSStyleDeclaration {
@@ -1047,11 +1047,11 @@ suite("MultiEditorTabsControl", () => {
     const previousOptions = partOptions;
     addMenuVisible = false;
     addMenuChange.fire();
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
     const hiddenAddClippingCleared = Array.from(
       tabs.querySelectorAll<HTMLElement>(".tab"),
     ).every((tab) => !tab.style.clipPath);
@@ -1137,11 +1137,11 @@ suite("MultiEditorTabsControl", () => {
               },
               { forceRevealActiveTab: true },
             );
-            await new Promise<void>((resolve) =>
+            await new Promise<void>((resolve) => {
               disposables.add(
                 scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-              ),
-            );
+              );
+            });
             const strip = container.querySelector<HTMLElement>(
               ".tabs-and-actions-container",
             )!;
@@ -1369,11 +1369,11 @@ suite("MultiEditorTabsControl", () => {
           for (const visible of [false, true, false, true]) {
             addMenuVisible = visible;
             addMenuChange.fire();
-            await new Promise<void>((resolve) =>
+            await new Promise<void>((resolve) => {
               disposables.add(
                 scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-              ),
-            );
+              );
+            });
             const add =
               container.querySelector<HTMLElement>(".tabs-bar-add-tab");
             results.push({
@@ -2363,11 +2363,11 @@ suite("MultiEditorTabsControl", () => {
             cancelable: true,
           }),
         );
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
       }
       const revealedFill = longTabs[1]
         .querySelector<HTMLElement>(".tab-fill")!
@@ -2447,11 +2447,11 @@ suite("MultiEditorTabsControl", () => {
             cancelable: true,
           }),
         );
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
         const viewportBounds = tabs.getBoundingClientRect();
         const close = longTabs[index].querySelector<HTMLElement>(
           ".tab-actions .action-label",
@@ -3411,11 +3411,11 @@ suite("MultiEditorTabsControl", () => {
             `Decoration layout did not settle for badge state ${enabled}`,
           );
         }
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
       }
       widths.push(tab.getBoundingClientRect().width);
     }
@@ -4006,11 +4006,11 @@ suite("MultiEditorTabsControl", () => {
             oldOptions = partOptions;
             partOptions = { ...partOptions, tabActionReserveSpace };
             control.updateOptions(oldOptions, partOptions);
-            await new Promise<void>((resolve) =>
+            await new Promise<void>((resolve) => {
               disposables.add(
                 scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-              ),
-            );
+              );
+            });
             widths.push(tab.getBoundingClientRect().width);
             persistentStable &&= persistentTabs.every(
               (tab, index) =>
@@ -4607,11 +4607,11 @@ suite("MultiEditorTabsControl", () => {
       { container: new Dimension(240, 33), available: new Dimension(240, 300) },
       { forceRevealActiveTab: true },
     );
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
     const tab = container.querySelectorAll<HTMLElement>(
       ".tabs-container > .tab",
     )[1];
@@ -4692,11 +4692,11 @@ suite("MultiEditorTabsControl", () => {
           },
           { forceRevealActiveTab: true },
         );
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
         const tab = container.querySelector<HTMLElement>(".tab.active")!;
         const fill = tab.querySelector<HTMLElement>(".tab-fill")!;
         const close = tab.querySelector<HTMLElement>(".action-label")!;
@@ -4781,11 +4781,11 @@ suite("MultiEditorTabsControl", () => {
       { container: new Dimension(240, 33), available: new Dimension(240, 300) },
       { forceRevealActiveTab: true },
     );
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
     const tabs = container.querySelector<HTMLElement>(".tabs-container")!;
     const add = container.querySelector<HTMLElement>(".tabs-bar-add-tab")!;
     const close = container.querySelector<HTMLElement>(
@@ -4863,11 +4863,11 @@ suite("MultiEditorTabsControl", () => {
         },
         { forceRevealActiveTab: true },
       );
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         disposables.add(
           scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-        ),
-      );
+        );
+      });
     };
     const results = [];
     for (const { width, from } of [
@@ -5301,11 +5301,11 @@ suite("MultiEditorTabsControl", () => {
     };
 
     multiRowControl.updateEditorDirty(stickyEditor);
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
 
     assert.deepStrictEqual(
       {
@@ -7120,22 +7120,22 @@ suite("MultiEditorTabsControl", () => {
       container: new Dimension(150, 33),
       available: new Dimension(150, wrappedHeights.tabs),
     });
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
     const constrainedByTabsHeight = strip.classList.contains("wrapping");
 
     control.layout({
       container: new Dimension(150, 33),
       available: new Dimension(150, wrappedHeights.strip),
     });
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
 
     assert.deepStrictEqual(
       {
@@ -8612,11 +8612,11 @@ suite("MultiEditorTabsControl", () => {
             },
             { forceRevealActiveTab: true },
           );
-          await new Promise<void>((resolve) =>
+          await new Promise<void>((resolve) => {
             disposables.add(
               scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-            ),
-          );
+            );
+          });
           const tabs = container.querySelector<HTMLElement>(".tabs-container")!;
           tabs.classList.add("scroll");
           tabs.scrollLeft = 0;
@@ -9124,11 +9124,11 @@ suite("MultiEditorTabsControl", () => {
         container: new Dimension(width, 33),
         available: new Dimension(width, 200),
       });
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         disposables.add(
           scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-        ),
-      );
+        );
+      });
     };
     const tabs = container.querySelector<HTMLElement>(".tabs-container")!;
     const scroll = (left: number) => {
@@ -9600,11 +9600,11 @@ suite("MultiEditorTabsControl", () => {
       container: new Dimension(180, 33),
       available: new Dimension(180, 200),
     });
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
 
     const tabs = container.querySelector<HTMLElement>(".tabs-container")!;
     const [firstTab, activeTab] = tabs.querySelectorAll<HTMLElement>(".tab");
@@ -9623,11 +9623,11 @@ suite("MultiEditorTabsControl", () => {
     const invalidatedBeforeLayout =
       overflowEdge.style.left === "" &&
       !activeTab.classList.contains("connected-tab-right-edge");
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       disposables.add(
         scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-      ),
-    );
+      );
+    });
 
     const rebuiltAfterLayout = overflowEdge.style.left !== "";
     firstEditor.capabilities = EditorInputCapabilities.CannotClose;

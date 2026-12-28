@@ -98,9 +98,9 @@ suite("CompareAgentsSpotlight", () => {
         ),
       );
     const frame = () =>
-      new Promise<void>((resolve) =>
-        store.add(scheduleAtNextAnimationFrame(getWindow(button), resolve)),
-      );
+      new Promise<void>((resolve) => {
+        store.add(scheduleAtNextAnimationFrame(getWindow(button), resolve));
+      });
     return {
       button,
       runs,

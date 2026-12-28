@@ -1974,11 +1974,11 @@ suite("Sessions - SessionsList workspaces", () => {
             );
         const before = pinned();
         harness.workspacesService.managedWorkspaces.set([agents], undefined);
-        await new Promise<void>((resolve) =>
+        await new Promise<void>((resolve) => {
           disposables.add(
             scheduleAtNextAnimationFrame(mainWindow, () => resolve(), -1000),
-          ),
-        );
+          );
+        });
 
         assert.deepStrictEqual(
           { before, after: pinned() },

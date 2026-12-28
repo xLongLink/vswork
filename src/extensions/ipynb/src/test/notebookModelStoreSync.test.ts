@@ -502,9 +502,9 @@ suite(`Notebook Model Store Sync`, () => {
   });
   test("Wait for pending updates to complete when saving", async () => {
     let resolveApplyEditPromise: (value: boolean) => void;
-    const promise = new Promise<boolean>(
-      (resolve) => (resolveApplyEditPromise = resolve),
-    );
+    const promise = new Promise<boolean>((resolve) => {
+      resolveApplyEditPromise = resolve;
+    });
     applyEditStub.restore();
     sinon.stub(workspace, "applyEdit").callsFake((edit: WorkspaceEdit) => {
       editsApplied.push(edit);
@@ -548,13 +548,17 @@ suite(`Notebook Model Store Sync`, () => {
       token.token,
     );
     saved.finally(() => (saveCompleted = true));
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
 
     // Verify we have not yet completed saving.
     assert.strictEqual(saveCompleted, false);
 
     resolveApplyEditPromise!(true);
-    await new Promise((resolve) => setTimeout(resolve, 1));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1);
+    });
 
     // Should have completed saving.
     saved.finally(() => (saveCompleted = true));

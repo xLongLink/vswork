@@ -748,7 +748,9 @@ suite("ChatDebugServiceImpl", () => {
       disposables.add(service.registerProvider(lateProvider));
 
       // Give it a tick to let the async invocation complete
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
 
       assert.ok(
         lateEvents.length > 0,
@@ -866,7 +868,9 @@ suite("ChatDebugServiceImpl", () => {
       };
       disposables.add(service.registerProvider(lateProvider));
 
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
       assert.strictEqual(
         lateCalled,
         false,

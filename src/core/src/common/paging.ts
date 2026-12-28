@@ -191,7 +191,8 @@ export class DelayedPagedModel<T> implements IPagedModel<T> {
   resolve(index: number, cancellationToken: CancellationToken): Promise<T> {
     return new Promise((c, e) => {
       if (cancellationToken.isCancellationRequested) {
-        return e(new CancellationError());
+        e(new CancellationError());
+        return;
       }
 
       const timer = setTimeout(() => {

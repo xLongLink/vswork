@@ -350,7 +350,9 @@ async function renderPromptFilePickerFixture({
 
   // Wait for the quickpick to show, then one more frame for its layout to complete
   await shown;
-  await new Promise((resolve) => mainWindow.requestAnimationFrame(resolve));
+  await new Promise((resolve) => {
+    mainWindow.requestAnimationFrame(resolve);
+  });
   const quickInputWidget = quickInputHost.querySelector<HTMLElement>(
     ".quick-input-widget",
   );

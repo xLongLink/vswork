@@ -629,19 +629,21 @@ export async function renderChatInput(
   }
 
   inputPart.layout(width);
-  await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => {
+    setTimeout(r, 100);
+  });
   inputPart.layout(width);
   if (resizeWidths.length > 0) {
     await Promise.all(
       resizeWidths.map(
         (resizeWidth, index) =>
-          new Promise<void>((resolve) =>
+          new Promise<void>((resolve) => {
             setTimeout(() => {
               container.style.width = `${resizeWidth}px`;
               inputPart.layout(resizeWidth);
               resolve();
-            }, index * 16),
-          ),
+            }, index * 16);
+          }),
       ),
     );
   }
@@ -657,7 +659,9 @@ export async function renderChatInput(
   await inputPart.renderChatTodoListWidget(
     URI.parse("chat-session:test-session"),
   );
-  await new Promise((r) => setTimeout(r, 50));
+  await new Promise((r) => {
+    setTimeout(r, 50);
+  });
 
   if (editingSession) {
     if (fixtureOptions.sessionWorkingSet) {
@@ -677,7 +681,9 @@ export async function renderChatInput(
       );
     }
     inputPart.renderChatEditingSessionState(editingSession);
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => {
+      setTimeout(r, 50);
+    });
     inputPart.layout(width);
   }
 

@@ -128,7 +128,9 @@ suite("Async", () => {
         store.add(
           token.onCancellationRequested((_) => order.push("cancelled")),
         );
-        return new Promise((c) => setTimeout(c.bind(1234), 0));
+        return new Promise((c) => {
+          setTimeout(c.bind(1234), 0);
+        });
       });
 
       order.push("afterCreate");
@@ -200,7 +202,9 @@ suite("Async", () => {
       let winnerCancellations = 0;
       let loserCancellations = 0;
       const winner = Object.assign(
-        new Promise<number>((resolve) => (resolveWinner = resolve)),
+        new Promise<number>((resolve) => {
+          resolveWinner = resolve;
+        }),
         { cancel: () => winnerCancellations++ },
       );
       const loser = Object.assign(new Promise<number>(() => {}), {
@@ -2040,9 +2044,9 @@ suite("Async", () => {
       let handled: number[] = [];
 
       let handledCallback: Function;
-      let handledPromise = new Promise(
-        (resolve) => (handledCallback = resolve),
-      );
+      let handledPromise = new Promise((resolve) => {
+        handledCallback = resolve;
+      });
       let handledCounterToResolve = 1;
       let currentHandledCounter = 0;
 
@@ -2053,9 +2057,9 @@ suite("Async", () => {
         if (currentHandledCounter === handledCounterToResolve) {
           handledCallback();
 
-          handledPromise = new Promise(
-            (resolve) => (handledCallback = resolve),
-          );
+          handledPromise = new Promise((resolve) => {
+            handledCallback = resolve;
+          });
           currentHandledCounter = 0;
         }
       };

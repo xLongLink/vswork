@@ -520,11 +520,11 @@ export async function createChatWorkingLogoAtlas(
         Math.floor(index / columns) * (height + padding * 2) + padding,
       );
     }
-    const blob = await new Promise<Blob>((resolve, reject) =>
+    const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((blob) =>
         blob ? resolve(blob) : reject(new Error("Unable to encode Draw atlas")),
-      ),
-    );
+      );
+    });
     if (token.isCancellationRequested) {
       throw new CancellationError();
     }

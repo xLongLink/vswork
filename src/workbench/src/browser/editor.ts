@@ -322,7 +322,8 @@ export function whenEditorClosed(
               async (resource) =>
                 await new Promise<void>((resolve) => {
                   if (!workingCopyService.isDirty(resource)) {
-                    return resolve(); // return early if resource is not dirty
+                    resolve();
+                    return; // return early if resource is not dirty
                   }
 
                   // Otherwise resolve promise when resource is saved

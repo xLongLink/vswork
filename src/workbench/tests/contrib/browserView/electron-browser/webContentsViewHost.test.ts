@@ -160,7 +160,9 @@ suite("WebContentsViewHost", () => {
     host.setVisible(true);
     host.setVisible(false);
     const beforeFrame = [...calls];
-    await new Promise((resolve) => mainWindow.requestAnimationFrame(resolve));
+    await new Promise((resolve) => {
+      mainWindow.requestAnimationFrame(resolve);
+    });
     const afterFrame = [...calls];
     host.setVisible(true);
     host.setVisible(false, true);
@@ -206,7 +208,9 @@ suite("WebContentsViewHost", () => {
     host.setVisible(false);
     host.setVisible(false, true);
     const beforeFrame = [...calls];
-    await new Promise((resolve) => mainWindow.requestAnimationFrame(resolve));
+    await new Promise((resolve) => {
+      mainWindow.requestAnimationFrame(resolve);
+    });
 
     assert.deepStrictEqual(
       { beforeFrame, visibleAfterFrame: visible },
@@ -344,9 +348,9 @@ suite("WebContentsViewHost", () => {
 
       mainWindow.document.body.append(...overlays);
       for (let frame = 0; frame < 2; frame++) {
-        await new Promise((resolve) =>
-          mainWindow.requestAnimationFrame(resolve),
-        );
+        await new Promise((resolve) => {
+          mainWindow.requestAnimationFrame(resolve);
+        });
       }
 
       assert.deepStrictEqual(

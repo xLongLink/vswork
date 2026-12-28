@@ -58,11 +58,15 @@ suite("git editor", () => {
 
     const uri = Uri.file(commitMessagePath);
     while (!isOpen(uri)) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
     }
 
     await commands.executeCommand("workbench.action.moveEditorToRightGroup");
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500);
+    });
 
     const state = {
       groups: window.tabGroups.all.length,

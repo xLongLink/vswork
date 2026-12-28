@@ -191,7 +191,9 @@ async function renderHintsToolbar(options: HintsToolbarOptions): Promise<void> {
   const controller = InlineCompletionsController.get(editor);
   controller?.model?.get()?.triggerExplicitly();
 
-  await new Promise((resolve) => setTimeout(resolve, 100));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 100);
+  });
 }
 
 function renderJumpToHint({

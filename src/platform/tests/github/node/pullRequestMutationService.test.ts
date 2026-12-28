@@ -414,7 +414,9 @@ suite("PullRequestMutationService", () => {
           cancellationToken(),
         );
         const rejected = assert.rejects(pending, { kind: "timeout" });
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 0);
+        });
         scheduler.advanceBy(10);
         await rejected;
         assert.deepStrictEqual(

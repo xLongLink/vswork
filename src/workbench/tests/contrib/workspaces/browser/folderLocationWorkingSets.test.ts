@@ -236,7 +236,9 @@ suite("FolderLocationWorkingSetsContribution", () => {
       },
       holdApply() {
         let release!: () => void;
-        area.gate = new Promise<void>((resolve) => (release = resolve));
+        area.gate = new Promise<void>((resolve) => {
+          release = resolve;
+        });
         return () => {
           area.gate = undefined;
           release();
@@ -253,7 +255,10 @@ suite("FolderLocationWorkingSetsContribution", () => {
     };
   }
 
-  const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const settle = () =>
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
   const p = primary.toString();
   const a = alternate.toString();
 
@@ -697,7 +702,9 @@ suite("FolderLocationWorkingSetsContribution", () => {
   test("nothing is switched before the editors are restored, also not a location change that comes in meanwhile", async () => {
     let restored!: () => void;
     const fixture = createFixture({
-      whenRestored: new Promise<void>((resolve) => (restored = resolve)),
+      whenRestored: new Promise<void>((resolve) => {
+        restored = resolve;
+      }),
     });
     fixture.area.content = "P";
     fixture.switchTo(alternate);
@@ -773,9 +780,9 @@ suite("FolderLocationWorkingSetsContribution", () => {
     await settle();
 
     let release!: () => void;
-    fixture.area.backupsGate = new Promise<void>(
-      (resolve) => (release = resolve),
-    );
+    fixture.area.backupsGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     fixture.switchTo(alternate);
     await settle();
     fixture.restoreBackup(untitled);
@@ -1075,7 +1082,9 @@ suite("FolderLocationWorkingSetsContribution with the editor parts", () => {
       bufferToReadable(VSBuffer.fromString("backed up")),
     );
     let release!: () => void;
-    backupService.gate = new Promise<void>((resolve) => (release = resolve));
+    backupService.gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     const untitled = disposables.add(
       instantiationService.createInstance(UntitledTextEditorInput, model),
     );

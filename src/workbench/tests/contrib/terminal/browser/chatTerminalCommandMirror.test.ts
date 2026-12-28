@@ -76,7 +76,9 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
     }
 
     function write(xterm: XtermTerminal, data: string): Promise<void> {
-      return new Promise<void>((resolve) => xterm.write(data, resolve));
+      return new Promise<void>((resolve) => {
+        xterm.write(data, resolve);
+      });
     }
 
     function getBufferText(xterm: XtermTerminal): string {
@@ -1103,7 +1105,9 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
     }
 
     function write(xterm: XtermTerminal, data: string): Promise<void> {
-      return new Promise<void>((resolve) => xterm.write(data, resolve));
+      return new Promise<void>((resolve) => {
+        xterm.write(data, resolve);
+      });
     }
 
     function lineText(raw: Terminal, y: number): string {
@@ -1387,7 +1391,9 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
     }
 
     function write(raw: Terminal, data: string): Promise<void> {
-      return new Promise<void>((resolve) => raw.write(data, resolve));
+      return new Promise<void>((resolve) => {
+        raw.write(data, resolve);
+      });
     }
 
     test("snapshot mirror onDidChangeRowHeight fires once per metrics change, only after attach", async () => {

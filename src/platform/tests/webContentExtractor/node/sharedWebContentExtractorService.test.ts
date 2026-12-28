@@ -35,18 +35,18 @@ suite("Shared web content image extraction", () => {
       response.writeHead(statusCode, { "Content-Type": contentType });
       response.end(body);
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
+    await new Promise<void>((resolve) => {
+      server.listen(0, "127.0.0.1", resolve);
+    });
     resource = URI.parse(
       `http://127.0.0.1:${(server.address() as AddressInfo).port}/image-without-extension`,
     );
   });
 
   teardown(async () => {
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    );
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
   });
 
   test("reads cross-origin SVG bytes and MIME metadata without an Access-Control-Allow-Origin header", async () => {

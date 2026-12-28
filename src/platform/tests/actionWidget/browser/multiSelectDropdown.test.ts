@@ -421,9 +421,9 @@ suite("MultiSelectDropdown", () => {
     const list = container.querySelector<HTMLElement>(".monaco-list")!;
     // Hidden Electron test windows do not emit native focus events.
     list.dispatchEvent(new FocusEvent("focus"));
-    const hidden = new Promise<void>((resolve) =>
-      store.add(dropdown.onDidHide(resolve)),
-    );
+    const hidden = new Promise<void>((resolve) => {
+      store.add(dropdown.onDidHide(resolve));
+    });
     nextButton.focus();
     list.dispatchEvent(new FocusEvent("blur"));
     await hidden;

@@ -259,7 +259,7 @@ async function createInsertionViewContext(store: Pick<DisposableStore, "add">) {
 }
 
 function nextAnimationFrame(targetWindow: Window): Promise<void> {
-  return new Promise((resolve) =>
-    targetWindow.requestAnimationFrame(() => resolve()),
-  );
+  return new Promise((resolve) => {
+    targetWindow.requestAnimationFrame(() => resolve());
+  });
 }

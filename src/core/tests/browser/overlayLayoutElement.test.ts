@@ -98,9 +98,9 @@ suite("Overlay anchors", () => {
     const iframe = $<HTMLIFrameElement>("iframe", {
       srcdoc: "<!DOCTYPE html><body>Video player</body>",
     });
-    const loaded = new Promise<void>((resolve) =>
-      store.add(addDisposableListener(iframe, EventType.LOAD, () => resolve())),
-    );
+    const loaded = new Promise<void>((resolve) => {
+      store.add(addDisposableListener(iframe, EventType.LOAD, () => resolve()));
+    });
     append(overlay.content, iframe);
     await loaded;
     const document = iframe.contentDocument!;
@@ -174,17 +174,17 @@ suite("Overlay anchors", () => {
         "</div>",
     });
     iframe.style.cssText = "width: 100%; height: 100%; border: 0;";
-    const loaded = new Promise<void>((resolve) =>
-      store.add(addDisposableListener(iframe, EventType.LOAD, () => resolve())),
-    );
+    const loaded = new Promise<void>((resolve) => {
+      store.add(addDisposableListener(iframe, EventType.LOAD, () => resolve()));
+    });
     append(overlay.content, iframe);
     await loaded;
     const frameWindow = iframe.contentWindow!;
     const scrollHost = iframe.contentDocument!.getElementById("editor")!;
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     scrollHost.scrollTop = 1200;
     const before = {
       width: frameWindow.innerWidth,

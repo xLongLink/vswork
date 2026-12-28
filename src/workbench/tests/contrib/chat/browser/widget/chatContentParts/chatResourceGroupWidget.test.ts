@@ -698,11 +698,11 @@ suite("ChatResourceGroupWidget", () => {
         ".chat-image-loading-glyphs",
       )!;
       const frame = () =>
-        new Promise<void>((resolve) =>
+        new Promise<void>((resolve) => {
           store.add(
             dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-          ),
-        );
+          );
+        });
       const bandState = () => {
         const bounds = reveal.getBoundingClientRect();
         const visible =
@@ -830,11 +830,11 @@ suite("ChatResourceGroupWidget", () => {
     const frames = [];
     for (const fraction of [0, 1]) {
       clock.currentTime = Number(clock.effect?.getTiming().duration) * fraction;
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         store.add(
           dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-        ),
-      );
+        );
+      });
       frames.push(size());
     }
 

@@ -165,7 +165,9 @@ suite("TerminalStickyScrollOverlay", () => {
     raw.open(host);
 
     async function write(data: string) {
-      const written = new Promise<void>((resolve) => raw.write(data, resolve));
+      const written = new Promise<void>((resolve) => {
+        raw.write(data, resolve);
+      });
       await clock.tickAsync(0);
       await written;
     }

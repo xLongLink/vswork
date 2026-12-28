@@ -107,7 +107,9 @@ export async function retryOnTransientSignError<T>(
         `Signing attempt ${attempt}/${maxAttempts} failed with a transient error, retrying in ${delayMs / 1000}s...`,
       );
       console.log(`Error: ${message}`);
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      await new Promise((resolve) => {
+        setTimeout(resolve, delayMs);
+      });
     }
   }
 }

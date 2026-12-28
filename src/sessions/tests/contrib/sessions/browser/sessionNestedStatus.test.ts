@@ -1243,9 +1243,9 @@ suite("Nested session status", () => {
       },
       undefined,
     );
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     assert.deepStrictEqual(
       {
         collapsed: list.statusConfig!.isCollapsed(fixture.session, undefined),
@@ -1801,9 +1801,9 @@ suite("Nested session status", () => {
     const { list } = createList([fixture.session], { enabled: true });
     const updates = list.spyOnHeightUpdates();
     list.setHeaderCollapsed("recent", true);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     updates.resetHistory();
     fixture.mainChat.status.set(SessionStatus.NeedsInput, undefined);
     const whileHidden = {
@@ -1813,9 +1813,9 @@ suite("Nested session status", () => {
         .filter((call) => call.args[0] === fixture.session).length,
     };
     list.setHeaderCollapsed("recent", false);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     assert.deepStrictEqual(
       {
         whileHidden,

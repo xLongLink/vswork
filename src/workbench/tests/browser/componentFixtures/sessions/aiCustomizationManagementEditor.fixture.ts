@@ -5335,7 +5335,9 @@ async function renderEditor(
 
   if (options.discoveryQuery) {
     editor.getWelcomePage()?.setSearchQuery(options.discoveryQuery);
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 350);
+    });
     const resultList = ctx.container.querySelector<HTMLElement>(
       ".customization-discovery-results",
     );
@@ -5629,9 +5631,9 @@ async function renderEditor(
           );
           ctx.disposableStore.add(observer.observe(scrollHost));
         });
-        await new Promise<void>((resolve) =>
-          DOM.getWindow(scrollHost).requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => {
+          DOM.getWindow(scrollHost).requestAnimationFrame(() => resolve());
+        });
         const scrollContent = scrollHost.querySelector<HTMLElement>(
           ".marketplace-detail-editor-container",
         );
@@ -5699,7 +5701,9 @@ async function renderEditor(
         "Discover results must register their list for keyboard navigation.",
       );
       list.scrollTop = list.scrollHeight;
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       assert(
         customizationMarketplacePrimaryQueryCount >= 3,
         "Scrolling near the end of Discover results must request the next catalog page.",
@@ -5792,7 +5796,9 @@ async function renderEditor(
         }),
       );
       input.blur();
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 300);
+      });
     }
   }
 
@@ -5801,7 +5807,9 @@ async function renderEditor(
       ".mcp-content-container input",
     ) as HTMLInputElement | null;
     if (input) {
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100);
+      });
       input.value = options.mcpSearchQuery;
       input.dispatchEvent(
         new InputEvent("input", {
@@ -5810,14 +5818,20 @@ async function renderEditor(
           inputType: "insertText",
         }),
       );
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 600);
+      });
       input.blur();
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100);
+      });
     }
   } else if (
     options.selectedSection === AICustomizationManagementSection.McpServers
   ) {
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
   }
 
   if (options.toolsSearchQuery) {
@@ -5834,15 +5848,17 @@ async function renderEditor(
         }),
       );
       input.blur();
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 300);
+      });
     }
   }
 
   if (options.scrollToBottom) {
     editor.revealLastItem();
-    await new Promise<void>((resolve) =>
-      DOM.getWindow(ctx.container).requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      DOM.getWindow(ctx.container).requestAnimationFrame(() => resolve());
+    });
   }
 
   if (options.migrationDashboard) {
@@ -6438,7 +6454,9 @@ async function renderMcpBrowseMode(
   widget.showBrowseMarketplace();
 
   // Wait for the gallery query to resolve
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 50);
+  });
 }
 
 // ============================================================================
@@ -6828,7 +6846,9 @@ async function renderPluginCatalog(
   }
 
   // Wait for the marketplace query to resolve
-  await new Promise((resolve) => setTimeout(resolve, searchQuery ? 600 : 100));
+  await new Promise((resolve) => {
+    setTimeout(resolve, searchQuery ? 600 : 100);
+  });
   // Blur the search input to prevent cursor blink instability in screenshots
   (widget.element.querySelector("input") as HTMLElement)?.blur();
 }

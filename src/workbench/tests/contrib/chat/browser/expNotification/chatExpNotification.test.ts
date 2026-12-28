@@ -422,7 +422,9 @@ suite("ChatExpNotification", () => {
       );
 
       const settled = () =>
-        new Promise<void>((resolve) => setTimeout(resolve, 0));
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, 0);
+        });
       return {
         notifications,
         setCalls,

@@ -797,7 +797,9 @@ export class SearchView extends ViewPane {
     this.progressService.withProgress(
       { location: this.getProgressLocation(), delay: 0 },
       (_progress) => {
-        return new Promise<void>((resolve) => (progressComplete = resolve));
+        return new Promise<void>((resolve) => {
+          progressComplete = resolve;
+        });
       },
     );
 
@@ -1425,7 +1427,9 @@ export class SearchView extends ViewPane {
       (p) => {
         progressReporter = p;
 
-        return new Promise<void>((resolve) => (progressComplete = resolve));
+        return new Promise<void>((resolve) => {
+          progressComplete = resolve;
+        });
       },
     );
 
@@ -3132,7 +3136,9 @@ export class SearchView extends ViewPane {
         delay: triggeredOnType ? 300 : 0,
       },
       (_progress) => {
-        return new Promise<void>((resolve) => (progressComplete = resolve));
+        return new Promise<void>((resolve) => {
+          progressComplete = resolve;
+        });
       },
     );
 

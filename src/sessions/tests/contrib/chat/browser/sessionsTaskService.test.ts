@@ -288,7 +288,9 @@ suite("SessionsTasksService", () => {
       service.getSessionTasks(first);
       service.getSessionTasks(second);
     }
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -318,7 +320,9 @@ suite("SessionsTasksService", () => {
       service.getSessionTasks(session);
     }
     service.getSessionTasks(sessions[0]);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       [...activeWatches].sort(),
@@ -343,7 +347,9 @@ suite("SessionsTasksService", () => {
       tasksJsonContent([makeTask("u", "u", true)]),
     );
     const tasks = service.getSessionTasks(makeSession({ repository: repoUri }));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     readFileCalls = [];
 
     fileContents.set(
@@ -361,7 +367,9 @@ suite("SessionsTasksService", () => {
         false,
       ),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -391,7 +399,9 @@ suite("SessionsTasksService", () => {
     );
     const a = service.getSessionTasks(makeSession({ repository: repoUri }));
     const b = service.getSessionTasks(makeSession({ repository: otherRepo }));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     readFileCalls = [];
 
     fileContents.set(
@@ -409,7 +419,9 @@ suite("SessionsTasksService", () => {
         false,
       ),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -443,7 +455,9 @@ suite("SessionsTasksService", () => {
       tasksJsonContent([makeTask("p", "p", true)]),
     );
     const a = service.getSessionTasks(makeSession({ repository: repoUri }));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     preferencesService.userSettingsResource = URI.parse(
       "file:///profile/settings.json",
@@ -454,7 +468,9 @@ suite("SessionsTasksService", () => {
     const b = service.getSessionTasks(
       makeSession({ repository: URI.parse("file:///other") }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     readFileCalls = [];
 
     // The previous profile's tasks.json is no longer watched
@@ -473,7 +489,9 @@ suite("SessionsTasksService", () => {
         false,
       ),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -500,7 +518,9 @@ suite("SessionsTasksService", () => {
     service.getSessionTasks(
       makeSession({ repository: URI.parse("file:///other") }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     const before = {
       watches: activeWatches.size,
       listeners: activeFileChangeListeners,
@@ -546,7 +566,9 @@ suite("SessionsTasksService", () => {
     const obs = service.getSessionTasks(session);
 
     // Let async refresh settle
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => {
+      setTimeout(r, 10);
+    });
     const tasks = obs.get();
 
     assert.deepStrictEqual(
@@ -573,7 +595,9 @@ suite("SessionsTasksService", () => {
     }).mainChat.get();
 
     const tasks = service.getSessionTasks(chat);
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => {
+      setTimeout(r, 10);
+    });
 
     assert.deepStrictEqual(
       {
@@ -593,7 +617,9 @@ suite("SessionsTasksService", () => {
     const session = makeSession({ repository: repoUri });
     const obs = service.getSessionTasks(session);
 
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => {
+      setTimeout(r, 10);
+    });
     assert.deepStrictEqual(obs.get(), []);
   });
 
@@ -615,7 +641,9 @@ suite("SessionsTasksService", () => {
     const session = makeSession({ repository: repoUri });
     const obs = service.getSessionTasks(session);
 
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => {
+      setTimeout(r, 10);
+    });
     assert.deepStrictEqual(
       obs.get().map((t) => t.task.label),
       ["serve"],
@@ -641,7 +669,9 @@ suite("SessionsTasksService", () => {
     service.getSessionTasks(session);
     service.getSessionTasks(session);
 
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => {
+      setTimeout(r, 10);
+    });
 
     // _refreshSessionTasks reads two files (workspace + user tasks.json).
     // If refresh triggered more than once, we'd see > 2 reads.
@@ -667,7 +697,9 @@ suite("SessionsTasksService", () => {
     });
     const obs = service.getSessionTasks(session);
 
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => {
+      setTimeout(r, 10);
+    });
     assert.deepStrictEqual(obs.get(), [
       { task: makeTask("userTask", "npm run user", true), target: "user" },
     ]);

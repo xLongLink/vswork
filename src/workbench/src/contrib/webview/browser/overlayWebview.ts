@@ -572,7 +572,9 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
 
     if (this._isFirstLoad) {
       let resolve: (x: boolean) => void;
-      const p = new Promise<boolean>((r) => (resolve = r));
+      const p = new Promise<boolean>((r) => {
+        resolve = r;
+      });
       this._firstLoadPendingMessages.add({
         message,
         transfer,

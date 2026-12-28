@@ -40,7 +40,7 @@ export class TerminalQuickFixService implements ITerminalQuickFixService {
   readonly extensionQuickFixes: Promise<Array<ITerminalCommandSelector>>;
 
   constructor() {
-    this.extensionQuickFixes = new Promise((r) =>
+    this.extensionQuickFixes = new Promise((r) => {
       quickFixExtensionPoint.setHandler((fixes) => {
         r(
           fixes
@@ -60,8 +60,8 @@ export class TerminalQuickFixService implements ITerminalQuickFixService {
             })
             .flat(),
         );
-      }),
-    );
+      });
+    });
     this.extensionQuickFixes.then((selectors) => {
       for (const selector of selectors) {
         this.registerCommandSelector(selector);

@@ -105,9 +105,9 @@ async function renderEnvironmentPicker(
   const row = dom.append(host, dom.$(".new-chat-session-options"));
   disposableStore.add(picker.render(row));
   picker.showPicker();
-  await new Promise<void>((resolve) =>
-    dom.getWindow(host).requestAnimationFrame(() => resolve()),
-  );
+  await new Promise<void>((resolve) => {
+    dom.getWindow(host).requestAnimationFrame(() => resolve());
+  });
 }
 
 export default defineThemedFixtureGroup(

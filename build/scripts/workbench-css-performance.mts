@@ -555,9 +555,9 @@ async function waitForTabCount(page: Page, count: number): Promise<void> {
 async function waitForFrames(page: Page, count: number): Promise<void> {
   await page.evaluate(async (frameCount) => {
     for (let index = 0; index < frameCount; index++) {
-      await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
     }
   }, count);
 }
@@ -662,9 +662,9 @@ function launchCode(
   let failBeforeConnect: (error: Error) => void = () => undefined;
   let connected = false;
   let terminating = false;
-  const failedBeforeConnect = new Promise<Error>(
-    (resolve) => (failBeforeConnect = resolve),
-  );
+  const failedBeforeConnect = new Promise<Error>((resolve) => {
+    failBeforeConnect = resolve;
+  });
   const args = [
     ".",
     "--disable-extension=vscode.vscode-api-tests",
@@ -896,9 +896,9 @@ async function connectToCode(
     } catch {
       const launchError = await Promise.race([
         launchFailure,
-        new Promise<undefined>((resolve) =>
-          queueMicrotask(() => resolve(undefined)),
-        ),
+        new Promise<undefined>((resolve) => {
+          queueMicrotask(() => resolve(undefined));
+        }),
       ]);
       if (launchError) {
         throw launchError;

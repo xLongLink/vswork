@@ -111,9 +111,9 @@ suite("ChatImageReveal", () => {
   }
 
   function nextFrame() {
-    return new Promise<void>((resolve) =>
-      store.add(dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve())),
-    );
+    return new Promise<void>((resolve) => {
+      store.add(dom.scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
+    });
   }
 
   async function seekVirtualTime(
@@ -440,15 +440,15 @@ suite("ChatImageReveal", () => {
     const heightBefore = container.getBoundingClientRect().height;
 
     // The reveal moves on and its canvas is resized in the same animation frame.
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       store.add(
         dom.scheduleAtNextAnimationFrame(mainWindow, () => {
           seek(container, 0.5);
           field.style.width = `${field.getBoundingClientRect().width + 1}px`;
           resolve();
         }),
-      ),
-    );
+      );
+    });
     await nextFrame();
     await nextFrame();
 

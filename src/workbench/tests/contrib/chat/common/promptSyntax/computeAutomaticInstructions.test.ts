@@ -1700,7 +1700,9 @@ suite("ComputeAutomaticInstructions", () => {
       const variables = new ChatRequestVariableSet();
 
       await contextComputer.collect(variables, CancellationToken.None);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
 
       const skillEvents = telemetryEvents.filter(
         (e) => e.eventName === "skillLoadedIntoContext",
@@ -1810,7 +1812,9 @@ suite("ComputeAutomaticInstructions", () => {
       const variables = new ChatRequestVariableSet();
 
       await contextComputer.collect(variables, CancellationToken.None);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
 
       const skillEvents = telemetryEvents.filter(
         (e) => e.eventName === "skillLoadedIntoContext",
@@ -1868,7 +1872,9 @@ suite("ComputeAutomaticInstructions", () => {
       const variables = new ChatRequestVariableSet();
 
       await contextComputer.collect(variables, CancellationToken.None);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
 
       const skillEvents = telemetryEvents.filter(
         (e) => e.eventName === "skillLoadedIntoContext",
@@ -1949,7 +1955,9 @@ suite("ComputeAutomaticInstructions", () => {
       const variables = new ChatRequestVariableSet();
 
       await contextComputer.collect(variables, CancellationToken.None);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
 
       const skillEvents = telemetryEvents.filter(
         (e) => e.eventName === "skillLoadedIntoContext",

@@ -2290,7 +2290,9 @@ suite("ExtHostAuthentication", () => {
 
     provider.createSession = async (scopes) => {
       operationOrder.push(`create-start-${scopes[0]}`);
-      await new Promise((resolve) => setTimeout(resolve, 20)); // Simulate async work
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      }); // Simulate async work
       const result = await originalCreateSession(scopes);
       operationOrder.push(`create-end-${scopes[0]}`);
       return result;
@@ -2299,7 +2301,9 @@ suite("ExtHostAuthentication", () => {
     provider.getSessions = async (scopes) => {
       const scopeKey = scopes ? scopes[0] : "all";
       operationOrder.push(`get-start-${scopeKey}`);
-      await new Promise((resolve) => setTimeout(resolve, 10)); // Simulate async work
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      }); // Simulate async work
       const result = await originalGetSessions(scopes);
       operationOrder.push(`get-end-${scopeKey}`);
       return result;
@@ -2850,7 +2854,9 @@ suite("ExtHostAuthentication", () => {
 
     provider1.createSession = async (scopes) => {
       provider1Started = true;
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      });
       const result = await originalCreate1(scopes);
       provider1Finished = true;
       return result;
@@ -2862,7 +2868,9 @@ suite("ExtHostAuthentication", () => {
       if (provider1Started && !provider1Finished) {
         concurrencyVerified = true;
       }
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
       const result = await originalCreate2(scopes);
       provider2Finished = true;
       return result;

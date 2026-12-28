@@ -499,9 +499,9 @@ suite("MainThreadTerminalService", () => {
     }
     const request = await createAndClose();
     // Process creation queues idle work. Let that complete before checking lifetime ownership.
-    await new Promise<void>((resolve) =>
-      mainWindow.requestIdleCallback(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestIdleCallback(() => resolve());
+    });
     await timeout(0);
     await globalThis.gc!({ type: "major", execution: "async" });
     assert.strictEqual(

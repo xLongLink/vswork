@@ -5538,5 +5538,7 @@ suite("Sessions Terminal - Session Activity Bar", () => {
 });
 
 function tick(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
 }

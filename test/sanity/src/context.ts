@@ -271,7 +271,9 @@ export class TestContext {
    * @param delay The delay in milliseconds to wait before resolving the promise.
    */
   private timeout(delay: number) {
-    return new Promise((resolve) => setTimeout(resolve, delay));
+    return new Promise((resolve) => {
+      setTimeout(resolve, delay);
+    });
   }
 
   /**

@@ -643,9 +643,9 @@ suite("dom", () => {
   suite("AnimationFrameScheduler", () => {
     // Helper to wait for an animation frame
     const waitForAnimationFrame = () =>
-      new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
 
     test("schedules and runs the callback", async () => {
       const node = document.createElement("div");
@@ -743,9 +743,9 @@ suite("dom", () => {
   suite("DisposableResizeObserver", () => {
     teardown(
       () =>
-        new Promise<void>((resolve) =>
-          mainWindow.requestAnimationFrame(() => resolve()),
-        ),
+        new Promise<void>((resolve) => {
+          mainWindow.requestAnimationFrame(() => resolve());
+        }),
     );
 
     // Captures the callback handed to a `ResizeObserver` so tests can fire
@@ -997,9 +997,9 @@ suite("dom", () => {
       );
 
       observer.dispose();
-      await new Promise<void>((resolve) =>
-        auxiliaryWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        auxiliaryWindow.requestAnimationFrame(() => resolve());
+      });
       iframe.remove();
     });
 
@@ -1023,9 +1023,9 @@ suite("dom", () => {
           "ResizeObserver loop completed with undelivered notifications.",
         ),
       );
-      await new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
       assert.strictEqual(
         getRecentDisposableResizeObserverContextForLoopError(
           "ResizeObserver loop completed with undelivered notifications.",

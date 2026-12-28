@@ -415,9 +415,9 @@ suite("ResponseSelectionSideChatController", () => {
       );
     };
     const waitForAnimationFrame = () =>
-      new Promise<void>((resolve) =>
-        dom.scheduleAtNextAnimationFrame(targetWindow, resolve),
-      );
+      new Promise<void>((resolve) => {
+        dom.scheduleAtNextAnimationFrame(targetWindow, resolve);
+      });
     const finishPointerSelection = async (pointerId = 1) => {
       releasePointerSelection(pointerId);
       await waitForAnimationFrame();
@@ -790,7 +790,9 @@ suite("ResponseSelectionSideChatController", () => {
       setSelection("");
       contribution.openQuestionInput(selection);
       submitViaClick(controller, "Explain this");
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       assert.deepStrictEqual(callOrder, [
         "create:turn-1:hello world",
         `open:${sideChat.resource}`,
@@ -809,7 +811,9 @@ suite("ResponseSelectionSideChatController", () => {
       setSelection("hello world");
       openFromContextMenu();
       submitViaClick(controller, "Explain the earlier answer");
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       assert.deepStrictEqual(
         {
           callOrder,
@@ -847,14 +851,18 @@ suite("ResponseSelectionSideChatController", () => {
       setSelection("hello world");
       openFromContextMenu();
       submitViaClick(controller, "Try this question");
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       const failed = {
         visible: inputDomNode(controller).style.display !== "none",
         question: inputTextArea(controller).value,
         busy: isInputBusy(controller),
       };
       submitViaClick(controller, inputTextArea(controller).value);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       assert.deepStrictEqual(
         {
           failed,
@@ -2036,7 +2044,9 @@ suite("ResponseSelectionSideChatController", () => {
     setSelection("hello world");
 
     triggerMenuAction(controller, "Copy");
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -2090,7 +2100,9 @@ suite("ResponseSelectionSideChatController", () => {
       .querySelector<HTMLElement>(".action-label")!
       .click();
 
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(callOrder, [
       "create:turn-1:hello world",
@@ -2503,7 +2515,9 @@ suite("ResponseSelectionSideChatController", () => {
     );
 
     resolveCreate(sideChat);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(callOrder, [
       "create:turn-1:hello world",
@@ -2546,7 +2560,9 @@ suite("ResponseSelectionSideChatController", () => {
     );
 
     resolveCreate(sideChat);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
   });
 
   test("ignores Escape and selection-change dismissal while a request is pending", async () => {
@@ -2576,7 +2592,9 @@ suite("ResponseSelectionSideChatController", () => {
     );
 
     resolveCreate(sideChat);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
   });
 
   test("restores the entered question and re-enables the input when the side chat fails to create", async () => {
@@ -2600,7 +2618,9 @@ suite("ResponseSelectionSideChatController", () => {
     detachSelectedRow();
     scroll();
     rejectCreate(new Error("boom"));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(
       isInputBusy(controller),
@@ -2660,7 +2680,9 @@ suite("ResponseSelectionSideChatController", () => {
     };
 
     rejectCreate(new Error("boom"));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(
       {
@@ -2753,7 +2775,9 @@ suite("ResponseSelectionSideChatController", () => {
     // resolves the busy state — a same-resource setChat must not have
     // let a second submission race in.
     resolveCreate(sideChat);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.deepStrictEqual(callOrder, [
       "create:turn-1:hello world",
@@ -2794,7 +2818,9 @@ suite("ResponseSelectionSideChatController", () => {
     resolveCreate(
       upcastPartial<IChat>({ resource: URI.parse("test:///chat/side") }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     assert.strictEqual(inputDomNode(controller).style.display, "none");
   });
 
@@ -2816,7 +2842,9 @@ suite("ResponseSelectionSideChatController", () => {
     resolveCreate(
       upcastPartial<IChat>({ resource: URI.parse("test:///chat/side") }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(
       inputDomNode(controller).style.display,
@@ -2856,7 +2884,9 @@ suite("ResponseSelectionSideChatController", () => {
     const focusCallsAtDismiss = focusResponseItemCalls.length;
 
     rejectCreate(new Error("boom"));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     assert.strictEqual(
       inputDomNode(controller).style.display,

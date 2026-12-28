@@ -1396,7 +1396,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     // Write initial text, deferring onLineFeed listener when applicable to avoid firing
     // onLineData events containing initialText
     const initialTextWrittenPromise = this._shellLaunchConfig.initialText
-      ? new Promise<void>((r) => this._writeInitialText(xterm, r))
+      ? new Promise<void>((r) => {
+          this._writeInitialText(xterm, r);
+        })
       : undefined;
     const lineDataEventAddon = this._register(
       new LineDataEventAddon(initialTextWrittenPromise),
@@ -2545,9 +2547,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       this._writeProcessData(leadingSegmentedData[i]);
     }
     if (ev.trackCommit) {
-      ev.writePromise = new Promise<void>((r) =>
-        this._writeProcessData(lastData, r),
-      );
+      ev.writePromise = new Promise<void>((r) => {
+        this._writeProcessData(lastData, r);
+      });
     } else {
       this._writeProcessData(lastData);
     }
@@ -2826,13 +2828,17 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     if (xterm) {
       if (!reset) {
         // Ensure new processes' output starts at start of new line
-        await new Promise<void>((r) => xterm.raw.write("\n\x1b[G", r));
+        await new Promise<void>((r) => {
+          xterm.raw.write("\n\x1b[G", r);
+        });
       }
 
       // Print initialText if specified
       if (shell.initialText) {
         this._shellLaunchConfig.initialText = shell.initialText;
-        await new Promise<void>((r) => this._writeInitialText(xterm, r));
+        await new Promise<void>((r) => {
+          this._writeInitialText(xterm, r);
+        });
       }
 
       // Clean up waitOnExit state

@@ -305,7 +305,9 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
         if (tool) {
           break;
         }
-        await new Promise((r) => setTimeout(r, 200));
+        await new Promise((r) => {
+          setTimeout(r, 200);
+        });
       }
       assert.ok(tool, "run_in_terminal tool should be registered");
       assert.ok(tool.inputSchema, "Tool should have an input schema");

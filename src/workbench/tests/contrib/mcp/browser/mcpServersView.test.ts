@@ -110,9 +110,9 @@ suite("MCP Servers View", () => {
   } {
     const queryResult = createQueryResult();
     let resolve!: (result: ITestQueryResult) => void;
-    const promise = new Promise<ITestQueryResult>(
-      (complete) => (resolve = complete),
-    );
+    const promise = new Promise<ITestQueryResult>((complete) => {
+      resolve = complete;
+    });
     return {
       result: queryResult.result,
       promise,

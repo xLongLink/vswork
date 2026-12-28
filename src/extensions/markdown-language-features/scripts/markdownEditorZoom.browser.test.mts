@@ -128,9 +128,9 @@ async function openEditor(t: TestContext) {
   const afterLayout = () =>
     page.evaluate(
       () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-        ),
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
     );
   return {
     page,

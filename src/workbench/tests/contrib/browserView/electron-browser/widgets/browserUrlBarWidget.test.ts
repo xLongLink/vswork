@@ -358,12 +358,14 @@ suite("BrowserUrlBarWidget", () => {
 
   async function waitForProviderRender(delay = 0): Promise<void> {
     if (delay > 0) {
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise((resolve) => {
+        setTimeout(resolve, delay);
+      });
     }
     await Promise.resolve();
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
   }
 
   test("initial render shows the canonical URL", () => {
@@ -794,7 +796,9 @@ suite("BrowserUrlBarWidget", () => {
     mountSuggestionProvider(widget, {
       getSuggestions({ text }, token) {
         calls.push({ text, cancelled: () => token.isCancellationRequested });
-        return new Promise((resolve) => complete.push(() => resolve([])));
+        return new Promise((resolve) => {
+          complete.push(() => resolve([]));
+        });
       },
     });
 

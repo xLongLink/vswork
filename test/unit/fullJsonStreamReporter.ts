@@ -64,9 +64,9 @@ module.exports = class FullJsonStreamReporter extends BaseRunner {
   }
 
   writeEvent(event: unknown[]) {
-    this.lastEvent = new Promise<void>((resolve) =>
-      process.stdout.write(JSON.stringify(event) + "\n", () => resolve()),
-    );
+    this.lastEvent = new Promise<void>((resolve) => {
+      process.stdout.write(JSON.stringify(event) + "\n", () => resolve());
+    });
   }
 };
 

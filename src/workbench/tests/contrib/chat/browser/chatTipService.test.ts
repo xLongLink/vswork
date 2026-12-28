@@ -2066,7 +2066,9 @@ suite("ChatTipService", () => {
     const service = createService();
 
     // Flush microtask queue so async file-check exclusions resolve
-    await new Promise<void>((r) => queueMicrotask(r));
+    await new Promise<void>((r) => {
+      queueMicrotask(r);
+    });
 
     // Get the initial tip
     const tip1 = service.getWelcomeTip(contextKeyService);
@@ -2105,7 +2107,9 @@ suite("ChatTipService", () => {
     const service = createService();
 
     // Flush microtask queue so async file-check exclusions resolve
-    await new Promise<void>((r) => queueMicrotask(r));
+    await new Promise<void>((r) => {
+      queueMicrotask(r);
+    });
 
     // Dismiss all tips
     for (let i = 0; i < 100; i++) {
@@ -2263,7 +2267,9 @@ suite("ChatTipService", () => {
     // Flush microtask queue so async file-check exclusions resolve before
     // we start dismissing tips (otherwise excludeUntilChecked tips are
     // temporarily excluded and never get dismissed in the loop below).
-    await new Promise<void>((r) => queueMicrotask(r));
+    await new Promise<void>((r) => {
+      queueMicrotask(r);
+    });
 
     for (let i = 0; i < 100; i++) {
       const tip = service.getWelcomeTip(contextKeyService);
@@ -2555,7 +2561,9 @@ suite("ChatTipService", () => {
     );
 
     // Wait for the async file check to complete
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
 
     assert.strictEqual(
       tracker.isExcluded(tip),
@@ -2595,7 +2603,9 @@ suite("ChatTipService", () => {
     );
 
     // Wait for the async file check to complete
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
 
     assert.strictEqual(
       tracker.isExcluded(tip),
@@ -2638,7 +2648,9 @@ suite("ChatTipService", () => {
     );
 
     // Wait for the async file check to complete
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
 
     assert.strictEqual(
       tracker.isExcluded(tip),
@@ -2672,7 +2684,9 @@ suite("ChatTipService", () => {
     );
 
     // Wait for the async file check to complete
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
 
     assert.strictEqual(
       tracker.isExcluded(tip),
@@ -3260,7 +3274,9 @@ suite("ChatTipService", () => {
     );
 
     // Wait for the async file check to complete
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
 
     assert.strictEqual(
       tracker.isExcluded(tip),
@@ -3290,7 +3306,9 @@ suite("ChatTipService", () => {
     );
 
     // Wait for the async file check to complete
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
 
     assert.strictEqual(
       tracker.isExcluded(tip),
@@ -3425,7 +3443,9 @@ suite("ChatTipService", () => {
         ChatContextKeys.chatModeKind.key,
         ChatModeKind.Agent,
       );
-      await new Promise<void>((r) => queueMicrotask(r));
+      await new Promise<void>((r) => {
+        queueMicrotask(r);
+      });
 
       const tip = findTipById(service, tipId);
       assert.ok(tip, `Should show ${tipId} when setting is at default`);
@@ -3446,7 +3466,9 @@ suite("ChatTipService", () => {
         ChatContextKeys.chatModeKind.key,
         ChatModeKind.Agent,
       );
-      await new Promise<void>((r) => queueMicrotask(r));
+      await new Promise<void>((r) => {
+        queueMicrotask(r);
+      });
 
       assertTipNeverShown(service, tipId);
     });
@@ -3459,7 +3481,9 @@ suite("ChatTipService", () => {
         ChatContextKeys.chatModeKind.key,
         ChatModeKind.Agent,
       );
-      await new Promise<void>((r) => queueMicrotask(r));
+      await new Promise<void>((r) => {
+        queueMicrotask(r);
+      });
 
       const tip = findTipById(service, tipId);
       assert.ok(tip, `Should show ${tipId} before command click`);
@@ -3500,7 +3524,9 @@ suite("ChatTipService", () => {
         ChatModeKind.Agent,
       );
       contextKeyService.createKey(IsSessionsWindowContext.key, true);
-      await new Promise<void>((r) => queueMicrotask(r));
+      await new Promise<void>((r) => {
+        queueMicrotask(r);
+      });
 
       assertTipNeverShown(service, tipId);
     });
@@ -3512,7 +3538,9 @@ suite("ChatTipService", () => {
         ChatModeKind.Agent,
       );
       contextKeyService.createKey(IsSessionsWindowContext.key, false);
-      await new Promise<void>((r) => queueMicrotask(r));
+      await new Promise<void>((r) => {
+        queueMicrotask(r);
+      });
 
       const tip = findTipById(service, tipId);
       assert.ok(tip, `Should show ${tipId} outside the Agents window`);
@@ -3789,7 +3817,9 @@ suite("ChatTipService", () => {
     );
 
     // Initial check: no agent files, but excludeUntilChecked means excluded first
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
     assert.strictEqual(
       tracker.isExcluded(tip),
       false,
@@ -3805,7 +3835,9 @@ suite("ChatTipService", () => {
       },
     ];
     agentChangeEmitter.fire();
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
 
     assert.strictEqual(
       tracker.isExcluded(tip),
@@ -3842,7 +3874,9 @@ suite("ChatTipService", () => {
       ),
     );
 
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
     assert.strictEqual(
       tracker.isExcluded(tip),
       false,
@@ -3857,7 +3891,9 @@ suite("ChatTipService", () => {
       },
     ];
     tracker.refreshPromptFileExclusions();
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
 
     assert.strictEqual(
       tracker.isExcluded(tip),

@@ -171,9 +171,9 @@ suite("Workbench Context Keys", () => {
   test("the keys follow a chat part that the layout creates visible, without an event, once the window restored, and then follow it, and the virtual workspace keys follow folder changes", async () => {
     const layoutService = new ChatLayoutService();
     let restored!: () => void;
-    layoutService.whenRestored = new Promise<void>(
-      (resolve) => (restored = resolve),
-    );
+    layoutService.whenRestored = new Promise<void>((resolve) => {
+      restored = resolve;
+    });
     layoutService.chatVisible = false;
     layoutService.editorHidden = true;
     const { contextKeyService, setFolders, setScope, setMode } =

@@ -837,9 +837,9 @@ export class LifecycleMainService
           if (window && !window.isDestroyed()) {
             let whenWindowClosed: Promise<void>;
             if (window.webContents && !window.webContents.isDestroyed()) {
-              whenWindowClosed = new Promise((resolve) =>
-                window.once("closed", resolve),
-              );
+              whenWindowClosed = new Promise((resolve) => {
+                window.once("closed", resolve);
+              });
             } else {
               whenWindowClosed = Promise.resolve();
             }

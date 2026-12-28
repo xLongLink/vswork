@@ -112,7 +112,8 @@ class FileSearchEngine {
 
       // Support that the file pattern is a full path to a file that exists
       if (this.isCanceled) {
-        return resolve({ limitHit: this.isLimitHit });
+        resolve({ limitHit: this.isLimitHit });
+        return;
       }
 
       // For each extra file

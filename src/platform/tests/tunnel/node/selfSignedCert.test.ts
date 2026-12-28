@@ -89,7 +89,9 @@ suite("selfSignedCert", () => {
     // and verify the handshake completes successfully.
     const server = tls.createServer({ key: cert.key, cert: cert.cert });
     server.listen(0, "127.0.0.1");
-    await new Promise<void>((resolve) => server.once("listening", resolve));
+    await new Promise<void>((resolve) => {
+      server.once("listening", resolve);
+    });
     const address = server.address() as net.AddressInfo;
 
     try {

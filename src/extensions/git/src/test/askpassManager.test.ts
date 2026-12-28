@@ -194,7 +194,9 @@ suite("askpassManager", () => {
     const mtime1 = stat1.mtime.getTime();
 
     // Wait a bit to ensure time difference
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
 
     // Call again (should update mtime)
     await ensureAskpassScripts(sourceDir, storageDir, logger);

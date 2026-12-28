@@ -250,7 +250,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of processes) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       coordinator.dispose();
     }
   });
@@ -288,7 +290,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of processes) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       coordinator.dispose();
     }
   });
@@ -331,7 +335,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of processes) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       coordinator.dispose();
     }
   });
@@ -366,7 +372,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of processes) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       coordinator.dispose();
     }
   });
@@ -385,7 +393,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of processes) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       coordinator.dispose();
     }
   });
@@ -420,7 +430,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of processes) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       coordinator.dispose();
     }
   });
@@ -448,7 +460,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of processes) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       coordinator.dispose();
     }
   });
@@ -474,7 +488,9 @@ suite("TunnelProcessCoordinator", () => {
         },
         LogLevel.Info,
       );
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       assert.deepStrictEqual(ordering, [
         "spawn-remote-access",
         "kill-remote-access",
@@ -492,7 +508,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of processes) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       coordinator.dispose();
     }
   });
@@ -542,7 +560,9 @@ suite("TunnelProcessCoordinator", () => {
       for (const process of [...session.processes, ...service.processes]) {
         process.emitExit();
       }
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       session.coordinator.dispose();
       service.coordinator.dispose();
     }
@@ -593,7 +613,9 @@ suite("TunnelProcessCoordinator", () => {
       tunnel.stdout.write(
         '__VSCODE_CLI_STATUS__{"type":"connected","tunnelName":"test_host","tunnelId":"tunnel-id","isAttached":false}\n',
       );
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
       assert.deepStrictEqual(
         {
           first,

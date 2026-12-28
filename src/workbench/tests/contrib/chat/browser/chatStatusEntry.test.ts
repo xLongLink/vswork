@@ -447,7 +447,9 @@ suite("ChatStatusBarEntry", () => {
   }
 
   function flushTimers(): Promise<void> {
-    return new Promise<void>((resolve) => setTimeout(resolve, 0));
+    return new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
   }
 
   test("keeps the Copilot icon when inline suggestions are disabled globally or for the active language", () => {

@@ -166,7 +166,7 @@ suite("vscode API - window", () => {
     assert.strictEqual(window.activeTextEditor?.viewColumn, ViewColumn.Two);
 
     const actualEvents = await new Promise<TextEditorViewColumnChangeEvent[]>(
-      (resolve) => {
+      (resolve, reject) => {
         const actualEvents: TextEditorViewColumnChangeEvent[] = [];
 
         const registration2 = window.onDidChangeTextEditorViewColumn(
@@ -181,9 +181,12 @@ suite("vscode API - window", () => {
         );
 
         // move active editor group left
-        return commands.executeCommand(
-          "workbench.action.moveActiveEditorGroupLeft",
-        );
+        commands
+          .executeCommand("workbench.action.moveActiveEditorGroupLeft")
+          .then(undefined, (error) => {
+            registration2.dispose();
+            reject(error);
+          });
       },
     );
     assert.strictEqual(actualEvents.length, 2);
@@ -962,9 +965,13 @@ suite("vscode API - window", () => {
       onDidSelectItem: (item) => resolves.pop()!(item as string),
       canPickMany: true,
     });
-    const first = new Promise((resolve) => resolves.push(resolve));
+    const first = new Promise((resolve) => {
+      resolves.push(resolve);
+    });
     // console.log(`${label}: ${++i}`);
-    await new Promise((resolve) => setTimeout(resolve, 100)); // Allow UI to update.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    }); // Allow UI to update.
     // console.log(`${label}: ${++i}`);
     await commands.executeCommand("workbench.action.quickOpenSelectNext");
     // console.log(`${label}: ${++i}`);
@@ -972,7 +979,9 @@ suite("vscode API - window", () => {
     // console.log(`${label}: ${++i}`);
     await commands.executeCommand("workbench.action.quickPickManyToggle");
     // console.log(`${label}: ${++i}`);
-    const second = new Promise((resolve) => resolves.push(resolve));
+    const second = new Promise((resolve) => {
+      resolves.push(resolve);
+    });
     await commands.executeCommand("workbench.action.quickOpenSelectNext");
     // console.log(`${label}: ${++i}`);
     assert.strictEqual(await second, "zwei");
@@ -1000,16 +1009,18 @@ suite("vscode API - window", () => {
         canPickMany: true,
       },
     );
-    await new Promise<void>((resolve) => setTimeout(() => resolve(), 100));
+    await new Promise<void>((resolve) => {
+      setTimeout(() => resolve(), 100);
+    });
     await commands.executeCommand(
       "workbench.action.acceptSelectedQuickOpenItem",
     );
     if (
       (await Promise.race([
         picks,
-        new Promise<boolean>((resolve) =>
-          setTimeout(() => resolve(false), 100),
-        ),
+        new Promise<boolean>((resolve) => {
+          setTimeout(() => resolve(false), 100);
+        }),
       ])) === false
     ) {
       await commands.executeCommand(
@@ -1018,9 +1029,9 @@ suite("vscode API - window", () => {
       if (
         (await Promise.race([
           picks,
-          new Promise<boolean>((resolve) =>
-            setTimeout(() => resolve(false), 1000),
-          ),
+          new Promise<boolean>((resolve) => {
+            setTimeout(() => resolve(false), 1000);
+          }),
         ])) === false
       ) {
         await commands.executeCommand(
@@ -1029,9 +1040,9 @@ suite("vscode API - window", () => {
         if (
           (await Promise.race([
             picks,
-            new Promise<boolean>((resolve) =>
-              setTimeout(() => resolve(false), 1000),
-            ),
+            new Promise<boolean>((resolve) => {
+              setTimeout(() => resolve(false), 1000);
+            }),
           ])) === false
         ) {
           assert.ok(false, "Picks not resolved!");
@@ -1126,13 +1137,17 @@ suite("vscode API - window", () => {
   test("showWorkspaceFolderPick", async function () {
     const p = window.showWorkspaceFolderPick(undefined);
 
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
     await commands.executeCommand(
       "workbench.action.acceptSelectedQuickOpenItem",
     );
     const r1 = await Promise.race([
       p,
-      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 100)),
+      new Promise<boolean>((resolve) => {
+        setTimeout(() => resolve(false), 100);
+      }),
     ]);
     if (r1 !== false) {
       return;
@@ -1142,7 +1157,9 @@ suite("vscode API - window", () => {
     );
     const r2 = await Promise.race([
       p,
-      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1000)),
+      new Promise<boolean>((resolve) => {
+        setTimeout(() => resolve(false), 1000);
+      }),
     ]);
     if (r2 !== false) {
       return;
@@ -1152,7 +1169,9 @@ suite("vscode API - window", () => {
     );
     const r3 = await Promise.race([
       p,
-      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1000)),
+      new Promise<boolean>((resolve) => {
+        setTimeout(() => resolve(false), 1000);
+      }),
     ]);
     assert.ok(r3 !== false);
   });
@@ -1183,7 +1202,10 @@ suite("vscode API - window", () => {
     });
     return {
       onDidSelectItem: (item: T) => resolves.pop()!(item),
-      nextItem: () => new Promise<T>((resolve) => resolves.push(resolve)),
+      nextItem: () =>
+        new Promise<T>((resolve) => {
+          resolves.push(resolve);
+        }),
       done: () => {
         done!();
         return unexpected;

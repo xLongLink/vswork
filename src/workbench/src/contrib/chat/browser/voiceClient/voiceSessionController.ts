@@ -5299,7 +5299,9 @@ export class VoiceSessionController
             )
             .catch(() => false);
           if (switched) {
-            await new Promise((resolve) => setTimeout(resolve, 200));
+            await new Promise((resolve) => {
+              setTimeout(resolve, 200);
+            });
             return isCurrent() && this._acceptVoiceInput(text, target);
           }
           return false;
@@ -5376,7 +5378,9 @@ export class VoiceSessionController
             )
             .catch(() => false);
           if (switched) {
-            await new Promise((resolve) => setTimeout(resolve, 200));
+            await new Promise((resolve) => {
+              setTimeout(resolve, 200);
+            });
             accepted =
               isCurrent() &&
               (await this._acceptVoiceInput(text, sessionResource));

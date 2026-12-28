@@ -640,7 +640,9 @@ class ExtHostTreeView<T> extends Disposable {
         if (current.element !== false) {
           if (!refreshingPromise) {
             // New refresh has started
-            refreshingPromise = new Promise((c) => (promiseCallback = c));
+            refreshingPromise = new Promise((c) => {
+              promiseCallback = c;
+            });
             this._refreshPromise = this._refreshPromise.then(
               () => refreshingPromise!,
             );

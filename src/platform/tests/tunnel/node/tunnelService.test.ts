@@ -103,12 +103,12 @@ suite("NodeRemoteTunnel", () => {
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
 
-    const connection = new Promise<net.Socket>((resolve) =>
+    const connection = new Promise<net.Socket>((resolve) => {
       server.once("connection", (socket) => {
         store.add(toDisposable(() => socket.destroy()));
         resolve(socket);
-      }),
-    );
+      });
+    });
     const client = net.createConnection({
       host: "127.0.0.1",
       port: (server.address() as net.AddressInfo).port,

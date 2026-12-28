@@ -130,7 +130,9 @@ async function waitForDiagnostics(
     if (matches(vscode.languages.getDiagnostics(uri))) {
       return;
     }
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
   }
   assert.fail(
     `Timed out waiting for diagnostics: ${JSON.stringify(vscode.languages.getDiagnostics(uri))}`,

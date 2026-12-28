@@ -260,11 +260,11 @@ suite("ChatPetJumpGameAccessibleView", () => {
   }
 
   async function nextFrames(): Promise<void> {
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       mainWindow.requestAnimationFrame(() =>
         mainWindow.requestAnimationFrame(() => resolve()),
-      ),
-    );
+      );
+    });
   }
 
   for (const type of [AccessibleViewType.View, AccessibleViewType.Help]) {

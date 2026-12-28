@@ -156,12 +156,12 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
         { file, needFileNameList: false },
         token,
       ),
-      new Promise<typeof ServerResponse.NoContent>((resolve) =>
+      new Promise<typeof ServerResponse.NoContent>((resolve) => {
         setTimeout(
           () => resolve(ServerResponse.NoContent),
           this.projectInfoRequestTimeout,
-        ),
-      ),
+        );
+      }),
     ]);
     if (response.type !== "response" || !response.body) {
       return [];

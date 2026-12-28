@@ -193,7 +193,9 @@ suite("TerminalLinkManager", () => {
   (isLinux ? test : test.skip)(
     "only integrated terminals delegate middle-click selection paste to the clipboard contribution",
     async () => {
-      await new Promise<void>((resolve) => xterm.write("printed", resolve));
+      await new Promise<void>((resolve) => {
+        xterm.write("printed", resolve);
+      });
       const middleClick = async (manager: TestLinkManager) => {
         const [word] = (await manager.getDetectedWords(1))!;
         const event = new MouseEvent("mouseup", {

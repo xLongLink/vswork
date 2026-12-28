@@ -18,7 +18,9 @@ suite("transpile", () => {
       async (item) => {
         active++;
         maximumActive = Math.max(maximumActive, active);
-        await new Promise((resolve) => setImmediate(resolve));
+        await new Promise((resolve) => {
+          setImmediate(resolve);
+        });
         active--;
         return item * 2;
       },
@@ -42,7 +44,9 @@ suite("transpile", () => {
         if (item === 0) {
           throw new Error("expected failure");
         }
-        await new Promise((resolve) => setImmediate(resolve));
+        await new Promise((resolve) => {
+          setImmediate(resolve);
+        });
       }),
       /expected failure/,
     );

@@ -1003,12 +1003,12 @@ export class BrowserHostService extends Disposable implements IHostService {
 
       // Wait for the video to load properly before capturing the screenshot
       await Promise.all([
-        new Promise<void>((r) =>
-          store.add(addDisposableListener(video, "loadedmetadata", () => r())),
-        ),
-        new Promise<void>((r) =>
-          store.add(addDisposableListener(video, "canplaythrough", () => r())),
-        ),
+        new Promise<void>((r) => {
+          store.add(addDisposableListener(video, "loadedmetadata", () => r()));
+        }),
+        new Promise<void>((r) => {
+          store.add(addDisposableListener(video, "canplaythrough", () => r()));
+        }),
       ]);
 
       const canvas = document.createElement("canvas");
@@ -1024,9 +1024,9 @@ export class BrowserHostService extends Disposable implements IHostService {
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       // Convert the canvas to a Blob (JPEG format), use .95 for quality
-      const blob: Blob | null = await new Promise((resolve) =>
-        canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.95),
-      );
+      const blob: Blob | null = await new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.95);
+      });
       if (!blob) {
         throw new Error("Failed to create blob from canvas");
       }

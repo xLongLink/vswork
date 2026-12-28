@@ -139,7 +139,9 @@ async function renderFindWidget(options: FindFixtureOptions): Promise<void> {
   );
 
   // Wait for the CSS transition (top: -64px → 0, 200ms linear)
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 300);
+  });
 }
 
 export default defineThemedFixtureGroup(

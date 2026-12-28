@@ -126,9 +126,9 @@ export class EvidenceService {
       }),
     );
     let releaseProfileCleanup!: () => void;
-    const profileCleanupReady = new Promise<void>(
-      (resolve) => (releaseProfileCleanup = resolve),
-    );
+    const profileCleanupReady = new Promise<void>((resolve) => {
+      releaseProfileCleanup = resolve;
+    });
     this.appService.deferProfileCleanup(profileCleanupReady);
     const run: EvidenceRun = {
       id,
@@ -614,7 +614,9 @@ function escapeHtml(value: string): string {
 }
 
 function wait(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+  return new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
 }
 
 function isHttpUrl(value: string): boolean {

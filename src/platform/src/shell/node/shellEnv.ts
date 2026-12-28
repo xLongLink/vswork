@@ -169,7 +169,8 @@ async function doResolveUnixShellEnv(
 
   return new Promise<typeof process.env>((resolve, reject) => {
     if (token.isCancellationRequested) {
-      return reject(new CancellationError());
+      reject(new CancellationError());
+      return;
     }
 
     // handle popular non-POSIX shells

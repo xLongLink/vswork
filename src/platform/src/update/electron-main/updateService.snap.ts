@@ -248,11 +248,11 @@ export class SnapUpdateService extends AbstractUpdateService {
   }
 
   private async isUpdateAvailable(): Promise<boolean> {
-    const resolvedCurrentSnapPath = await new Promise<string>((c, e) =>
+    const resolvedCurrentSnapPath = await new Promise<string>((c, e) => {
       realpath(`${path.dirname(this.snap)}/current`, (err, r) =>
         err ? e(err) : c(r),
-      ),
-    );
+      );
+    });
     const currentRevision = path.basename(resolvedCurrentSnapPath);
     return this.snapRevision !== currentRevision;
   }

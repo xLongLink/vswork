@@ -9192,11 +9192,10 @@ suite("WorkspaceConfigurationService - Remote Folder", () => {
     environmentService = TestEnvironmentService;
     const remoteEnvironmentPromise = new Promise<
       Partial<IRemoteAgentEnvironment>
-    >(
-      (c) =>
-        (resolveRemoteEnvironment = () =>
-          c({ settingsPath: remoteSettingsResource })),
-    );
+    >((c) => {
+      resolveRemoteEnvironment = () =>
+        c({ settingsPath: remoteSettingsResource });
+    });
     const remoteAgentService = instantiationService.stub(IRemoteAgentService, <
       Partial<IRemoteAgentService>
     >{

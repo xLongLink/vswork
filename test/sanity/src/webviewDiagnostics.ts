@@ -16,7 +16,9 @@ export class WebviewDiagnostics {
     private readonly page: Page,
     private readonly log: (message: string) => void,
   ) {
-    this.failure = new Promise((resolve) => (this.reportFailure = resolve));
+    this.failure = new Promise((resolve) => {
+      this.reportFailure = resolve;
+    });
     page.on("response", this.onResponse);
     page.on("requestfailed", this.onRequestFailed);
     page.on("console", this.onConsole);

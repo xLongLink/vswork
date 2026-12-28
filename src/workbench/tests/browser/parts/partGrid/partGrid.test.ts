@@ -1403,11 +1403,11 @@ suite("Part Grid", () => {
     });
     grid.layout(600, 400);
     for (let frame = 0; frame < 2; frame++) {
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve) => {
         disposables.add(
           scheduleAtNextAnimationFrame(mainWindow, () => resolve()),
-        ),
-      );
+        );
+      });
     }
 
     const cardOf = (id: string) =>

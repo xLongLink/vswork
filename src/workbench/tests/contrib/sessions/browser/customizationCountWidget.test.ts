@@ -73,9 +73,9 @@ suite("CustomizationCountWidget", () => {
       store.add(toDisposable(() => observer.disconnect()));
       observer.observe(container);
     });
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
   }
 
   const value = () =>

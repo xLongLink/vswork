@@ -1737,7 +1737,9 @@ suite("ChatAttachmentsContentPart", () => {
         disposables.add(toDisposable(() => part.domNode?.remove()));
 
         // Let the widget's lazy byte load (a microtask) settle before inspecting reads.
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 0);
+        });
 
         return fileService.readOperations.map((read) =>
           read.resource.toString(),
@@ -1805,7 +1807,9 @@ suite("ChatAttachmentsContentPart", () => {
           ),
         );
 
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 0);
+        });
 
         assert.deepStrictEqual(
           {

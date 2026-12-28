@@ -36,7 +36,10 @@ const strictCsp = new (class implements ContentSecurityPolicyArbiter {
   }
 })();
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 async function waitFor(
   condition: () => boolean,

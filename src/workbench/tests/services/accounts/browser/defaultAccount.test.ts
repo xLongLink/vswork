@@ -1123,9 +1123,9 @@ suite("DefaultAccountProvider", () => {
 
   test("forced refresh remains pending until the live request completes", async () => {
     let resolveRequest!: (response: IRequestContext) => void;
-    const response = new Promise<IRequestContext>(
-      (resolve) => (resolveRequest = resolve),
-    );
+    const response = new Promise<IRequestContext>((resolve) => {
+      resolveRequest = resolve;
+    });
     const client = createPolicyClient(new TestRequestService(() => response));
 
     const refresh = client.getManagedSettings(

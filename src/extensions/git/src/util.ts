@@ -150,7 +150,9 @@ export function debounceEvent<T>(event: Event<T>, delay: number): Event<T> {
 }
 
 export function eventToPromise<T>(event: Event<T>): Promise<T> {
-  return new Promise<T>((c) => onceEvent(event)(c));
+  return new Promise<T>((c) => {
+    onceEvent(event)(c);
+  });
 }
 
 export function once(fn: (...args: any[]) => any): (...args: any[]) => any {

@@ -74,9 +74,9 @@ export function setup(logger: Logger): void {
     });
 
     after(async () => {
-      await new Promise<void>((resolve, reject) =>
-        server.close((error) => (error ? reject(error) : resolve())),
-      );
+      await new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+      });
     });
 
     it("opens an HTML file in a locked browser editor", async function () {

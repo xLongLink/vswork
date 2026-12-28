@@ -527,7 +527,9 @@ function runningInWSL2(): boolean {
 
 async function waitForFileDeleted(path: string) {
   while (fs.existsSync(path)) {
-    await new Promise((res) => setTimeout(res, 1000));
+    await new Promise((res) => {
+      setTimeout(res, 1000);
+    });
   }
 }
 

@@ -24,9 +24,9 @@ suite("IPC, MessagePorts", () => {
     // connections from the server.
     //
     // This event is not provided by browser MessagePort API though.
-    const whenClosed = new Promise<boolean>((resolve) =>
-      port1.addEventListener("close", () => resolve(true)),
-    );
+    const whenClosed = new Promise<boolean>((resolve) => {
+      port1.addEventListener("close", () => resolve(true));
+    });
 
     client2.dispose();
 

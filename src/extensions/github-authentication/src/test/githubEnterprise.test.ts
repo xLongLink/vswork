@@ -817,11 +817,13 @@ suite("GitHub Enterprise multi-host provider", () => {
   test("disposal while storage is being inspected cannot resurrect a registration", async () => {
     const { provider, engines, secrets } = await create([a]);
     let complete!: (value: string | undefined) => void;
-    const pending = new Promise<string | undefined>(
-      (resolve) => (complete = resolve),
-    );
+    const pending = new Promise<string | undefined>((resolve) => {
+      complete = resolve;
+    });
     let inspecting!: () => void;
-    const started = new Promise<void>((resolve) => (inspecting = resolve));
+    const started = new Promise<void>((resolve) => {
+      inspecting = resolve;
+    });
     sinon
       .stub(secrets, "get")
       .callThrough()
@@ -1020,9 +1022,9 @@ suite("GitHub Enterprise multi-host provider", () => {
   test("a read completing after its host was removed cannot publish a retired session", async () => {
     const { provider, engines } = await create();
     let complete!: (sessions: vscode.AuthenticationSession[]) => void;
-    const pending = new Promise<vscode.AuthenticationSession[]>(
-      (resolve) => (complete = resolve),
-    );
+    const pending = new Promise<vscode.AuthenticationSession[]>((resolve) => {
+      complete = resolve;
+    });
     sinon.stub(engines[1], "getSessions").returns(pending);
     const read = provider.getSessions(["repo"], {
       authorizationServer: vscode.Uri.joinPath(b, "/login/oauth"),
@@ -1035,9 +1037,9 @@ suite("GitHub Enterprise multi-host provider", () => {
   test("a login completing after its host was removed is not returned as a configured session", async () => {
     const { provider, engines } = await create();
     let complete!: (session: vscode.AuthenticationSession) => void;
-    const pending = new Promise<vscode.AuthenticationSession>(
-      (resolve) => (complete = resolve),
-    );
+    const pending = new Promise<vscode.AuthenticationSession>((resolve) => {
+      complete = resolve;
+    });
     sinon.stub(engines[1], "createSession").returns(pending);
     const login = provider.createSession(["repo"], {
       authorizationServer: vscode.Uri.joinPath(b, "/login/oauth"),

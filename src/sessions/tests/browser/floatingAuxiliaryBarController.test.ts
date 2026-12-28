@@ -947,9 +947,9 @@ suite("Sessions - Floating Details", () => {
           expectedHeader: header,
         },
       );
-      const finished = new Promise((resolve) =>
-        animation.addEventListener("finish", resolve, { once: true }),
-      );
+      const finished = new Promise((resolve) => {
+        animation.addEventListener("finish", resolve, { once: true });
+      });
       animation.finish();
       await finished;
       controller.setPinned(false);
@@ -1370,9 +1370,9 @@ suite("Sessions - Floating Details", () => {
         opening.pause();
         opening.currentTime = 40;
       } else {
-        const finished = new Promise((resolve) =>
-          opening.addEventListener("finish", resolve, { once: true }),
-        );
+        const finished = new Promise((resolve) => {
+          opening.addEventListener("finish", resolve, { once: true });
+        });
         opening.finish();
         await finished;
       }
@@ -1774,9 +1774,9 @@ suite("Sessions - Floating Details", () => {
     closing.pause();
     closing.currentTime = 75;
     const closingContent = part.getBoundingClientRect();
-    const closed = new Promise((resolve) =>
-      closing.addEventListener("finish", resolve, { once: true }),
-    );
+    const closed = new Promise((resolve) => {
+      closing.addEventListener("finish", resolve, { once: true });
+    });
     closing.finish();
     await closed;
     const compact = {
@@ -1790,9 +1790,9 @@ suite("Sessions - Floating Details", () => {
     const opening = widget.getAnimations()[0];
     assert.ok(opening?.effect instanceof KeyframeEffect);
     const openFrames = opening.effect.getKeyframes();
-    const opened = new Promise((resolve) =>
-      opening.addEventListener("finish", resolve, { once: true }),
-    );
+    const opened = new Promise((resolve) => {
+      opening.addEventListener("finish", resolve, { once: true });
+    });
     opening.finish();
     await opened;
     assert.deepStrictEqual(
@@ -1874,9 +1874,9 @@ suite("Sessions - Floating Details", () => {
       easing: opening.effect.getTiming().easing,
       heights: opening.effect.getKeyframes().map((frame) => frame.height),
     };
-    const opened = new Promise((resolve) =>
-      opening.addEventListener("finish", resolve, { once: true }),
-    );
+    const opened = new Promise((resolve) => {
+      opening.addEventListener("finish", resolve, { once: true });
+    });
     opening.finish();
     await opened;
     controller.setPinned(false);
@@ -2060,9 +2060,9 @@ suite("Sessions - Floating Details", () => {
           0.1,
       target: [frames[1].width, frames[1].height],
     };
-    const finished = new Promise((resolve) =>
-      retargeted.addEventListener("finish", resolve, { once: true }),
-    );
+    const finished = new Promise((resolve) => {
+      retargeted.addEventListener("finish", resolve, { once: true });
+    });
     retargeted.finish();
     await finished;
     assert.deepStrictEqual(

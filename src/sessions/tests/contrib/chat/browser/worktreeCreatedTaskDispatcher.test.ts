@@ -239,7 +239,9 @@ suite("WorktreeCreatedTaskDispatcher", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
   async function settle(): Promise<void> {
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
   }
 
   test("runs worktreeCreated tasks once for a newly started session", async () => {

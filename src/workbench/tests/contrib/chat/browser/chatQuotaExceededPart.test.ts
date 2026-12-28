@@ -208,7 +208,9 @@ suite("ChatQuotaExceededPart", () => {
       const button = getPrimaryButton(widget);
       assert.ok(button);
       button.click();
-      await new Promise((r) => setTimeout(r, 0));
+      await new Promise((r) => {
+        setTimeout(r, 0);
+      });
 
       assert.strictEqual(
         executedCommands[0],
@@ -225,7 +227,9 @@ suite("ChatQuotaExceededPart", () => {
       const button = getPrimaryButton(widget);
       assert.ok(button);
       button.click();
-      await new Promise((r) => setTimeout(r, 0));
+      await new Promise((r) => {
+        setTimeout(r, 0);
+      });
 
       assert.strictEqual(
         executedCommands[0],
@@ -243,7 +247,9 @@ suite("ChatQuotaExceededPart", () => {
       const button = getPrimaryButton(widget);
       assert.ok(button);
       button.click();
-      await new Promise((r) => setTimeout(r, 0));
+      await new Promise((r) => {
+        setTimeout(r, 0);
+      });
 
       assert.strictEqual(
         executedCommands[0],

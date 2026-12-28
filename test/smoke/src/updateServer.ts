@@ -39,7 +39,10 @@ export async function fetchFromUpdateServer<
       fetch(target, { signal: AbortSignal.timeout(timeout) }));
   const sleep =
     options.sleep ??
-    ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+    ((ms) =>
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, ms);
+      }));
   const now = options.now ?? Date.now;
   const deadline = now() + totalTimeoutMs;
   let lastFailure = "no attempt made";

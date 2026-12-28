@@ -44,11 +44,11 @@ suite("Radio", () => {
 
   async function nextFrame(radio: Radio): Promise<void> {
     const targetWindow = getWindow(radio.domNode);
-    await new Promise<void>((resolve) =>
+    await new Promise<void>((resolve) => {
       targetWindow.requestAnimationFrame(() =>
         targetWindow.requestAnimationFrame(() => resolve()),
-      ),
-    );
+      );
+    });
   }
 
   test("an optional empty selection stays keyboard reachable and selecting the first option emits a change", () => {

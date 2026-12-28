@@ -82,7 +82,9 @@ export async function fetchUrl(
       log(`Fetching ${style("cyan", url)} failed: ${e}`);
     }
     if (retries > 0) {
-      await new Promise((resolve) => setTimeout(resolve, retryDelay));
+      await new Promise((resolve) => {
+        setTimeout(resolve, retryDelay);
+      });
       return fetchUrl(url, options, retries - 1, retryDelay);
     }
     throw e;

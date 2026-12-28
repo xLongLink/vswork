@@ -123,7 +123,9 @@ function once<T>(event: Event<T>): Event<T> {
  * Creates a promise out of an event, using the {@link Event.once} helper.
  */
 export function toPromise<T>(event: Event<T>): Promise<T> {
-  return new Promise((resolve) => once(event)(resolve));
+  return new Promise((resolve) => {
+    once(event)(resolve);
+  });
 }
 
 //#region DeferredPromise

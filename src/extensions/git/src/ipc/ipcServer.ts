@@ -36,9 +36,9 @@ export async function createIPCServer(context?: string): Promise<IPCServer> {
   const hash = crypto.createHash("sha256");
 
   if (!context) {
-    const buffer = await new Promise<Buffer>((c, e) =>
-      crypto.randomBytes(20, (err, buf) => (err ? e(err) : c(buf))),
-    );
+    const buffer = await new Promise<Buffer>((c, e) => {
+      crypto.randomBytes(20, (err, buf) => (err ? e(err) : c(buf)));
+    });
     hash.update(buffer);
   } else {
     hash.update(context);

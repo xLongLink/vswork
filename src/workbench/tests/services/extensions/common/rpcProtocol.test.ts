@@ -163,9 +163,9 @@ suite("RPCProtocol", () => {
 
   test("releases cancellation handler when the invoked call does not settle", async function () {
     let resolveRemoteToken!: (token: CancellationToken) => void;
-    const remoteToken = new Promise<CancellationToken>(
-      (resolve) => (resolveRemoteToken = resolve),
-    );
+    const remoteToken = new Promise<CancellationToken>((resolve) => {
+      resolveRemoteToken = resolve;
+    });
     delegate = (_a1: number, token: CancellationToken) => {
       resolveRemoteToken(token);
       return new Promise(() => {});
@@ -189,7 +189,9 @@ suite("RPCProtocol", () => {
 
   test("does not track uncancellable calls that do not settle", async function () {
     let resolveInvoked!: () => void;
-    const invoked = new Promise<void>((resolve) => (resolveInvoked = resolve));
+    const invoked = new Promise<void>((resolve) => {
+      resolveInvoked = resolve;
+    });
     delegate = () => {
       resolveInvoked();
       return new Promise(() => {});

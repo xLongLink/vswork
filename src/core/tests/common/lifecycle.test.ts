@@ -718,7 +718,9 @@ suite("No Leakage Utilities", () => {
         }),
       );
 
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       assert.strictEqual(called, true);
     });
 
@@ -729,7 +731,9 @@ suite("No Leakage Utilities", () => {
       });
 
       disposable.dispose();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
       assert.strictEqual(called, false);
     });
   });

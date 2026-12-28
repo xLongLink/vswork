@@ -291,9 +291,9 @@ suite("OverlayWebview", () => {
     for (const radius of [0, 3]) {
       sheet.textContent = `.aux-overlay-test .part { border-radius: ${radius}px; }`;
       changes.fire();
-      await new Promise<void>((resolve) =>
-        target.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => {
+        target.requestAnimationFrame(() => resolve());
+      });
       radii.push(overlay.container.style.borderRadius);
     }
     assert.deepStrictEqual(radii, ["7px", "0px", "2px"]);

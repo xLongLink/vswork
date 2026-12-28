@@ -42,9 +42,9 @@ export async function whenTestIframeLaidOut(
     );
   }
   iframe.getBoundingClientRect();
-  await new Promise<void>((resolve) =>
-    ownerWindow.requestAnimationFrame(() => resolve()),
-  );
+  await new Promise<void>((resolve) => {
+    ownerWindow.requestAnimationFrame(() => resolve());
+  });
   const expected = [iframe.clientWidth, iframe.clientHeight];
   const actual = [targetWindow.innerWidth, targetWindow.innerHeight];
   if (actual[0] !== expected[0] || actual[1] !== expected[1]) {

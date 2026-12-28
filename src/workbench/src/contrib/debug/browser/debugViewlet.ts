@@ -234,9 +234,9 @@ export class DebugViewPaneContainer extends ViewPaneContainer {
       this.progressService.withProgress(
         { location: VIEWLET_ID },
         (_progress) => {
-          return new Promise<void>(
-            (resolve) => (this.progressResolve = resolve),
-          );
+          return new Promise<void>((resolve) => {
+            this.progressResolve = resolve;
+          });
         },
       );
     }

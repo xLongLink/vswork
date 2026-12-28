@@ -1430,7 +1430,9 @@ suite("ChatSpeechToTextService", () => {
       selectLanguageModels: async () => ["test-model"],
       sendChatRequest: async () => ({
         stream: (async function* () {
-          await new Promise((resolve) => setTimeout(resolve, 2000));
+          await new Promise((resolve) => {
+            setTimeout(resolve, 2000);
+          });
           yield { type: "text", value: "hello" } as const;
         })(),
         result: Promise.resolve(undefined),

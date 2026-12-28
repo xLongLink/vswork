@@ -356,9 +356,9 @@ export async function zip(
 
   const zip = new ZipFile();
   const zipStream = createWriteStream(zipPath);
-  const outputClosed = new Promise<void>((resolve) =>
-    zipStream.once("close", resolve),
-  );
+  const outputClosed = new Promise<void>((resolve) => {
+    zipStream.once("close", resolve);
+  });
   const sourceStreams = new Set<Readable>();
   let bytes = 0;
   let fail: (error: Error) => void = () => {};
@@ -447,9 +447,9 @@ export async function zip(
                 start: 0,
                 end: size - 1,
               });
-              const sourceClosed = new Promise<void>((resolve) =>
-                readStream.once("close", resolve),
-              );
+              const sourceClosed = new Promise<void>((resolve) => {
+                readStream.once("close", resolve);
+              });
               readStream.once("error", (error) =>
                 zip.outputStream.emit("error", error),
               );
@@ -499,7 +499,9 @@ export async function zip(
     const sourcesClosed = [...sourceStreams].map((stream) =>
       stream.closed
         ? Promise.resolve()
-        : new Promise<void>((resolve) => stream.once("close", resolve)),
+        : new Promise<void>((resolve) => {
+            stream.once("close", resolve);
+          }),
     );
     for (const stream of sourceStreams) {
       stream.destroy();

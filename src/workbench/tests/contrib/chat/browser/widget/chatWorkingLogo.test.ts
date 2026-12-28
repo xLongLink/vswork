@@ -118,9 +118,9 @@ suite("ChatWorkingLogo", () => {
       ),
     );
     parent.appendChild(logo.domNode);
-    await new Promise<void>((resolve) =>
-      mainWindow.requestAnimationFrame(() => resolve()),
-    );
+    await new Promise<void>((resolve) => {
+      mainWindow.requestAnimationFrame(() => resolve());
+    });
     const faces = [...logo.domNode.querySelectorAll(".chat-working-logo-face")];
     const initial = {
       animation: logo.domNode.dataset.animation,
@@ -894,9 +894,9 @@ suite("ChatWorkingLogo", () => {
           ].map((path) => path.getAttribute("d"));
     };
     const nextFrame = () =>
-      new Promise<void>((resolve) =>
-        mainWindow.requestAnimationFrame(() => resolve()),
-      );
+      new Promise<void>((resolve) => {
+        mainWindow.requestAnimationFrame(() => resolve());
+      });
     const waitForMotion = async () => {
       const before = paths();
       await retry(

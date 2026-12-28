@@ -479,12 +479,16 @@ suite("SessionDesktopViewer", () => {
     const { viewer, states, rfb } = createViewer(item, {
       openWebSocket: (_target, _protocols, openToken) => {
         token = openToken;
-        return new Promise((resolve) => (complete = resolve));
+        return new Promise((resolve) => {
+          complete = resolve;
+        });
       },
     });
 
     const connecting = viewer.connect();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     viewer.dispose();
     const cancelled = token?.isCancellationRequested;
     complete?.({

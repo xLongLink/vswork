@@ -374,7 +374,9 @@ export class TaskQuickPick extends Disposable {
         `${selectedType}.autoDetect`,
         "on",
       );
-      await new Promise<void>((resolve) => setTimeout(() => resolve(), 100));
+      await new Promise<void>((resolve) => {
+        setTimeout(() => resolve(), 100);
+      });
       return this.show(
         nls.localize("TaskService.pickRunTask", "Select the task to run"),
         undefined,

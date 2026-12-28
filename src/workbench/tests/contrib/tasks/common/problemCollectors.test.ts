@@ -87,7 +87,9 @@ suite("ProblemCollectors", () => {
       );
       collector.aboutToStart();
       for (const prefix of ["first", "next"]) {
-        const ended = new Promise<void>((resolve) => (completed = resolve));
+        const ended = new Promise<void>((resolve) => {
+          completed = resolve;
+        });
         for (const line of [
           "begin",
           `a.ts:1: ${prefix} one`,
@@ -99,7 +101,9 @@ suite("ProblemCollectors", () => {
         }
         await ended;
       }
-      const emptyCycle = new Promise<void>((resolve) => (completed = resolve));
+      const emptyCycle = new Promise<void>((resolve) => {
+        completed = resolve;
+      });
       collector.processLine("begin");
       collector.processLine("end");
       await emptyCycle;
@@ -180,17 +184,17 @@ suite("ProblemCollectors", () => {
     );
     collector.aboutToStart();
 
-    const inactiveEndProcessed = new Promise<void>(
-      (resolve) => (inactiveEnd = resolve),
-    );
+    const inactiveEndProcessed = new Promise<void>((resolve) => {
+      inactiveEnd = resolve;
+    });
     collector.processLine("a.ts:1: diagnostic");
     collector.processLine("inactive-end");
     await inactiveEndProcessed;
     assert.deepStrictEqual(markerService.read({ owner: "test" }), []);
 
-    const activeEndProcessed = new Promise<void>(
-      (resolve) => (completed = resolve),
-    );
+    const activeEndProcessed = new Promise<void>((resolve) => {
+      completed = resolve;
+    });
     collector.processLine("end");
     await activeEndProcessed;
     assert.deepStrictEqual(snapshots, [[], ["diagnostic"]]);

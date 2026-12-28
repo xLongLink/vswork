@@ -5647,7 +5647,10 @@ export class ExtensionsWorkbenchService
       if (!this._activityCallBack) {
         this.withProgress(
           { location: ProgressLocation.Extensions },
-          () => new Promise((resolve) => (this._activityCallBack = resolve)),
+          () =>
+            new Promise((resolve) => {
+              this._activityCallBack = resolve;
+            }),
         );
       }
     } else {

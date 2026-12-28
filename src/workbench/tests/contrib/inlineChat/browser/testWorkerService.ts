@@ -56,9 +56,9 @@ export class TestWorkerService
     options: IDocumentDiffProviderOptions,
     algorithm: DiffAlgorithmName,
   ): Promise<IDocumentDiff | null> {
-    await new Promise<void>((resolve) =>
-      disposableTimeout(() => resolve(), 0, this._store),
-    );
+    await new Promise<void>((resolve) => {
+      disposableTimeout(() => resolve(), 0, this._store);
+    });
     if (this._store.isDisposed) {
       return null;
     }

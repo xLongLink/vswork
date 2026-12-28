@@ -595,7 +595,9 @@ suite("Chat window", () => {
     let release!: () => void;
     const restoring = window.restoreMainPartEditor(first, async () => {
       main.group.open(first);
-      await new Promise<void>((resolve) => (release = resolve));
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
     });
     const afterRestoredOpen = window.layoutMode.get();
     main.group.open(queued);

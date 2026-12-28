@@ -397,7 +397,9 @@ suite("FileManagedSettingsService", () => {
       );
 
       // Give the async refresh a chance to run
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
 
       assert.deepStrictEqual(service.managedSettings, {});
     }));
@@ -493,7 +495,9 @@ suite("FileManagedSettingsService", () => {
           logService,
         ),
       );
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
 
       assert.deepStrictEqual(service.managedSettings, {});
     }));
@@ -521,7 +525,9 @@ suite("FileManagedSettingsService", () => {
           logService,
         ),
       );
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
 
       assert.deepStrictEqual(service.managedSettings, {});
     }));
@@ -649,14 +655,16 @@ class DeferredManagedSettingsChannel extends Disposable implements IChannel {
     managedSettings: RawManagedSettingsData,
   ) => void;
   readonly initialRawSnapshot = new Promise<RawManagedSettingsData>(
-    (resolve) => (this.resolveInitialRawSnapshotPromise = resolve),
+    (resolve) => {
+      this.resolveInitialRawSnapshotPromise = resolve;
+    },
   );
   private resolveInitialSnapshotPromise!: (
     managedSettings: ManagedSettingsData,
   ) => void;
-  readonly initialSnapshot = new Promise<ManagedSettingsData>(
-    (resolve) => (this.resolveInitialSnapshotPromise = resolve),
-  );
+  readonly initialSnapshot = new Promise<ManagedSettingsData>((resolve) => {
+    this.resolveInitialSnapshotPromise = resolve;
+  });
 
   call<T>(command: string): Promise<T> {
     switch (command) {
