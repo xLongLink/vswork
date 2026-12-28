@@ -13,9 +13,30 @@ import { blobs, changes, firstParentCommits, repoRoot, tree } from '../ripple/gi
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { affectedReport, preparePlan, type PlanInput } from '../ripple/planOutput.ts';
+import { replayReporter } from '../ripple/replay.ts';
 import { selectSuites } from './suites.ts';
 
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
+
+test('Ripple replay streams weighted shares and distinguishes hub reach from selected work', t => {
+	const dir = mkdtempSync(join(tmpdir(), 'ripple replay-'));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const path = join(dir, 'rows.jsonl');
+	const replay = replayReporter('2002-01-01', path, true);
+	const step = { changed: 1, changedDecls: 1, modules: true, packages: 0, runAll: null, runAllIntegration: null, ms: 1 };
+	const work = { total: 16, fileAll: 16, fileRuntime: 4, decl: 1, declTestFiles: 1, declIntegrationTestFiles: 0, units: 4 };
+	replay.record('a', 'change (#1) (#2)', { ...step, work: { ...work, hub: ['lib.ts#add', 2] } });
+	const first = JSON.parse(readFileSync(path, 'utf8'));
+	assert.equal(first.pr, '2');
+	assert.equal(first.decl, 1 / 16);
+	assert.equal(first.fileRuntime, 1 / 4);
+	replay.record('b', 'docs', { ...step, modules: false, work: { ...work, hub: null, decl: 0, declTestFiles: 0, fileRuntime: 0, fileAll: 0 } });
+	const [summary, error] = replay.finish();
+	assert.equal(error, null);
+	assert.match(summary!, /declaration-level\s+3\.1%\s+6\.2%\s+6\.2%\s+6\.2%\s+50\.0%/);
+	assert.match(summary!, /3\.12 pts\s+1 commits\s+reaches\s+50\.0%\s+lib.ts#add/);
+	assert.match(readFileSync(path, 'utf8').split('\n')[1], /"decl":0\.0,/);
+});
 
 test('Ripple follows the first parent across a merge from a nested repository path', async t => {
 	const cwd = mkdtempSync(join(tmpdir(), 'ripple history-'));

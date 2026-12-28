@@ -306,6 +306,48 @@ impl Graph {
 		}))
 	}
 
+	pub fn replay_work(
+		&self,
+		head: &Snapshot,
+		sel: &crate::engine::Selection,
+		hubs: bool,
+	) -> Result<serde_json::Value> {
+		let tests: Vec<_> = head
+			.entries
+			.iter()
+			.enumerate()
+			.filter(|(_, e)| e.class.role.is_test())
+			.map(|(i, e)| {
+				let count = (e.class.role == Role::UnitTest)
+					.then(|| e.facts.as_ref().map_or(0, |f| f.tests));
+				(
+					i,
+					count,
+					sel.file_all.contains(&e.path),
+					sel.file_runtime.contains(&e.path),
+					sel.decl.contains(&e.path),
+				)
+			})
+			.collect();
+		let mut seeds = Vec::new();
+		if hubs && sel.run_all.is_none() {
+			for &seed in &sel.head_seeds[..sel.head_file_seeds] {
+				let f = self.summary.node_file[seed as usize] as usize;
+				if let Some(entry) = head.entries.get(f) {
+					let local = (seed - self.summary.base[f]) as usize;
+					let key = entry
+						.facts
+						.as_ref()
+						.map_or("<asset>", |facts| facts.decls[local].key.as_str());
+					seeds.push((seed, key));
+				}
+			}
+		}
+		self.worker
+			.borrow_mut()
+			.request(json!({"kind":"replay", "tests": tests, "seeds": seeds}))
+	}
+
 	pub fn diagnostics(&self, changes: Vec<serde_json::Value>) -> Result<String> {
 		self.worker
 			.borrow_mut()

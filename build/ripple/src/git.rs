@@ -13,9 +13,6 @@ use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 use serde_json::json;
 
-/// A first-parent commit: (sha, first parent, subject).
-type Commit = (String, String, String);
-
 #[derive(Debug, Clone, Deserialize)]
 pub struct Change {
 	pub path: String,
@@ -39,7 +36,16 @@ impl Snapshots {
 			} else {
 				"--config=/dev/null"
 			})
-			.args(["-e", include_str!("../git.ts"), "--"])
+			.args([
+				"-e",
+				concat!(
+					include_str!("../git.ts"),
+					"\n",
+					include_str!("../replay.ts"),
+					"\nawait serve(process.argv[1], replayReporter);"
+				),
+				"--",
+			])
 			.arg(path)
 			.stdin(Stdio::piped())
 			.stdout(Stdio::piped())
@@ -70,8 +76,13 @@ impl Snapshots {
 			#[derive(Deserialize)]
 			struct Failure {
 				error: String,
+				errno: Option<i32>,
 			}
-			bail!("{}", serde_json::from_str::<Failure>(&line)?.error);
+			let failure = serde_json::from_str::<Failure>(&line)?;
+			if let Some(errno) = failure.errno {
+				return Err(std::io::Error::from_raw_os_error(errno.abs()).into());
+			}
+			bail!("{}", failure.error);
 		}
 		Ok(serde_json::from_str(&line)?)
 	}
@@ -86,23 +97,39 @@ impl Snapshots {
 		self.reply()
 	}
 
-	pub fn blame_changes(&mut self) -> Result<Vec<Change>> {
-		self.send(json!({"blame": "changes"}))?;
+	pub fn next_changes(&mut self) -> Result<Vec<Change>> {
+		self.send(json!({"next": true}))?;
 		self.reply()
 	}
 
-	pub fn blame_commit(&mut self, selection: serde_json::Value) -> Result<Option<String>> {
-		self.send(json!({"blame": selection}))?;
+	pub fn history_step(&mut self, step: serde_json::Value) -> Result<Option<String>> {
+		self.send(json!({"step": step}))?;
 		self.reply()
 	}
 
 	pub fn blame_summary(&mut self, elapsed_ms: u128) -> Result<String> {
-		self.send(json!({"blame": elapsed_ms}))?;
+		self.send(json!({"finish": elapsed_ms}))?;
 		self.reply()
 	}
 
-	pub fn commits_since(&mut self, since: &str, until: &str) -> Result<Vec<Commit>> {
-		self.send(json!({"history": {"since": since, "until": until}}))?;
+	pub fn replay_range(
+		&mut self,
+		since: &str,
+		until: &str,
+		out: Option<&str>,
+		hubs: bool,
+	) -> Result<(String, usize)> {
+		self.send(json!({"history": {"since": since, "until": until}, "out": out, "hubs": hubs}))?;
+		self.reply()
+	}
+
+	pub fn replay_initial(&mut self, analyzed: usize, ms: u128) -> Result<String> {
+		self.send(json!({"initial": {"analyzed": analyzed, "ms": ms}}))?;
+		self.reply()
+	}
+
+	pub fn replay_summary(&mut self) -> Result<(String, Option<String>)> {
+		self.send(json!({"finish": true}))?;
 		self.reply()
 	}
 

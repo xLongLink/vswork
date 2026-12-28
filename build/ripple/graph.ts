@@ -466,6 +466,7 @@ function compareRevisions(base: Revision, head: Revision, explain: boolean) {
 }
 
 type Query =
+	| { kind: 'replay'; tests: [file: number, count: number | null, all: boolean, runtime: boolean, selected: boolean][]; seeds: [number, string][] }
 	| { kind: 'why'; test: string; runAll: string | null; selected: boolean; path: Step[]; keys: Record<number, string>; reads: string[] }
 	| { kind: 'stats'; analyzeMs: number; linkMs: number; threads: number }
 	| { kind: 'diagnostics'; changes: [string, 'added' | 'removed' | 'loads' | { names: string[]; total: number }][] }
@@ -478,6 +479,50 @@ type Query =
 
 function hasEffects({ modules, paths }: Graph, file: number) {
 	return modules[file] ?? paths[file].endsWith('.css');
+}
+
+function replayWork(graph: Graph, { tests, seeds }: Extract<Query, { kind: 'replay' }>) {
+	let total = 0;
+	let fileAll = 0;
+	let fileRuntime = 0;
+	let decl = 0;
+	let declTestFiles = 0;
+	let declIntegrationTestFiles = 0;
+	for (const [, count, all, runtime, selected] of tests) {
+		if (count === null) {
+			declIntegrationTestFiles += Number(selected);
+			continue;
+		}
+		const weight = Math.max(1, count);
+		total += weight;
+		if (all) {
+			fileAll += weight;
+		}
+		if (runtime) {
+			fileRuntime += weight;
+		}
+		if (selected) {
+			decl += weight;
+			declTestFiles++;
+		}
+	}
+	let hub: [string, number] | null = null;
+	if (decl / total > 0.05 && seeds.length) {
+		const { base, fileEnd, nodeFile } = graph.summary;
+		for (const [seed, key] of seeds) {
+			const seen = reach(graph.reverse, [seed]);
+			let reached = 0;
+			for (const [file, count] of tests) {
+				if (count !== null && seen.subarray(base[file], base[file + 1] ?? fileEnd).includes(1)) {
+					reached++;
+				}
+			}
+			if (!hub || reached > hub[1]) {
+				hub = [`${graph.paths[nodeFile[seed]]}#${key}`, reached];
+			}
+		}
+	}
+	return { total, fileAll, fileRuntime, decl, declTestFiles, declIntegrationTestFiles, hub, units: graph.units };
 }
 
 function explain(graph: Graph, { test, runAll, selected, path, keys, reads }: Extract<Query, { kind: 'why' }>) {
@@ -683,6 +728,8 @@ function queryGraph(graph: Graph) {
 	}
 	return (query: Query) => {
 		switch (query.kind) {
+			case 'replay':
+				return replayWork(graph, query);
 			case 'why':
 				return explain(graph, query);
 			case 'stats':

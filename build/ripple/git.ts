@@ -45,18 +45,9 @@ interface BlameSelection {
 	runAllIntegration: string | null;
 }
 
-function blameReporter(repo: string, commits: [string, string, string][], test: string) {
-	let index = 0;
+function blameReporter(count: number, test: string) {
 	let hits = 0;
-	return (selection: BlameSelection | 'changes' | number) => {
-		if (typeof selection === 'number') {
-			return `${hits} of ${commits.length} commits can affect ${test} (${selection} ms)`;
-		}
-		const [sha, parent, subject] = commits[index];
-		if (selection === 'changes') {
-			return changes(repo, parent, sha);
-		}
-		index++;
+	function record(sha: string, subject: string, selection: BlameSelection) {
 		const { selected, integration, runAll, runAllIntegration } = selection;
 		let reason = '';
 		if (runAll !== null) {
@@ -68,7 +59,8 @@ function blameReporter(repo: string, commits: [string, string, string][], test: 
 		}
 		hits++;
 		return `${sha.slice(0, 12)} ${subject}${reason}`;
-	};
+	}
+	return { record, finish: (ms: number) => `${hits} of ${count} commits can affect ${test} (${ms} ms)` };
 }
 
 export async function tree(repo: string, revision: string) {
@@ -141,13 +133,15 @@ export async function* blobs(repo: string, ids: string[]) {
 	}
 }
 
-async function serve(path: string) {
+export async function serve(path: string, replay: typeof import('./replay.ts').replayReporter) {
 	const out = Bun.stdout.writer();
 	try {
 		const repo = await repoRoot(path);
 		out.write(JSON.stringify(repo) + '\n');
 		await out.flush();
-		let blame: ReturnType<typeof blameReporter> | undefined;
+		let report: ReturnType<typeof blameReporter | typeof replay>;
+		let commits: Awaited<ReturnType<typeof firstParentCommits>> = [];
+		let index = 0;
 		for await (const line of console) {
 			if (!line) {
 				break;
@@ -164,18 +158,26 @@ async function serve(path: string) {
 			} else {
 				let result;
 				if (request.history) {
-					const commits = await firstParentCommits(repo, request.history);
-					if (request.test !== undefined) {
-						if (!commits.length) {
-							throw new Error('no commits in range');
-						}
-						blame = blameReporter(repo, commits, request.test);
-						result = [commits[0][1], commits.length];
-					} else {
-						result = commits;
+					commits = await firstParentCommits(repo, request.history);
+					if (!commits.length) {
+						throw new Error(request.test !== undefined ? 'no commits in range' : 'no commits');
 					}
-				} else if (request.blame !== undefined && blame) {
-					result = await blame(request.blame);
+					if (request.test !== undefined) {
+						report = blameReporter(commits.length, request.test);
+					} else {
+						report = replay(request.history.since, request.out, request.hubs);
+					}
+					result = [commits[0][1], commits.length];
+				} else if (request.next) {
+					const [sha, parent] = commits[index];
+					result = await changes(repo, parent, sha);
+				} else if (request.initial) {
+					result = `initial snapshot: ${request.initial.analyzed} files analyzed in ${request.initial.ms} ms`;
+				} else if (request.step) {
+					const [sha, , subject] = commits[index++];
+					result = report!.record(sha, subject, request.step) ?? null;
+				} else if (request.finish !== undefined) {
+					result = report!.finish(request.finish);
 				} else {
 					result = request.tree !== undefined ? await tree(repo, request.tree) : await changes(repo, request.base, request.head);
 				}
@@ -184,11 +186,7 @@ async function serve(path: string) {
 			}
 		}
 	} catch (error) {
-		out.write(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }) + '\n');
+		out.write(JSON.stringify({ error: error instanceof Error ? error.message : String(error), errno: error.errno }) + '\n');
 		await out.flush();
 	}
-}
-
-if (import.meta.main) {
-	await serve(process.argv[1]);
 }
