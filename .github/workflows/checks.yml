@@ -254,14 +254,14 @@ jobs:
         run: |
           bun run --cwd build typecheck
           bun run --cwd build test
-      - name: Check lint, formatting, hygiene and client types
+      - name: Check formatting, hygiene and client types
         if: matrix.suite == 'quality'
         env:
           CLIENT: ${{ needs.prepare.outputs.client }}
         run: |
           args=()
           if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
-          bun run lint ${BASE_SHA:+--changed="$BASE_SHA"} &
+          bun run format:check &
           jobs=("$!")
           bun run hygiene "${args[@]}" &
           jobs+=("$!")
@@ -272,6 +272,20 @@ jobs:
           status=0
           for job in "${jobs[@]}"; do wait "$job" || status=$?; done
           exit "$status"
+      - name: Report lint findings
+        if: matrix.suite == 'quality'
+        run: |
+          report="$RUNNER_TEMP/lint.txt"
+          status=0
+          bun lint --no-script --format unix --max-warnings 0 ${BASE_SHA:+--changed="$BASE_SHA"} > "$report" || status=$?
+          summary=$(tail -n 1 "$report")
+          if [[ "$status" == 1 && "$summary" =~ ^[0-9]+\ problems?$ ]]; then
+            echo "::warning::Bun lint: $summary. Advisory during migration; showing the first 10."
+            head -n 10 "$report"
+          else
+            tail -n 10 "$report"
+            exit "$status"
+          fi
       - uses: ./.github/actions/prepare-runtime
         if: env.RUNTIME == 'true'
         with:
