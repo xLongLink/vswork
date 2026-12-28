@@ -77,7 +77,7 @@ export async function buildOne(args: IBuildArgs): Promise<IBuildResult> {
       `[${SCRIPT}] Building ${SDK_PACKAGE_NAME}@${version} native runtime for ${args.target} in ${stagingDir}`,
     );
 
-    await stageSdkNativeFiles(stagingDir, args.target);
+    stageSdkNativeFiles(stagingDir, args.target);
     await stageDependencyLibraries(stagingDir, args.target);
 
     fs.mkdirSync(args.outDir, { recursive: true });
@@ -100,10 +100,7 @@ export async function buildOne(args: IBuildArgs): Promise<IBuildResult> {
  * Copy the Foundry Local addons and shared libraries shipped in the SDK's
  * prebuild directory for `target`.
  */
-async function stageSdkNativeFiles(
-  stagingDir: string,
-  target: string,
-): Promise<void> {
+function stageSdkNativeFiles(stagingDir: string, target: string): void {
   const sourceDir = path.join(SDK_ROOT, "prebuilds", target);
   if (!fs.existsSync(sourceDir)) {
     throw new Error(

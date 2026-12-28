@@ -10,6 +10,7 @@
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 import { writeStderr } from "./output.ts";
+import { isRecord } from "./json.ts";
 
 /**
  * What a slim profile copy leaves out: transient, regenerable, or known-unneeded state.
@@ -222,7 +223,20 @@ async function selectExtensionEntries(
   const manifestText = await fs
     .readFile(path.join(source, "extensions.json"), "utf8")
     .catch(() => "[]");
-  const entries: IExtensionEntry[] = JSON.parse(manifestText);
+  const entries: unknown = JSON.parse(manifestText);
+  if (
+    !Array.isArray(entries) ||
+    !entries.every(
+      (entry: unknown): entry is IExtensionEntry =>
+        isRecord(entry) &&
+        isRecord(entry.identifier) &&
+        typeof entry.identifier.id === "string" &&
+        (entry.relativeLocation === undefined ||
+          typeof entry.relativeLocation === "string"),
+    )
+  ) {
+    throw new Error(`Invalid extensions.json in ${source}`);
+  }
   const requestedIds = new Set(ids.map((id) => id.toLowerCase()));
   const selectedEntries = entries.filter((entry) =>
     requestedIds.has(entry.identifier.id.toLowerCase()),

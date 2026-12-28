@@ -6,11 +6,9 @@
 import fs from "fs";
 import path from "path";
 import { $ } from "bun";
+import product from "../../../../product.json" with { type: "json" };
 
 const root = path.resolve(import.meta.dirname, "../../../..");
-const product = JSON.parse(
-  fs.readFileSync(path.join(root, "product.json"), "utf8"),
-);
 
 const DMGBUILD_REPO = "https://github.com/dmgbuild/dmgbuild.git";
 const DMGBUILD_COMMIT = "75c8a6c7835c5b73dfd4510d92a8f357f93a5fbf";

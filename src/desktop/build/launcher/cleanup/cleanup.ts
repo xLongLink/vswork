@@ -19,6 +19,7 @@ import {
   stopCodeProcesses,
 } from "../lib/runDirs.ts";
 import { writeStderr, writeStdout } from "../lib/output.ts";
+import { readArguments } from "../lib/json.ts";
 
 const STOP_TIMEOUT_MS = 15_000;
 
@@ -116,11 +117,7 @@ async function cleanup(options: ICleanupOptions): Promise<void> {
 
 try {
   // The PowerShell wrapper passes arguments as JSON, which survives Windows PowerShell's native argument quoting
-  const json = process.env.CODE_OSS_DEV_SCRIPT_ARGS;
-  delete process.env.CODE_OSS_DEV_SCRIPT_ARGS;
-  const options = parseArguments(
-    json ? JSON.parse(json) : process.argv.slice(2),
-  );
+  const options = parseArguments(readArguments().args);
   if (options.kind === "gc") {
     if (!isInRunRoot(path.join(path.resolve(options.root), "run"))) {
       throw new UsageError(

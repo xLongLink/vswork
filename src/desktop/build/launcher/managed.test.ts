@@ -9,6 +9,8 @@ import { once } from "node:events";
 import { existsSync, promises as fs } from "node:fs";
 import * as path from "node:path";
 import { test } from "node:test";
+import { clearTimeout, setTimeout } from "node:timers";
+import { isRecord, isStringArray } from "./lib/json.ts";
 
 const launcher = path.join(import.meta.dirname, "launch.ts");
 const cleanup = path.join(import.meta.dirname, "cleanup", "cleanup.ts");
@@ -18,8 +20,6 @@ interface IReadiness {
   readonly runDir: string;
   readonly userDataDir: string;
   readonly sharedDataDir: string;
-  readonly extensionsDir: string;
-  readonly cdpPort: number;
 }
 
 interface ILaunch {
@@ -55,7 +55,7 @@ test(
     delete env.CODE_OSS_DEV_STDERR_FILE;
     const launches: ILaunch[] = [];
 
-    async function start(name: string, extra: string[] = []): Promise<ILaunch> {
+    function start(name: string, extra: string[] = []): ILaunch {
       const startedFile = path.join(root, `${name}.started.json`);
       const readyFile = path.join(root, `${name}.ready`);
       const exitFile = path.join(root, `${name}.exit`);
@@ -87,11 +87,9 @@ test(
       child.stderr.on("data", (chunk) => {
         stderr += chunk;
       });
-      const exited = once(child, "exit").then(
-        ([code]) => code as number | null,
-      );
-      const ready = new Promise<IReadiness>((resolve, reject) => {
-        const timer = setTimeout(
+      const exited = once(child, "exit").then(() => child.exitCode);
+      const ready = new Promise<string>((resolve, reject) => {
+        const timer: NodeJS.Timeout = setTimeout(
           () => reject(new Error(`Readiness timed out: ${stderr}`)),
           30_000,
         );
@@ -101,11 +99,7 @@ test(
           stdout += chunk;
           if (stdout.includes("\n")) {
             clearTimeout(timer);
-            try {
-              resolve(JSON.parse(stdout.trim()));
-            } catch (error) {
-              reject(error);
-            }
+            resolve(stdout.trim());
           }
         });
         void exited.then((code) => {
@@ -116,6 +110,15 @@ test(
             );
           }
         });
+      }).then((line) => {
+        const record: unknown = JSON.parse(line);
+        assert.ok(isRecord(record));
+        const { pid, runDir, userDataDir, sharedDataDir } = record;
+        assert.ok(typeof pid === "number");
+        assert.ok(typeof runDir === "string");
+        assert.ok(typeof userDataDir === "string");
+        assert.ok(typeof sharedDataDir === "string");
+        return { pid, runDir, userDataDir, sharedDataDir };
       });
       // Failures before readiness are asserted by the individual test below.
       void ready.catch(() => {});
@@ -133,7 +136,7 @@ test(
       return launch;
     }
 
-    async function stop(runDir: string): Promise<{ removed: boolean }> {
+    async function stop(runDir: string): Promise<unknown> {
       const child = spawn(process.execPath, [cleanup, runDir], {
         env,
         stdio: ["ignore", "pipe", "pipe"],
@@ -146,8 +149,8 @@ test(
       child.stderr.on("data", (chunk) => {
         stderr += chunk;
       });
-      const [code] = await once(child, "exit");
-      assert.equal(code, 0, stderr);
+      await once(child, "exit");
+      assert.equal(child.exitCode, 0, stderr);
       return JSON.parse(stdout);
     }
 
@@ -197,7 +200,7 @@ test(
       await t.test(
         "emits one readiness record only after CDP and waits for the application exit code",
         async () => {
-          const launch = await start("lifetime");
+          const launch = start("lifetime");
           await waitUntil(() => existsSync(launch.startedFile));
           assert.equal(launch.stdout(), "");
           assert.equal(launch.child.exitCode, null);
@@ -223,20 +226,22 @@ test(
             ),
             '{"editor.fontSize": 14}',
           );
-          const settings = JSON.parse(
+          const settings: unknown = JSON.parse(
             await fs.readFile(
               path.join(record.userDataDir, "User", "settings.json"),
               "utf8",
             ),
           );
+          assert.ok(isRecord(settings));
           assert.equal(settings["files.simpleDialog.enable"], true);
           assert.equal(
             settings["window.title"],
             "Managed ＄ test${separator}${rootName}${separator}${appName}",
           );
-          const args: string[] = JSON.parse(
+          const args: unknown = JSON.parse(
             await fs.readFile(launch.startedFile, "utf8"),
           );
+          assert.ok(isStringArray(args));
           assert.ok(args.includes("--disable-workspace-trust"));
           assert.ok(
             args.includes(
@@ -269,8 +274,8 @@ test(
       await t.test(
         "cleanup stops only the named run while another managed launch remains alive",
         async () => {
-          const first = await start("first");
-          const second = await start("second");
+          const first = start("first");
+          const second = start("second");
           await fs.writeFile(first.readyFile, "");
           await fs.writeFile(second.readyFile, "");
           const [firstRecord, secondRecord] = await Promise.all([
@@ -290,7 +295,7 @@ test(
       await t.test(
         "early application exit fails without emitting readiness JSON",
         async () => {
-          const launch = await start("early", ["--fixture-exit-before-ready"]);
+          const launch = start("early", ["--fixture-exit-before-ready"]);
           await assert.rejects(launch.ready, /before readiness/);
           assert.equal(await launch.exited, 1);
           assert.equal(launch.stdout(), "");
@@ -300,9 +305,7 @@ test(
       await t.test(
         "does not permit forwarded arguments to override run isolation",
         async () => {
-          const launch = await start("override", [
-            "--user-data-dir=somewhere-else",
-          ]);
+          const launch = start("override", ["--user-data-dir=somewhere-else"]);
           await assert.rejects(launch.ready, /launcher owns --user-data-dir/);
           assert.equal(await launch.exited, 2);
           assert.equal(existsSync(launch.startedFile), false);
@@ -324,8 +327,8 @@ test(
           });
           child.stdout.resume();
           child.stderr.resume();
-          const [code] = await once(child, "exit");
-          assert.equal(code, 2);
+          await once(child, "exit");
+          assert.equal(child.exitCode, 2);
           assert.equal(
             await fs.readFile(path.join(unrelated, "keep"), "utf8"),
             "not launcher-owned",

@@ -37,16 +37,52 @@ const MAX_DOWNLOAD_ATTEMPTS = 5;
 const INITIAL_RETRY_DELAY_MS = 1_000;
 const MAX_RETRY_DELAY_MS = 30_000;
 
+interface ZipEntry {
+  readonly entryName: string;
+  readonly name: string;
+}
+
+interface ZipArchive {
+  getEntries(): unknown;
+  extractEntryTo(
+    entry: ZipEntry,
+    dir: string,
+    maintainPath: boolean,
+    overwrite: boolean,
+  ): void;
+}
+
+function isZipArchive(value: unknown): value is ZipArchive {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "getEntries" in value &&
+    typeof value.getEntries === "function" &&
+    "extractEntryTo" in value &&
+    typeof value.extractEntryTo === "function"
+  );
+}
+
 /**
  * `adm-zip`, resolved through `foundry-local-sdk`'s own dependency tree (it is a
  * dependency of the SDK), so we don't add a new build dependency just to unzip
  * `.nupkg` archives.
  */
-function loadAdmZip(): any {
+function loadAdmZip() {
   const fromSdk = createRequire(
     path.join(resolveSdkPackageRoot(), "package.json"),
   );
-  return fromSdk("adm-zip");
+  const AdmZip: unknown = fromSdk("adm-zip");
+  if (typeof AdmZip !== "function") {
+    throw new TypeError("Expected adm-zip to export a constructor");
+  }
+  return (file: string) => {
+    const zip: unknown = Reflect.construct(AdmZip, [file]);
+    if (!isZipArchive(zip)) {
+      throw new TypeError("Invalid adm-zip archive");
+    }
+    return zip;
+  };
 }
 
 /** The NuGet Runtime IDentifier for each supported runtime target. */
@@ -140,7 +176,8 @@ export async function verifyNugetPackageHash(
   expectedSha512: string,
 ): Promise<void> {
   const hash = createHash("sha512");
-  for await (const chunk of fs.createReadStream(nupkgPath)) {
+  const bytes: AsyncIterable<Buffer> = fs.createReadStream(nupkgPath);
+  for await (const chunk of bytes) {
     hash.update(chunk);
   }
   if (hash.digest("hex") !== expectedSha512) {
@@ -215,7 +252,7 @@ export async function fetchDependencyLibraries(
   }
   const pinnedHashes = readPinnedPackageHashes(artifacts);
   const ext = libExt(target);
-  const AdmZip = loadAdmZip();
+  const openZip = loadAdmZip();
   fs.mkdirSync(binDir, { recursive: true });
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "dictation-nuget-"));
   try {
@@ -243,7 +280,7 @@ export async function fetchDependencyLibraries(
       await download(downloadUrl, nupkgPath);
       await verifyNugetPackageHash(nupkgPath, artifact, expectedSha512);
 
-      const zip = new AdmZip(nupkgPath);
+      const zip = openZip(nupkgPath);
       const entries = nativeEntriesForRid(zip, rid, ext);
       if (entries.length === 0) {
         console.warn(
@@ -264,11 +301,29 @@ export async function fetchDependencyLibraries(
  * The native shared-library entries in `zip` for `rid`: files ending in `ext`
  * that live under `runtimes/<rid>/native/` or directly under `runtimes/<rid>/`.
  */
-function nativeEntriesForRid(zip: any, rid: string, ext: string): any[] {
+function nativeEntriesForRid(
+  zip: ZipArchive,
+  rid: string,
+  ext: string,
+): ZipEntry[] {
   const nativePrefix = `runtimes/${rid}/native/`.toLowerCase();
   const runtimePrefix = `runtimes/${rid}/`.toLowerCase();
-  return zip.getEntries().filter((e: any) => {
-    const p = String(e.entryName).replace(/\\/g, "/").toLowerCase();
+  const entries = zip.getEntries();
+  if (!Array.isArray(entries)) {
+    throw new TypeError("Expected an array of adm-zip entries");
+  }
+  return entries.filter((e: unknown): e is ZipEntry => {
+    if (
+      typeof e !== "object" ||
+      e === null ||
+      !("entryName" in e) ||
+      typeof e.entryName !== "string" ||
+      !("name" in e) ||
+      typeof e.name !== "string"
+    ) {
+      throw new TypeError("Invalid adm-zip entry");
+    }
+    const p = e.entryName.replace(/\\/g, "/").toLowerCase();
     if (!p.endsWith(ext.toLowerCase())) {
       return false;
     }
@@ -311,11 +366,9 @@ function getRetryDelay(
   response: import("http").IncomingMessage,
   attempt: number,
 ): number {
-  const retryAfterHeader = response.headers["retry-after"];
-  const retryAfter = Array.isArray(retryAfterHeader)
-    ? retryAfterHeader[0]
-    : retryAfterHeader;
-  if (retryAfter) {
+  const header = response.headers["retry-after"];
+  const retryAfter: unknown = Array.isArray(header) ? header[0] : header;
+  if (typeof retryAfter === "string" && retryAfter) {
     const seconds = Number(retryAfter);
     if (Number.isFinite(seconds)) {
       return Math.min(Math.max(seconds * 1_000, 0), MAX_RETRY_DELAY_MS);

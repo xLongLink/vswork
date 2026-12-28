@@ -8,6 +8,7 @@ import fs from "fs";
 import crypto from "crypto";
 import path from "path";
 import os from "os";
+import { clearTimeout, setTimeout } from "node:timers";
 
 class Temp {
   private _files: string[] = [];
@@ -219,7 +220,8 @@ function startEsrpProcess(
   const terminate = () => {
     killProcessTree(child);
     // Don't wait on a process that survived the kill.
-    setTimeout(() => resolveExit(null), 30_000).unref();
+    const timer: NodeJS.Timeout = setTimeout(() => resolveExit(null), 30_000);
+    timer.unref();
   };
   const exited = new Promise<number | null>((resolve, reject) => {
     resolveExit = resolve;

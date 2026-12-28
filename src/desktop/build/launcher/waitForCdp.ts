@@ -9,6 +9,7 @@
 
 import http from "node:http";
 import process from "node:process";
+import { isRecord } from "./lib/json.ts";
 
 export type CdpWaitResult =
   | { readonly status: "ready"; readonly elapsedMs: number }
@@ -89,9 +90,10 @@ function probe(port: number, requestTimeoutMs: number): Promise<boolean> {
         });
         response.on("end", () => {
           try {
-            const version: { webSocketDebuggerUrl?: string } = JSON.parse(body);
+            const version: unknown = JSON.parse(body);
             finish(
-              typeof version?.webSocketDebuggerUrl === "string" &&
+              isRecord(version) &&
+                typeof version.webSocketDebuggerUrl === "string" &&
                 /^wss?:\/\//.test(version.webSocketDebuggerUrl),
             );
           } catch {
